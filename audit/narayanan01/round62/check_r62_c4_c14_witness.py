@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact literal R62 ordinary {C4,C14} positive-loss witness."""
+"""Exact literal R62 ordinary {C4,C14} source and conservative loss-cap witness."""
 from fractions import Fraction as Q
 import json
 
@@ -93,6 +93,17 @@ assert all(F(p[0],p[1]) and F(p[2],p[3]) for p in patterns)
 pool_outputs=[{"pattern":[str(z) for z in p],"direction":d}
               for p in patterns for d in (0,1)]
 assert len(pool_outputs)==4
+# Build the actual generated C14 on the same vertex set: remove root 10
+# from Q13, then close the remaining 12-vertex path through borrowed B.
+q_index=q.index(root)
+q_path=q[q_index+1:]+q[:q_index]  # successor of root through predecessor
+generated_C14=[]
+for left,right in ((1,"p0"),("p0",1)):
+    cycle=tuple(q_path)+(left,right)
+    assert len(cycle)==14 and len(set(cycle))==14
+    assert all(F(cycle[i],cycle[(i+1)%14]) for i in range(14))
+    generated_C14.append(cycle)
+assert len(generated_C14)==2
 
 # The I-splice is checked by its new four-edge path. The old endpoints
 # need not themselves form an F-edge for a length-one gap.
@@ -149,6 +160,7 @@ out={
    "pool_source_directions":2,"allocation_claim":"inherited; not recomputed by this checker",
    "legal_attachment_patterns":[[str(z) for z in p] for p in patterns],
    "directed_pool_outputs":pool_outputs,"rho_claim":"not independently recomputed"},
+ "generated_C14_cycles":[[str(z) for z in cyc] for cyc in generated_C14],
  "actual_ordinary_paths":[[str(z) for z in p] for p in candidate_paths],
  "actual_directed_exits":exit_count,"historical_c5_m3_full_exit_regression":historical_full_exit_count,
  "loss_account":{"two_source_directions":2,
