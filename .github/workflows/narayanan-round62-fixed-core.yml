@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   r62-fixed-core:
@@ -30,6 +30,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_c4_c14_witness.py)" = "ade990b7a2d1a3ecaadd2491f39359221974a522"
           test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_fixed_core.py)" = "d9ce73cd5b16914d17fca4540d9333627acb6e4c"
+          test -s audit/narayanan01/round62/certificates/run31/c4_c14_witness.json
+          test -s audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json
           sha256sum audit/narayanan01/round62/check_r62_c4_c14_witness.py audit/narayanan01/round62/check_r62_fixed_core.py
       - name: Prepare isolated output directory
         run: |
@@ -39,7 +41,6 @@ jobs:
       - name: Compile and execute literal C4+C14 witness
         run: |
           set -euo pipefail
-          test -d /tmp/narayanan-r62
           python3 -I -m py_compile audit/narayanan01/round62/check_r62_c4_c14_witness.py
           python3 -I audit/narayanan01/round62/check_r62_c4_c14_witness.py > /tmp/narayanan-r62/c4_c14_witness.json
           test -s /tmp/narayanan-r62/c4_c14_witness.json
@@ -47,34 +48,20 @@ jobs:
       - name: Compile and execute fixed-core certificate
         run: |
           set -euo pipefail
-          test -d /tmp/narayanan-r62
           python3 -I -m py_compile audit/narayanan01/round62/check_r62_fixed_core.py
           python3 -I audit/narayanan01/round62/check_r62_fixed_core.py > /tmp/narayanan-r62/r62_fixed_core_output.json
           test -s /tmp/narayanan-r62/r62_fixed_core_output.json
           echo "1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b  /tmp/narayanan-r62/r62_fixed_core_output.json" | sha256sum -c -
-      - name: Commit canonical deterministic JSON
-        run: |
-          set -euo pipefail
-          mkdir -p audit/narayanan01/round62/certificates/run31
-          cp /tmp/narayanan-r62/c4_c14_witness.json audit/narayanan01/round62/certificates/run31/c4_c14_witness.json
-          cp /tmp/narayanan-r62/r62_fixed_core_output.json audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audit/narayanan01/round62/certificates/run31/
-          git commit -m "R62: preserve exact run31 deterministic JSON"
-          git push origin HEAD:narayanan-01-20261201
-      - name: Re-run and byte-compare on committed SHA
+      - name: Same-SHA byte comparison against canonical JSON
         run: |
           set -euo pipefail
           COMMITTED_SHA="$(git rev-parse HEAD)"
           echo "same_sha_cmp_commit=$COMMITTED_SHA"
-          test -z "$(git status --porcelain)"
-          python3 -I audit/narayanan01/round62/check_r62_c4_c14_witness.py > /tmp/narayanan-r62/c4_c14_witness.recheck.json
-          python3 -I audit/narayanan01/round62/check_r62_fixed_core.py > /tmp/narayanan-r62/r62_fixed_core_output.recheck.json
-          cmp audit/narayanan01/round62/certificates/run31/c4_c14_witness.json /tmp/narayanan-r62/c4_c14_witness.recheck.json
-          cmp audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json /tmp/narayanan-r62/r62_fixed_core_output.recheck.json
+          cmp audit/narayanan01/round62/certificates/run31/c4_c14_witness.json /tmp/narayanan-r62/c4_c14_witness.json
+          cmp audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json /tmp/narayanan-r62/r62_fixed_core_output.json
           sha256sum audit/narayanan01/round62/certificates/run31/*.json
-          git status --porcelain
+          find audit/narayanan01/round62 -type d -name __pycache__ -prune -exec rm -rf {} +
+          test -z "$(git status --porcelain)"
       - name: Preserve exact R62 output
         if: always()
         uses: actions/upload-artifact@v4
