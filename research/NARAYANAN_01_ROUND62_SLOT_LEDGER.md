@@ -92,75 +92,60 @@ B_4=8w_4=\frac{26}{47},\qquad
 B_{14}=28w_{14}=\frac{21}{47},\qquad B_4+B_{14}=1.
 ]
 
-### 4.1 Active pool target: core singleton, ordinary (C4)
+### 4.1 Active pool target: core singleton, ordinary C4
 
-This is the actual R62 pool target. Its root is core, but its retained (C4) is all ordinary. All eight short inverse directions are legal and pass the original gate. For (m=3),
-[
-K=W=\frac{m+4}{3A}=\frac{91}{47},\qquad
-f_{short}=\frac{w_4}{W}=\frac1{28}.
-]
-Thus the short contribution is
-[
-C_{pool}=8f_{short}=\frac27,
-]
-not (2/9).
+This is the actual R62 pool target. Its root is core, but its retained C4 is all ordinary. All eight short inverse directions are legal and pass the original gate. Both matching sizes m=3 and m=4 occur in the six sealed classes. For either m,
 
-For the long component let (b_t) be the number of its fourteen adjacent blocks for which the core singleton can legally join the two path endpoints. Let (Q_{14}(t)) be the set of originally (K\ge1)-qualified directions among the (2b_t) legal directions, and put
+[
+K=W=\frac{m+4}{3A},\qquad f_{short}=\frac{w_4}{W}=\frac1{4(m+4)},\qquad C_{pool}=8f_{short}=\frac2{m+4}.
+]
+
+Thus the literal 43-vertex m=3 target has C_pool=2/7, while an m=4 target has C_pool=1/4. Neither is 2/9.
+
+For the long component let b_t be the number of its fourteen adjacent blocks for which the core singleton can legally join the two path endpoints. Let Q_14(t) be the set of originally K>=1-qualified directions among the 2b_t legal directions, and put
 [
 L_t=\sum_{s\in Q_{14}(t)}\frac{w_{14}}{W_s}.
 ]
 The exact complete old load and its R21 decomposition are
 [
-H_t=\frac27+L_t,
+H_t=\frac2{m+4}+L_t,
 ]
 [
 S_0(t)=2(14-b_t)w_{14},\
 S_K(t)=(2b_t-|Q_{14}(t)|)w_{14},\
-S_W(t)=\frac{88}{329}
+S_W(t)=\left(\frac{26}{47}-\frac2{m+4}\right)
  +\sum_{s\in Q_{14}(t)}w_{14}\left(1-\frac1{W_s}\right).
 ]
-Here (S_0) and (S_K) have no short contribution, and (88/329=B_4-2/7) is the actual short normalization slack. Direct expansion gives
-[
-1-H_t=S_0(t)+S_K(t)+S_W(t).
-]
-The pool's actual final load is then exactly
-[
-(1-\rho_t)H_t+h_t=\min(1,H_t+h_t)\le1.
-]
-No restoration enters an R25 pool.
+The short normalization slack is 88/329 for m=3 and 57/188 for m=4. Direct expansion gives 1-H_t=S_0+S_K+S_W. The pool's actual final load is exactly (1-rho_t)H_t+h_t=min(1,H_t+h_t)<=1. No restoration enters an R25 pool.
 
-### 4.2 Ordinary-root receiving column: ordinary (C4)
+### 4.2 Ordinary-root receiving column: ordinary C4
 
-This is the R62 long-row restoration receiver. Its singleton root is ordinary, so every formal inverse block on both actual even components is structurally legal. All eight short inverses are all-ordinary triangles, with
+This is the R62 long-row restoration receiver. Its singleton root is ordinary, so every formal inverse block on both actual even components is structurally legal. All eight short inverses are all-ordinary triangles. For m=3,4,
 [
-K=W=\frac3A=\frac{117}{47},\qquad
-f_{short}=\frac1{36},\qquad C=\frac29.
+K=W=\frac mA,\qquad f_{short}=\frac1{12m},\qquad C=\frac2{3m}.
 ]
+Thus C=2/9 for m=3 and C=1/6 for m=4; the corresponding short slacks are 140/423 and 109/282.
+
 The exact complete ledger for the long component is
 [
-L=\sum_{s\in Q_{14}}\frac{w_{14}}{W_s},\
-S_0=0,\
-S_K=(28-|Q_{14}|)w_{14},\
-S_W=\frac{140}{423}
+L=\sum_{s\in Q_{14}}\frac{w_{14}}{W_s},\quad
+S_0=0,\quad
+S_K=(28-|Q_{14}|)w_{14},\quad
+S_W=\left(\frac{26}{47}-\frac2{3m}\right)
  +\sum_{s\in Q_{14}}w_{14}\left(1-\frac1{W_s}\right),
 ]
-and again (1-H=S_0+S_K+S_W), with (H=2/9+L). The short residual (140/423=B_4-2/9) is the normalization slack of these same eight unchanged short directions.
+and 1-H=S_0+S_K+S_W, with H=2/(3m)+L.
 
-By Lemma 1, every long inverse direction contributing to this physical column occupies one distinct (C14) slot. Combining this with the sealed row-wise bound gives the candidate inequality
+By Lemma 1, every long inverse direction contributing to this physical column occupies one distinct C14 slot. Combining this with the sealed row-wise bound gives the candidate inequality Delta_long<=2L/3. If the complete source-to-receiver incidence is closed for every old row, the resulting scalar is
 [
-\Delta_{long}\le\frac23 L.
+H+\Delta_{long}\le\frac2{3m}+\frac53L
+\le\frac2{3m}+\frac53\frac{21}{47}.
 ]
-If the complete source-to-receiver incidence is closed for every old row, the resulting scalar is
-[
-H+\Delta_{long}\le\frac29+\frac53L
-\le\frac29+\frac53\frac{21}{47}
-=\frac{409}{423}.
-]
-**This is still recorded as a conditional scalar bound, not as a completed source-union theorem.** The remaining proof obligation is to materialize and reconcile the actual (H_t), (ho_t), (ell_s), and receiver incidences for every selected physical pool/exit identity, including the R52 §11 short-source class, rather than relying only on (ho\le h) and the conservative (2/3) cap.
+This is 409/423 for m=3 and 257/282 for m=4; m=3 is the worst case. Both remain conditional scalar bounds, not a completed source-union theorem. The remaining proof obligation is to materialize and reconcile actual H_t, rho_t, ell_s, and receiver incidences for every selected physical pool/exit identity, including R52 §11 short-source rows, rather than relying only on rho<=h and the conservative 2/3 cap.
 
 ### 4.3 Separate R52 §11 core-root short receiver
 
-A core-root receiving (C4) with one wholly-core adjacent block and two ordinary vertices is a third physical column type. R52 §11 identifies one such removable core block, at most two arriving old directions, a single (S_{0,short}=4w_4) reserve, and (Delta_{short}\le2w_4). It retains every other qualified direction, including the complete long baseline. This is not the all-ordinary core-root pool in §4.1 and not the ordinary-root receiver in §4.2.
+A core-root receiving C4 with one wholly-core adjacent block and two ordinary vertices is a third physical column type. R52 §11 identifies one such removable core block, at most two arriving old directions, a single S0_short=4w4 reserve, and Delta_short<=2c<=2w4, where c=1/[4(m+4)] for m=3,4. It retains every other qualified direction, including the complete long baseline. This is not the all-ordinary core-root pool in §4.1 and not the ordinary-root receiver in §4.2.
 
 ## 5. Executable audit and first remaining obligation
 
@@ -184,3 +169,8 @@ The corrected independent audit ran successfully on exact source SHA `906dabcf74
 - The six-class Run-34 certificate was read by its sealed SHA only; it was not rerun.
 
 This seals selector-support classification, inherited root allocation, the general inverse-slot interpretation on the literal target, and the exact rational ledger identities. It does **not** compute per-pool numerical (L_t,H_t,\rho_t), per-row numerical (ell_s), or per-receiver numerical (Delta_t). Those exact actual-flow aggregates remain the next task. The (2/3) cap and (409/423) scalar retain their stated conservative/conditional status.
+
+
+### Matching-size correction
+
+The six sealed classes contain both m=3 and m=4. The 2/7 pool baseline and 2/9 ordinary-root baseline are m=3 values, not universal constants. The m=4 values are 1/4 and 1/6. The 409/423 scalar is the worst of the two conditional ordinary-root bounds; the m=4 bound is 257/282. The executable selector/slot audit checks both matching sizes' rational formulas, while its literal 43-vertex inverse witness is m=3.
