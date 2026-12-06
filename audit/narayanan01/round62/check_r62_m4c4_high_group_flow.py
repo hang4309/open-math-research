@@ -189,18 +189,22 @@ for gi,g in enumerate(GROUPS):
    aid=(gi,oi,tuple(gaps))
    summ={"group_index":gi,"core_order":list(order),"gaps":list(gaps),
     "r":r,"J":J,"D_I":DI,"K":str(K),"W":str(W),"f_s":str(f),
-    "pool_targets":len(forward),"cross_support_collisions":len(collisions),
+    "pool_targets":len(forward),"no_pool_targets":not bool(forward),
+    "empty_pool_interpretation":"no candidate root/deletion key satisfies both endpoint incidences in either old direction; selected-allocation H_t=h_t=rho_t=0 and ell_s=0 for this arrangement" if not forward else None,
+    "cross_support_collisions":len(collisions),
     "sum_rho_t":str(sumrho),"ell_s":str(ell),
     "ordinary_root_exits_forward":len(exits_f),"ordinary_root_exits_reverse":len(exits_r),
     "distinct_receiver_columns":len(all_receiver_keys),
-    "maximum_combined_restore_per_receiver":str(delta_max)}
+    "maximum_combined_restore_per_receiver":str(delta_max),
+    "maximum_final_receiver_load":str(max((receiver_column(k[0],k[1],tuple(tuple(p) for p in k[2]),A,w4,w14)[1]+df.get(k,Q(0))+dr.get(k,Q(0)) for k in all_receiver_keys),default=Q(0))),
+    "overloaded_receiver_columns":sum(receiver_column(k[0],k[1],tuple(tuple(p) for p in k[2]),A,w4,w14)[1]+df.get(k,Q(0))+dr.get(k,Q(0))>1 for k in all_receiver_keys)}
    arrangement_summaries.append(summ)
    group_pool_count+=len(forward)
-   score=delta_max
+   score=Q(summ["maximum_final_receiver_load"])
    if group_best is None or score>group_best["score"]:
     group_best={"score":score,"aid":aid,"q":q,"M":M,"candidates":candidates,
       "f":f,"ell":ell,"sumrho":sumrho,"exits_forward":len(exits_f),
-      "exits_reverse":len(exits_r),"delta_max":delta_max,
+      "exits_reverse":len(exits_r),"delta_max":delta_max,"max_final_load":score,
       "pools":per_pool,"receiver_keys":all_receiver_keys,"source_r":(r,J,DI,K,W)}
    # Keep every physical pool's exact complete ledger for all arrangements.
    for key,owners,reverse_owners,h,rho,ledger in per_pool:
@@ -260,7 +264,8 @@ out={"scope":"all four m4/c4 h-sum=4/3 groups; all 6 cyclic core orders x 220 ga
  "arrangement_summaries":arrangement_summaries,
  "pool_targets":pool_records,
  "worst_arrangement_receiver_audits":receiver_audits,
- "group_maxima":[{"group_index":i,"max_combined_restore_per_receiver":str(b["score"]),
+ "group_maxima":[{"group_index":i,"max_combined_restore_per_receiver":str(b["delta_max"]),
+  "max_final_receiver_load":str(b["max_final_load"]),
   "arrangement_id":list(b["aid"]),"pool_targets":len(b["pools"]),"ell_s":str(b["ell"]),
   "exits_forward":b["exits_forward"],"exits_reverse":b["exits_reverse"]} for i,b in best_by_group.items()],
  "arbitrary_n_conjecture":"OPEN"}
