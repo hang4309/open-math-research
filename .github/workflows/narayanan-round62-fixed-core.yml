@@ -60,7 +60,6 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/narayanan-r62
           python3 -I audit/narayanan01/round62/check_r62_m4c4_high_group_target_sweep.py > /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
-            /tmp/narayanan-r62/m4c4_high_group_flow.json
           test -s /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
           python3 -I -m json.tool /tmp/narayanan-r62/m4c4_high_group_target_sweep.json >/dev/null
           sha256sum /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
@@ -82,4 +81,5 @@ jobs:
             audit/narayanan01/round62/certificates/run31/*.json
             /tmp/narayanan-r62/m4c4_candidate_groups.json
             /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
+            /tmp/narayanan-r62/m4c4_high_group_flow.json
           if-no-files-found: error
