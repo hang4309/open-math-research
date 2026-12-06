@@ -1,0 +1,214 @@
+{
+  "R21_inverse_slots": {
+    "C14_formal_slots": 28,
+    "C4_formal_slots": 8,
+    "actual_43_vertex_target_order": 43,
+    "actual_C14_witness_roundtrip": true,
+    "disjoint_component_tags": true,
+    "note": "Formal slots include structurally illegal or K-rejected directions; these contribute S0 or SK, not H.",
+    "unique_reconstructed_sources": 36
+  },
+  "allocation_rule": {
+    "max_aggregate_pool_h": "1",
+    "new_R51_supports": "uniform 1/|U| per root per direction; aggregate h=2/|U|",
+    "old_R50_supports": "original per-direction root allocations; aggregate h is twice the per-direction weight",
+    "unique_pool_support_key_count": 38
+  },
+  "arbitrary_n_conjecture": "OPEN",
+  "core_induced_odd_supports": {
+    "C11_count": 0,
+    "C5": {
+      "T": [
+        0,
+        8,
+        7,
+        9,
+        10
+      ],
+      "U": [
+        4,
+        5,
+        6,
+        10,
+        9
+      ],
+      "V": [
+        5,
+        6,
+        10,
+        9,
+        7
+      ],
+      "W": [
+        6,
+        8,
+        7,
+        9,
+        10
+      ],
+      "X1": [
+        4,
+        5,
+        11,
+        10,
+        9
+      ],
+      "X2": [
+        5,
+        7,
+        9,
+        10,
+        11
+      ]
+    },
+    "C7": {
+      "C7_56": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "C7_58": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8
+      ],
+      "C7_5x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        11
+      ],
+      "C7_78": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        7,
+        8
+      ],
+      "C7_9t": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        9,
+        10
+      ]
+    },
+    "C9_count": 0
+  },
+  "core_root_pool_column": {
+    "S0_long": "2*(14-b_pool)*w14",
+    "SK_long": "(2*b_pool-|Q_pool|)*w14",
+    "SW_long": "sum_{s in Q_pool} w14*(1-1/W_s)",
+    "by_matching_size_m": {
+      "3": {
+        "C_ordinary": "2/9",
+        "C_pool": "2/7",
+        "SW_ordinary": "140/423",
+        "SW_pool": "88/329",
+        "W_ordinary": "117/47",
+        "W_pool": "91/47",
+        "alpha_2_3_column_bound": "409/423",
+        "f_ordinary": "1/36",
+        "f_pool": "1/28",
+        "margin": "14/423"
+      },
+      "4": {
+        "C_ordinary": "1/6",
+        "C_pool": "1/4",
+        "SW_ordinary": "109/282",
+        "SW_pool": "57/188",
+        "W_ordinary": "156/47",
+        "W_pool": "104/47",
+        "alpha_2_3_column_bound": "257/282",
+        "f_ordinary": "1/48",
+        "f_pool": "1/32",
+        "margin": "25/282"
+      }
+    },
+    "long_H": "L_pool = sum_{qualified C14 slots} w14/W_s",
+    "rho": "max(0,H_pool+h_pool-1)/H_pool (zero when H_pool=0)",
+    "row_loss": "ell_s = sum_{t in P_s} rho_t * beta_s/W_s; 0<=rho_t<=h_t",
+    "short_H": "2/7",
+    "short_SW": "88/329",
+    "short_W": "91/47",
+    "short_qualified_directions": 8
+  },
+  "finite_certificate": {
+    "classes": {
+      "m3_c6_all_core": {
+        "max_ratio": "1/2",
+        "rows": 10
+      },
+      "m3_c7_mixed": {
+        "max_ratio": "2/3",
+        "rows": 40
+      },
+      "m3_c8_ordinary": {
+        "max_ratio": "1/5",
+        "rows": 16
+      },
+      "m4_c4_all_core": {
+        "max_ratio": "1/9",
+        "rows": 86
+      },
+      "m4_c5_mixed": {
+        "max_ratio": "1/12",
+        "rows": 95
+      },
+      "m4_c6_ordinary": {
+        "max_ratio": "1/12",
+        "rows": 19
+      }
+    },
+    "selected_pool_slot_assignments": 4543536,
+    "sha256": "1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b"
+  },
+  "ordinary_root_receiver_column": {
+    "S0": 0,
+    "SK": "(28-|Q_long|)*w14",
+    "SW_long": "sum_{s in Q_long} w14*(1-1/W_s)",
+    "complete_column_upper_bound_by_matching_size": {
+      "3": "409/423",
+      "4": "257/282"
+    },
+    "fixed_core_alpha": "2/3 (from the already sealed Run-34 certificate, not rerun)",
+    "long_H": "L = sum_{qualified C14 slots} w14/W_s",
+    "short_H": "2/9",
+    "short_SW": "140/423",
+    "short_W": "117/47",
+    "short_qualified_directions": 8,
+    "strict_margin_by_matching_size": {
+      "3": "14/423",
+      "4": "25/282"
+    }
+  },
+  "raw_mass": {
+    "A": "47/39",
+    "B_long": "21/47",
+    "B_short": "26/47",
+    "w14": "3/188",
+    "w4": "13/188"
+  },
+  "scope": "R62 exact ordinary actual {C4,C14}; selector/slot audit only, no six-class rerun",
+  "separate_core_root_short_repair": {
+    "all_arrivals": "Delta<=2*w4",
+    "receiver_C4": "two core endpoints plus two ordinary vertices",
+    "remaining_margin": "2*w4",
+    "single_S0_reserve": "4*w4"
+  }
+}

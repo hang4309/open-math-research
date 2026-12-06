@@ -42,6 +42,8 @@ jobs:
           python3 -I -m json.tool /tmp/narayanan-r62/slot_selector_ledger.json > /dev/null
           sha256sum /tmp/narayanan-r62/slot_selector_ledger.json
           cat /tmp/narayanan-r62/slot_selector_ledger.json
+          cmp /tmp/narayanan-r62/slot_selector_ledger.json audit/narayanan01/round62/certificates/run33/slot_selector_ledger.json
+          echo "0fcc64d5e527ad781e1b646ff9186cf98d674f226f116e6a68d5830990877c60  audit/narayanan01/round62/certificates/run33/slot_selector_ledger.json" | sha256sum -c -
       - name: Preserve selector and slot ledger evidence
         if: always()
         uses: actions/upload-artifact@v4

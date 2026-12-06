@@ -6075,3 +6075,24 @@ Checker: audit/narayanan01/round62/check_r62_m4c4_max_hsum_profile.py.
 Certificate: audit/narayanan01/round62/certificates/run33/m4c4_max_hsum_profile.json (1,698,158 bytes; SHA-256 d0e4775d751bb1dc0944e3cac1ac470d6a9caa40a86148ec67251bd42564f217).
 Generating run 47679283280, job 146176303532, on source SHA 24f087164fd96a4e7bfe825c6a30b85db6914d0a; Python calculation and artifact upload succeeded. The checkpoint commit now requires same-SHA byte-for-byte cmp and SHA-256 verification for this JSON as well as the 43-point certificate.
 Continue R62 with the remaining m4/c4 target groups and then the other five fixed-core classes. No R63.
+
+
+## R62 selector/slot ledger repair and exact-SHA seal — 2026-12-07 (UTC+8)
+
+The failed selector run at base SHA e46c63e4b3ce14a47b929a5451d273f82bedaca8 was a genuine source-code syntax error: line 275 contained a literal backslash+n between the expected_bound assignment and its assertion. The first minimal repair committed as e90b8d7a3d62b9a13b3868e97b5230c34b96adee; its new exact-SHA run then exposed a second genuine bug, NameError: column_bound is not defined at output line 363. The report now emits the m=3 and m=4 complete-column bounds separately, rather than inventing a single scalar. The final selector checker SHA is d2ea77524883b2f13454f7e7c37a651e3a582c9a at commit a9f876b64d2a9e7856a0f569791e8e69088a8698.
+
+Run 47681754461, job 146184175532, completed successfully on that exact SHA. The six sealed Run-34 source/certificate hashes passed; the independent selector/R21 inverse-slot/ledger checker passed; Run #34's six classes were not rerun. It records 4,543,536 selected pool-slot assignments, with class row counts and conservative ratios:
+- m3/c6: 10 rows, 1/2;
+- m3/c7: 40 rows, 2/3;
+- m3/c8: 16 rows, 1/5;
+- m4/c4: 86 rows, 1/9;
+- m4/c5: 95 rows, 1/12;
+- m4/c6: 19 rows, 1/12.
+
+The exact output is committed at audit/narayanan01/round62/certificates/run33/slot_selector_ledger.json, 4,626 bytes, SHA-256 0fcc64d5e527ad781e1b646ff9186cf98d674f226f116e6a68d5830990877c60. The workflow now regenerates it and requires same-SHA byte-for-byte cmp plus SHA-256 verification. The scalar bounds are recorded separately: m=3 gives 409/423 with margin 14/423; m=4 gives 257/282 with margin 25/282. Alpha=2/3 remains a conservative fixed-core loss/exit cap, not an actual loss ratio.
+
+Correction to earlier R62 m4/c4 interpretation: R50's allocation table states root weights on EACH new direction and aggregate physical-pool demand separately. For C7 roots 1,2,3, each direction receives 1/3, so the physical aggregate is h_t=2/3. The fixed-core H7 table's 2/3 is the aggregate h_t, not an additional 2/3 to be charged once per old direction. The prior targeted max-h-sum script used h_t=2/3 per physical target; this is consistent with the R50 aggregate convention. Distinct candidate supports can sum to 4/3 at the row/candidate level while producing different complete physical target keys. The one targeted arrangement already checked eight distinct targets and 106 receiver columns, but this is not a coverage proof for all groups or arrangements.
+
+The earlier single-target 43-point arithmetic remains superseded by the four-target 43-point certificate at certificates/run32/actual_pool_flow.json; do not reuse its one-target loss/restore values. The four-target exact-flow artifact and the m4/c4 first max-h-sum arrangement remain named-instance results, not a theorem.
+
+Next R62 obligation: enumerate the remaining m4/c4 candidate groups and all actual Q13 order/gap arrangements, canonicalize every pool by (root, directed C14, residual matching), aggregate the R50 per-direction allocations into one physical h_t, and detect cross-support collisions before computing each complete pool H_t, rho_t, and each old row's deduplicated ell_s. For each arrangement, aggregate restoration into the same full physical ordinary-root receiver key and verify its original C4+C14 column ledger. Preserve any overloaded target or receiver as an explicit counterexample to the proposed allocation. Then extend the same method to the other five fixed-core classes. No R63.
