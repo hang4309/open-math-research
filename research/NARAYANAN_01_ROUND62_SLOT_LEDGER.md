@@ -1,0 +1,171 @@
+# R62 physical inverse slots, selector completeness, and the two receiver ledgers
+
+Date: 2026-12-06 (UTC+8). This is an R62 mathematical checkpoint for the actual ordinary `{C4,C14}` profile. It does not reopen the six-class certificate and does not prove the arbitrary-`n` conjecture.
+
+## 1. Exact R21 inverse-slot identity
+
+Fix one complete physical target column
+`t=(v; O_t; M_t; E_t)`: singleton root (v), its retained directed odd cycles (O_t), residual matching (M_t), and the actual directed even components (E_t). An inverse of an actual even component (R=(r_0,ldots,r_{ell-1})) chooses:
+
+- one actual adjacent two-vertex block (B_i={r_i,r_{i+1}}), with indices modulo (ell);
+- one of the two orientations (arepsilonin{+,-}) of the reconstructed old odd cycle.
+
+The inverse matching is exactly (M_tcup{B_i}); its even cover is exactly (E_t\setminus{R}); its retained odd cycles are exactly (O_t). Removing (B_i) from (R) leaves one path on (ell-2) vertices. Joining its two endpoints through (v), in the selected orientation, reconstructs the old directed odd cycle of length (ell-1). The inverse is legal precisely when the two required root-to-path-endpoint edges are actual (F)-edges.
+
+**Lemma 1 (physical-slot uniqueness).** For fixed (t), the map from an actual legal R21 inverse direction to
+[
+\sigma=(R,i,\varepsilon)
+]
+is injective.
+
+*Proof.* If two inverse directions have the same ((R,i,arepsilon)), they have the same actual borrowed block (B_i), the same reconstructed directed odd cycle, the same matching (M_t\cup\{B_i\}), the same remaining even components, and the same retained odd cycles. They are therefore the same old directed source row. Reversal is not identified: it is the distinct (arepsilon) coordinate. Conversely, every actual inverse direction arises by choosing its consumed component, its actual adjacent block, and one of the two orientations. Thus actual inverses are in bijection with the legal subset of these slots. (square)
+
+There are at most (2|R|) formal slots on (R). For the actual target with separate (C4) and (C14) components, this gives eight short slots and 28 long slots. The component (R) is part of the slot key, so a (C4) slot cannot be reused as a (C14) slot. Equivalently, the reconstructed old main odd cycles have different lengths, three and thirteen. This is structural non-reuse, not a claim that the two components have independent capacity.
+
+The checker `check_r62_slot_selector_ledger.py` builds the actual 43-vertex witness target, constructs all 8+28 formal inverse records, checks their reconstructed source keys are distinct, and verifies that the original (Q_{13}), (M=D\cup\{1,p_0\}) source is exactly the inverse at its actual (C14) block. Formal slots which fail the root-edge test are still recorded as formal slots; they contribute to (S_0), not to (H).
+
+## 2. Selector and allocation completeness on the fixed twelve-core
+
+The original R50+x graph has the 21-edge core (F)-graph on vertices (0,ldots,11). Direct induced-subgraph classification gives exactly:
+
+- six core (C5) supports (T,U,V,W,X1,X2);
+- five core (C7) supports (C7_{56},C7_{58},C7_{78},C7_{9t},C7_{5x});
+- no core induced (C9) or (C11).
+
+An ordinary vertex cannot lie on an induced core odd support of length at least five, since it is (F)-adjacent to every other vertex of the main block and creates a chord. The four satellites are each single-bridge (C5)s and are retained whole. The original fixed order places all twelve core vertices before all satellite vertices, so the original selector chooses the unique core support whenever one is present.
+
+The allocation table used by the fixed-core certificate is the original one, not a new policy:
+
+- On old R50 (C5) supports (T,U,W), the per-new-direction root weights are (1/2,1/2); on (V), they are (3/8,3/8,1/4).
+- On the four old R50 (C7) supports, roots (1,2,3) each receive (1/3) per new direction.
+- On every additional actual support, R51 uses the uniform (1/|U|) allocation on each new direction. Thus the new (C5) supports have aggregate (h=2/5) per root, and the new (C7) support has aggregate (h=2/7) per root.
+
+Each per-direction root allocation sums to one. The aggregate pool demand (h_t) is twice the per-direction weight and is at most one. A physical pool's selected support is determined by its root and complete deletion matching, so support labels or source descriptions cannot create a second copy of the same pool demand. The executable audit checks the exact induced-support list, every root-deletion matching, the root allocation sums, and uniqueness of the ((root,D)) support key.
+
+## 3. Complete affected-old-row loss formula
+
+For an originally qualified old directed source row (s), retain its complete original (W_s) and define
+[
+f_s=\frac{\beta_s}{W_s}.
+]
+Let (P_s) be the set of all actual positive-demand physical R25 pool targets reached by this one row, with each physical target counted once. At each pool,
+[
+\rho_t=
+\begin{cases}
+\max(0,H_t+h_t-1)/H_t,&H_t>0,\\
+0,&H_t=0.
+\end{cases}
+]
+The one actual combined row loss is
+[
+\ell_s=f_s\sum_{t\in P_s}\rho_t.
+]
+The pool identity gives (0\le\rho_t\le h_t\le1). The row is restored once, uniformly over the complete legal ordinary-root exit set (A_s):
+[
+f'_{st}=f_{st}-\mathbf 1_{t\in P_s}\rho_t f_s
+       +\mathbf 1_{t\in A_s}\frac{\ell_s}{|A_s|}.
+]
+This preserves the complete old row sum and entrywise nonnegativity. It does not split the loss by support name, pool label, or direction.
+
+The already sealed six-class certificate enumerates all possible affected (Q_{13}) rows on this profile: (m=3) with core counts (c=6,7,8), and (m=4) with (c=4,5,6). The support geometry forces these cases: a selected (C5) deletion matching uses four core endpoints, a selected (C7) deletion matching uses six, the total core has twelve vertices, and no (C9/C11) support exists. The checker enumerates all cyclic core orders and all weak compositions of the ordinary gaps, checks the original (K\ge1) gate and complete (W\ge1), materializes every actual selected pool pattern, and counts every legal ordinary-root exit. Rows with no actual selected pool edge have (ell_s=0) and need no restoration.
+
+Run #34's fixed-core output is not rerun here. Its six verified maxima are (1/2,2/3,1/5,1/9,1/12,1/12), with 266 rows and 1,193,252 valid arrangements. It reports 4,543,536 selected-pool target-slot assignments with no duplicate. The row-wise conservative bound is
+[
+\frac{\ell_s}{|A_s|}\le\frac23 f_s.
+]
+This is an upper bound on the actual combined loss; it is not a claim that any (ho_t) or (ell_s) is positive.
+
+## 4. The two different core-root ledgers
+
+Put
+[
+A=\Phi(\{C4,C14\})=\frac{4}{2\cdot3}+\frac{14}{2\cdot13}
+ =\frac{47}{39},
+\quad
+w_4=\frac1{12A}=\frac{13}{188},
+\quad
+w_{14}=\frac1{4\cdot13 A}=\frac3{188}.
+]
+The raw masses are
+[
+B_4=8w_4=\frac{26}{47},\qquad
+B_{14}=28w_{14}=\frac{21}{47},\qquad B_4+B_{14}=1.
+]
+
+### 4.1 Active pool target: core singleton, ordinary (C4)
+
+This is the actual R62 pool target. Its root is core, but its retained (C4) is all ordinary. All eight short inverse directions are legal and pass the original gate. For (m=3),
+[
+K=W=\frac{m+4}{3A}=\frac{91}{47},\qquad
+f_{short}=\frac{w_4}{W}=\frac1{28}.
+]
+Thus the short contribution is
+[
+C_{pool}=8f_{short}=\frac27,
+]
+not (2/9).
+
+For the long component let (b_t) be the number of its fourteen adjacent blocks for which the core singleton can legally join the two path endpoints. Let (Q_{14}(t)) be the set of originally (K\ge1)-qualified directions among the (2b_t) legal directions, and put
+[
+L_t=\sum_{s\in Q_{14}(t)}\frac{w_{14}}{W_s}.
+]
+The exact complete old load and its R21 decomposition are
+[
+H_t=\frac27+L_t,
+]
+[
+S_0(t)=2(14-b_t)w_{14},\
+S_K(t)=(2b_t-|Q_{14}(t)|)w_{14},\
+S_W(t)=\frac{88}{329}
+ +\sum_{s\in Q_{14}(t)}w_{14}\left(1-\frac1{W_s}\right).
+]
+Here (S_0) and (S_K) have no short contribution, and (88/329=B_4-2/7) is the actual short normalization slack. Direct expansion gives
+[
+1-H_t=S_0(t)+S_K(t)+S_W(t).
+]
+The pool's actual final load is then exactly
+[
+(1-\rho_t)H_t+h_t=\min(1,H_t+h_t)\le1.
+]
+No restoration enters an R25 pool.
+
+### 4.2 Ordinary-root receiving column: ordinary (C4)
+
+This is the R62 long-row restoration receiver. Its singleton root is ordinary, so every formal inverse block on both actual even components is structurally legal. All eight short inverses are all-ordinary triangles, with
+[
+K=W=\frac3A=\frac{117}{47},\qquad
+f_{short}=\frac1{36},\qquad C=\frac29.
+]
+The exact complete ledger for the long component is
+[
+L=\sum_{s\in Q_{14}}\frac{w_{14}}{W_s},\
+S_0=0,\
+S_K=(28-|Q_{14}|)w_{14},\
+S_W=\frac{140}{423}
+ +\sum_{s\in Q_{14}}w_{14}\left(1-\frac1{W_s}\right),
+]
+and again (1-H=S_0+S_K+S_W), with (H=2/9+L). The short residual (140/423=B_4-2/9) is the normalization slack of these same eight unchanged short directions.
+
+By Lemma 1, every long inverse direction contributing to this physical column occupies one distinct (C14) slot. Combining this with the sealed row-wise bound gives the candidate inequality
+[
+\Delta_{long}\le\frac23 L.
+]
+If the complete source-to-receiver incidence is closed for every old row, the resulting scalar is
+[
+H+\Delta_{long}\le\frac29+\frac53L
+\le\frac29+\frac53\frac{21}{47}
+=\frac{409}{423}.
+]
+**This is still recorded as a conditional scalar bound, not as a completed source-union theorem.** The remaining proof obligation is to materialize and reconcile the actual (H_t), (ho_t), (ell_s), and receiver incidences for every selected physical pool/exit identity, including the R52 §11 short-source class, rather than relying only on (ho\le h) and the conservative (2/3) cap.
+
+### 4.3 Separate R52 §11 core-root short receiver
+
+A core-root receiving (C4) with one wholly-core adjacent block and two ordinary vertices is a third physical column type. R52 §11 identifies one such removable core block, at most two arriving old directions, a single (S_{0,short}=4w_4) reserve, and (Delta_{short}\le2w_4). It retains every other qualified direction, including the complete long baseline. This is not the all-ordinary core-root pool in §4.1 and not the ordinary-root receiver in §4.2.
+
+## 5. Executable audit and first remaining obligation
+
+`audit/narayanan01/round62/check_r62_slot_selector_ledger.py` independently checks the core support list, the inherited R50/R51 allocation table, physical ((root,D)) selector uniqueness, the 43-vertex target's 8+28 inverse slots, the distinct reconstructed source keys, and the exact rational constants and ledger identities. It consumes the sealed Run-34 fixed-core JSON by hash; it does not rerun the six finite classes.
+
+The first substantive remaining obligation is now an exact source-to-pool/receiver incidence ledger: for each distinct physical pool target, aggregate all qualified long inverse weights into (L_t), compute (H_t) and the actual (ho_t), then aggregate the exact (ell_s) of each old row over its deduplicated (P_s), and finally push each restored contribution to its actual ordinary-root receiver slot. This must include all R52 §11 short-source rows and all R52 §12 ordinary-root long receivers in the same source-union accounting. Until that ledger is executed and checked, neither the (409/423) scalar nor the full R62 source union is promoted to a theorem.
+
+The arbitrary-(n) Narayanan conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
