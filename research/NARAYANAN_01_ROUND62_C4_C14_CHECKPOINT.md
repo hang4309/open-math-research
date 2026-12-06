@@ -61,6 +61,12 @@ The previous checker used `product(range(3), repeat=c)`, omitting every gap leng
 
 No assertion has been removed. Full all-gap isolated execution, positive valid arrangements in all six classes, and same-SHA deterministic JSON/CI byte comparison remain pending. Earlier counts and alpha<=2/3 remain UNVERIFIED until that run completes.
 
+## R21 long-slot identity and R52 short-slot separation
+
+For a fixed positive target with singleton root and generated C14, R21's inverse reconstruction chooses one actual adjacent 2-vertex block of C14 (the borrowed matching pair) and one of two directed orientations. The inverse is determined by that block and orientation, so the C14 supplies 14×2=28 long inverse slots. The updated fixed-core checker now constructs each selected-pool target cycle, canonicalizes its directed orientation up to rotation, records the residual matching, and checks uniqueness of (target, borrowed block, orientation) across the enumerated rows. This is a finite injection check; its execution is still pending.
+
+The eight R52 short slots are instead the four adjacent blocks × two orientations of the retained actual C4. They are disjoint from the 28 C14 slots because the positive target retains C4 and the I move creates a separate C14; R21's inverse identity records which actual even-cycle component is newly created. Thus an R62 C14 repair cannot reuse a C4 short slot. This proves structural non-reuse of the two slot families, not a claim that they have independent capacity.
+
 ## Conditional shared-column ledger, not a theorem
 
 For e=14, the inherited R52 ordinary receiver ledger has
