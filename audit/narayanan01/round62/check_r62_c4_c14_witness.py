@@ -140,9 +140,9 @@ assert all(all(F(path[i],path[i+1]) for i in range(3)) for path in extra_paths)
 historical_full_exit_count=8+2*len(extra_paths)
 assert historical_full_exit_count==12
 
-# The inherited source-allocation and complete old-row withdrawal are
-# not reconstructed by this literal graph checker. Keep 4f explicitly
-# as a conservative cap, never as measured positive loss.
+# This selected pool has four potential directed outputs, each with old
+# occupation at most f. Thus 4f is a cap for THIS pool only. Other active
+# pools and the complete old-row withdrawal are not reconstructed here.
 loss_cap_in_f=Q(4)
 per_exit_cap=loss_cap_in_f*f/exit_count
 assert per_exit_cap==Q(1,117)==Q(2,3)*f
@@ -164,9 +164,9 @@ out={
  "actual_ordinary_paths":[[str(z) for z in p] for p in candidate_paths],
  "actual_directed_exits":exit_count,"historical_c5_m3_full_exit_regression":historical_full_exit_count,
  "loss_account":{"two_source_directions":2,
-   "loss_cap_in_f":str(loss_cap_in_f),"per_exit_loss_cap":str(per_exit_cap),
+   "selected_pool_loss_cap_in_f":str(loss_cap_in_f),"selected_pool_per_exit_cap":str(per_exit_cap),
    "ratio_to_f":"2/3",
-   "classification":"conservative loss upper bound only; actual positive loss/rho not established by this checker"},
+   "classification":"selected-pool conservative cap only; not complete old-row loss; actual positive loss/rho not established"},
  "conditional_column":{"C":"2/9","L":"21/47","alpha":"2/3",
    "upper_bound":"409/423","margin":"14/423",
    "status":"conditional arithmetic only; alpha=2/3 is zero-slack against the current worst checked ratio and remains unverified",
