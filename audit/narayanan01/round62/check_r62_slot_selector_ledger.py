@@ -153,7 +153,7 @@ def inverse_slot_sources(root,even_cycles,residual_matching,retained_odd):
         R=tuple(R0);n=len(R)
         for i in range(n):
             B=(R[i],R[(i+1)%n])
-            path=R[(i+2)%n:]+R[:i]
+            path=tuple(R[(i+2+j)%n] for j in range(n-2))
             for orientation in (0,1):
                 qpath=path if orientation==0 else tuple(reversed(path))
                 Qcycle=canon_directed((root,)+tuple(qpath))
