@@ -55,6 +55,15 @@ jobs:
           cat /tmp/narayanan-r62/m4c4_candidate_groups.json
           cmp /tmp/narayanan-r62/m4c4_candidate_groups.json audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json
           echo "9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d  audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json" | sha256sum -c -
+      - name: Sweep all m4/c4 high-h candidate arrangements and merge physical target keys
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/narayanan-r62
+          python3 -I audit/narayanan01/round62/check_r62_m4c4_high_group_target_sweep.py > /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
+          test -s /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
+          python3 -I -m json.tool /tmp/narayanan-r62/m4c4_high_group_target_sweep.json >/dev/null
+          sha256sum /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
+          cat /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
       - name: Preserve selector and slot ledger evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,4 +73,5 @@ jobs:
             /tmp/narayanan-r62/slot_selector_ledger.json
             audit/narayanan01/round62/certificates/run31/*.json
             /tmp/narayanan-r62/m4c4_candidate_groups.json
+            /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
           if-no-files-found: error
