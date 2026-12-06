@@ -220,7 +220,8 @@ for csize,Sgroup in ((4,G_M4_C4_ALL),(5,G_M4_C5_MIX),(6,G_M4_C6_ORD)):
                             "D":tuple(sorted(D)),"B":B,"h":H7[name][v]})
 
 def gap_vectors(c,total):
-    return [g for g in product(range(3),repeat=c) if sum(g)==total]
+    # Enumerate every weak composition, including all gaps >=3.
+    return [g for g in product(range(total+1),repeat=c) if sum(g)==total]
 
 def cyclic_orders(S):
     s=tuple(sorted(S))
@@ -238,11 +239,11 @@ def exit_count(order,gaps,M):
             for a,b in M:
                 count += 2*int(F(u,a) and F(v,b))
                 count += 2*int(F(u,b) and F(v,a))
-        elif g==2:
-            for corev in (u,v):
-                for p in M:
-                    for z in p:
-                        count += 2*int(F(corev,z))
+        elif g>=2:
+            # Each of the g ordinary vertices is a physical singleton
+            # root. Its two Q-neighbors each have an F-edge to either
+            # endpoint of every matching pair (at least one is ordinary).
+            count += 4*len(M)*g
     return count
 
 def pool_modes(order,gaps,cand):
@@ -313,16 +314,19 @@ def physical_exit_keys(order,gaps,M):
                     if F(u,d) and F(v,e):
                         for direction in (0,1):
                             keys.append((root,pair,(u,d,v,e),direction))
-        elif g==2:
-            for side,corev in ((0,u),(1,v)):
-                root=("o",i,side)
-                other=("o",i,1-side)
+        elif g>=2:
+            # Enumerate every physical ordinary singleton in the gap,
+            # not just the two endpoints of a length-two gap.
+            for j in range(g):
+                root=("o",i,j)
+                prev=u if j==0 else ("o",i,j-1)
+                nxt=v if j==g-1 else ("o",i,j+1)
                 for pair in M:
-                    for d in pair:
-                        if F(corev,d):
-                            e=pair[1] if pair[0]==d else pair[0]
+                    a,b=pair
+                    for d,e in ((a,b),(b,a)):
+                        if F(prev,d) and F(nxt,e):
                             for direction in (0,1):
-                                keys.append((root,pair,(corev,d,other,e),direction))
+                                keys.append((root,pair,(prev,d,nxt,e),direction))
     if len(keys)!=len(set(keys)):
         raise AssertionError("duplicate physical directed ordinary exit key")
     return keys
@@ -361,6 +365,7 @@ def witness_core_F_edges(cands,M,exit_keys):
 def evaluate(groups,c,total):
     gaps_all=gap_vectors(c,total)
     a_values=sorted({sum(x==2 for x in g) for g in gaps_all})
+    enumerated_gap_lengths=sorted({x for g in gaps_all for x in g})
     min_exit={a:10**9 for a in a_values}
     min_witness={}
     max_ratio=Q(0);max_witness=None
@@ -442,6 +447,8 @@ def evaluate(groups,c,total):
         "max_loss_exit_ratio":str(max_ratio),
         "minimum_original_K":str(min_K),"minimum_complete_W":str(min_W),
         "valid_arrangements_by_long2_gaps":{str(k):v for k,v in valid_arrangements.items()},
+        "enumerated_gap_lengths":enumerated_gap_lengths,
+        "enumerated_gap_vector_count":len(gaps_all),
         "min_witnesses":{str(k):v for k,v in min_witness.items()},
         "max_ratio_witness":max_witness}
 
@@ -462,6 +469,7 @@ out={
  "classes":RESULTS,
  "maximum_conservative_loss_cap_per_exit":str(alpha),
  "target_alpha":"2/3",
+ "gap_enumeration":"all weak compositions of the prescribed total gap count; no per-gap upper truncation",
  "conditional_scalar":{
    "C":"2/9","L":"21/47","alpha":str(alpha),
    "bound":str(Q(2,9)+(1+alpha)*Q(21,47)),
