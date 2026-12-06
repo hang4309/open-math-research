@@ -187,17 +187,23 @@ for gi,g in enumerate(GROUPS):
    if ell>0:assert all_receiver_keys
    delta_max=max((df.get(k,Q(0))+dr.get(k,Q(0)) for k in all_receiver_keys),default=Q(0))
    aid=(gi,oi,tuple(gaps))
+   receiver_loads=[]
+   for k in sorted(all_receiver_keys,key=repr):
+    _,base_load=receiver_column(k[0],k[1],tuple(tuple(p) for p in k[2]),A,w4,w14)
+    receiver_loads.append((k,base_load+df.get(k,Q(0))+dr.get(k,Q(0))))
+   max_final_load=max((v for _,v in receiver_loads),default=Q(0))
+   overloaded_count=sum(v>1 for _,v in receiver_loads)
    summ={"group_index":gi,"core_order":list(order),"gaps":list(gaps),
     "r":r,"J":J,"D_I":DI,"K":str(K),"W":str(W),"f_s":str(f),
     "pool_targets":len(forward),"no_pool_targets":not bool(forward),
-    "empty_pool_interpretation":"no candidate root/deletion key satisfies both endpoint incidences in either old direction; selected-allocation H_t=h_t=rho_t=0 and ell_s=0 for this arrangement" if not forward else None,
+    "empty_pool_interpretation":"no physical pool target exists, so no per-target H_t/h_t/rho_t is instantiated; the sum over the empty target set is 0 and ell_s=0" if not forward else None,
     "cross_support_collisions":len(collisions),
     "sum_rho_t":str(sumrho),"ell_s":str(ell),
     "ordinary_root_exits_forward":len(exits_f),"ordinary_root_exits_reverse":len(exits_r),
     "distinct_receiver_columns":len(all_receiver_keys),
     "maximum_combined_restore_per_receiver":str(delta_max),
-    "maximum_final_receiver_load":str(max((receiver_column(k[0],k[1],tuple(tuple(p) for p in k[2]),A,w4,w14)[1]+df.get(k,Q(0))+dr.get(k,Q(0)) for k in all_receiver_keys),default=Q(0))),
-    "overloaded_receiver_columns":sum(receiver_column(k[0],k[1],tuple(tuple(p) for p in k[2]),A,w4,w14)[1]+df.get(k,Q(0))+dr.get(k,Q(0))>1 for k in all_receiver_keys)}
+    "maximum_final_receiver_load":str(max_final_load),
+    "overloaded_receiver_columns":overloaded_count}
    arrangement_summaries.append(summ)
    group_pool_count+=len(forward)
    score=Q(summ["maximum_final_receiver_load"])
@@ -233,7 +239,7 @@ for gi,best in best_by_group.items():
  for ex in rf:df[receiver_target(q,ex,M)]+=best["ell"]/len(rf)
  for ex in rr:dr[receiver_target(tuple(reversed(q)),ex,M)]+=best["ell"]/len(rr)
  columns=[]
- for key in set(df)|set(dr):
+ for key in sorted(set(df)|set(dr),key=repr):
   delta=df[key]+dr[key]
   root,C14,reskey=key;residual=tuple(tuple(p) for p in reskey)
   ledger,base=receiver_column(root,C14,residual,A,w4,w14)
@@ -255,12 +261,14 @@ for gi,best in best_by_group.items():
   "maximum_final_load":maxcol["final_load"],"overloaded_columns":sum(Q(x["final_load"])>1 for x in columns)})
 
 assert total_valid==5280
+assert sum(x["no_pool_targets"] for x in arrangement_summaries)==80
+assert [sum(x["no_pool_targets"] for x in arrangement_summaries if x["group_index"]==i) for i in range(4)]==[40,0,0,40]
 assert global_cross_support==0
 assert len(receiver_audits)==4
 out={"scope":"all four m4/c4 h-sum=4/3 groups; all 6 cyclic core orders x 220 gap compositions; exact pool flow plus full receiver columns at max-restoration arrangement per group",
  "input_certificate_sha256":hashlib.sha256(raw).hexdigest(),
  "counts":{"high_groups":4,"possible_and_valid_arrangements":total_valid,
-  "pool_target_records":len(pool_records),"cross_support_target_collisions":global_cross_support},
+  "pool_target_records":len(pool_records),"cross_support_target_collisions":global_cross_support,\n  "arrangements_with_no_pool_targets":sum(x["no_pool_targets"] for x in arrangement_summaries),\n  "no_pool_arrangements_by_group":[sum(x["no_pool_targets"] for x in arrangement_summaries if x["group_index"]==i) for i in range(4)]},
  "arrangement_summaries":arrangement_summaries,
  "pool_targets":pool_records,
  "worst_arrangement_receiver_audits":receiver_audits,
