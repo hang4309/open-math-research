@@ -240,10 +240,16 @@ def exit_count(order,gaps,M):
                 count += 2*int(F(u,a) and F(v,b))
                 count += 2*int(F(u,b) and F(v,a))
         elif g>=2:
-            # Each of the g ordinary vertices is a physical singleton
-            # root. Its two Q-neighbors each have an F-edge to either
-            # endpoint of every matching pair (at least one is ordinary).
-            count += 4*len(M)*g
+            # Count each actual ordinary singleton and both orientations
+            # of each matching pair. At a gap endpoint the other neighbor
+            # can be a core vertex, so its F incidence must be tested.
+            for j in range(g):
+                prev=u if j==0 else ("o",i,j-1)
+                nxt=v if j==g-1 else ("o",i,j+1)
+                for pair in M:
+                    a,b=pair
+                    count += 2*int(F(prev,a) and F(nxt,b))
+                    count += 2*int(F(prev,b) and F(nxt,a))
     return count
 
 def pool_modes(order,gaps,cand):
