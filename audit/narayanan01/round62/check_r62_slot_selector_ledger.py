@@ -180,10 +180,11 @@ borrowed=(1,"p0")
 R14=tuple(qpath)+borrowed
 C4=("c0","c1","c2","c3")
 D=((4,9),(5,6))
-satellites=("sat0","sat1","sat2","sat3")
+satellites=tuple(tuple(("sat",j,k) for k in range(5)) for j in range(4))
+satellite_vertices={z for cyc in satellites for z in cyc}
 assert len(set(R14))==14 and len(set(C4))==4
 assert set(R14).isdisjoint(C4)
-assert len(set(R14)|set(C4)|{root}|{z for p in D for z in p}|set(satellites))==43
+assert len(set(R14)|set(C4)|{root}|{z for p in D for z in p}|satellite_vertices)==43
 assert all(Fadj(R14[i],R14[(i+1)%14]) for i in range(14))
 assert all(Fadj(C4[i],C4[(i+1)%4]) for i in range(4))
 
