@@ -21,7 +21,7 @@ where p0 is ordinary. Q's seven core vertices and the five core endpoints of M p
 **The source retains an ordinary C4 only. The C14 is not an additional retained component:** it is created by deleting root 10 from Q13 and borrowing B={1,p0}. The same 43-vertex set admits these actual decompositions:
 - source: Q13 + M6 + retained C4 + four satellite C5s = 13+6+4+20=43;
 - I-target: singleton + residual M4 + generated C14 + retained C4 + satellites = 1+4+14+4+20=43;
-- short target: C5 + residual M4 + generated C14 + retained C4 + satellites = 5+4+14+4+20=43.
+- short-pool target: C5 + residual M4 + generated C14 + satellites = 5+4+14+20=43.
 
 Hence n=43 = 12 core + 20 satellite + 11 ordinary (six in Q, one in M, four in C4). The earlier n=57 construction incorrectly added a retained C14 and is withdrawn.
 
