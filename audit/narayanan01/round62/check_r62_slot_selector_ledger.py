@@ -217,55 +217,77 @@ assert B4==F(26,47)
 assert B14==F(21,47)
 assert B4+B14==1
 
-# Core-root pool target: C4 is all ordinary, so all eight short inverses
-# are legal and qualified, but their complete baseline is 2/7, NOT 2/9.
-W_pool_short=F(7,3)/A  # (m+4)/(3A), m=3
-f_pool_short=F(1,12*A)/W_pool_short
-assert W_pool_short==F(91,47)
-assert f_pool_short==F(1,28)
-C_pool=8*f_pool_short
-assert C_pool==F(2,7)
-SW_pool_short=B4-C_pool
-assert SW_pool_short==F(88,329)
+# Both matching sizes occur in the six sealed classes: m=3 (C5 pool)
+# and m=4 (C7 pool). Keep their short baselines separate.
+short_profiles={}
+for m in (3,4):
+    W_pool=F(m+4,3)/A
+    f_pool=F(1,4*(m+4))
+    C_pool_m=8*f_pool
+    SW_pool_m=B4-C_pool_m
+    W_ordinary=F(m)/A
+    f_ordinary=F(1,12*m)
+    C_ordinary_m=8*f_ordinary
+    SW_ordinary_m=B4-C_ordinary_m
+    column_bound_m=C_ordinary_m+F(5,3)*B14
+    short_profiles[str(m)]={
+        "W_pool":str(W_pool),"f_pool":str(f_pool),
+        "C_pool":str(C_pool_m),"SW_pool":str(SW_pool_m),
+        "W_ordinary":str(W_ordinary),"f_ordinary":str(f_ordinary),
+        "C_ordinary":str(C_ordinary_m),"SW_ordinary":str(SW_ordinary_m),
+        "alpha_2_3_column_bound":str(column_bound_m),
+        "margin":str(1-column_bound_m),
+    }
+    assert W_pool==F(m+4,3)/A and f_pool==F(1,4*(m+4))
+    assert W_ordinary==F(m)/A and f_ordinary==F(1,12*m)
+assert short_profiles["3"]["C_pool"]=="2/7"
+assert short_profiles["4"]["C_pool"]=="1/4"
+assert short_profiles["3"]["C_ordinary"]=="2/9"
+assert short_profiles["4"]["C_ordinary"]=="1/6"
+assert short_profiles["3"]["alpha_2_3_column_bound"]=="409/423"
+assert short_profiles["4"]["alpha_2_3_column_bound"]=="257/282"
 
-# Ordinary-root receiver: all eight short inverses are all-ordinary
-# triangles with K=W=m/A and normalized weight 1/(12m).
+# Literal 43-vertex target is m=3.
+W_pool_short=F(7,3)/A
+f_pool_short=F(1,28)
+C_pool=F(2,7)
+SW_pool_short=B4-C_pool
+assert W_pool_short==F(91,47) and SW_pool_short==F(88,329)
 W_ordinary_short=F(3)/A
-f_ordinary_short=F(1,12*3)
-C_ordinary=8*f_ordinary_short
-assert W_ordinary_short==F(117,47)
-assert C_ordinary==F(2,9)
+f_ordinary_short=F(1,36)
+C_ordinary=F(2,9)
 SW_ordinary_short=B4-C_ordinary
-assert SW_ordinary_short==F(140,423)
+assert W_ordinary_short==F(117,47) and SW_ordinary_short==F(140,423)
 
 # Exact symbolic complete-column identities. L is the actual sum of every
 # originally qualified long inverse, with each complete W retained.
 alpha=F(2,3)
-L=F(1,7)  # arbitrary rational probe; identity is affine in L
-# Ordinary-root column: S0=0; SK+SW_long = B14-L.
-SK_ordinary=F(28-12,1)*w14
 qualified_W=[F(2),F(3),F(5),F(7),F(11),F(13)]  # heterogeneous COMPLETE W probe
-L_probe=sum((w14/W for W in qualified_W),F(0))
-SK_ordinary=(28-len(qualified_W))*w14
-SW_ordinary=SW_ordinary_short+sum((w14*(1-1/W) for W in qualified_W),F(0))
-H_ordinary=C_ordinary+L_probe
-assert 1-H_ordinary==SK_ordinary+SW_ordinary
-column_bound=C_ordinary+(1+alpha)*B14
-assert column_bound==F(409,423)
-assert 1-column_bound==F(14,423)
+for m in (3,4):
+    C_ord=F(2,3*m)
+    SW_short=B4-C_ord
+    L_probe=sum((w14/W for W in qualified_W),F(0))
+    SK_ordinary=(28-len(qualified_W))*w14
+    SW_ordinary=SW_short+sum((w14*(1-1/W) for W in qualified_W),F(0))
+    H_ordinary=C_ord+L_probe
+    assert 1-H_ordinary==SK_ordinary+SW_ordinary
+    column_bound_m=C_ord+(1+alpha)*B14
+    assert column_bound_m==F(409,423) if m==3 else F(257,282)
 
 # Core-root pool column: S0_long is determined by its actual number b of
 # structurally usable adjacent C14 blocks; Q is the set of qualified slots.
-# This verifies the exact S0+SK+SW identity for every possible (b,|Q|).
-for b in range(15):
-    for q in range(2*b+1):
-        S0=2*(14-b)*w14
-        SK=(2*b-q)*w14
-        # Use q heterogeneous W values; only the algebraic identity matters.
-        Ws=[F(2+i) for i in range(q)]
-        SW=SW_pool_short+sum((w14*(1-1/W) for W in Ws),F(0))
-        H=C_pool+sum((w14/W for W in Ws),F(0))
-        assert 1-H==S0+SK+SW
+# Check the exact S0+SK+SW identity for m=3 and m=4.
+for m in (3,4):
+    C_pool_m=F(2,m+4)
+    SW_short=B4-C_pool_m
+    for b in range(15):
+        for q in range(2*b+1):
+            S0=2*(14-b)*w14
+            SK=(2*b-q)*w14
+            Ws=[F(2+i) for i in range(q)]
+            SW=SW_short+sum((w14*(1-1/W) for W in Ws),F(0))
+            H=C_pool_m+sum((w14/W for W in Ws),F(0))
+            assert 1-H==S0+SK+SW
 
 # R52 §11 core-root short repair has a DIFFERENT receiver: C4 contains one
 # wholly-core adjacent block. Its single shared missing-slot reserve is
@@ -316,6 +338,7 @@ out={
  },
  "core_root_pool_column":{
    "short_qualified_directions":8,
+   "by_matching_size_m":short_profiles,
    "short_W":str(W_pool_short),
    "short_H":str(C_pool),
    "short_SW":str(SW_pool_short),
