@@ -2,7 +2,7 @@
 
 **Current round:** R62 only. R61 is closed; do not rerun it. Do not start R63.
 
-**Verified branch head before this checkpoint:** `a404ac0693a803f26934716385a33d3e2f73694f`. The current code changes are being committed incrementally on `narayanan-01-20261201`; always re-read the branch ref before another write.
+**Verified branch HEAD before this handoff refresh:** `44f4a4cad30b1f4319e2bbddec20edefd480e13b`. The latest R62 workflow run is #29 (`47650154609`) on this exact SHA and was QUEUED when checked; older R62 runs #23–28 are historical queued/failed attempts, not evidence of a pass. Always re-read the branch ref before another write.
 
 **Claude issue #41:** full body read; comments array empty. Do not reply to or close it. Its findings are accepted as defects to repair, not as authority for mathematical conclusions. The 18 green general runs on a404ac0 did NOT include the R62 workflow: that workflow only watches `audit/narayanan01/round62/**`. The R62 run 47502190689 on e03d2d4 failed at fixed-core line 458; the literal witness step was skipped. No R62 green result existed at a404ac0.
 
