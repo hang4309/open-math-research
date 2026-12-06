@@ -93,7 +93,7 @@ Still required:
 3. Preserve the distinction between analytic R21/R52 arguments, finite fixed-core computation, and conditional scalar arithmetic.
 
 
-No Lean theorem, global six-class bound, physical-slot injection, or arbitrary-n theorem is claimed here. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
+No Lean theorem, arbitrary-n theorem, or completed full source-union column proof is claimed here. The finite six-class conservative loss-cap bound and selected-pool physical-slot uniqueness are verified only within the stated fixed-core domain. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
 
 
 ## Run #31 / Run #34 evidence seal and audit clarifications — 2026-12-06
