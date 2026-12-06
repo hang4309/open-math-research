@@ -1,0 +1,11 @@
+# R62 m4/c4 four-high-group flow artifact identity
+# Prior independently inspected Run-71 artifact; the next workflow must regenerate these exact bytes.
+sha256=cb7021913dd6c9eead717ba6067aac0102d52aac099e135cfdf8062d946ad917
+bytes=55969132
+prior_run_id=47690643892
+prior_job_id=146212092665
+prior_artifact_id=16005950824
+prior_archive_sha256=accf85e3691b97a4b86a35ae0370da6995f5cb439537243f55072d53ff14c62a
+prior_trigger_head=f7cb5e6731f08ff7ad518fc030caa434b8d9aa25
+checker_blob_sha=87a25aaf7afa8e189272d720279c262409b896aa
+scope=four m4/c4 candidate groups with candidate h-sum 4/3; 5280 configurations; not remaining 82 groups or global source-union capacity

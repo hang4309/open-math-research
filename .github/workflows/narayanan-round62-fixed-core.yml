@@ -66,9 +66,20 @@ jobs:
           cat /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
           cmp /tmp/narayanan-r62/m4c4_high_group_target_sweep.json audit/narayanan01/round62/certificates/run34/m4c4_high_group_target_sweep.json
           echo "4be165d16478a97a7a7e7b57aed88fa57c91f325e0fda7cd656ca0e4df0f734d  audit/narayanan01/round62/certificates/run34/m4c4_high_group_target_sweep.json" | sha256sum -c -
+          printf 'runtime_checkout_sha=%s\n' "$(git rev-parse HEAD)" > /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
+          printf 'checker_blob_sha=%s\n' "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_m4c4_high_group_flow.py)" >> /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
+          test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_m4c4_high_group_flow.py)" = "87a25aaf7afa8e189272d720279c262409b896aa"
           python3 -I audit/narayanan01/round62/check_r62_m4c4_high_group_flow.py > /tmp/narayanan-r62/m4c4_high_group_flow.json
           test -s /tmp/narayanan-r62/m4c4_high_group_flow.json
           python3 -I -m json.tool /tmp/narayanan-r62/m4c4_high_group_flow.json >/dev/null
+          actual_sha="$(sha256sum /tmp/narayanan-r62/m4c4_high_group_flow.json | cut -d' ' -f1)"
+          actual_bytes="$(wc -c < /tmp/narayanan-r62/m4c4_high_group_flow.json | tr -d ' ')"
+          expected_sha="$(sed -n 's/^sha256=//p' audit/narayanan01/round62/certificates/run35/m4c4_high_group_flow.provenance.txt)"
+          expected_bytes="$(sed -n 's/^bytes=//p' audit/narayanan01/round62/certificates/run35/m4c4_high_group_flow.provenance.txt)"
+          test "$actual_sha" = "$expected_sha"
+          test "$actual_bytes" = "$expected_bytes"
+          printf 'output_sha256=%s\noutput_bytes=%s\n' "$actual_sha" "$actual_bytes" >> /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
+          cat /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
           sha256sum /tmp/narayanan-r62/m4c4_high_group_flow.json
           cat /tmp/narayanan-r62/m4c4_high_group_flow.json
       - name: Preserve selector and slot ledger evidence
@@ -82,4 +93,5 @@ jobs:
             /tmp/narayanan-r62/m4c4_candidate_groups.json
             /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
             /tmp/narayanan-r62/m4c4_high_group_flow.json
+            /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
           if-no-files-found: error
