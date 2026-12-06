@@ -44,6 +44,15 @@ jobs:
           cat /tmp/narayanan-r62/slot_selector_ledger.json
           cmp /tmp/narayanan-r62/slot_selector_ledger.json audit/narayanan01/round62/certificates/run33/slot_selector_ledger.json
           echo "0fcc64d5e527ad781e1b646ff9186cf98d674f226f116e6a68d5830990877c60  audit/narayanan01/round62/certificates/run33/slot_selector_ledger.json" | sha256sum -c -
+      - name: Reconstruct all m4/c4 candidate groups and aggregate physical pool keys
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/narayanan-r62
+          python3 -I audit/narayanan01/round62/check_r62_m4c4_candidate_groups.py > /tmp/narayanan-r62/m4c4_candidate_groups.json
+          test -s /tmp/narayanan-r62/m4c4_candidate_groups.json
+          python3 -I -m json.tool /tmp/narayanan-r62/m4c4_candidate_groups.json >/dev/null
+          sha256sum /tmp/narayanan-r62/m4c4_candidate_groups.json
+          cat /tmp/narayanan-r62/m4c4_candidate_groups.json
       - name: Preserve selector and slot ledger evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -52,4 +61,5 @@ jobs:
           path: |
             /tmp/narayanan-r62/slot_selector_ledger.json
             audit/narayanan01/round62/certificates/run31/*.json
+            /tmp/narayanan-r62/m4c4_candidate_groups.json
           if-no-files-found: error
