@@ -75,7 +75,6 @@ rho=max(Q(0),H+h-1)/H if H else Q(0)
 b_pool=len({x["block_index"] for x in slots if x["root_endpoint_legal"]})
 S0=2*(14-b_pool)*w14
 SK=(2*b_pool-len(qualified))*w14
-SW=Q(88,329)+sum((w14*(1-Q(x["complete_W"]).__rtruediv__(1)) for x in []),Q(0))
 SW=Q(88,329)+sum((w14*(1-Q(94,117)) for x in qualified),Q(0))
 assert b_pool==4 and S0==Q(15,47) and SK==Q(9,94)
 assert SW==Q(7025,25662) and S0+SK+SW==1-H
