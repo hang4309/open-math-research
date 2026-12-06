@@ -361,10 +361,11 @@ def selected_pool_target_slot(order,gaps,M,cand,pattern,direction):
     idx=q.index(root)
     prev=q[(idx-1)%len(q)]
     nxt=q[(idx+1)%len(q)]
-    p0,p1=pattern
-    if p0!=prev or p1!=nxt:
+    if pattern[0]!=prev or pattern[2]!=nxt:
         raise AssertionError("pool attachment pattern does not match the actual Q neighbors")
-    left,right=cand["B"]
+    left,right=pattern[1],pattern[3]
+    if pair_key((left,right))!=pair_key(cand["B"]):
+        raise AssertionError("pool attachment pattern does not use the selected borrowed pair")
     if not (F(prev,left) and F(left,right) and F(right,nxt)):
         raise AssertionError("selected I output is not an actual F-cycle")
     path=q[idx+1:]+q[:idx]
