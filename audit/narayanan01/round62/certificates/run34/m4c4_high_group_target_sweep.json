@@ -1,0 +1,202 @@
+{
+  "arbitrary_n_conjecture": "OPEN",
+  "groups": [
+    {
+      "M": [
+        [
+          0,
+          1
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "S": [
+        2,
+        5,
+        6,
+        11
+      ],
+      "arrangements_with_no_pool_targets": 40,
+      "candidate_count": 2,
+      "cross_support_collision_count": 0,
+      "cross_support_collision_examples": [],
+      "group_index": 0,
+      "max_cross_support_h_sum_on_one_target": "0",
+      "possible_Q13_arrangements": 1320,
+      "target_occurrences": 7600,
+      "valid_Q13_arrangements": 1320,
+      "valid_by_core_order": [
+        {
+          "order": [
+            2,
+            11,
+            6,
+            5
+          ],
+          "valid_arrangements": 1320
+        }
+      ]
+    },
+    {
+      "M": [
+        [
+          0,
+          1
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          8
+        ]
+      ],
+      "S": [
+        2,
+        6,
+        7,
+        11
+      ],
+      "arrangements_with_no_pool_targets": 0,
+      "candidate_count": 2,
+      "cross_support_collision_count": 0,
+      "cross_support_collision_examples": [],
+      "group_index": 1,
+      "max_cross_support_h_sum_on_one_target": "0",
+      "possible_Q13_arrangements": 1320,
+      "target_occurrences": 8880,
+      "valid_Q13_arrangements": 1320,
+      "valid_by_core_order": [
+        {
+          "order": [
+            2,
+            11,
+            7,
+            6
+          ],
+          "valid_arrangements": 1320
+        }
+      ]
+    },
+    {
+      "M": [
+        [
+          0,
+          1
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "S": [
+        2,
+        7,
+        8,
+        11
+      ],
+      "arrangements_with_no_pool_targets": 0,
+      "candidate_count": 2,
+      "cross_support_collision_count": 0,
+      "cross_support_collision_examples": [],
+      "group_index": 2,
+      "max_cross_support_h_sum_on_one_target": "0",
+      "possible_Q13_arrangements": 1320,
+      "target_occurrences": 8040,
+      "valid_Q13_arrangements": 1320,
+      "valid_by_core_order": [
+        {
+          "order": [
+            2,
+            11,
+            8,
+            7
+          ],
+          "valid_arrangements": 1320
+        }
+      ]
+    },
+    {
+      "M": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "S": [
+        2,
+        9,
+        10,
+        11
+      ],
+      "arrangements_with_no_pool_targets": 40,
+      "candidate_count": 2,
+      "cross_support_collision_count": 0,
+      "cross_support_collision_examples": [],
+      "group_index": 3,
+      "max_cross_support_h_sum_on_one_target": "0",
+      "possible_Q13_arrangements": 1320,
+      "target_occurrences": 6880,
+      "valid_Q13_arrangements": 1320,
+      "valid_by_core_order": [
+        {
+          "order": [
+            2,
+            11,
+            10,
+            9
+          ],
+          "valid_arrangements": 1320
+        }
+      ]
+    }
+  ],
+  "input_certificate_sha256": "9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d",
+  "interpretation": "A physical pool target is keyed by (root, directed C14 up to rotation but not reversal, residual matching). Opposite old Q directions were separately generated and asserted to hit the same target set; they are slot owners, not duplicate physical targets. Candidate support collisions are reported, not silently merged.",
+  "scope": "all four m4/c4 candidate_h_sum=4/3 groups; every one of 6 cyclic core orders x 220 weak gap compositions; no six-class rerun",
+  "totals": {
+    "cross_support_target_collisions": 0,
+    "high_groups": 4,
+    "max_reuse_count": 1,
+    "possible_arrangements": 5280,
+    "target_occurrences": 31400,
+    "targets_reused_by_multiple_Q13_arrangements": 0,
+    "unique_physical_pool_targets": 31400,
+    "valid_arrangements": 5280
+  }
+}

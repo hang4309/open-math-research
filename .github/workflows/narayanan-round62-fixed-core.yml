@@ -65,6 +65,8 @@ jobs:
           python3 -I -m json.tool /tmp/narayanan-r62/m4c4_high_group_target_sweep.json >/dev/null
           sha256sum /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
           cat /tmp/narayanan-r62/m4c4_high_group_target_sweep.json
+          cmp /tmp/narayanan-r62/m4c4_high_group_target_sweep.json audit/narayanan01/round62/certificates/run34/m4c4_high_group_target_sweep.json
+          echo "4be165d16478a97a7a7e7b57aed88fa57c91f325e0fda7cd656ca0e4df0f734d  audit/narayanan01/round62/certificates/run34/m4c4_high_group_target_sweep.json" | sha256sum -c -
           python3 -I audit/narayanan01/round62/check_r62_m4c4_high_group_flow.py > /tmp/narayanan-r62/m4c4_high_group_flow.json
           test -s /tmp/narayanan-r62/m4c4_high_group_flow.json
           python3 -I -m json.tool /tmp/narayanan-r62/m4c4_high_group_flow.json >/dev/null

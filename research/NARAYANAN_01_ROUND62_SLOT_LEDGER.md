@@ -265,3 +265,26 @@ For each group, the two candidates map to distinct physical root-deletion keys (
 Certificate: audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json, 60,676 bytes, SHA-256 9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d. The fixed-core workflow now regenerates this JSON and requires same-SHA cmp and SHA-256 verification.
 
 **Boundary:** this closes the m4/c4 candidate group inventory and root/deletion physical-key deduplication only. It does not yet sweep all 1,320 order/gap arrangements per group, reconstruct the directed C14 pool targets, compute actual H_t/rho_t/ell_s, or aggregate complete receiver columns across old rows. Next enumerate the four 4/3 groups over every cyclic core order and weak composition of nine ordinary vertices, merge targets by (root,directed C14,residual matching), and compute the full pool/receiver flow. Then include lower-h groups and the other five fixed-core classes. No R63.
+
+
+## R62 all-arrangement physical-target sweep for the four m4/c4 h=4/3 groups — 2026-12-07
+
+The targeted sweep covers all four groups attaining candidate h-sum 4/3, with all six cyclic orders of the four core vertices and all 220 weak compositions of the nine ordinary vertices. All 5,280 possible configurations passed the original source-row K>=1 and complete W>=1 gates.
+
+For each valid configuration, the checker generated the old Q13 row and its reversal separately, constructed every actual pool target from both attachment orders and both directions, and canonicalized the full physical target key (root, directed C14 up to rotation but not reversal, residual matching). The opposite old direction was required to reach the same physical target set, with inverse-slot directions {0,1}. Across all four groups and all configurations:
+- 31,400 physical target occurrences;
+- 31,400 unique target keys;
+- zero cross-support collisions;
+- zero targets reused by different Q13 arrangements.
+
+Per group:
+- S=(2,5,6,11), M={(0,1),(9,10),(3,4),(7,8)}: 1,320 valid arrangements, 7,600 target occurrences.
+- S=(2,6,7,11), M={(0,1),(9,10),(3,4),(5,8)}: 1,320 valid arrangements, 8,880 target occurrences.
+- S=(2,7,8,11), M={(0,1),(9,10),(3,4),(5,6)}: 1,320 valid arrangements, 8,040 target occurrences.
+- S=(2,9,10,11), M={(0,1),(3,4),(5,6),(7,8)}: 1,320 valid arrangements, 6,880 target occurrences.
+
+This is a complete target-key coverage/anti-collision sweep for the four high-h groups. It is not yet an actual pool-load or receiver-capacity proof: the subsequent exact-flow checker computes each target's short/long inverse ledgers, H_t, h_t, rho_t, each old row's deduplicated ell_s, and full receiver columns for the maximum-restoration arrangement of each group. That next checker is committed as check_r62_m4c4_high_group_flow.py; its exact-SHA CI run is pending at the current handoff point.
+
+Certificate: audit/narayanan01/round62/certificates/run34/m4c4_high_group_target_sweep.json, 4,248 bytes, SHA-256 4be165d16478a97a7a7e7b57aed88fa57c91f325e0fda7cd656ca0e4df0f734d. Generating run 47682844431, job 146187625501, completed successfully on source SHA 6a7a2c431bbdae12dd276c3498b5e72b5e734098. The fixed-core workflow now regenerates the JSON and requires same-SHA byte-for-byte cmp and SHA-256 verification.
+
+No R63. Main, CRIM, Draft PR #5, and Claude issue #41 remain untouched.
