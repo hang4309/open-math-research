@@ -1,4 +1,4 @@
-name: Narayanan R62 fixed-core candidate
+name: Narayanan R62 selector and slot ledger audit
 
 on:
   push:
@@ -6,15 +6,16 @@ on:
     paths:
       - 'audit/narayanan01/round62/**'
       - '.github/workflows/narayanan-round62-fixed-core.yml'
+      - 'research/NARAYANAN_01_ROUND62_SLOT_LEDGER.md'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  r62-fixed-core:
+  r62-selector-slot-ledger:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,49 +26,28 @@ jobs:
           git fetch origin narayanan-01-20261201
           git checkout -B narayanan-01-20261201 FETCH_HEAD
           git rev-parse HEAD
-      - name: Record exact R62 sources
+      - name: Verify sealed Run-34 source and canonical JSON hashes without rerunning six classes
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_c4_c14_witness.py)" = "ade990b7a2d1a3ecaadd2491f39359221974a522"
           test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_fixed_core.py)" = "d9ce73cd5b16914d17fca4540d9333627acb6e4c"
-          test -s audit/narayanan01/round62/certificates/run31/c4_c14_witness.json
-          test -s audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json
-          sha256sum audit/narayanan01/round62/check_r62_c4_c14_witness.py audit/narayanan01/round62/check_r62_fixed_core.py
-      - name: Prepare isolated output directory
+          echo "7aadae80ca5a930d22abd0ff148223e7d0a455f09b925181368d327ef4a335d2  audit/narayanan01/round62/certificates/run31/c4_c14_witness.json" | sha256sum -c -
+          echo "1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b  audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json" | sha256sum -c -
+      - name: Run independent selector, R21 slot and exact ledger audit
         run: |
           set -euo pipefail
           mkdir -p /tmp/narayanan-r62
-          test -d /tmp/narayanan-r62
-      - name: Compile and execute literal C4+C14 witness
-        run: |
-          set -euo pipefail
-          python3 -I -m py_compile audit/narayanan01/round62/check_r62_c4_c14_witness.py
-          python3 -I audit/narayanan01/round62/check_r62_c4_c14_witness.py > /tmp/narayanan-r62/c4_c14_witness.json
-          test -s /tmp/narayanan-r62/c4_c14_witness.json
-          echo "7aadae80ca5a930d22abd0ff148223e7d0a455f09b925181368d327ef4a335d2  /tmp/narayanan-r62/c4_c14_witness.json" | sha256sum -c -
-      - name: Compile and execute fixed-core certificate
-        run: |
-          set -euo pipefail
-          python3 -I -m py_compile audit/narayanan01/round62/check_r62_fixed_core.py
-          python3 -I audit/narayanan01/round62/check_r62_fixed_core.py > /tmp/narayanan-r62/r62_fixed_core_output.json
-          test -s /tmp/narayanan-r62/r62_fixed_core_output.json
-          echo "1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b  /tmp/narayanan-r62/r62_fixed_core_output.json" | sha256sum -c -
-      - name: Same-SHA byte comparison against canonical JSON
-        run: |
-          set -euo pipefail
-          COMMITTED_SHA="$(git rev-parse HEAD)"
-          echo "same_sha_cmp_commit=$COMMITTED_SHA"
-          cmp audit/narayanan01/round62/certificates/run31/c4_c14_witness.json /tmp/narayanan-r62/c4_c14_witness.json
-          cmp audit/narayanan01/round62/certificates/run31/r62_fixed_core_output.json /tmp/narayanan-r62/r62_fixed_core_output.json
-          sha256sum audit/narayanan01/round62/certificates/run31/*.json
-          find audit/narayanan01/round62 -type d -name __pycache__ -prune -exec rm -rf {} +
-          test -z "$(git status --porcelain)"
-      - name: Preserve exact R62 output
+          python3 -I audit/narayanan01/round62/check_r62_slot_selector_ledger.py > /tmp/narayanan-r62/slot_selector_ledger.json
+          test -s /tmp/narayanan-r62/slot_selector_ledger.json
+          python3 -I -m json.tool /tmp/narayanan-r62/slot_selector_ledger.json > /dev/null
+          sha256sum /tmp/narayanan-r62/slot_selector_ledger.json
+          cat /tmp/narayanan-r62/slot_selector_ledger.json
+      - name: Preserve selector and slot ledger evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: narayanan-r62-fixed-core
+          name: narayanan-r62-selector-slot-ledger
           path: |
-            /tmp/narayanan-r62
+            /tmp/narayanan-r62/slot_selector_ledger.json
             audit/narayanan01/round62/certificates/run31/*.json
           if-no-files-found: error
