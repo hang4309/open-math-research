@@ -28,7 +28,6 @@ jobs:
       - name: Record exact R62 sources
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "dae2ff0ec6c71cafe383a3ec06119945b18465d4"
           test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_c4_c14_witness.py)" = "ade990b7a2d1a3ecaadd2491f39359221974a522"
           test "$(git rev-parse HEAD:audit/narayanan01/round62/check_r62_fixed_core.py)" = "d9ce73cd5b16914d17fca4540d9333627acb6e4c"
           sha256sum audit/narayanan01/round62/check_r62_c4_c14_witness.py audit/narayanan01/round62/check_r62_fixed_core.py
