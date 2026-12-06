@@ -55,7 +55,7 @@ This ratio is a loss-cap-per-exit bound, not a lower bound on actual loss divide
 
 ## Fixed-core gap checker
 
-The previous checker used `product(range(3), repeat=c)`, omitting every gap length >=3. In particular, m=4,c=4,total gap 9 had no generated vectors, so its effective row count was zero. The repaired checker enumerates all weak compositions of the prescribed total. For each gap g>=2 it enumerates all g ordinary singleton roots and both matching-pair attachments and both directions. The physical key generator and count-only rule both use 4*m*g and assert exact agreement and uniqueness. The six requested classes are unchanged:
+The previous checker used `product(range(3), repeat=c)`, omitting every gap length >=3. In particular, m=4,c=4,total gap 9 had no generated vectors, so its effective row count was zero. The repaired checker enumerates all weak compositions of the prescribed total. For each gap g>=2 it enumerates all g ordinary singleton roots and both matching-pair attachments and both directions. For each root and pair, the count-only rule tests both actual neighbor incidences, adding 2 for each legal orientation; an ordinary neighbor is automatically F-adjacent, while a core neighbor is checked against the literal core F graph. The physical key generator materializes exactly these same legal cases and asserts exact count agreement and uniqueness. No blanket 4*m*g estimate is used. The six requested classes are unchanged:
 - m=3: c=6 all-core, c=7 mixed, c=8 ordinary;
 - m=4: c=4 all-core, c=5 mixed, c=6 ordinary.
 
