@@ -21,23 +21,29 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          sha256sum audit/narayanan01/round62/check_r62_fixed_core.py
-      - name: Compile and execute literal C4+C14 witness
-        run: |
-          set -euo pipefail
-          python3 -I -m py_compile audit/narayanan01/round62/check_r62_c4_c14_witness.py
-          python3 -I audit/narayanan01/round62/check_r62_c4_c14_witness.py > /tmp/narayanan-r62/c4_c14_witness.json
-          sha256sum /tmp/narayanan-r62/c4_c14_witness.json
-
-      - name: Compile and execute fixed-core certificate
+          sha256sum audit/narayanan01/round62/check_r62_c4_c14_witness.py audit/narayanan01/round62/check_r62_fixed_core.py
+      - name: Prepare isolated output directory
         run: |
           set -euo pipefail
           mkdir -p /tmp/narayanan-r62
+          test -d /tmp/narayanan-r62
+      - name: Compile and execute literal C4+C14 witness
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d /tmp/narayanan-r62
+          python3 -I -m py_compile audit/narayanan01/round62/check_r62_c4_c14_witness.py
+          python3 -I audit/narayanan01/round62/check_r62_c4_c14_witness.py > /tmp/narayanan-r62/c4_c14_witness.json
+          test -s /tmp/narayanan-r62/c4_c14_witness.json
+          sha256sum /tmp/narayanan-r62/c4_c14_witness.json
+      - name: Compile and execute fixed-core certificate
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d /tmp/narayanan-r62
           python3 -I -m py_compile audit/narayanan01/round62/check_r62_fixed_core.py
-          if ! python3 -I audit/narayanan01/round62/check_r62_fixed_core.py > /tmp/narayanan-r62/r62_fixed_core_output.json 2> /tmp/narayanan-r62/checker.stderr; then
-            cat /tmp/narayanan-r62/checker.stderr
-            exit 1
-          fi
+          python3 -I audit/narayanan01/round62/check_r62_fixed_core.py > /tmp/narayanan-r62/r62_fixed_core_output.json
+          test -s /tmp/narayanan-r62/r62_fixed_core_output.json
           sha256sum /tmp/narayanan-r62/r62_fixed_core_output.json
       - name: Preserve exact R62 output
         if: always()
@@ -45,3 +51,4 @@ jobs:
         with:
           name: narayanan-r62-fixed-core
           path: /tmp/narayanan-r62
+          if-no-files-found: error
