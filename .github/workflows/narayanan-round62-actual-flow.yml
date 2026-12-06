@@ -29,10 +29,17 @@ jobs:
           cat /tmp/narayanan-r62/actual_pool_flow.json
           cmp /tmp/narayanan-r62/actual_pool_flow.json audit/narayanan01/round62/certificates/run32/actual_pool_flow.json
           echo "0a38fff6b8246eb88e892ee632f49cd06b1b7dd1c85538b659fafa400aea1b33  audit/narayanan01/round62/certificates/run32/actual_pool_flow.json" | sha256sum -c -
+          python3 -I audit/narayanan01/round62/check_r62_m4c4_max_hsum_profile.py > /tmp/narayanan-r62/m4c4_max_hsum_profile.json
+          test -s /tmp/narayanan-r62/m4c4_max_hsum_profile.json
+          python3 -I -m json.tool /tmp/narayanan-r62/m4c4_max_hsum_profile.json >/dev/null
+          sha256sum /tmp/narayanan-r62/m4c4_max_hsum_profile.json
+          cat /tmp/narayanan-r62/m4c4_max_hsum_profile.json
       - name: Upload exact actual-flow checkpoint
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: narayanan-r62-actual-pool-flow
-          path: /tmp/narayanan-r62/actual_pool_flow.json
+          path: |
+            /tmp/narayanan-r62/actual_pool_flow.json
+            /tmp/narayanan-r62/m4c4_max_hsum_profile.json
           if-no-files-found: error
