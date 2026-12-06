@@ -92,39 +92,82 @@ def canon_directed(cycle):
     cycle=tuple(cycle)
     rotations=[cycle[i:]+cycle[:i] for i in range(len(cycle))]
     return min(rotations,key=lambda z:tuple(map(str,z)))
-def pair_key(p):
-    return tuple(sorted(p,key=str))
 def canon_matching(M):
-    return tuple(sorted((pair_key(p) for p in M),key=str))
+    return tuple(sorted((tuple(sorted(p,key=str)) for p in M),key=str))
+def build_c14(source, rootv, pair, direction):
+    idx=source.index(rootv)
+    path=source[idx+1:]+source[:idx]
+    cyc=tuple(path)+tuple(pair)
+    return tuple(reversed(cyc)) if direction else cyc
 
-M=D+(borrowed,)
-receiver_contributions={}
-for orientation in (0,1):
-    source=Qcycle if orientation==0 else tuple(reversed(Qcycle))
-    exits=[]
-    for j,v in enumerate(source):
-        if not (isinstance(v,tuple) and v[0]=="o"): continue
-        prev,nxt=source[j-1],source[(j+1)%len(source)]
-        for pair in M:
-            a,b=pair
-            for left,right in ((a,b),(b,a)):
-                if F(prev,left) and F(nxt,right):
-                    for direction in (0,1):
-                        c4=(prev,left,nxt,right)
-                        if direction: c4=tuple(reversed(c4))
-                        residual=tuple(p for p in M if set(p)!=set(pair))
-                        key=(v,canon_directed(c4),canon_matching(residual))
-                        exits.append(key)
-    assert len(exits)==6
-    assert len(set(exits))==6
-    for key in exits:
-        receiver_contributions[key]=receiver_contributions.get(key,0)+1
+# Each old directed Q13 row has six actual ordinary-root exits in this
+# literal profile. Its retained C4 stays unchanged; the C14 is rebuilt from
+# Q13 minus the ordinary singleton plus the actual borrowed pair.
+receiver_sources={}
+for old_orientation in (0,1):
+    source=Qcycle if old_orientation==0 else tuple(reversed(Qcycle))
+    row_exits=set()
+    for rootv in source:
+        if not (isinstance(rootv,tuple) and rootv[0]=="o"): continue
+        idx=source.index(rootv)
+        prev,nxt=source[idx-1],source[(idx+1)%len(source)]
+        for left,right in (borrowed,tuple(reversed(borrowed))):
+            if F(prev,left) and F(nxt,right):
+                for direction in (0,1):
+                    R=build_c14(source,rootv,(left,right),direction)
+                    key=(rootv,canon_directed(R),canon_matching(D))
+                    row_exits.add(key)
+                    receiver_sources.setdefault(key,[]).append(old_orientation)
+    assert len(row_exits)==6
+assert len(receiver_sources)==6
+assert all(sorted(v)==[0,1] for v in receiver_sources.values())
 
-assert len(receiver_contributions)==6
-assert set(receiver_contributions.values())=={2}
-per_exit=ell/Q(6)
-receiver_delta=per_exit*2
-assert per_exit==Q(1,468) and receiver_delta==Q(1,234)
+receiver_records=[]
+for key,origins in sorted(receiver_sources.items(),key=lambda kv:(str(kv[0][0]),str(kv[0][1]))):
+    recv_root,R14_recv,residual_key=key
+    residual=tuple(tuple(p) for p in residual_key)
+    recv_slots=[]
+    for i in range(14):
+        B=(R14_recv[i],R14_recv[(i+1)%14])
+        path=tuple(R14_recv[(i+2+j)%14] for j in range(12))
+        for orientation in (0,1):
+            cycle=(recv_root,)+(path if orientation==0 else tuple(reversed(path)))
+            matching=residual+(B,)
+            r,J,DI,K,W=row_stats(cycle,matching)
+            legal=F(recv_root,path[0]) and F(recv_root,path[-1])
+            qualified=legal and K>=1 and W>=1
+            recv_slots.append({
+              "block_index":i,"borrowed_block":list(B),"orientation":orientation,
+              "root_endpoint_legal":legal,"r":r,"J":J,"D_I":DI,
+              "K":str(K),"complete_W":str(W),"qualified":qualified,
+              "inverse_weight":str(w14/W) if qualified else "0"
+            })
+    assert len(recv_slots)==28 and all(x["root_endpoint_legal"] for x in recv_slots)
+    recv_qualified=[x for x in recv_slots if x["qualified"]]
+    L_recv=sum((w14/Q(x["complete_W"]) for x in recv_qualified),Q(0))
+    C_recv=Q(2,9) # eight unchanged all-ordinary C4 inverses, each 1/36
+    H_recv=C_recv+L_recv
+    delta_recv=receiver_delta
+    S0_recv=Q(0)
+    SK_recv=(28-len(recv_qualified))*w14
+    SW_recv=Q(140,423)+sum((w14*(1-Q(x["complete_W"])**-1) for x in recv_qualified),Q(0))
+    final_recv=H_recv+delta_recv
+    assert S0_recv+SK_recv+SW_recv==1-H_recv
+    assert final_recv<1
+    receiver_records.append({
+      "root":str(recv_root),"directed_C14":list(map(str,R14_recv)),
+      "retained_C4":"the original four ordinary vertices, unchanged",
+      "residual_matching":[list(map(str,p)) for p in residual],
+      "source_directions_contributing":len(origins),
+      "long_inverse_slots":recv_slots,
+      "qualified_long_slots":len(recv_qualified),
+      "L_t":str(L_recv),"C_p":str(C_recv),"H_t":str(H_recv),
+      "S0":str(S0_recv),"SK":str(SK_recv),"SW":str(SW_recv),
+      "restoration_Delta_t":str(delta_recv),"final_load":str(final_recv)
+    })
+assert len(receiver_records)==6
+max_final=max(Q(x["final_load"]) for x in receiver_records)
+assert max_final==Q(3287,10062)
 
 out={
  "scope":"literal 43-vertex R62 core-root C14 pool only; not arbitrary-n",
@@ -146,13 +189,16 @@ out={
    "restoration_exit_count_per_direction":6,
    "restoration_per_exit_per_direction":str(per_exit)
  },
- "ordinary_root_receiver_incidence":{
-   "distinct_directed_physical_C4_receiver_keys":len(receiver_contributions),
-   "source_directions_per_receiver":sorted(set(receiver_contributions.values())),
-   "combined_restoration_per_receiver":str(receiver_delta),
-   "status":"incidence keys and restored mass computed; original receiver column loads not yet reconciled"
+ "ordinary_root_receiver_columns":receiver_records,
+ "ordinary_root_receiver_summary":{
+   "physical_columns":len(receiver_records),
+   "source_directions_per_column":[2],
+   "combined_restoration_per_column":str(receiver_delta),
+   "all_six_full_columns_checked":True,
+   "maximum_final_load":str(max_final),
+   "strict_margin":str(1-max_final)
  },
- "status":"POOL_ACTUAL_FLOW_CLOSED; RECEIVER_COLUMN_BASELINES_PENDING",
+ "status":"POOL_AND_ALL_SIX_RECEIVER_COLUMNS_CLOSED_FOR_LITERAL_43V",
  "arbitrary_n_conjecture":"OPEN"
 }
 print(json.dumps(out,indent=2,sort_keys=True))
