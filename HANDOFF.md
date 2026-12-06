@@ -33,7 +33,15 @@ The all-gap run and same-SHA output still require execution. No counts, maxima, 
 
 File: `audit/narayanan01/round62/check_r62_fixed_core.py`.
 
-## 3. Shared column and short-slot boundary
+## 3. R21 target-slot identity and R52 short-slot non-reuse
+
+For a fixed positive target with singleton root v and a newly generated C14, R21's inverse reconstruction chooses one actual adjacent 2-vertex block B of that C14 and one of its two directed orientations. The removed block is exactly the borrowed matching pair; deleting it and reconnecting the two path ends through v reconstructs the old Q13 source direction. Thus there are 14 actual C14 blocks × 2 orientations = 28 long inverse slots. The checker now canonicalizes the directed C14 up to rotation (without identifying reversal), records the residual matching, and keys each selected pool output by (target, borrowed adjacent block, orientation). It rejects duplicate keys within a source row and across all enumerated fixed-core rows. This is the finite source-to-slot injection check; it still needs a successful isolated same-SHA run.
+
+R52 §12's unchanged short baseline uses the actual retained C4: four adjacent blocks × two orientations = eight short inverse slots. The I output from R62 creates a C14, while the short inverse uses the retained C4. Since the target records distinct actual even-cycle components, an inverse slot tagged by C14 cannot be a slot tagged by C4. Therefore the R62 C14 repair does not consume or reuse any of the eight C4 short slots. This is a structural disjointness argument, not an assumption that short and long traffic have separate private capacity.
+
+The shared physical column remains exactly the R52 ledger: B_short=26/47 and B_long=21/47, with C=2/9 unchanged short load and L<=21/47 old long load. If all six classes prove alpha<=2/3 and the 28 C14 slots are injectively occupied, the total is C+(1+alpha)L<=409/423. The short residual 140/423 is spent only as part of the one shared column identity; no second reserve is created. This remains conditional on the fixed-core computation and the inherited all-source R21/R52 accounting.
+
+## 4. Shared column and short-slot boundary
 
 For e=14, the inherited R52 ledger has B_short=26/47 and B_long=21/47, summing to one. The unchanged eight all-ordinary short inverse directions have C=2/9, leaving short residual 140/423. The long baseline is L<=21/47. If (and only if) all six fixed-core classes establish a complete physical-exit bound alpha<=2/3, the R21 same-C14 borrow/old-direction uniqueness is proved, and every short/long spend is reconciled in the same actual physical column, then
 `C+(1+alpha)L <= 2/9 + (5/3)(21/47) = 409/423`,
@@ -41,7 +49,7 @@ with scalar margin 14/423. This is conditional arithmetic. It is not a second pr
 
 The current six-class checker only studies conservative fixed-core loss caps. Keep three categories separate in every report: (i) analytic proof from R20/R21/R52; (ii) finite computation from the fixed-core scripts; (iii) conditional scalar arithmetic. Never turn a cap into actual positive loss. The next mathematical task after CI is to close the shared physical receiver-column injection and the R52 short-slot non-reuse, preserving every original K>=1 direction and complete W.
 
-## 4. CI / evidence discipline
+## 5. CI / evidence discipline
 
 The R62 workflow must run on a commit that changes `audit/narayanan01/round62/**`; general workflow greens do not count. Run scripts with `python3 -I`. Preserve deterministic JSON, require a strict same-SHA byte comparison, and record the exact commit SHA, workflow run, job, artifact and hashes. A skipped witness step is not a pass. The a404ac0 R62 result was red, not queued. Do not claim a successful run until the actual workflow confirms it.
 
