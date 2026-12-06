@@ -185,7 +185,7 @@ The literal 43-vertex target is reconstructed from the stored witness: root 10, 
 Independent exact-rational calculation gives exactly two qualified long inverse directions: block index 12, borrowed pair `(1,p0)`, both orientations. Each has complete (W=117/94) and weight (w_{14}/W=1/78). Thus
 - (L_t=1/39);
 - (H_t=2/7+1/39=85/273);
-- inherited R50 support-U allocation at root 10 gives (h_t=1);
+- four of fourteen C14 adjacent blocks are endpoint-legal, so (S_0=15/47), (S_K=9/94), and (S_W=7025/25662), with (1-H_t=S_0+S_K+S_W); inherited R50 support-U allocation at root 10 gives (h_t=1);
 - (ho_t=\max(0,H_t+h_t-1)/H_t=1), an actual computed value, not a cap.
 
 For each of the two distinct directed old rows, the one physical pool target is deduplicated once, so (ell_s=(3/188)/(117/94)=1/78). Each row has six actual ordinary-root directed exits; uniform restoration is (1/468) per exit per row. The two opposite old rows induce the same six directed physical C4 receiver keys, so the exact combined restored mass is (1/234) at each of those six keys.

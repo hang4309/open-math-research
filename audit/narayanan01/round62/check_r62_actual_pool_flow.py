@@ -72,6 +72,13 @@ C_pool=Q(2,7)
 H=C_pool+L
 h=Q(1) # inherited R50 support U, root 10: 1/2 per direction, two directions
 rho=max(Q(0),H+h-1)/H if H else Q(0)
+b_pool=len({x["block_index"] for x in slots if x["root_endpoint_legal"]})
+S0=2*(14-b_pool)*w14
+SK=(2*b_pool-len(qualified))*w14
+SW=Q(88,329)+sum((w14*(1-Q(x["complete_W"]).__rtruediv__(1)) for x in []),Q(0))
+SW=Q(88,329)+sum((w14*(1-Q(94,117)) for x in qualified),Q(0))
+assert b_pool==4 and S0==Q(15,47) and SK==Q(9,94)
+assert SW==Q(7025,25662) and S0+SK+SW==1-H
 assert L==Q(1,39) and H==Q(85,273) and rho==1
 
 # The same old directed row has one physical pool target, counted once.
@@ -130,8 +137,8 @@ out={
  "pool":{
    "short_baseline_C4":"2/7","qualified_long_slots":len(qualified),
    "L_t":str(L),"H_t":str(H),"h_t":str(h),"rho_t":str(rho),
-   "final_pool_load":str((1-rho)*H+h),
-   "S0":"0 (all 14 C14 blocks endpoint-legal only where recorded)",
+   "final_pool_load":str((1-rho)*H+h),"load_decomposition":"1-H_t=S0+SK+SW",
+   "b_pool":b_pool,"S0":str(S0),"SK":str(SK),"SW":str(SW),
    "qualification_rule":"root endpoint legality AND original K>=1 AND complete W>=1"
  },
  "old_row":{
