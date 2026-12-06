@@ -104,3 +104,18 @@ No Lean theorem, arbitrary-n theorem, or completed full source-union column proo
 - The exact 43-vertex witness remains a conservative selected-pool cap only: `4f/6=1/117` is not an actual positive-loss or `rho` calculation. The fixed-core JSON likewise reports only conservative caps.
 - Scalar clarification: `2/3` is the maximum of the six finite classes, but the shared scalar only requires `alpha<20/27`. At `alpha=2/3`, the scalar has positive margin `14/423`; do not describe that scalar as zero-slack.
 - Receiver-type clarification: the core-root short-source repair of R52 §11 and the ordinary-root shared C4/C14 receiver of R52 §12 are different column types. The short baseline `C=2/9` belongs to the ordinary-root receiver only.
+
+
+## 2026-12-06 continuation: exact physical inverse slots and selector audit
+
+See the separate mathematical checkpoint [NARAYANAN_01_ROUND62_SLOT_LEDGER.md](NARAYANAN_01_ROUND62_SLOT_LEDGER.md). It proves the R21 inverse-slot injection for a fixed physical target and records the actual C4/C14 slot families as 8 and 28, with component tags preventing cross-circle reuse. It also fixes the short baselines by physical column type:
+- core-root active pool, all-ordinary C4: (C_{pool}=2/7);
+- ordinary-root receiving column, all-ordinary C4: (C_{receiver}=2/9);
+- R52 §11 core-root short receiver with a wholly-core adjacent block: one shared (4w_4) missing-slot reserve, with (Delta\le2w_4).
+
+The independent executable audit is `audit/narayanan01/round62/check_r62_slot_selector_ledger.py`. It checks the exact 12-core induced C5/C7 list, absence of C9/C11, R50/R51 root-allocation sums, support uniqueness from (root, deletion matching), the literal 43-vertex target's 8+28 inverse slots, and exact rational column identities. It reads the sealed Run-34 fixed-core JSON by SHA and does not rerun the six finite classes.
+
+Execution history: Run #37 (`47663025259`) failed at the original-witness roundtrip assertion because the first implementation mishandled cyclic path extraction for blocks crossing the chosen rotation cut. The cyclic indexing was corrected in commit `906dabcf74a2da15713e65f26e6940a97c254325`. Run #39 (`47663391453`) is the validation attempt for that corrected code; read its final status before claiming the audit passes.
+
+The first remaining obligation is exact pool occupancy, not another finite cap: for each distinct physical pool target, sum every originally qualified long inverse (L_t=\sum w_{14}/W_s), obtain (H_t=2/7+L_t) and the actual (ho_t), then compute each deduplicated old-row loss (ell_s=\sum_{t\in P_s}\rho_t f_s) and its exact ordinary-root receiver increments. The (2/3) bound remains conservative only; the (409/423) scalar remains conditional. The complete source-union theorem is not claimed.
+
