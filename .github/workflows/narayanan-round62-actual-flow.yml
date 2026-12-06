@@ -1,0 +1,36 @@
+name: Narayanan R62 exact 43-vertex pool flow
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - 'audit/narayanan01/round62/**'
+      - '.github/workflows/narayanan-round62-actual-flow.yml'
+      - 'research/NARAYANAN_01_ROUND62_SLOT_LEDGER.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  r62-actual-pool-flow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: narayanan-01-20261201
+          fetch-depth: 1
+      - name: Run exact 43-vertex pool and restoration incidence checker
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/narayanan-r62
+          python3 -I audit/narayanan01/round62/check_r62_actual_pool_flow.py > /tmp/narayanan-r62/actual_pool_flow.json
+          test -s /tmp/narayanan-r62/actual_pool_flow.json
+          python3 -I -m json.tool /tmp/narayanan-r62/actual_pool_flow.json >/dev/null
+          sha256sum /tmp/narayanan-r62/actual_pool_flow.json
+          cat /tmp/narayanan-r62/actual_pool_flow.json
+      - name: Upload exact actual-flow checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-actual-pool-flow
+          path: /tmp/narayanan-r62/actual_pool_flow.json
+          if-no-files-found: error

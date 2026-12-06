@@ -6028,3 +6028,24 @@ The symbolic job retains strict byte comparisons for C7/M4, C15, and C6/M3/G0. T
 After R61 is sealed, the next unclosed auxiliary boundary is ordinary actual {4,14}. It is recorded here only as the next handoff target; it is NOT started in R61. No R62 work is started.
 
 PR #5 remains Draft/open/unmerged. Issue #36 remains open with no comments; the latest issue inventory contains no newer issue. No issue was replied to or closed. Main, CRIM and Lakefile remain untouched. No R62. Arbitrary-n conjecture OPEN.
+
+
+## R62 exact 43-vertex actual pool-flow microcheckpoint — 2026-12-07 (UTC+8)
+
+This is a new, deliberately narrow executable checkpoint on top of the verified branch tip `bc801821975f17c90da855b50016849367eb5b0b`. It does not rerun Run #34's six fixed-core classes or Run #39's selector/slot audit.
+
+The literal 43-vertex target is reconstructed from the stored witness: root 10, generated C14, retained ordinary C4, residual matching `{(4,9),(5,6)}`, and the selected borrowed block `(1,p0)`. The new checker enumerates all 28 actual C14 inverse slots (14 adjacent blocks times two orientations), and for every slot records endpoint legality, the original (K\ge1) gate, complete (W\ge1) gate, and exact (r,J,D_I,K,W).
+
+Independent exact-rational calculation gives exactly two qualified long inverse directions: block index 12, borrowed pair `(1,p0)`, both orientations. Each has complete (W=117/94) and weight (w_{14}/W=1/78). Thus
+- (L_t=1/39);
+- (H_t=2/7+1/39=85/273);
+- inherited R50 support-U allocation at root 10 gives (h_t=1);
+- (ho_t=\max(0,H_t+h_t-1)/H_t=1), an actual computed value, not a cap.
+
+For each of the two distinct directed old rows, the one physical pool target is deduplicated once, so (ell_s=(3/188)/(117/94)=1/78). Each row has six actual ordinary-root directed exits; uniform restoration is (1/468) per exit per row. The two opposite old rows induce the same six directed physical C4 receiver keys, so the exact combined restored mass is (1/234) at each of those six keys.
+
+**Boundary:** this microcertificate closes the literal pool's actual (28)-slot qualification, (L_t,H_t,h_t,\rho_t), complete old-row loss for the selected pool, and restoration incidence/mass. It does not yet reconstruct the original C4+C14 load of each ordinary-root receiver column. Therefore it is not an all-receiver capacity proof, does not validate (409/423), and does not close the full R62 source union. The next step is to reconstruct each receiver's *actual* C4 and C14 components and residual matching from its physical target identity, then enumerate its 8+28 inverse slots and add the (1/234) restored mass to that same target's original load. Do not infer a receiver's C14 by reusing the pool target's C14 when the receiver root lies on it.
+
+Checker: `audit/narayanan01/round62/check_r62_actual_pool_flow.py`.
+Workflow: `.github/workflows/narayanan-round62-actual-flow.yml`.
+Initial same-SHA CI/artifact evidence is pending. The conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
