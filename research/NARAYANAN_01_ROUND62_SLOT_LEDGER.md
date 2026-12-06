@@ -176,38 +176,25 @@ This seals selector-support classification, inherited root allocation, the gener
 The six sealed classes contain both m=3 and m=4. The 2/7 pool baseline and 2/9 ordinary-root baseline are m=3 values, not universal constants. The m=4 values are 1/4 and 1/6. The 409/423 scalar is the worst of the two conditional ordinary-root bounds; the m=4 bound is 257/282. The executable selector/slot audit checks both matching sizes' rational formulas, while its literal 43-vertex inverse witness is m=3.
 
 
-## R62 exact 43-vertex actual pool-flow microcheckpoint — 2026-12-07 (UTC+8)
+## R62 exact 43-vertex four-target actual-flow checkpoint — 2026-12-07 (UTC+8)
 
-This is a new, deliberately narrow executable checkpoint on top of the verified branch tip `bc801821975f17c90da855b50016849367eb5b0b`. It does not rerun Run #34's six fixed-core classes or Run #39's selector/slot audit.
+The earlier one-target arithmetic is superseded: the actual support U/root 10 has **four distinct physical C14 targets**, from both attachment orders and both directed orientations. The two opposite old Q13 rows reach the same four targets but own opposite inverse slots in each target. Therefore each physical target has one inherited allocation \(h_t=1\), not \(h_t=2\), while each old directed row has four distinct targets in \(P_s\). Never collapse the four targets into one, and never count the two source rows as two pool allocations.
 
-The literal 43-vertex target is reconstructed from the stored witness: root 10, generated C14, retained ordinary C4, residual matching `{(4,9),(5,6)}`, and the selected borrowed block `(1,p0)`. The new checker enumerates all 28 actual C14 inverse slots (14 adjacent blocks times two orientations), and for every slot records endpoint legality, the original (K\ge1) gate, complete (W\ge1) gate, and exact (r,J,D_I,K,W).
+The executable checker now reconstructs all four targets, all 28 long inverse slots in each target (112 pool slots), and all six full ordinary-root receiver columns with their own 28 long inverse slots each (168 receiver slots), for **280 long-slot records**.
 
-Independent exact-rational calculation gives exactly two qualified long inverse directions: block index 12, borrowed pair `(1,p0)`, both orientations. Each has complete (W=117/94) and weight (w_{14}/W=1/78). Thus
-- (L_t=1/39);
-- (H_t=2/7+1/39=85/273);
-- four of fourteen C14 adjacent blocks are endpoint-legal, so (S_0=15/47), (S_K=9/94), and (S_W=7025/25662), with (1-H_t=S_0+S_K+S_W); inherited R50 support-U allocation at root 10 gives (h_t=1);
-- (ho_t=\max(0,H_t+h_t-1)/H_t=1), an actual computed value, not a cap.
+**Four pool targets:**
+- Two targets: 8 endpoint-legal slots, 2 qualified slots, \(L_t=1/39\), \(H_t=85/273\), \(h_t=1\), \(\rho_t=1\), \(S_0=15/47\), \(S_K=9/94\), \(S_W=7025/25662\), post-withdrawal load \(1\).
+- Two targets: 12 endpoint-legal slots, 6 qualified slots, \(L_t=4559/59163\), \(H_t=150239/414141\), \(h_t=1\), \(\rho_t=1\), \(S_0=12/47\), \(S_K=9/94\), \(S_W=11140135/38929254\), post-withdrawal load \(1\).
+- Each target has two source-slot owners, one from each old direction, on distinct inverse slots. The pool load is exactly 1 after withdrawal; no target exceeds capacity.
 
-For each of the two distinct directed old rows, the one physical pool target is deduplicated once, so (ell_s=(3/188)/(117/94)=1/78). Each row has six actual ordinary-root directed exits; uniform restoration is (1/468) per exit per row. The two opposite old rows induce the same six directed physical C4 receiver keys, so the exact combined restored mass is (1/234) at each of those six keys.
+**Old directed row and six receiving columns:**
+- The source row has \(K=48/47\), complete \(W=117/94\), \(\beta=3/188\), and \(f_s=\beta/W=1/78\).
+- Its four deduplicated physical pool targets all have \(\rho_t=1\), hence the cumulative actual withdrawal is \(\ell_s=4f_s=2/39\), not \(1/78\).
+- It has six actual ordinary-root exits, so each directed old row restores \(1/117\) per exit. The two opposite old rows contribute to the same six full physical receiver columns, giving \(\Delta_t=2/117\) per column.
+- Four receiver columns: \(L_t=121/1599\), \(H_t=1429/4797\), \(S_0=0\), \(S_K=33/94\), \(S_W=158291/450918\), final load \(1511/4797\).
+- Two receiver columns: \(L_t=56/559\), \(H_t=1622/5031\), \(S_0=0\), \(S_K=15/47\), \(S_W=84758/236457\), final load \(1708/5031\).
+- Maximum final receiver load \(1708/5031\), strict remaining margin \(3323/5031\).
 
-**Boundary:** this microcertificate now closes the literal 43-vertex pool and all six ordinary-root receiver columns, including each receiver's own reconstructed directed C14, unchanged retained ordinary C4, residual matching, all 28 long inverse slots, exact L_t, and the original 8-direction short baseline. Each of the six complete receiver columns has two contributing old directed rows, combined restoration Delta=1/234, and a checked full ledger 1-H=S0+SK+SW. Their exact final loads are four copies of 223/738 and two copies of 3287/10062; the maximum is 3287/10062<1. This is a named 43-vertex witness only. It does not establish the all-six-fixed-core-class source union, does not validate the conditional scalar 409/423, and does not close arbitrary n.
+The generating checker run 47677883125, job 146171800137, on SHA c6d0f55c2056d9b6980269cee26fa22ec4f78d7a, completed the Python calculation and uploaded artifact 15999436587. Its byte comparison failed only because the repository still held the superseded one-target JSON. The new artifact was independently read back: 128,727-byte JSON, SHA-256 0a38fff6b8246eb88e892ee632f49cd06b1b7dd1c85538b659fafa400aea1b33. The workflow is temporarily ordered to print the generated JSON before the comparison so the canonical bytes can be committed; the next checkpoint commit will replace the stale JSON and expected digest, then require same-SHA cmp and sha256sum -c to pass.
 
-Checker: `audit/narayanan01/round62/check_r62_actual_pool_flow.py`.
-Workflow: `.github/workflows/narayanan-round62-actual-flow.yml`.
-Initial same-SHA CI/artifact evidence is pending. The conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
-
-
-### R62 43-vertex actual-flow executable seal (2026-12-07 UTC+8)
-
-The exact-rational checker now writes the full machine-readable certificate to `audit/narayanan01/round62/certificates/run32/actual_pool_flow.json` (86,071 bytes; SHA-256 `608b85bcf9dc5ea0454642c504d634f4841e01ce3d49b60953436c65d32d162a`). It records all 28 pool long-inverse slots and all 28 long-inverse slots for each of the six physical ordinary-root receiver columns, for 196 long-slot records total. Run #34 and Run #39 were not rerun as proof inputs; their prior successful results remain historical dependencies only.
-
-The generating run was **47676894397**, job **146168668058**, on source SHA `921630337fc7d684628fb71b743a49fc9e7a63cf`; the checker and artifact upload both succeeded. Artifact ID `15999585891`, archive digest `sha256:ed3975321f56d78020b8c6b77ee9a98d68bea02ffd64edfaf58bd51012ae6f56`. The workflow now regenerates the JSON and performs both byte-for-byte `cmp` and SHA-256 verification against the committed certificate on the checkpoint commit itself.
-
-The six receiver columns have the following exact ledgers (each receives two source directions and `Delta=1/234`):
-- Four columns: `C_p=2/9`, `L_t=121/1599`, `H_t=1429/4797`, `S0=0`, `SK=33/94`, `SW=158291/450918`, final `223/738`.
-- Two columns: `C_p=2/9`, `L_t=56/559`, `H_t=1622/5031`, `S0=0`, `SK=15/47`, `SW=84758/236457`, final `3287/10062`.
-- Maximum final receiver load is `3287/10062`; exact remaining margin is `6775/10062`.
-
-The pool ledger is `L_t=1/39`, `H_t=85/273`, `h_t=1`, `rho_t=1`, with `S0=15/47`, `SK=9/94`, `SW=7025/25662`. The two qualified long inverse slots are the two orientations of block 12, `(1,p0)`, each with complete `W=117/94`. Each old direction loses `ell_s=1/78), has six exits, and restores `1/468) per exit; the two directions are deduplicated by complete receiver target, producing `1/234) per receiver.
-
-This seals the literal 43-vertex witness flow only. It does not prove the entire six-class source union, the conditional 409/423 statement, or the arbitrary-n conjecture. Continue R62 at the first unclosed source-union/receiver obligation. No R63.
+**Scope boundary:** this closes the literal 43-vertex witness's four pool targets and six receiver columns only. It does not close the six-class source union. In particular, the fixed-core summary's m4_c4_all_core max_h_sum_per_row=4/3 is a sum over candidate root entries, not yet a physical-target h_t ledger. The next obligation is to group those candidates by the complete target key (root, directed C14, residual matching), sum target loads without merging distinct slots, and compute each target's L_t,H_t,h_t,rho_t plus the cumulative ell_s for each old directed row. Preserve any over-capacity witness exactly. Arbitrary-n conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.

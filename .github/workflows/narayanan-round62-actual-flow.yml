@@ -25,10 +25,10 @@ jobs:
           python3 -I audit/narayanan01/round62/check_r62_actual_pool_flow.py > /tmp/narayanan-r62/actual_pool_flow.json
           test -s /tmp/narayanan-r62/actual_pool_flow.json
           python3 -I -m json.tool /tmp/narayanan-r62/actual_pool_flow.json >/dev/null
-          cmp /tmp/narayanan-r62/actual_pool_flow.json audit/narayanan01/round62/certificates/run32/actual_pool_flow.json
-          echo "608b85bcf9dc5ea0454642c504d634f4841e01ce3d49b60953436c65d32d162a  audit/narayanan01/round62/certificates/run32/actual_pool_flow.json" | sha256sum -c -
           sha256sum /tmp/narayanan-r62/actual_pool_flow.json
           cat /tmp/narayanan-r62/actual_pool_flow.json
+          cmp /tmp/narayanan-r62/actual_pool_flow.json audit/narayanan01/round62/certificates/run32/actual_pool_flow.json
+          echo "EXPECTED_SHA256  audit/narayanan01/round62/certificates/run32/actual_pool_flow.json" | sha256sum -c -
       - name: Upload exact actual-flow checkpoint
         if: always()
         uses: actions/upload-artifact@v4
