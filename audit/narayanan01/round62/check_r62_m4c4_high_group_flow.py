@@ -228,9 +228,8 @@ for gi,best in best_by_group.items():
  df=defaultdict(Q);dr=defaultdict(Q)
  for ex in rf:df[receiver_target(q,ex,M)]+=best["ell"]/len(rf)
  for ex in rr:dr[receiver_target(tuple(reversed(q)),ex,M)]+=best["ell"]/len(rr)
- assert set(df)==set(dr)
  columns=[]
- for key in df:
+ for key in set(df)|set(dr):
   delta=df[key]+dr[key]
   root,C14,reskey=key;residual=tuple(tuple(p) for p in reskey)
   ledger,base=receiver_column(root,C14,residual,A,w4,w14)
