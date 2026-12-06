@@ -265,10 +265,12 @@ assert sum(x["no_pool_targets"] for x in arrangement_summaries)==80
 assert [sum(x["no_pool_targets"] for x in arrangement_summaries if x["group_index"]==i) for i in range(4)]==[40,0,0,40]
 assert global_cross_support==0
 assert len(receiver_audits)==4
-out={"scope":"all four m4/c4 h-sum=4/3 groups; all 6 cyclic core orders x 220 gap compositions; exact pool flow plus full receiver columns at max-restoration arrangement per group",
+out={"scope":"all four m4/c4 h-sum=4/3 groups; all 6 cyclic core orders x 220 gap compositions; exact pool flow plus full receiver columns and maximum final load over every arrangement per group",
  "input_certificate_sha256":hashlib.sha256(raw).hexdigest(),
  "counts":{"high_groups":4,"possible_and_valid_arrangements":total_valid,
-  "pool_target_records":len(pool_records),"cross_support_target_collisions":global_cross_support,\n  "arrangements_with_no_pool_targets":sum(x["no_pool_targets"] for x in arrangement_summaries),\n  "no_pool_arrangements_by_group":[sum(x["no_pool_targets"] for x in arrangement_summaries if x["group_index"]==i) for i in range(4)]},
+  "pool_target_records":len(pool_records),"cross_support_target_collisions":global_cross_support,
+  "arrangements_with_no_pool_targets":sum(x["no_pool_targets"] for x in arrangement_summaries),
+  "no_pool_arrangements_by_group":[sum(x["no_pool_targets"] for x in arrangement_summaries if x["group_index"]==i) for i in range(4)]},
  "arrangement_summaries":arrangement_summaries,
  "pool_targets":pool_records,
  "worst_arrangement_receiver_audits":receiver_audits,
