@@ -349,6 +349,35 @@ def witness_pool_patterns(order,gaps,cand):
             out.extend([[list((prev,left,nxt,right)),d] for d in (0,1)])
     return out
 
+def directed_cycle_key(cycle):
+    # Directed cycles are identified up to rotation; reversal remains distinct.
+    rotations=[tuple(cycle[i:]+cycle[:i]) for i in range(len(cycle))]
+    best=min(rotations,key=lambda z:tuple(atom_key(x) for x in z))
+    return tuple(atom_key(x) for x in best)
+
+def selected_pool_target_slot(order,gaps,M,cand,pattern,direction):
+    q=make_Q_cycle(order,gaps)
+    root=cand["root"]
+    idx=q.index(root)
+    prev=q[(idx-1)%len(q)]
+    nxt=q[(idx+1)%len(q)]
+    p0,p1=pattern
+    if p0!=prev or p1!=nxt:
+        raise AssertionError("pool attachment pattern does not match the actual Q neighbors")
+    left,right=cand["B"]
+    if not (F(prev,left) and F(left,right) and F(right,nxt)):
+        raise AssertionError("selected I output is not an actual F-cycle")
+    path=q[idx+1:]+q[:idx]
+    cycle=tuple(path)+(left,right)
+    if direction==1:
+        cycle=tuple(reversed(cycle))
+    target=(root,directed_cycle_key(cycle),
+            matching_key([p for p in M if pair_key(p)!=pair_key(cand["B"])]))
+    # R21 inverse identity: in this target, the borrowed pair is one
+    # actual adjacent 2-vertex block of this C14, with its orientation.
+    slot=(pair_key(cand["B"]),direction)
+    return target,slot
+
 def witness_core_F_edges(cands,M,exit_keys):
     edges=set()
     for a,b in M:
@@ -378,6 +407,8 @@ def evaluate(groups,c,total):
     max_hsum=Q(0);active_roots=0
     min_K=None;min_W=None
     valid_arrangements=Counter()
+    target_slot_owners={}
+    selected_pool_slot_count=0
     for (S,M),cands in groups.items():
         hsum=sum(x["h"] for x in cands)
         max_hsum=max(max_hsum,hsum)
@@ -390,9 +421,21 @@ def evaluate(groups,c,total):
                 if keys is None:
                     continue
                 modes=[pool_modes(order,gaps,x) for x in cands]
+                row_pool_slots=[]
                 for x,mode in zip(cands,modes):
-                    if len(witness_pool_patterns(order,gaps,x)) != 2*mode:
+                    patterns=witness_pool_patterns(order,gaps,x)
+                    if len(patterns) != 2*mode:
                         raise AssertionError("pool mode count differs from explicitly legal attachment patterns")
+                    for pattern,direction in patterns:
+                        target,slot=selected_pool_target_slot(order,gaps,M,x,pattern,direction)
+                        row_pool_slots.append((target,slot))
+                if len(row_pool_slots)!=len(set(row_pool_slots)):
+                    raise AssertionError("two selected support/root channels reuse one physical target slot")
+                for target_slot in row_pool_slots:
+                    if target_slot in target_slot_owners:
+                        raise AssertionError("distinct fixed-core source rows reuse one R21 physical inverse slot")
+                    target_slot_owners[target_slot]=(S,M,order,gaps)
+                selected_pool_slot_count+=len(row_pool_slots)
                 loss=sum(Q(2)*x["h"]*mode for x,mode in zip(cands,modes))
                 if len(keys)==0:
                     if loss>0:
@@ -451,6 +494,7 @@ def evaluate(groups,c,total):
         "max_h_sum_per_row":str(max_hsum),
         "min_exits_by_long2_gaps":{str(k):v for k,v in min_exit.items()},
         "max_loss_exit_ratio":str(max_ratio),
+        "unique_selected_pool_target_slots":selected_pool_slot_count,
         "minimum_original_K":str(min_K),"minimum_complete_W":str(min_W),
         "valid_arrangements_by_long2_gaps":{str(k):v for k,v in valid_arrangements.items()},
         "enumerated_gap_lengths":enumerated_gap_lengths,
