@@ -272,7 +272,7 @@ for m in (3,4):
     H_ordinary=C_ord+L_probe
     assert 1-H_ordinary==SK_ordinary+SW_ordinary
     column_bound_m=C_ord+(1+alpha)*B14
-    assert column_bound_m==F(409,423) if m==3 else F(257,282)
+    expected_bound=F(409,423) if m==3 else F(257,282)\n    assert column_bound_m==expected_bound
 
 # Core-root pool column: S0_long is determined by its actual number b of
 # structurally usable adjacent C14 blocks; Q is the set of qualified slots.
