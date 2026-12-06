@@ -174,3 +174,5 @@ out={
  "arbitrary_n_conjecture":"OPEN"
 }
 print(json.dumps(out,indent=2,sort_keys=True))
+
+# R62 isolated-run checkpoint: workflow output directory is prepared before execution.
