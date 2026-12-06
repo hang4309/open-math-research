@@ -180,25 +180,28 @@ for gi,g in enumerate(GROUPS):
    ell=f*sumrho
    exits_f=physical_exits(q,M)
    exits_r=physical_exits(tuple(reversed(q)),M)
-   rec_f={receiver_target(q,x,M) for x in exits_f}
-   rec_r={receiver_target(tuple(reversed(q)),x,M) for x in exits_r}
-   assert rec_f==rec_r
-   E=len(rec_f)
-   if ell>0:assert E>0
-   delta=2*ell/E if E else Q(0)
+   df=defaultdict(Q);dr=defaultdict(Q)
+   for ex in exits_f:df[receiver_target(q,ex,M)]+=ell/len(exits_f)
+   for ex in exits_r:dr[receiver_target(tuple(reversed(q)),ex,M)]+=ell/len(exits_r)
+   all_receiver_keys=set(df)|set(dr)
+   if ell>0:assert all_receiver_keys
+   delta_max=max((df.get(k,Q(0))+dr.get(k,Q(0)) for k in all_receiver_keys),default=Q(0))
    aid=(gi,oi,tuple(gaps))
    summ={"group_index":gi,"core_order":list(order),"gaps":list(gaps),
     "r":r,"J":J,"D_I":DI,"K":str(K),"W":str(W),"f_s":str(f),
     "pool_targets":len(forward),"cross_support_collisions":len(collisions),
-    "sum_rho_t":str(sumrho),"ell_s":str(ell),"ordinary_root_exits_per_direction":E,
-    "combined_restore_per_receiver":str(delta)}
+    "sum_rho_t":str(sumrho),"ell_s":str(ell),
+    "ordinary_root_exits_forward":len(exits_f),"ordinary_root_exits_reverse":len(exits_r),
+    "distinct_receiver_columns":len(all_receiver_keys),
+    "maximum_combined_restore_per_receiver":str(delta_max)}
    arrangement_summaries.append(summ)
    group_pool_count+=len(forward)
-   score=delta
+   score=delta_max
    if group_best is None or score>group_best["score"]:
     group_best={"score":score,"aid":aid,"q":q,"M":M,"candidates":candidates,
-      "f":f,"ell":ell,"sumrho":sumrho,"E":E,"delta":delta,
-      "pools":per_pool,"receiver_keys":rec_f,"source_r":(r,J,DI,K,W)}
+      "f":f,"ell":ell,"sumrho":sumrho,"exits_forward":len(exits_f),
+      "exits_reverse":len(exits_r),"delta_max":delta_max,
+      "pools":per_pool,"receiver_keys":all_receiver_keys,"source_r":(r,J,DI,K,W)}
    # Keep every physical pool's exact complete ledger for all arrangements.
    for key,owners,reverse_owners,h,rho,ledger in per_pool:
     pool_records.append({"group_index":gi,"arrangement_id":[gi,oi,list(gaps)],
@@ -243,8 +246,8 @@ for gi,best in best_by_group.items():
   "source_r_J_DI_K_W":[best["source_r"][0],best["source_r"][1],best["source_r"][2],
    str(best["source_r"][3]),str(best["source_r"][4])],
   "pool_target_count":len(best["pools"]),"sum_rho_t":str(best["sumrho"]),
-  "ell_s":str(best["ell"]),"exits_per_direction":best["E"],
-  "combined_Delta_per_receiver":str(best["delta"]),
+  "ell_s":str(best["ell"]),"exits_forward":best["exits_forward"],
+  "exits_reverse":best["exits_reverse"],"maximum_combined_Delta_per_receiver":str(best["delta_max"]),
   "receiver_columns":columns,"maximum_receiver":maxcol,
   "maximum_final_load":maxcol["final_load"],"overloaded_columns":sum(Q(x["final_load"])>1 for x in columns)})
 
@@ -260,6 +263,6 @@ out={"scope":"all four m4/c4 h-sum=4/3 groups; all 6 cyclic core orders x 220 ga
  "worst_arrangement_receiver_audits":receiver_audits,
  "group_maxima":[{"group_index":i,"max_combined_restore_per_receiver":str(b["score"]),
   "arrangement_id":list(b["aid"]),"pool_targets":len(b["pools"]),"ell_s":str(b["ell"]),
-  "exits_per_direction":b["E"]} for i,b in best_by_group.items()],
+  "exits_forward":b["exits_forward"],"exits_reverse":b["exits_reverse"]} for i,b in best_by_group.items()],
  "arbitrary_n_conjecture":"OPEN"}
 print(json.dumps(out,indent=2,sort_keys=True))
