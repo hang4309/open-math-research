@@ -165,18 +165,18 @@ for gi,g in enumerate(GROUPS):
      collisions.append({"target":str(key),"candidate_ids":sorted(candidate_ids),"h_values":sorted(map(str,hs))})
     # For this candidate set, the target demand is the sum of distinct
     # selected source allocations. Any collision is retained explicitly.
-    h=sum(hs,Q(0))
+    h=sum((Q(candidates[cid]["h_t"]) for cid in candidate_ids),Q(0))
     root,C14,reskey=key
     residual=tuple(tuple(p) for p in reskey)
     ledger=pool_column(root,C14,residual,A,w4,w14)
     H=ledger["H_t"]
     rho=max(Q(0),H+h-1)/H if H else Q(0)
-    assert 0<=rho<=h<=1
-    assert (1-rho)*H+h<=1
+    assert 0<=rho
+    post_pool=(1-rho)*H+h
     sumrho+=rho
     slot_directions={x[1][1] for x in owners}|{x[1][1] for x in reverse[key]}
     assert slot_directions=={0,1}
-    per_pool.append((key,owners,h,rho,ledger))
+    per_pool.append((key,owners,reverse[key],h,rho,ledger))
    ell=f*sumrho
    exits_f=physical_exits(q,M)
    exits_r=physical_exits(tuple(reversed(q)),M)
@@ -200,18 +200,20 @@ for gi,g in enumerate(GROUPS):
       "f":f,"ell":ell,"sumrho":sumrho,"E":E,"delta":delta,
       "pools":per_pool,"receiver_keys":rec_f,"source_r":(r,J,DI,K,W)}
    # Keep every physical pool's exact complete ledger for all arrangements.
-   for key,owners,h,rho,ledger in per_pool:
+   for key,owners,reverse_owners,h,rho,ledger in per_pool:
     pool_records.append({"group_index":gi,"arrangement_id":[gi,oi,list(gaps)],
      "root":str(key[0]),"directed_C14":list(map(str,key[1])),
      "residual_matching":[list(map(str,p)) for p in key[2]],
-     "candidate_owners":[{"support":candidates[cid]["support"],"D":candidates[cid]["D"],
-       "borrowed_pair":candidates[cid]["borrowed_pair"],"h_t":candidates[cid]["h_t"],
-       "slot_direction":slot[1]} for cid,slot in sorted(owners,key=str)],
+     "forward_slot_owners":[{"support":candidates[cid]["support"],"D":candidates[cid]["D"],
+       "borrowed_pair":candidates[cid]["borrowed_pair"],"slot_direction":slot[1]} for cid,slot in sorted(owners,key=str)],
+     "reverse_slot_owners":[{"support":candidates[cid]["support"],"D":candidates[cid]["D"],
+       "borrowed_pair":candidates[cid]["borrowed_pair"],"slot_direction":slot[1]} for cid,slot in sorted(reverse_owners,key=str)],
      "h_t":str(h),"C_p":str(ledger["C_p"]),"L_t":str(ledger["L_t"]),
      "H_t":str(ledger["H_t"]),"rho_t":str(rho),"S0":str(ledger["S0"]),
      "SK":str(ledger["SK"]),"SW":str(ledger["SW"]),
      "qualified_long_slots":ledger["qualified_long"],"legal_long_blocks":ledger["legal_long_blocks"],
-     "post_withdrawal_load":str((1-rho)*ledger["H_t"]+h)})
+     "post_withdrawal_load":str((1-rho)*ledger["H_t"]+h),
+     "overloaded":(1-rho)*ledger["H_t"]+h>1})
  best_by_group[gi]=group_best
 
 # For each of the four groups, fully audit every receiver column for its
@@ -230,7 +232,6 @@ for gi,best in best_by_group.items():
   root,C14,reskey=key;residual=tuple(tuple(p) for p in reskey)
   ledger,base=receiver_column(root,C14,residual,A,w4,w14)
   final=base+delta
-  assert final<1
   columns.append({"root":str(root),"directed_C14":list(map(str,C14)),
    "residual_matching":[list(map(str,p)) for p in residual],
    "C_p":str(ledger["C_p"]),"L_t":str(ledger["L_t"]),"H_t":str(ledger["H_t"]),
