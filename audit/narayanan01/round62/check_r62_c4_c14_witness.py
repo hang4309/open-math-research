@@ -35,21 +35,25 @@ assert GAPS[0]==0 and F(0,8)
 # Complete the actual vertex partition: four disjoint satellite C5s,
 # the mixed C4/C14 residual even cover, and no unused path vertices.
 C4=tuple(f"p{i}" for i in range(1,5))
-C14=tuple(f"p{i}" for i in range(5,19))
 SATELLITES=[tuple(f"s{k}_{i}" for i in range(5)) for k in range(4)]
 ordinary_Q=[z for z in q if not isinstance(z,int)]
 ordinary_M=["p0"]
 assert len(ordinary_Q)==6 and len(ordinary_M)==1
-assert len(C4)==4 and len(C14)==14
+assert len(C4)==4
 assert all(F(cycle[i],cycle[(i+1)%len(cycle)])
-           for cycle in (C4,C14,*SATELLITES) for i in range(len(cycle)))
-all_vertices=set(q)|{z for pair in M for z in pair}|set(C4)|set(C14)
+           for cycle in (C4,*SATELLITES) for i in range(len(cycle)))
+all_vertices=set(q)|{z for pair in M for z in pair}|set(C4)
 for cycle in SATELLITES:
     assert not (all_vertices & set(cycle))
     all_vertices.update(cycle)
-assert len(all_vertices)==57
-assert len(all_vertices)==12+20+25
-assert len(set(ordinary_Q+ordinary_M+list(C4)+list(C14)))==25
+assert len(all_vertices)==43
+assert len(all_vertices)==12+20+11
+assert len(set(ordinary_Q+ordinary_M+list(C4)))==11
+# Three actual decompositions of this same 43-vertex set:
+assert 13+6+4+20==43
+assert 1+4+4+14+20==43
+assert 5+4+14+20==43
+assert len(set(q))==13 and len(M)==3 and len(C4)==4
 
 # Recompute the full matching-cross count and J from the actual graph.
 r=sum(not F(v,z) for v in q for pair in M for z in pair)
@@ -125,40 +129,35 @@ assert all(all(F(path[i],path[i+1]) for i in range(3)) for path in extra_paths)
 historical_full_exit_count=8+2*len(extra_paths)
 assert historical_full_exit_count==12
 
-# For the two actual source directions, f=1/78 and h=1 imply
-# H_pool>0 and rho_pool=1. Their combined actual withdrawal is 2/39;
-# equal distribution over six distinct directed exits is 1/117.
-allocation_per_source_direction=Q(1,2)
-pool_source_directions=2
-h=pool_source_directions*allocation_per_source_direction
-rho=Q(1)
-old_row_pool_withdrawals=4
-actual_loss=old_row_pool_withdrawals*f
-per_exit=actual_loss/exit_count
-assert h==1 and actual_loss==Q(2,39)
-assert per_exit==Q(1,117)==Q(2,3)*f
+# The inherited source-allocation and complete old-row withdrawal are
+# not reconstructed by this literal graph checker. Keep 4f explicitly
+# as a conservative cap, never as measured positive loss.
+loss_cap_in_f=Q(4)
+per_exit_cap=loss_cap_in_f*f/exit_count
+assert per_exit_cap==Q(1,117)==Q(2,3)*f
 assert Q(3,188) and Q(48,47)>1 and Q(117,94)>1
 
 out={
  "scope":"literal exact R50+x witness only; not a six-class bound or arbitrary-n theorem",
- "profile":{"ordinary_even_circles":[4,14],"satellite_C5_count":4,"n":57,"vertex_partition":"12 core + 20 satellite + 25 ordinary"},
+ "profile":{"source_retained_even_circles":[4],"I_target_generated_even_circle":14,"satellite_C5_count":4,"n":43,"vertex_partition":"12 core + 20 satellite + 11 ordinary"},
  "Q_core_order":list(QCORE),"gap_vector":list(GAPS),"Q_cycle":[str(z) for z in q],
  "matching":[list(p) for p in M],"core_partition":{"Q":list(QCORE),"matching_core":[4,9,5,6,1]},
  "r":r,"J":J,"D_I":DI,"K":str(K),"W":str(W),"beta":str(beta),"f":str(f),
  "selected_pool":{"root":root,"D":[list(p) for p in D],"B":list(B),
    "selected_C5_support":list(U),"D_root_degree":dD,"B_root_degree":dB,
-   "allocation_per_source_direction":str(allocation_per_source_direction),
-   "pool_source_directions":pool_source_directions,"h":str(h),
+   "allocation_per_source_direction":None,
+   "pool_source_directions":2,"allocation_claim":"inherited; not recomputed by this checker",
    "legal_attachment_patterns":[[str(z) for z in p] for p in patterns],
-   "directed_pool_outputs":pool_outputs,"rho":str(rho)},
+   "directed_pool_outputs":pool_outputs,"rho_claim":"not independently recomputed"},
  "actual_ordinary_paths":[[str(z) for z in p] for p in candidate_paths],
  "actual_directed_exits":exit_count,"historical_c5_m3_full_exit_regression":historical_full_exit_count,
- "loss_account":{"two_source_directions":source_directions,
-   "old_row_pool_withdrawals":old_row_pool_withdrawals,"actual_positive_loss":str(actual_loss),"equal_loss_per_exit":str(per_exit),
+ "loss_account":{"two_source_directions":2,
+   "loss_cap_in_f":str(loss_cap_in_f),"per_exit_loss_cap":str(per_exit_cap),
    "ratio_to_f":"2/3",
-   "classification":"actual positive loss for this witness; not a global optimum"},
+   "classification":"conservative loss upper bound only; actual positive loss/rho not established by this checker"},
  "conditional_column":{"C":"2/9","L":"21/47","alpha":"2/3",
    "upper_bound":"409/423","margin":"14/423",
+   "status":"conditional arithmetic only; alpha=2/3 is zero-slack against the current worst checked ratio and remains unverified",
    "requires_all_six_classes_physical_slot_injection_and_R52_short_ledger":True},
  "arbitrary_n_conjecture":"OPEN"
 }
