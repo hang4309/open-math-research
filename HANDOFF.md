@@ -2,7 +2,7 @@
 
 **Current round:** R62 only. R61 is closed; do not rerun it. Do not start R63.
 
-**Verified branch HEAD before this handoff refresh:** `44f4a4cad30b1f4319e2bbddec20edefd480e13b`. The latest R62 workflow run is #29 (`47650154609`) on this exact SHA and was QUEUED when checked; older R62 runs #23–28 are historical queued/failed attempts, not evidence of a pass. Always re-read the branch ref before another write.
+**Verified branch HEAD:** `10701d8df34ad069f2fd8a6394bdbe878c5dd9a8`. The preceding R62 workflow attempt #29 (`47650154609`, job `146084098448`) failed before either checker ran: the witness redirection target directory did not exist; fixed-core was skipped and artifact upload found no files. Workflow repair commit `b6fd28c5d0ac79e3c8d59bb161b29ac886212e06` now creates `/tmp/narayanan-r62` in a preparation step and runs witness/fixed-core in independent `if: always()` steps with nonempty-output checks. A harmless R62 source comment commit `10701d8df34ad069f2fd8a6394bdbe878c5dd9a8` was added to ensure the path filter matches. As of this handoff refresh, no Actions run is returned for either new commit; do not claim the repaired workflow has executed or passed. Re-read the branch ref and Actions before any further write.
 
 **Claude issue #41:** full body read; comments array empty. Do not reply to or close it. Its findings are accepted as defects to repair, not as authority for mathematical conclusions. The 18 green general runs on a404ac0 did NOT include the R62 workflow: that workflow only watches `audit/narayanan01/round62/**`. The R62 run 47502190689 on e03d2d4 failed at fixed-core line 458; the literal witness step was skipped. No R62 green result existed at a404ac0.
 
