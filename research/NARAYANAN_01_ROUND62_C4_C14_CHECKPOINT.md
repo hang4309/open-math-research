@@ -47,7 +47,7 @@ Each has two directed orientations, hence six directed physical exits. The lengt
 
 ## Loss classification: cap only
 
-The graph checker does not reconstruct the inherited source allocation H/h, the pool occupancy rho, or the complete old-row withdrawal count. Therefore it does **not** claim actual positive loss. It records 4f as a conservative inherited loss cap only; divided over six exits this is
+The graph checker does not reconstruct the inherited source allocation H/h, the pool occupancy rho, or the complete old-row withdrawal count. Therefore it does **not** claim actual positive loss. It records 4f only as a conservative cap for this selected pool's four potential directed outputs (each old occupation is at most f); it is not a complete old-row loss cap. Divided over six exits this selected-pool cap is
 [
 \frac{4f}{6}=\frac{2f}{3}=\frac1{117}.
 ]
