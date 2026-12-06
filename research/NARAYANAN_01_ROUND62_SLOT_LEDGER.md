@@ -195,3 +195,19 @@ For each of the two distinct directed old rows, the one physical pool target is 
 Checker: `audit/narayanan01/round62/check_r62_actual_pool_flow.py`.
 Workflow: `.github/workflows/narayanan-round62-actual-flow.yml`.
 Initial same-SHA CI/artifact evidence is pending. The conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
+
+
+### R62 43-vertex actual-flow executable seal (2026-12-07 UTC+8)
+
+The exact-rational checker now writes the full machine-readable certificate to `audit/narayanan01/round62/certificates/run32/actual_pool_flow.json` (86,071 bytes; SHA-256 `608b85bcf9dc5ea0454642c504d634f4841e01ce3d49b60953436c65d32d162a`). It records all 28 pool long-inverse slots and all 28 long-inverse slots for each of the six physical ordinary-root receiver columns, for 196 long-slot records total. Run #34 and Run #39 were not rerun as proof inputs; their prior successful results remain historical dependencies only.
+
+The generating run was **47676894397**, job **146168668058**, on source SHA `921630337fc7d684628fb71b743a49fc9e7a63cf`; the checker and artifact upload both succeeded. Artifact ID `15999585891`, archive digest `sha256:ed3975321f56d78020b8c6b77ee9a98d68bea02ffd64edfaf58bd51012ae6f56`. The workflow now regenerates the JSON and performs both byte-for-byte `cmp` and SHA-256 verification against the committed certificate on the checkpoint commit itself.
+
+The six receiver columns have the following exact ledgers (each receives two source directions and `Delta=1/234`):
+- Four columns: `C_p=2/9`, `L_t=121/1599`, `H_t=1429/4797`, `S0=0`, `SK=33/94`, `SW=158291/450918`, final `223/738`.
+- Two columns: `C_p=2/9`, `L_t=56/559`, `H_t=1622/5031`, `S0=0`, `SK=15/47`, `SW=84758/236457`, final `3287/10062`.
+- Maximum final receiver load is `3287/10062`; exact remaining margin is `6775/10062`.
+
+The pool ledger is `L_t=1/39`, `H_t=85/273`, `h_t=1`, `rho_t=1`, with `S0=15/47`, `SK=9/94`, `SW=7025/25662`. The two qualified long inverse slots are the two orientations of block 12, `(1,p0)`, each with complete `W=117/94`. Each old direction loses `ell_s=1/78), has six exits, and restores `1/468) per exit; the two directions are deduplicated by complete receiver target, producing `1/234) per receiver.
+
+This seals the literal 43-vertex witness flow only. It does not prove the entire six-class source union, the conditional 409/423 statement, or the arbitrary-n conjecture. Continue R62 at the first unclosed source-union/receiver obligation. No R63.
