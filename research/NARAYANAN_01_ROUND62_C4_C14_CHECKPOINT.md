@@ -59,11 +59,11 @@ The previous checker used `product(range(3), repeat=c)`, omitting every gap leng
 - m=3: c=6 all-core, c=7 mixed, c=8 ordinary;
 - m=4: c=4 all-core, c=5 mixed, c=6 ordinary.
 
-No assertion has been removed. Full all-gap isolated execution, positive valid arrangements in all six classes, and same-SHA deterministic JSON/CI byte comparison remain pending. Earlier counts and alpha<=2/3 remain UNVERIFIED until that run completes.
+All assertions remain. Run #31 executed the all-gap checker successfully and generated the six-class JSON. The unmodified JSON was committed under `audit/narayanan01/round62/certificates/run31/`; Run #34 regenerated both outputs and passed same-SHA byte comparison on commit `1afe682acbe1f7ce3f84e12149d783cc17d1a756`. Artifact #34 is `15991663324`.
 
 ## R21 long-slot identity and R52 short-slot separation
 
-For a fixed positive target with singleton root and generated C14, R21's inverse reconstruction chooses one actual adjacent 2-vertex block of C14 (the borrowed matching pair) and one of two directed orientations. The inverse is determined by that block and orientation, so the C14 supplies 14×2=28 long inverse slots. The updated fixed-core checker now constructs each selected-pool target cycle, canonicalizes its directed orientation up to rotation, records the residual matching, and checks uniqueness of (target, borrowed block, orientation) across the enumerated rows. This is a finite injection check; its execution is still pending.
+For a fixed positive target with singleton root and generated C14, R21's inverse reconstruction chooses one actual adjacent 2-vertex block of C14 (the borrowed matching pair) and one of two directed orientations. The inverse is determined by that block and orientation, so the C14 supplies 14×2=28 long inverse slots. The updated fixed-core checker now constructs each selected-pool target cycle, canonicalizes its directed orientation up to rotation, records the residual matching, and checks uniqueness of (target, borrowed block, orientation) across the enumerated rows. Run #34 passed same-SHA execution and byte comparison. Across the six classes, the checker accepted 4,543,536 selected-pool `(target, borrowed block, direction)` assignments with no duplicate. R21's analytic inverse identity says the actual target, even component, adjacent block and orientation uniquely reconstruct one old source direction. The finite table uses inherited R50/R54 selector/allocation data; it does not independently regenerate the global selector.
 
 The eight R52 short slots are instead the four adjacent blocks × two orientations of the retained actual C4. They are disjoint from the 28 C14 slots because the positive target retains C4 and the I move creates a separate C14; R21's inverse identity records which actual even-cycle component is newly created. Thus an R62 C14 repair cannot reuse a C4 short slot. This proves structural non-reuse of the two slot families, not a claim that they have independent capacity.
 
@@ -79,20 +79,28 @@ The unchanged eight all-ordinary short inverse directions contribute C=2/9, leav
 C+(1+\alpha)L\le\frac29+\frac53\frac{21}{47}
 =\frac{409}{423}<1.
 ]
-The scalar margin is 14/423. This is conditional arithmetic only. The finite checker does not prove the shared source-union flow or physical-slot injection. Alpha=2/3 is the largest previously reported ratio, so there is no allowance for an omitted class with a larger ratio.
+The scalar margin at alpha=2/3 is 14/423. This is conditional arithmetic only. The strict scalar threshold is alpha<20/27; therefore a ratio slightly above 2/3 would invalidate the stronger finite claim alpha<=2/3 but would not by itself invalidate the scalar inequality unless it reached 20/27. The finite checker proves the six enumerated loss-cap classes and selected-pool slot uniqueness; it does not independently regenerate the global selector or the entire source-union flow.
 
 ## Evidence status and next obligations
 
-Analytic inherited material: R20/R21 source-direction and inverse accounting; R52 §§10–12 short/long receiver and shared-column ledger. Re-read those exact sections before claiming the R62 column proof.
+Analytic inherited material: R20/R21 source-direction and inverse accounting; R52 §§10–12 short/long receiver and shared-column ledger. R21 gives at most 2|R| inverse identities per actual even circle R: choose the actual adjacent 2-vertex block and one of two directions. Thus C4 contributes 8 slots and C14 contributes 28; the component tag makes the two slot families disjoint. R52 §11's core-root short-source repairs enter core-root C4 receivers containing the borrowed core pair and two ordinary vertices, using one four-missing-slot reserve. R52 §12's ordinary-root receiver is the one with C=2/9 unchanged short load and the shared C4/C14 column. Do not transplant C=2/9 into a core-root pool target.
 
-Finite computation: `audit/narayanan01/round62/check_r62_c4_c14_witness.py` and `check_r62_fixed_core.py`. These verify literal graph arithmetic and finite fixed-core cases only; they do not regenerate the global selector/allocation.
+Finite computation: `audit/narayanan01/round62/check_r62_c4_c14_witness.py` and `check_r62_fixed_core.py`. The witness JSON SHA256 is `7aadae80ca5a930d22abd0ff148223e7d0a455f09b925181368d327ef4a335d2`; the fixed-core JSON SHA256 is `1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b`. Both are committed under `audit/narayanan01/round62/certificates/run31/` and were byte-compared on the same SHA by Run #34. The six classes contain 266 rows and 1,193,252 valid arrangements in total; all classes have positive counts. Their maxima are respectively 1/2, 2/3, 1/5, 1/9, 1/12, 1/12. All weak compositions are enumerated; m4/c4 has 86 rows, 49,824 valid arrangements, and gap lengths 0–9. The largest conservative loss-cap/exit ratio is 2/3. The finite checker uses inherited R50/R54 allocation tables and does not compute actual rho or claim actual positive loss.
 
 Still required:
-1. Run both scripts under `python3 -I` on one exact SHA.
-2. Commit deterministic JSON and require strict same-SHA CI byte comparison.
-3. Verify every original K>=1 direction and complete W, not a selected subset.
-4. Prove physical receiver-slot injection across old rows and close R21 same-C14 borrow/old-direction uniqueness.
-5. Reconcile R52 short-slot non-reuse and long-slot increments in one complete shared-column ledger.
-6. Keep analytic proof, finite computation, and conditional upper bounds explicitly separate.
+1. Independently audit the inherited global selector/allocation and ensure every original K>=1 direction and complete W is represented in the full source-union ledger.
+2. Reconcile all pool withdrawals, core-root short repairs, ordinary-root long repairs, and every actual receiving column in one complete source-union account; keep selected-pool finite slot validation distinct from global source-flow reconstruction.
+3. Preserve the distinction between analytic R21/R52 arguments, finite fixed-core computation, and conditional scalar arithmetic.
+
 
 No Lean theorem, global six-class bound, physical-slot injection, or arbitrary-n theorem is claimed here. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
+
+
+## Run #31 / Run #34 evidence seal and audit clarifications — 2026-12-06
+
+- Run #31: [47653588749](https://github.com/hang4309/open-math-research/actions/runs/47653588749), job `146094855031`, source SHA `10701d8df34ad069f2fd8a6394bdbe878c5dd9a8`. Both isolated checker executions succeeded. Artifact `15989158713` was 7,500 B and its two JSON hashes match the values above.
+- Canonical JSON commit: `2460db95d460adc34ab9c605976fc1eb71ca7bf4`. Run #33's first same-SHA attempt stopped before `cmp` because `py_compile` left untracked `__pycache__`; the JSON files themselves were already committed unchanged. This was an execution hygiene failure, not a JSON mismatch.
+- Run #34: [47659074201](https://github.com/hang4309/open-math-research/actions/runs/47659074201), job `146112196794`, exact compare SHA `1afe682acbe1f7ce3f84e12149d783cc17d1a756`. Both checkers executed again, both expected SHA256 checks passed, both `cmp` operations passed, the `__pycache__` cleanup and clean-worktree assertion passed, and Artifact `15991663324` (15,450 B) uploaded successfully.
+- The exact 43-vertex witness remains a conservative selected-pool cap only: `4f/6=1/117` is not an actual positive-loss or `rho` calculation. The fixed-core JSON likewise reports only conservative caps.
+- Scalar clarification: `2/3` is the maximum of the six finite classes, but the shared scalar only requires `alpha<20/27`. At `alpha=2/3`, the scalar has positive margin `14/423`; do not describe that scalar as zero-slack.
+- Receiver-type clarification: the core-root short-source repair of R52 §11 and the ordinary-root shared C4/C14 receiver of R52 §12 are different column types. The short baseline `C=2/9` belongs to the ordinary-root receiver only.
