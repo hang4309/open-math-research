@@ -53,6 +53,8 @@ jobs:
           python3 -I -m json.tool /tmp/narayanan-r62/m4c4_candidate_groups.json >/dev/null
           sha256sum /tmp/narayanan-r62/m4c4_candidate_groups.json
           cat /tmp/narayanan-r62/m4c4_candidate_groups.json
+          cmp /tmp/narayanan-r62/m4c4_candidate_groups.json audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json
+          echo "9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d  audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json" | sha256sum -c -
       - name: Preserve selector and slot ledger evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -242,3 +242,26 @@ Correction to earlier R62 m4/c4 interpretation: R50's allocation table states ro
 The earlier single-target 43-point arithmetic remains superseded by the four-target 43-point certificate at certificates/run32/actual_pool_flow.json; do not reuse its one-target loss/restore values. The four-target exact-flow artifact and the m4/c4 first max-h-sum arrangement remain named-instance results, not a theorem.
 
 Next R62 obligation: enumerate the remaining m4/c4 candidate groups and all actual Q13 order/gap arrangements, canonicalize every pool by (root, directed C14, residual matching), aggregate the R50 per-direction allocations into one physical h_t, and detect cross-support collisions before computing each complete pool H_t, rho_t, and each old row's deduplicated ell_s. For each arrangement, aggregate restoration into the same full physical ordinary-root receiver key and verify its original C4+C14 column ledger. Preserve any overloaded target or receiver as an explicit counterexample to the proposed allocation. Then extend the same method to the other five fixed-core classes. No R63.
+
+
+## R62 complete m4/c4 candidate-group reconstruction — 2026-12-07 (UTC+8)
+
+A targeted independent reconstruction of the entire m4/c4 fixed-core candidate-group layer is now executable. It rebuilds only the m4/c4 support/root/matching candidates from the frozen R50+x 12-core and exact C7 root table; it does not rerun Run #34's six-class arrangement enumeration.
+
+Same-SHA Run 47682335102, job 146186042452, passed both the selector/slot ledger and this m4/c4 candidate-group reconstruction. It confirms exactly 86 candidate groups and 92 candidate-root entries, matching the sealed Run-34 m4_c4_all_core summary without rerunning that six-class checker. Candidate h-sum histogram:
+- 47 groups at 2/3;
+- 33 groups at 2/7;
+- 2 groups at 20/21;
+- 4 groups at 4/3.
+
+All four 4/3 groups contain exactly two candidates with aggregate physical h_t=2/3 each, and their borrowed pairs and complete root-deletion matchings are distinct. They are:
+1. S=(2,5,6,11), M={(0,1),(9,10),(3,4),(7,8)}: C7_78 with B=(9,10), and C7_9t with B=(7,8).
+2. S=(2,6,7,11), M={(0,1),(9,10),(3,4),(5,8)}: C7_58 with B=(9,10), and C7_9t with B=(5,8).
+3. S=(2,7,8,11), M={(0,1),(9,10),(3,4),(5,6)}: C7_56 with B=(9,10), and C7_9t with B=(5,6).
+4. S=(2,9,10,11), M={(0,1),(3,4),(5,6),(7,8)}: C7_56 with B=(7,8), and C7_78 with B=(5,6).
+
+For each group, the two candidates map to distinct physical root-deletion keys (root,D), so the 4/3 is a sum across two pools, not one overloaded pool. The candidate-level reconstruction verifies no duplicate (root,D) allocation inside any group and that support labels are not counted as separate copies when the physical root/deletion key is identical.
+
+Certificate: audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json, 60,676 bytes, SHA-256 9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d. The fixed-core workflow now regenerates this JSON and requires same-SHA cmp and SHA-256 verification.
+
+**Boundary:** this closes the m4/c4 candidate group inventory and root/deletion physical-key deduplication only. It does not yet sweep all 1,320 order/gap arrangements per group, reconstruct the directed C14 pool targets, compute actual H_t/rho_t/ell_s, or aggregate complete receiver columns across old rows. Next enumerate the four 4/3 groups over every cyclic core order and weak composition of nine ordinary vertices, merge targets by (root,directed C14,residual matching), and compute the full pool/receiver flow. Then include lower-h groups and the other five fixed-core classes. No R63.
