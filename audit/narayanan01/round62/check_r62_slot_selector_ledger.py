@@ -360,8 +360,8 @@ out={
    "SK":"(28-|Q_long|)*w14",
    "SW_long":"sum_{s in Q_long} w14*(1-1/W_s)",
    "fixed_core_alpha":"2/3 (from the already sealed Run-34 certificate, not rerun)",
-   "complete_column_upper_bound":str(column_bound),
-   "strict_margin":str(1-column_bound),
+   "complete_column_upper_bound_by_matching_size":{str(m):short_profiles[str(m)]["alpha_2_3_column_bound"] for m in (3,4)},
+   "strict_margin_by_matching_size":{str(m):str(1-F(short_profiles[str(m)]["alpha_2_3_column_bound"])) for m in (3,4)},
  },
  "separate_core_root_short_repair":{
    "receiver_C4":"two core endpoints plus two ordinary vertices",
