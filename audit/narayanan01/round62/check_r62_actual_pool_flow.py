@@ -87,6 +87,9 @@ assert f==Q(1,78)
 P_s={"pool_target_43v_R10_C14_M49_56"}
 ell=f*sum((rho for _ in P_s),Q(0))
 assert ell==Q(1,78)
+per_exit=ell/Q(6)
+receiver_delta=2*per_exit
+assert per_exit==Q(1,468) and receiver_delta==Q(1,234)
 
 def canon_directed(cycle):
     cycle=tuple(cycle)
