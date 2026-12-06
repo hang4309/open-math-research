@@ -138,12 +138,12 @@ for key,origins in sorted(receiver_sources.items(),key=lambda kv:(str(kv[0][0]),
             matching=residual+(B,)
             r,J,DI,K,W=row_stats(cycle,matching)
             legal=F(recv_root,path[0]) and F(recv_root,path[-1])
-            qualified=legal and K>=1 and W>=1
+            is_qualified=legal and K>=1 and W>=1
             recv_slots.append({
               "block_index":i,"borrowed_block":list(B),"orientation":orientation,
               "root_endpoint_legal":legal,"r":r,"J":J,"D_I":DI,
-              "K":str(K),"complete_W":str(W),"qualified":qualified,
-              "inverse_weight":str(w14/W) if qualified else "0"
+              "K":str(K),"complete_W":str(W),"qualified":is_qualified,
+              "inverse_weight":str(w14/W) if is_qualified else "0"
             })
     assert len(recv_slots)==28 and all(x["root_endpoint_legal"] for x in recv_slots)
     recv_qualified=[x for x in recv_slots if x["qualified"]]
