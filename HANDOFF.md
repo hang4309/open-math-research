@@ -15,7 +15,7 @@ The old n=57 profile is withdrawn. The source retains an actual ordinary C4 only
 
 Literal row: Q-core (0,8,3,x,7,2,10), x=11; gaps (0,1,1,1,1,1,1); M={(4,9),(5,6),(1,p0)}. Q has length 13 and six ordinary vertices; M has five core endpoints and p0; retained C4 contributes four ordinary vertices; satellites contribute 20. Thus 12 core + 20 satellite + 11 ordinary = 43. The actual core F graph has 21 edges. The checker directly computes r=23, J=7, D_I=78, K=48/47, W=117/94, beta=3/188, f=1/78. Root 10 has D={(4,9),(5,6)}, B={1,p0}, and graph-derived degrees d_D=2,d_B=1. Three actual ordinary paths give six directed exits.
 
-The literal checker no longer treats C14 as a retained unused component. It fixes the NameError by using the actual pool-direction variable. The 4f/6=2f/3=1/117 figure is recorded ONLY as a conservative loss-cap-per-exit. The checker does not independently reconstruct the inherited H/h/rho allocation or complete old-row withdrawals; it makes no actual-positive-loss or rho claim. The 409/423 scalar is conditional, not a theorem.
+The literal checker no longer treats C14 as a retained unused component. It fixes the NameError by using the actual pool-direction variable. The selected pool has four potential directed outputs, each with old occupation at most f, so 4f/6=2f/3=1/117 is recorded ONLY as that selected pool's conservative cap per exit. Other active pools and the complete old-row withdrawal are not reconstructed; the checker makes no actual-positive-loss or rho claim. The 409/423 scalar is conditional, not a theorem.
 
 Files:
 - `audit/narayanan01/round62/check_r62_c4_c14_witness.py`
