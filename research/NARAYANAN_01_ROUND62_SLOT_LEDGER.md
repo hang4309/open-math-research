@@ -169,3 +169,18 @@ A core-root receiving (C4) with one wholly-core adjacent block and two ordinary 
 The first substantive remaining obligation is now an exact source-to-pool/receiver incidence ledger: for each distinct physical pool target, aggregate all qualified long inverse weights into (L_t), compute (H_t) and the actual (ho_t), then aggregate the exact (ell_s) of each old row over its deduplicated (P_s), and finally push each restored contribution to its actual ordinary-root receiver slot. This must include all R52 §11 short-source rows and all R52 §12 ordinary-root long receivers in the same source-union accounting. Until that ledger is executed and checked, neither the (409/423) scalar nor the full R62 source union is promoted to a theorem.
 
 The arbitrary-(n) Narayanan conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
+
+
+## Run #39 execution seal — 2026-12-06
+
+The corrected independent audit ran successfully on exact source SHA `906dabcf74a2da15713e65f26e6940a97c254325`:
+
+- Run [#39 / 47663391453](https://github.com/hang4309/open-math-research/actions/runs/47663391453), job `146125796008`: success.
+- Artifact `15993299803`, 9,395 B.
+- Deterministic selector/slot ledger JSON SHA256: `c1c426e161bd68fe87069b19ab13fc2809270830679a5c9777c64d322cde34c6`.
+- The artifact was downloaded and independently parsed. Its witness JSON SHA256 remained `7aadae80ca5a930d22abd0ff148223e7d0a455f09b925181368d327ef4a335d2`; its fixed-core JSON SHA256 remained `1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b`.
+- The audit found exactly six induced core C5 supports and five induced core C7 supports, no C9/C11; 38 distinct (root, deletion-matching) selector keys; all per-direction allocation sums equal one and aggregate pool demands are at most one.
+- The literal 43-vertex target produced 8 C4 and 28 C14 formal slots, 36 distinct reconstructed inverse-source keys, and a successful original C14 witness roundtrip.
+- The six-class Run-34 certificate was read by its sealed SHA only; it was not rerun.
+
+This seals selector-support classification, inherited root allocation, the general inverse-slot interpretation on the literal target, and the exact rational ledger identities. It does **not** compute per-pool numerical (L_t,H_t,\rho_t), per-row numerical (ell_s), or per-receiver numerical (Delta_t). Those exact actual-flow aggregates remain the next task. The (2/3) cap and (409/423) scalar retain their stated conservative/conditional status.
