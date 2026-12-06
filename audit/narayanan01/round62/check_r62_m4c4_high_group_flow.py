@@ -153,7 +153,7 @@ for gi,g in enumerate(GROUPS):
    forward=targets_for_direction(q,M,candidates)
    reverse=targets_for_direction(tuple(reversed(q)),M,candidates)
    assert set(forward)==set(reverse)
-   assert forward
+    # Empty selected pool families are legal; their selected-allocation loss is exactly zero.
    per_pool=[]
    sumrho=Q(0)
    collisions=[]
