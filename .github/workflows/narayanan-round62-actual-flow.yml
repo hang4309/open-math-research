@@ -28,7 +28,7 @@ jobs:
           sha256sum /tmp/narayanan-r62/actual_pool_flow.json
           cat /tmp/narayanan-r62/actual_pool_flow.json
           cmp /tmp/narayanan-r62/actual_pool_flow.json audit/narayanan01/round62/certificates/run32/actual_pool_flow.json
-          echo "EXPECTED_SHA256  audit/narayanan01/round62/certificates/run32/actual_pool_flow.json" | sha256sum -c -
+          echo "0a38fff6b8246eb88e892ee632f49cd06b1b7dd1c85538b659fafa400aea1b33  audit/narayanan01/round62/certificates/run32/actual_pool_flow.json" | sha256sum -c -
       - name: Upload exact actual-flow checkpoint
         if: always()
         uses: actions/upload-artifact@v4
