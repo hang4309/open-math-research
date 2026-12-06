@@ -47,50 +47,6 @@ def row_stats(cycle, matching):
     W=Q(DI,4*n)/A
     return r,J,DI,K,W
 
-slots=[]
-for i in range(14):
-    B=(R14[i],R14[(i+1)%14])
-    path=tuple(R14[(i+2+j)%14] for j in range(12))
-    for orientation in (0,1):
-        cycle=(root,)+(path if orientation==0 else tuple(reversed(path)))
-        matching=D+(B,)
-        r,J,DI,K,W=row_stats(cycle,matching)
-        legal=F(root,path[0]) and F(root,path[-1])
-        qualified=legal and K>=1 and W>=1
-        slots.append({
-          "block_index":i,"borrowed_block":list(B),"orientation":orientation,
-          "root_endpoint_legal":legal,"r":r,"J":J,"D_I":DI,
-          "K":str(K),"complete_W":str(W),"qualified":qualified,
-          "inverse_weight":str(w14/W) if qualified else "0"
-        })
-assert len(slots)==28
-qualified=[x for x in slots if x["qualified"]]
-assert len(qualified)==2
-assert {(x["block_index"],x["orientation"]) for x in qualified}=={(12,0),(12,1)}
-L=sum((w14/Q(x["complete_W"]) for x in qualified),Q(0))
-C_pool=Q(2,7)
-H=C_pool+L
-h=Q(1) # inherited R50 support U, root 10: 1/2 per direction, two directions
-rho=max(Q(0),H+h-1)/H if H else Q(0)
-b_pool=len({x["block_index"] for x in slots if x["root_endpoint_legal"]})
-S0=2*(14-b_pool)*w14
-SK=(2*b_pool-len(qualified))*w14
-SW=Q(88,329)+sum((w14*(1-Q(94,117)) for x in qualified),Q(0))
-assert b_pool==4 and S0==Q(15,47) and SK==Q(9,94)
-assert SW==Q(7025,25662) and S0+SK+SW==1-H
-assert L==Q(1,39) and H==Q(85,273) and rho==1
-
-# The same old directed row has one physical pool target, counted once.
-beta=Q(3,188)
-f=beta/Q("117/94")
-assert f==Q(1,78)
-P_s={"pool_target_43v_R10_C14_M49_56"}
-ell=f*sum((rho for _ in P_s),Q(0))
-assert ell==Q(1,78)
-per_exit=ell/Q(6)
-receiver_delta=2*per_exit
-assert per_exit==Q(1,468) and receiver_delta==Q(1,234)
-
 def canon_directed(cycle):
     cycle=tuple(cycle)
     rotations=[cycle[i:]+cycle[:i] for i in range(len(cycle))]
@@ -102,6 +58,89 @@ def build_c14(source, rootv, pair, direction):
     path=source[idx+1:]+source[:idx]
     cyc=tuple(path)+tuple(pair)
     return tuple(reversed(cyc)) if direction else cyc
+
+# Both directed old Q13 rows generate the same four physical C14 targets.
+# Their inverse-slot owners are distinct (opposite directions) within each
+# target, so the support allocation h=1 belongs to the physical target once.
+pool_target_sources={}
+for old_orientation in (0,1):
+    source=Qcycle if old_orientation==0 else tuple(reversed(Qcycle))
+    idx=source.index(root)
+    prev,nxt=source[idx-1],source[(idx+1)%len(source)]
+    for left,right in (borrowed,tuple(reversed(borrowed))):
+        if F(prev,left) and F(nxt,right):
+            for direction in (0,1):
+                R=build_c14(source,root,(left,right),direction)
+                key=(root,canon_directed(R),canon_matching(D))
+                pool_target_sources.setdefault(key,[]).append({
+                    "old_orientation":old_orientation,
+                    "inverse_slot_direction":direction,
+                    "attachment_pattern":[str(prev),str(left),str(nxt),str(right)]
+                })
+assert len(pool_target_sources)==4
+assert all(len(v)==2 for v in pool_target_sources.values())
+assert all(sorted(x["old_orientation"] for x in v)==[0,1] for v in pool_target_sources.values())
+assert all(sorted(x["inverse_slot_direction"] for x in v)==[0,1] for v in pool_target_sources.values())
+
+pool_records=[]
+for key,owners in sorted(pool_target_sources.items(),key=lambda kv:str(kv[0][1])):
+    pool_root,R14_target,residual_key=key
+    residual=tuple(tuple(p) for p in residual_key)
+    target_slots=[]
+    for i in range(14):
+        B=(R14_target[i],R14_target[(i+1)%14])
+        path=tuple(R14_target[(i+2+j)%14] for j in range(12))
+        for orientation in (0,1):
+            cycle=(pool_root,)+(path if orientation==0 else tuple(reversed(path)))
+            matching=residual+(B,)
+            r,J,DI,K,W=row_stats(cycle,matching)
+            legal=F(pool_root,path[0]) and F(pool_root,path[-1])
+            is_qualified=legal and K>=1 and W>=1
+            target_slots.append({
+              "block_index":i,"borrowed_block":list(B),"orientation":orientation,
+              "root_endpoint_legal":legal,"r":r,"J":J,"D_I":DI,
+              "K":str(K),"complete_W":str(W),"qualified":is_qualified,
+              "inverse_weight":str(w14/W) if is_qualified else "0"
+            })
+    assert len(target_slots)==28
+    qslots=[x for x in target_slots if x["qualified"]]
+    legal_blocks={x["block_index"] for x in target_slots if x["root_endpoint_legal"]}
+    b_pool=len(legal_blocks)
+    L_pool=sum((w14/Q(x["complete_W"]) for x in qslots),Q(0))
+    C_pool=Q(2,7)
+    H_pool=C_pool+L_pool
+    h_pool=Q(1)
+    rho_pool=max(Q(0),H_pool+h_pool-1)/H_pool if H_pool else Q(0)
+    S0_pool=2*(14-b_pool)*w14
+    SK_pool=(2*b_pool-len(qslots))*w14
+    SW_pool=(Q(26,47)-C_pool)+sum((w14*(1-Q(x["complete_W"])**-1) for x in qslots),Q(0))
+    assert S0_pool+SK_pool+SW_pool==1-H_pool
+    assert rho_pool==1 and (1-rho_pool)*H_pool+h_pool==1
+    pool_records.append({
+      "root":str(pool_root),"directed_C14":list(map(str,R14_target)),
+      "residual_matching":[list(map(str,p)) for p in residual],
+      "source_slot_owners":owners,"long_inverse_slots":target_slots,
+      "endpoint_legal_slots":sum(x["root_endpoint_legal"] for x in target_slots),
+      "qualified_long_slots":len(qslots),"L_t":str(L_pool),
+      "C_p":str(C_pool),"H_t":str(H_pool),"h_t":str(h_pool),"rho_t":str(rho_pool),
+      "S0":str(S0_pool),"SK":str(SK_pool),"SW":str(SW_pool),
+      "post_withdrawal_pool_load":"1"
+    })
+assert len(pool_records)==4
+assert sorted(x["qualified_long_slots"] for x in pool_records)==[2,2,6,6]
+assert sorted(x["L_t"] for x in pool_records)==["1/39","1/39","4559/59163","4559/59163"]
+
+source_r,source_J,source_DI,source_K,source_W=row_stats(Qcycle,D+(borrowed,))
+assert (source_r,source_J,source_DI,source_K,source_W)==(23,7,78,Q(48,47),Q(117,94))
+beta=Q(3,188)
+f=beta/source_W
+assert f==Q(1,78)
+P_s={tuple(x["directed_C14"]) for x in pool_records}
+ell=f*sum((Q(x["rho_t"]) for x in pool_records),Q(0))
+assert len(P_s)==4 and ell==Q(2,39)
+per_exit=ell/Q(6)
+receiver_delta=2*per_exit
+assert per_exit==Q(1,117) and receiver_delta==Q(2,117)
 
 # Each old directed Q13 row has six actual ordinary-root exits in this
 # literal profile. Its retained C4 stays unchanged; the C14 is rebuilt from
@@ -170,24 +209,24 @@ for key,origins in sorted(receiver_sources.items(),key=lambda kv:(str(kv[0][0]),
     })
 assert len(receiver_records)==6
 max_final=max(Q(x["final_load"]) for x in receiver_records)
-assert max_final==Q(3287,10062)
+assert max_final==Q(1708,5031)
 
 out={
- "scope":"literal 43-vertex R62 core-root C14 pool only; not arbitrary-n",
+ "scope":"literal 43-vertex R62 four-target pool and six ordinary-root receiver flow; not arbitrary-n",
  "source_commit_scope":"R62 checkpoint based on bc801821975f17c90da855b50016849367eb5b0b",
  "Q13_cycle":list(map(str,Qcycle)),
- "C14_cycle":list(map(str,R14)),
  "residual_matching":[list(map(str,p)) for p in D],
- "long_inverse_slots":slots,
- "pool":{
-   "short_baseline_C4":"2/7","qualified_long_slots":len(qualified),
-   "L_t":str(L),"H_t":str(H),"h_t":str(h),"rho_t":str(rho),
-   "final_pool_load":str((1-rho)*H+h),"load_decomposition":"1-H_t=S0+SK+SW",
-   "b_pool":b_pool,"S0":str(S0),"SK":str(SK),"SW":str(SW),
+ "pool_targets":pool_records,
+ "pool_summary":{
+   "physical_targets":len(pool_records),
+   "source_directions_per_target":[2],
+   "qualified_long_slots_per_target":sorted(x["qualified_long_slots"] for x in pool_records),
+   "actual_rho_per_target":["1"],
+   "all_post_withdrawal_loads_at_most_one":all(x["post_withdrawal_pool_load"]=="1" for x in pool_records),
    "qualification_rule":"root endpoint legality AND original K>=1 AND complete W>=1"
  },
  "old_row":{
-   "beta":"3/188","complete_W":"117/94","f_s":str(f),
+   "beta":"3/188","complete_W":str(source_W),"K":str(source_K),"f_s":str(f),
    "deduplicated_pool_targets":len(P_s),"ell_s":str(ell),
    "restoration_exit_count_per_direction":6,
    "restoration_per_exit_per_direction":str(per_exit)
@@ -201,7 +240,7 @@ out={
    "maximum_final_load":str(max_final),
    "strict_margin":str(1-max_final)
  },
- "status":"POOL_AND_ALL_SIX_RECEIVER_COLUMNS_CLOSED_FOR_LITERAL_43V",
+ "status":"ALL_FOUR_POOL_TARGETS_AND_SIX_RECEIVER_COLUMNS_CLOSED_FOR_LITERAL_43V",
  "arbitrary_n_conjecture":"OPEN"
 }
 print(json.dumps(out,indent=2,sort_keys=True))
