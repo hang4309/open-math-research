@@ -34,6 +34,8 @@ jobs:
           python3 -I -m json.tool /tmp/narayanan-r62/m4c4_max_hsum_profile.json >/dev/null
           sha256sum /tmp/narayanan-r62/m4c4_max_hsum_profile.json
           cat /tmp/narayanan-r62/m4c4_max_hsum_profile.json
+          cmp /tmp/narayanan-r62/m4c4_max_hsum_profile.json audit/narayanan01/round62/certificates/run33/m4c4_max_hsum_profile.json
+          echo "d0e4775d751bb1dc0944e3cac1ac470d6a9caa40a86148ec67251bd42564f217  audit/narayanan01/round62/certificates/run33/m4c4_max_hsum_profile.json" | sha256sum -c -
       - name: Upload exact actual-flow checkpoint
         if: always()
         uses: actions/upload-artifact@v4

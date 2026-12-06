@@ -198,3 +198,26 @@ The executable checker now reconstructs all four targets, all 28 long inverse sl
 The generating checker run 47678200758, job 146172824489, on SHA c59b71709574643efd4fc4138b8ef2b2f415dd9c, completed the four-target Python calculation and uploaded artifact 15999252380 (archive digest sha256:d702862f80f18a86e0f75fb4cd45b9752bd8de152d83831b7d501cc86de17686). Its byte comparison failed only because the repository still held the superseded one-target JSON. The exact 128,727-byte JSON has now been committed at audit/narayanan01/round62/certificates/run32/actual_pool_flow.json, SHA-256 0a38fff6b8246eb88e892ee632f49cd06b1b7dd1c85538b659fafa400aea1b33; the workflow's same-SHA gate performs byte-for-byte cmp and sha256sum -c against this file. The checkpoint commit itself triggers that verification.
 
 **Scope boundary:** this closes the literal 43-vertex witness's four pool targets and six receiver columns only. It does not close the six-class source union. In particular, the fixed-core summary's m4_c4_all_core max_h_sum_per_row=4/3 is a sum over candidate root entries, not yet a physical-target h_t ledger. The next obligation is to group those candidates by the complete target key (root, directed C14, residual matching), sum target loads without merging distinct slots, and compute each target's L_t,H_t,h_t,rho_t plus the cumulative ell_s for each old directed row. Preserve any over-capacity witness exactly. Arbitrary-n conjecture remains OPEN. No R63, main, CRIM, Draft PR #5, issue reply, or issue closure.
+
+
+## R62 targeted m4/c4 max-h-sum physical-target checkpoint — 2026-12-07 (UTC+8)
+
+The fixed-core Run #34 summary reports a maximum candidate-root sum \(h_{\mathrm{sum}}=4/3\) in m4_c4_all_core. This targeted audit isolates one exact group attaining that value:
+- \(S=(2,5,6,11)\), \(M=\{(0,1),(9,10),(3,4),(7,8)\}\).
+- The two distinct candidates are C7_78 at root 2 with borrowed pair (9,10), and C7_9t at root 2 with borrowed pair (7,8), each carrying \(h=2/3\).
+- The borrowed pairs differ, so the two candidate supports generate disjoint physical target keys. The sum 4/3 is across two targets, not one target. Each candidate generates four directed targets; total eight. Each target is reached by both old directions on opposite inverse slots, but its physical allocation remains \(h_t=2/3\), not \(4/3\).
+
+For the concrete \(Q_{13}\) order (2,5,6,11) and gaps (1,0,0,8), the source row has \(K=90/47\), complete \(W=201/94\), \(\beta=3/188\), and \(f_s=1/134\). All eight physical pool targets have eight qualified short C4 slots, 12 endpoint-legal and qualified long slots out of 28, and positive \(\rho_t\):
+- Two targets: \(L_t=11915/120466\), \(H_t=84063/240932\), \(\rho_t=11257/252189\).
+- Two targets: \(L_t=12013/122543\), \(H_t=170595/490172\), \(\rho_t=21613/511785\).
+- Four targets: \(L_t=364379/3674213\), \(H_t=5131729/14696852\), \(\rho_t=698335/15395187\).
+All have \(C_p=1/4\), \(h_t=2/3\), \(S_0=12/47\), \(S_K=0\), and the complete \(S_W\) is recorded per target in the JSON.
+
+The eight-target sum is \(\sum_t\rho_t=26138516411004824/73592727115871565\), so the actual old-row withdrawal is \(\ell_s=13069258205502412/4930712716763394855\). Each old direction has 106 physical ordinary-root exits. The reverse old row reaches the same 106 full receiver targets; each column receives the combined restoration \(\Delta_t=13069258205502412/261327773988459927315\). All 106 receiver columns have their own eight short and 28 long inverse slots recorded, and all remain strictly below one. The maximum final receiver load is \(24773607190864765793310769/59775185856701698138735980\), with margin \(35001578665836932345425211/59775185856701698138735980\); overloaded columns: zero.
+
+This is **one arrangement** of one max-h-sum group, not the full m4/c4 class. It shows why the 4/3 candidate sum cannot be interpreted as one physical target's \(h_t\), but it does not yet close all groups, all arrangements/gap vectors, or the six-class source union.
+
+Checker: audit/narayanan01/round62/check_r62_m4c4_max_hsum_profile.py.
+Certificate: audit/narayanan01/round62/certificates/run33/m4c4_max_hsum_profile.json (1,698,158 bytes; SHA-256 d0e4775d751bb1dc0944e3cac1ac470d6a9caa40a86148ec67251bd42564f217).
+Generating run 47679283280, job 146176303532, on source SHA 24f087164fd96a4e7bfe825c6a30b85db6914d0a; Python calculation and artifact upload succeeded. The checkpoint commit now requires same-SHA byte-for-byte cmp and SHA-256 verification for this JSON as well as the 43-point certificate.
+Continue R62 with the remaining m4/c4 target groups and then the other five fixed-core classes. No R63.
