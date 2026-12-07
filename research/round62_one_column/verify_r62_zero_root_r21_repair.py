@@ -37,6 +37,11 @@ def rot(c):
 def fam(cs):return tuple(sorted((rot(c) for c in cs),key=repr))
 def pk(t):return (fr(t["root"]),fam(t["odd_cycles"]),fam(t["even_cycles"]),mm(t["matching"]))
 def sk(odd,m,e):return (fam(odd),mm(m),fam(e))
+def source_json(odd,m,e):
+    def ser(x):return [ser(y) for y in x] if isinstance(x,tuple) else x
+    return {"odd_cycles":[ser(c) for c in odd],
+            "matching":[ser(p) for p in mm(m)],
+            "retained_even":[ser(c) for c in e]}
 def derive_signatures():
     table={}
     for name,C in SUP.items():
@@ -179,6 +184,37 @@ def verify(proj,a):
             reject("R21 operation witness mismatch at target="+repr(r["target_key"])+
                    " differences="+json.dumps(bad,default=str,sort_keys=True))
         slots=inverses(r["target_key"],cache)
+        claimed_slots=r.get("inverse_source_intersections")
+        if not isinstance(claimed_slots,list) or len(claimed_slots)!=36:
+            reject("missing complete 36-slot inverse-source intersection ledger")
+        def slot_id(z):
+            return (z["component_index"],z["even_length"],z["block_index"],z["direction"],
+                    ep(z["block"]))
+        expected_slot_map={}
+        for z in slots:
+            ident=(z["slot"][0],z["slot"][1],z["slot"][2],z["slot"][3],ep(z["slot"][4]))
+            if ident in expected_slot_map:reject("duplicate inverse slot identity")
+            expected_slot_map[ident]=z
+        if len(expected_slot_map)!=36:reject("independent inverse enumeration is not 36 slots")
+        seen_slot_ids=set()
+        for cslot in claimed_slots:
+            ident=slot_id(cslot["slot_id"])
+            if ident not in expected_slot_map or ident in seen_slot_ids:
+                reject("claimed inverse slot identity missing or duplicated")
+            seen_slot_ids.add(ident)
+            z=expected_slot_map[ident]
+            skey_claim=sk(cslot["full_source_key"]["odd_cycles"],
+                          cslot["full_source_key"]["matching"],
+                          cslot["full_source_key"]["retained_even"])
+            if skey_claim!=z["source"]:reject("full inverse source key mismatch")
+            expected_fields={"endpoint_legal":z["legal"],
+              "K_k":z["K"],"W_s":z["W"],"beta":z["beta"],
+              "f_st":z["f"],"selected_R21_source":z["selected"]}
+            for field,value in expected_fields.items():
+                actual=cslot[field]
+                if Q(actual)!=value if isinstance(value,Q) else actual!=value:
+                    reject("inverse source field mismatch "+field)
+        if seen_slot_ids!=set(expected_slot_map):reject("inverse slot ledger incomplete")
         B=sum((s["beta"] for s in slots),Q(0))
         if B>1:reject("R21 inverse beta bound")
         S0=(1-B)+sum((s["beta"] for s in slots if not s["legal"]),Q(0))
