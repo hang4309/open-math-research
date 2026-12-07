@@ -575,7 +575,9 @@ def verify(proj,a):
     if Q(rr["row_sum_before"])!=1 or Q(rr["row_sum_after"])!=1 or Q(rr["row_sum_after_withdrawal_plus_reroute"])!=1:reject("row conservation")
     if Q(a["column_summary"]["minimum_remaining_margin_after_this_source"])!=min(margins):reject("minimum column margin")
     if a["status"]!="SOURCE_3240_RESTORED_WITH_ORIGINAL_R21_I_EXITS; external capacity remains conditional":reject("status")
-    return {"columns":len(rows),"min_margin":min(margins),"source_loss":ell,"increment":inc}
+    return {"columns":processed_columns,"inverse_slots_per_column":sorted(set(inverse_slot_counts)),
+            "total_inverse_slots":sum(inverse_slot_counts),
+            "min_margin":min(margins),"source_loss":ell,"increment":inc}
 def main(projection,audit):
     raw=Path(projection).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=PROJECTION_SHA:reject("projection SHA")
