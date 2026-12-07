@@ -278,7 +278,7 @@ def global_target_supports(root,C14,residual):
                 "K":str(st["K"]),"W":str(st["W"]),"qualified":qualified,
                 "selected_support_ids":sorted(set(selected_here))})
     total_h = sum((x["h"] for x in support_ids.values()),Q(0))
-    serialized = [{"root":repr(sid[0]),"D":list(sid[1]),"h":str(x["h"]),
+    serialized = [{"root":repr(sid[0]),"D":list(sid[1]),"support_id_repr":repr(sid),"h":str(x["h"]),
         "support":x["support"],"source_classes":sorted(x["source_classes"]),
         "group_indices":sorted(x["group_indices"])} for sid,x in sorted(support_ids.items(),key=lambda z:repr(z[0]))]
     return {"h_t":total_h,"support_ids":serialized,"slot_audit":slot_audit,
@@ -291,7 +291,7 @@ def source_withdrawal(source,matching,candidates):
     for key,t in sorted(targets.items(),key=lambda item:repr(item[0])):
         global_audit = global_target_supports(t["root"],t["C14"],t["residual"])
         own_ids = set(repr(x) for x in t["supports"])
-        global_ids = set(repr((x["root"],tuple(x["D"]))) for x in global_audit["support_ids"])
+        global_ids = set(x["support_id_repr"] for x in global_audit["support_ids"])
         assert own_ids <= global_ids
         led = pool_ledger(t["root"],t["C14"],t["residual"])
         h = global_audit["h_t"]
