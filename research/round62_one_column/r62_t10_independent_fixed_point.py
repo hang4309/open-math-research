@@ -373,6 +373,8 @@ def main(seed_path,batch_path,out_path):
         rho=max(Q(0),H+h-1)/H if H else Q(0)
         pool_rows.append({"pool_id":pool_ids[pk],"pool_key":key_json(pk),
             "formal_inverse_slots":len(slots),"qualified_inverse_slots":len(qualified),
+            "endpoint_illegal_slots":sum(not x["endpoint_legal"] for x in slots),
+            "legal_but_KW_unqualified_slots":sum(x["endpoint_legal"] and not x["K_W_qualified"] for x in slots),
             "H_t":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
             "R25_support":name,"R25_directions":directions,"h_t":str(h),
             "rho_t":str(rho),"post_withdrawal_load":str((1-rho)*H+h),
@@ -450,7 +452,10 @@ def main(seed_path,batch_path,out_path):
             if not roots:
                 zero_long.append({"source_id":source_ids[sk],"source_key":source_json(sk),
                     "f_s":str(sr["f_s"]),"P_s_count":len(sr["P_s"]),
-                    "source_loss":str(ell),"ordinary_roots":[],"actual_recovery_edges":0,
+                    "source_loss":str(ell),"full_P_s_count":len(sr["P_s"]),
+                    "seed_pool_intersection_count":len(sr["P_s"] & seed_keys),
+                    "seed_pool_intersection_loss":str(sr["f_s"]*len(sr["P_s"] & seed_keys)),
+                    "ordinary_roots":[],"actual_recovery_edges":0,
                     "status":"OPEN: no ordinary vertex has two ordinary neighbours"})
         else:
             raise AssertionError(("unexpected source cycle length",len(q),source_json(sk)))
@@ -542,6 +547,7 @@ def main(seed_path,batch_path,out_path):
                 seed_source_ids.add(source_ids[source_key(sl["Q"],sl["matching"],sl["retained_even"])])
     seed_zero_long=[x for x in zero_long if x["source_id"] in seed_source_ids]
     seed_zero_mass=sum((Q(x["source_loss"]) for x in seed_zero_long),Q(0))
+    seed_zero_seed_pool_only_mass=sum((Q(x["seed_pool_intersection_loss"]) for x in seed_zero_long),Q(0))
     all_zero_mass=sum((Q(x["source_loss"]) for x in zero_long),Q(0))
     total_loss=sum((Q(x["source_loss"]) for x in source_rows),Q(0))
     total_restored=sum((sr["per_exit_restore"]*sr["recovery_edge_count"] for sr in source_map.values()),Q(0))
@@ -564,7 +570,8 @@ def main(seed_path,batch_path,out_path):
       "actual_recovery_edges":recovery_rows,
       "receiver_columns":receiver_rows,
       "zero_ordinary_root_long_rows":{"count":len(zero_long),"total_source_loss_OPEN":str(all_zero_mass),
-        "seed_generation_count":len(seed_zero_long),"seed_generation_loss_OPEN":str(seed_zero_mass),
+        "seed_generation_count":len(seed_zero_long),"seed_generation_full_P_s_loss_OPEN":str(seed_zero_mass),
+        "seed_generation_seed_pool_only_loss_OPEN":str(seed_zero_seed_pool_only_mass),
         "rows":zero_long},
       "mass_reconciliation":{"total_source_loss":str(total_loss),
         "actual_recovery_mass":str(total_restored),"unrestored_mass":str(total_loss-total_restored),
