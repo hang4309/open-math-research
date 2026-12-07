@@ -2,56 +2,28 @@ import Mathlib
 
 namespace NarayananR62OneReceiver
 
-/-- Exact ordinary-root receiver baseline from the audited C4+C14 column. -/
-def baseLoad : ℚ := 270754727 / 700348320
+/-- A directed C14 has fourteen actual adjacent two-vertex blocks. -/
+def longBlocks : Finset (Fin 14) := Finset.univ
 
-/-- Actual complete withdrawal from each of the two directed old rows. -/
-def rowWithdrawal : ℚ :=
-  13069258205502412 / 4930712716763394855
-
-/-- Each old row restores its complete withdrawal uniformly over 106 exits. -/
-def oneRowRestore : ℚ :=
-  6534629102751206 / 261327773988459927315
-
-/-- Both directed old rows restore into this same physical receiver column. -/
-def combinedRestore : ℚ :=
-  13069258205502412 / 261327773988459927315
-
-def finalLoad : ℚ := baseLoad + combinedRestore
-def remainingCapacity : ℚ := 1 - finalLoad
-
-theorem fourteen_blocks_two_orientations :
+/-- Each actual block has two source-cycle orientations; reversal remains distinct. -/
+theorem formal_long_inverse_slots :
     Fintype.card (Fin 14 × Bool) = 28 := by
   simp
 
-theorem row_restore_is_uniform :
-    rowWithdrawal / 106 = oneRowRestore := by
-  norm_num [rowWithdrawal, oneRowRestore]
+/-- Uniformly restoring one complete row withdrawal over n actual exits
+preserves exactly that row total. This is arithmetic only; the Python
+certificate reconstructs the graph-theoretic exit set. -/
+theorem uniform_row_restoration (ell : ℚ) (n : ℕ) (hn : n ≠ 0) :
+    (n : ℚ) * (ell / (n : ℚ)) = ell := by
+  have hnq : (n : ℚ) ≠ 0 := by
+    exact_mod_cast hn
+  field_simp
 
-theorem both_old_rows_restore :
-    2 * oneRowRestore = combinedRestore := by
-  norm_num [oneRowRestore, combinedRestore]
-
-theorem receiver_base_load :
-    baseLoad = (1 : ℚ) / 6 + 154030007 / 700348320 := by
-  norm_num [baseLoad]
-
-theorem exact_final_receiver_load :
-    finalLoad =
-      28176398175903610638131 / 72873116403639111159840 := by
-  norm_num [finalLoad, baseLoad, combinedRestore]
-
-theorem exact_remaining_capacity :
-    remainingCapacity =
-      44696718227735500521709 / 72873116403639111159840 := by
-  norm_num [remainingCapacity, finalLoad, baseLoad, combinedRestore]
-
-theorem receiver_column_strictly_below_capacity :
-    finalLoad < 1 := by
-  norm_num [finalLoad, baseLoad, combinedRestore]
-
-theorem receiver_remaining_capacity_positive :
-    0 < remainingCapacity := by
-  norm_num [remainingCapacity, finalLoad, baseLoad, combinedRestore]
+/-- Combining two directed old rows in one physical receiver adds their
+individual uniform contributions, without identifying reversal. -/
+theorem two_directed_rows_share_column (ell₁ ell₂ : ℚ) (n : ℕ) :
+    ell₁ / (n : ℚ) + ell₂ / (n : ℚ) =
+      (ell₁ + ell₂) / (n : ℚ) := by
+  ring
 
 end NarayananR62OneReceiver
