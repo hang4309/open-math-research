@@ -1943,3 +1943,132 @@ steps were skipped. This run is separate from the source-3240 R21/R52 run.
 
 No sealed input was edited. No historical fixed-point closure was rerun.
 Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+## 18. JSON-boundary fixes and separate C5 semantic provenance pinning — 2026-12-08
+
+### 18.1 Exact starting tip
+
+Before edits, branch `narayanan-01-20261201` was compared with requested
+tip `4e45834bdf66ce3c8ee1fe2a9a2fce12f6b37fee`; it was identical.
+HANDOFF §§16–17 were reread.
+
+### 18.2 R21/R52 first-path diagnostic: exact list/tuple boundary mismatch
+
+Run 47887846388 / job 146869679657 checked out diagnostic verifier commit
+`25c27e485feb6148ade508c01816acea6dbb084a`. It passed checkout, fixed
+input SHA, compilation, projection and producer. The independent verifier
+reported its first exact difference:
+
+```
+$.all_source_rows[0].P_s_pool_rows[0].R25_route
+producer: [1, 2] (list)
+verifier: (1, 2) (tuple)
+```
+
+The values have identical ordered integer elements and identify the same
+root-position / matching-index pair. The producer JSON encoder serializes
+its tuple as a JSON array. The independent verifier's in-memory tuple was
+being compared before JSON-boundary conversion.
+
+The verifier now constructs only this output field as
+`[info["route"][0], info["route"][1]]`. It does not use recursive
+tuple/list-insensitive equality, sort the indices, or change the route
+itself. The recursive first-difference diagnostic remains enabled for every
+other field. This is a narrowly scoped representation correction.
+
+### 18.3 Next exact-SHA R21 run
+
+The route-index serialization fix is commit
+`c88369a839a9def438d724069ec9f9084341b1f5`. Its exact-SHA run
+47891546729 / job 146882830719 passed compile, projection and the full
+82-column producer, then the verifier exposed the next exact boundary
+difference:
+
+```
+$.all_source_rows[0].root
+producer: ['o', 5] (list)
+verifier: ('o', 5) (tuple)
+```
+
+This is the same ordinary-root vertex represented as JSON list versus
+in-memory tuple. It is not a root mismatch. The verifier adds a small
+`json_vertex` serializer for only the explicitly emitted vertex-valued
+fields: per-row root, R25 route root, target-hit operation root and
+receiver_root. Full physical keys remain independently normalized and
+compared; directed cycle reversal remains distinct. No blanket recursive
+coercion is used.
+
+The exact diagnostic run's later mutation, output-SHA and artifact steps
+were skipped. Therefore the 82-column verifier remains unaccepted.
+
+Latest targeted exact-SHA run for this root serialization fix:
+- code SHA `8528d08b26368ec4a1968f873a811bab9db736c6`;
+- Run 47891836777, job 146883864196;
+- QUEUED at this handoff update.
+The run must complete the producer, independent verifier, three same-entry
+mutations, output hashes and upload before acceptance.
+
+### 18.4 C5 sealed input versus rebuilt provenance: byte hashes are intentionally different
+
+The previous C5 workflow Run 47887742156 / job 146869312857 passed the
+sealed input download and SHA check, then compiled the original producer,
+but failed because it incorrectly required the rebuilt output (which contains
+two operation witnesses) to have the exact same byte SHA as the sealed C5
+artifact (which has no such fields). The sealed and rebuilt schemas are
+intentionally different; equality of their full byte hashes is neither
+expected nor a valid semantic criterion.
+
+The C5 workflow was changed to:
+1. Pin the sealed input member SHA independently:
+   `5df4bd4585ebcaccbb4246dc666f338b9350f8b3bc7b1e473279fdb6c3cb6184`.
+2. Pin the exact workflow checkout SHA and record the original producer's
+   Git blob SHA-1 and file SHA-256.
+3. Run the original deterministic C5 producer twice with the same fixed
+   repository source and fixed embedded inputs.
+4. Require byte-identical rebuilt outputs via `cmp`, and record the
+   rebuilt output SHA-256 separately from the sealed input SHA.
+5. Feed sealed input and rebuilt provenance as separate files to the
+   consumer. The consumer compares complete directed physical keys and
+   scalar ledger fields semantically, then independently replays both
+   direction witnesses.
+6. Send missing-direction, directed-cycle-reversal and wrong-borrowed-pair
+   mutations through the same consumer entry point.
+7. Upload sealed input, both rebuilt outputs, source hashes, semantic
+   consumer output and mutation receipts.
+
+No bytewise equality is required between the sealed JSON and the rebuilt
+JSON. The sealed artifact is not modified, and no direction record is
+invented. The original deterministic producer source currently has Git blob
+SHA `1e630c2d3560a261d6a901619e60e820c3d9a017`; the consumer source blob
+SHA is `95dd9222d3c974623870da308b8e527c766a63f2`. The producer file SHA-256
+and rebuilt output SHA-256 are to be recorded by the exact-SHA workflow.
+
+The revised C5 workflow commit is
+`6e4965020d78463008b620fc45267b994572b961`; exact-SHA Run
+47891603588 / job 146883027645 remains QUEUED at this handoff update.
+No C5 provenance reconstruction, semantic comparison, negative-control
+or artifact success is claimed yet.
+
+### 18.5 Current acceptance boundary
+
+- The R25 route list/tuple difference and ordinary-root list/tuple difference
+  have narrowly scoped JSON-boundary serializers. The next R21 run must
+  determine whether further real differences remain.
+- No R21 negative controls or final artifact have yet completed after these
+  fixes.
+- The previous C5 output-SHA failure is recognized as an invalid bytewise
+  cross-schema comparison; the new workflow separately pins sealed and
+  rebuilt bytes and compares only the semantic fields and full operation
+  witnesses.
+- C5 exact-SHA run is still queued; no direction replay or mutation pass is
+  claimed.
+- The exact 82-column minimum S_W, all same-key R52 external upper bounds,
+  and overlap with prior old Delta are not yet accepted. The component-only
+  0.5133 figure remains insufficient.
+- No expansion to the other 719 long sources.
+- Lean 4.36.0 has not been run for this current R21/R52 certificate.
+
+Push fanout queued unrelated historical workflows; none was manually
+rerun. No old closure or fixed-point generation was restarted. Main, CRIM,
+Draft PR #5, R63 and Claude issues remain untouched.
