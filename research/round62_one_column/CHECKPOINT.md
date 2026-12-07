@@ -111,13 +111,13 @@ Remaining capacity:
 The committed deterministic gzip/base64 certificate is
 `certificates/receiver_column.json.gz.b64`; the directed/undirected diagnostic certificate is `certificates/receiver_column.directed.json.gz.b64`. The second certificate adds each target's undirected C14 equivalence class while retaining the directed C14 key. A directed 14-cycle and its reversal correspond to distinct successor permutations, hence distinct permanent terms and separate directed capacity columns. The current checker asserts directed keys differ under reversal while undirected classes agree.
 
-The Run-12 Lean file at that time proved only generic uniform-restoration arithmetic and slot cardinality. The exact artifact fractions have since been added to `ReceiverColumn.lean`; the new exact-fraction Lean and axiom-audit run is pending on the current branch SHA. Do not attribute the later Lean theorems to Run 12.
+The Run-12 Lean file at that time proved only generic uniform-restoration arithmetic and slot cardinality. Exact artifact fractions and further slack lemmas were added later. Run 47740622617/job 146370724331 checked out the older workflow-trigger SHA `64d7ae49828d9119d81d89501365617d67d61854`, not the then-current branch tip; Python, JSON SHA/cmp, the 80-row guard and sealed high-group guard passed, but Lean failed. The exact errors were `No goals to be solved` after `field_simp`, followed by six `#print axioms` unknown-constant errors because the corresponding prints had been placed outside the namespace. Both defects are now corrected in the current source; the replacement exact-SHA run must pass before claiming Lean green.
 
 ## Remaining mathematical limits
 
 - The R52 §11 short-pool target is (C5+M4+C14+) satellites; it does not retain a C4. Therefore the earlier "8 short slots disjoint from 28 C14 slots because C4 is retained" reason is invalid for this target. A separate 8/28 nonintersection proof has not been established. Mark it OPEN.
 - R21's inverse map proves the analytic injectivity. A finite no-duplicate check on ((target,borrowed block,orientation)) is reversible by construction and is not an independent injectivity proof.
-- The 80 empty-pool source arrangements have (ell_s=0) from the empty target sum, but this alone does not prove the original (f_s>0) source-row contribution is correctly retained in the complete source-union account. The required inequality/bookkeeping is OPEN.
+- The 80 empty-pool source arrangements are RESOLVED only for the sealed four high groups and fixed 12-core ordinary {C4,C14} receiver construction. Their original f_s>0 remains in each actual receiver's baseline long inverse load by the R21 inverse identity; the finite slack inequality and all 80 exact receiver loads are recorded below. This does not establish arbitrary-n or the R52 §11 short C5 pool case.
 - The one-column result is not the global 86-group or arbitrary-n receiver theorem. R52 §11 core-root short receiver type and all remaining source rows must be reconciled globally.
 
 
@@ -168,3 +168,10 @@ The sealed 80-row summary records:
 A companion guard over the complete sealed Run-74 summary checks 5,280 arrangements and 31,400 pool records: maximum rho is (76927/721597<1), maximum post-withdrawal pool load is exactly 1, pool overload count is zero, and all arrangement/receiver overload counts are zero. Its negative control feeds (5/4) to the same overload predicate and asserts rejection. This is a validator of the sealed artifact, not a rerun of the flow generator. The generator itself still records overload flags rather than asserting them; the guard provides the hard assertions for this frozen evidence.
 
 This finite inequality resolves the 80 empty-pool row balance only for the sealed four high groups and their 12-core ordinary {C4,C14} target type. It does not settle the R52 §11 C5 short-pool 8/28 nonintersection or arbitrary-n selector completeness.
+
+
+## Latest Lean repair — 2026-12-07
+
+The failing Run 47740622617 was triggered by `64d7ae49828d9119d81d89501365617d67d61854`; its log confirms that exact checkout. Python, receiver JSON SHA+cmp, the sealed 80-empty-pool validator and the full sealed high-group guard all passed. Lean failed at line 83 because `field_simp` had already closed the equality goal and a redundant `ring` followed. The subsequent six unknown-constant diagnostics were caused by six duplicate `#print axioms` commands after `end NarayananR62OneReceiver`.
+
+The current Lean source removes the redundant tactic and keeps all fourteen `#print axioms` declarations inside the namespace. The workflow no longer uses a whole-file grep count. It invokes `check_lean_axioms.py`, which requires the exact fourteen fully-qualified theorem names once each, permits a theorem to have no axioms, and checks each theorem's axiom set is a subset of {propext, Classical.choice, Quot.sound}. Any missing, duplicate, unexpected declaration or non-allowlisted axiom fails the run. This correction is awaiting a new exact-SHA CI result.
