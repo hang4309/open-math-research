@@ -137,8 +137,12 @@ def main(fixed_path,r21_path,audit_path):
     for computed in pools:
         saved=next((z for z in saved_pool_records if z["pool_id"]==computed["pool_id"]),None)
         if saved is None:reject(("pool aggregate ID missing",computed["pool_id"]))
-        for field in ("H_t","S0","SK","SW","incidence_count","source_ids"):
-            if saved[field]!=computed[field]:reject(("pool aggregate field mismatch",computed["pool_id"],field))
+        field_pairs=(("H_t","H_t"),("S0","S0"),("SK","SK"),("SW","SW"),
+                     ("incidence_count","incidence_count"),
+                     ("incidence_source_ids","source_ids"))
+        for saved_field,computed_field in field_pairs:
+            if saved[saved_field]!=computed[computed_field]:
+                reject(("pool aggregate field mismatch",computed["pool_id"],saved_field))
         if saved["sum_inverse_f_s"]!=computed["sum_f_s"]:
             reject(("pool inverse mass sum mismatch",computed["pool_id"]))
     expected_sets={str(k):v for k,v in source_pool_sets.items()}
