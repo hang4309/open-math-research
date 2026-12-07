@@ -164,7 +164,7 @@ def main():
     assert classify(fake) == "T10-active-pool"
 
     out = {
-        "scope": "sealed Run-49 source-row JSON; root-10 T10 pool-signature audit only; not a global R25 pool closure",
+        "scope": "sealed Run-49 43-point source rows only; root-10 T10 pool-signature audit; not a global R25 pool closure",
         "source_artifact": {"run_id": 47759848167, "artifact_id": 16033692170,
                             "all_pool_source_rows_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"},
         "zero_ordinary_root_long_rows": 8,
@@ -194,9 +194,9 @@ def main():
                               "ordinary_endpoint_candidate_not_T10_rejected": True},
         "OPEN": [
             "The previous 11-exit candidate accounting is invalid: 3 of 11 targets per row are actual T10 R25 pools, not repair exits.",
-            "The eight zero-ordinary-root rows hit at least four distinct T10 pools each (one previously recorded plus three newly identified); their T10-only ell_s lower bound is 4/86, not 1/86.",
+            "The eight zero-ordinary-root rows hit at least four T10 pools each (one previously recorded plus three newly identified); ell_s is at least 4/86, not 1/86.",
             "Other selected pool roots/supports reached by these and the remaining source rows have not yet been closed into a complete P_s family.",
-            "The 32 nonpool receiver calculation is conditional on the T10-only ell_s lower bound 4/86 and is not yet a global restoration proof."
+            "The 32 nonpool receiver calculation is conditional on ell_s=4/86 and is not yet a global restoration proof."
         ]
     }
     print(json.dumps(out, indent=2, sort_keys=True))

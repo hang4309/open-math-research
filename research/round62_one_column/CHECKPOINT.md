@@ -283,3 +283,8 @@ Thus each zero-root row hits at least four T10 pools in this subset (one old plu
 **OPEN:** enumerate every actual core release root and every matching pair under the original R25 selector, not just root 10; close the full physical pool family, every source row's complete P_s and ell_s, and all shared receiver columns. The previous 44-candidate/11-exit claim and exact 4/43 remainder are superseded. The new root-10 checker only classifies this finite candidate family.
 
 The manual workflow .github/workflows/narayanan-round62-root10-candidate-audit.yml consumes the sealed Run-49 artifact read-only and checks the root-10 candidate family plus arithmetic-only Lean 4.36.0 declarations. It is workflow-dispatch only and has not yet run. The last real Lean 4.36.0 success is Run 47759848167 on exact SHA 81c2fe6f609f68378773b94ba53399c090aee5e5. Lean's fourteen declarations do not formalize graph selector or arbitrary-n capacity.
+
+
+## CI hardening follow-up
+
+`check_lean_axioms.py` now has source-level negative controls for `private axiom`, `protected axiom`, `noncomputable opaque`, `extern`, `implemented_by`, `unsafe`, and `set_option debug.skipKernelTC true`. The source scan rejects these independently of the 14-declaration `#print axioms` allowlist. The existing one-column artifact upload list was also cleaned of the deleted duplicate output and repeated Lean receipt. No new CI was triggered because the repository-wide push fanout would rerun historical R61 and sealed workflows; the new root-10 workflow is manual-dispatch only and has not yet run.
