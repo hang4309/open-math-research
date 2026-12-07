@@ -2720,3 +2720,209 @@ capacity; no global external-zero claim is made.
 C5 §19 remains accepted and was not rerun. No old closure or fixed-point
 generator was rerun. No other 719 sources were expanded. Lean 4.36.0 was
 not run. Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+## 24. R21 82-column certificate accepted; four real negative controls and minimum S_W audited — 2026-12-08
+
+### 24.1 Exact-SHA CI acceptance
+
+Run 47908719685 / job 146940083449 completed with conclusion SUCCESS.
+The workflow trigger and checkout SHA are both
+`4503cc5a5ff5cd634135f91c47328cf1c97b3b6a`, branch
+`narayanan-01-20261201`.
+
+Every job step completed successfully:
+1. exact checkout verification;
+2. pinned fixed-point artifact download and SHA check;
+3. all four specialized Python files compiled;
+4. deterministic full projection generated and SHA checked;
+5. original R21 producer generated all 82 receiver columns;
+6. independent verifier passed;
+7. four same-entrypoint mutations passed;
+8. final checkout and output SHA checks passed;
+9. artifact upload passed.
+
+The independent verifier's actual output is:
+```
+R21_R50_INDEPENDENT_VERIFICATION_ACCEPT
+{"columns":"82","inverse_slots_per_column":"[36]",
+ "total_inverse_slots":"2952",
+ "min_margin":"56166625441/109431208260",
+ "source_loss":"2/43","increment":"1/1763"}
+```
+This is the corrected receiver count. It no longer reports the shadowed
+inner R52 list length.
+
+### 24.2 Four actual negative-control receipts
+
+The same positive audit and same verifier CLI produced:
+- positive exit code: 0;
+- missing R21 exit: 1;
+- wrong full receiver root: 1;
+- reversed real R52 inverse even cycle: 1;
+- external-capacity overload: 1;
+- `all_mutations_rejected=true`.
+
+The R52 orientation mutation selected a real nonempty source row from
+receiver column index 8 (zero-based), rather than inventing one. Its
+complete source key is:
+```text
+Q = (o5,10,o8,o9,o10,1,2,3,4,5,6,o4,11)
+M = {(o6,o7),(0,8),(7,9)}
+retained even = (o0,o1,o2,o3)
+```
+The selected inverse slot has physical block `(o6,o7)`, direction 0,
+and the full C14 cycle recorded in the negative-control receipt. Reversing
+that actual directed cycle was rejected with exit code exactly 1. This
+confirms the rotation normalization does not identify reversal with
+rotation.
+
+### 24.3 Downloaded artifact and member hashes
+
+Artifact:
+- ID `16100516177`;
+- size 601,674 bytes;
+- ZIP SHA-256
+  `2dedad447d4e31c604fcea17fe4d368a5e562ba5789a4e96e91e2165bb5374a7`.
+
+The ZIP was downloaded and the digest independently recomputed. Members:
+- `r62-zero-root-r21-projection.json`: 15,583,620 bytes,
+  SHA-256 `774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6`;
+- `r62-zero-root-r21-repair.json`: 12,889,858 bytes,
+  SHA-256 `73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02`;
+- `r62-r21-verifier.txt`: 213 bytes,
+  SHA-256 `d8330e2755e4365fc3d1d23c5a5683d8102766eecf213b409ff32f425244a690`;
+- `r62-r21-negative-controls.json`: 1,948 bytes,
+  SHA-256 `28891e1ac1eda72e7709f7bd369f19944e0eb5e780cb3ca895c2f262f8c9f096`.
+
+The accepted repair JSON contains 82 distinct complete physical receiver
+keys, 36 formal inverse slots per key, and 2,952 inverse slot records.
+Every column has passed independent source-key, R21 operation, R52 source
+family, inverse-slot and exact rational capacity verification.
+
+### 24.4 Minimum S_W across all 82 columns
+
+The minimum (S_W) is:
+[
+oxed{min_t S_W(t)=rac{3271}{20210}}.
+]
+It is attained by eight columns, zero-based indices 26–33. Their complete
+physical keys share:
+- four odd cycles: the four satellite C5s
+  ((1000,ldots,1004)), ((1005,ldots,1009)),
+  ((1010,ldots,1014)), ((1015,ldots,1019));
+- retained C4 ((o0,o1,o2,o3));
+- matching ({(0,8),(7,9)});
+- root 2 for indices 26–29 and root 3 for indices 30–33.
+
+Their eight distinct directed C14 keys (the order shown is the directed
+physical order, not identifying reversal with rotation) are:
+
+| index | root | directed C14 |
+|---:|---:|---|
+| 26 | 2 | ((o10,1,o8,o9,3,4,5,6,o4,11,o6,o7,10,o5)) |
+| 27 | 2 | ((o10,o5,10,o7,o6,11,o4,6,5,4,3,o9,o8,1)) |
+| 28 | 2 | ((o10,1,o9,o8,3,4,5,6,o4,11,o6,o7,10,o5)) |
+| 29 | 2 | ((o10,o5,10,o7,o6,11,o4,6,5,4,3,o8,o9,1)) |
+| 30 | 3 | ((o10,1,2,o8,o9,4,5,6,o4,11,o6,o7,10,o5)) |
+| 31 | 3 | ((o10,o5,10,o7,o6,11,o4,6,5,4,o9,o8,2,1)) |
+| 32 | 3 | ((o10,1,2,o9,o8,4,5,6,o4,11,o6,o7,10,o5)) |
+| 33 | 3 | ((o10,o5,10,o7,o6,11,o4,6,5,4,o8,o9,2,1)) |
+
+At index 26 the exact column ledger is:
+[
+H=91/215,quad S_0=12/47,quad S_K=15/94,quad
+S_W=3271/20210.
+]
+At indices 30–33, (S_0=21/94) and (S_K=9/47);
+(H) and (S_W) remain the same. Each row satisfies the independently
+verified identity (H+S_0+S_K+S_W=1).
+
+The source-3240 increment is exactly (1/1763) at every receiver. The
+minimum S_W remaining after this increment is:
+[
+oxed{rac{3271}{20210}-rac1{1763}
+       =rac{133641}{828610}>0}.
+]
+No (S_0) or (S_K) is spent.
+
+### 24.5 Complete 36-slot ledger at the first minimum key
+
+For the index-26 representative, the C4 contributes 8 slots: each of its
+four adjacent blocks ((o0,o1),(o1,o2),(o2,o3),(o3,o0)) occurs in
+directions 0 and 1. All eight are endpoint-legal and selected, with
+(K=65/47), (W=65/47), (eta=13/188), and (f=1/20).
+
+The oriented C14 inverse cycle is represented, up to rotation only, by
+[
+(3,4,5,6,o4,11,o6,o7,10,o5,o10,1,o8,o9).
+]
+Each of its 14 adjacent blocks below occurs in both directions, giving
+the remaining 28 slots:
+
+| adjacent block | endpoint legal | (K_k) | (W_s) | selected |
+|---|---:|---:|---:|---:|
+| ((3,4)) | no | 39/47 | 99/94 | no |
+| ((4,5)) | no | 36/47 | 87/94 | no |
+| ((5,6)) | no | 36/47 | 51/47 | no |
+| ((6,o4)) | no | 42/47 | 51/47 | no |
+| ((o4,11)) | no | 45/47 | 51/47 | no |
+| ((11,o6)) | yes | 45/47 | 54/47 | no |
+| ((o6,o7)) | no | 51/47 | 117/94 | no |
+| ((o7,10)) | yes | 42/47 | 105/94 | no |
+| ((10,o5)) | yes | 42/47 | 105/94 | no |
+| ((o5,o10)) | no | 51/47 | 117/94 | no |
+| ((o10,1)) | yes | 42/47 | 51/47 | no |
+| ((1,o8)) | yes | 42/47 | 54/47 | no |
+| ((o8,o9)) | yes | 51/47 | 129/94 | yes |
+| ((o9,3)) | no | 48/47 | 117/94 | no |
+
+All 28 C14 slots have (eta=3/188). Only the two directions for
+((o8,o9)) are selected; each has (f=1/86). All other C14 slots have
+(f=0). Together with the eight C4 slots this gives exactly 36 slots.
+The selected normalized inverse load is (H=91/215), as in the column
+ledger.
+
+### 24.6 Same-key old Delta, R52 upper and no double counting
+
+For all 82 accepted physical receiver keys:
+- existing fixed-component (Delta=0);
+- existing incoming recovery-edge count is 0;
+- source-3240 R50 increment is (1/1763);
+- rigorous R52-long external (Delta) upper is 0.
+
+The R52 audit still contains 52 formal selected inverse-source records
+across 26 columns, but independently replayed R52 ordinary-root exits
+hit none of these 82 receiver keys. Thus the sum of actual R52 receiver
+hits is 0 and the per-column R52 upper is 0. This is not an assumption
+that formal inverse sources do not exist; it is the result of complete
+forward target comparison.
+
+At every receiver the same-key known allocation is therefore:
+[
+Delta_{m old}+Delta_{3240}+Delta_{R52}
+=0+rac1{1763}+0=rac1{1763}.
+]
+No old edge is counted again as a new R52 edge, and no component-zero
+assumption is used for unclassified operation families. The exact minimum
+(S_W) remaining after these known terms is (133641/828610). Any
+additional, not-yet-classified external operation must fit within the
+remaining per-column allowance; this does not establish a universal
+external-competition-zero theorem.
+
+The verifier's separate minimum component margin is
+(56166625441/109431208260). This is not (S_W); the two quantities
+must not be conflated.
+
+### 24.7 Final scope
+
+The source-3240 R21 reroute is now accepted as an exact-SHA, 82-column,
+2,952-slot executable certificate with four real negative controls and a
+downloaded, hash-verified artifact. The C5 provenance work in §19 remains
+accepted and was not rerun.
+
+This closes only the source-3240 R21 reroute and its audited 82 receiver
+columns. It does not close the remaining 719 long sources or the original
+arbitrary-(n) theorem. No other 719 sources were expanded. Lean 4.36.0
+was not run. No old closure/fixed-point generator was rerun. Main, CRIM,
+Draft PR #5, R63 and Claude issues remain untouched.
