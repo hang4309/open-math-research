@@ -51,6 +51,27 @@ def matching_key(m):
     return tuple(sorted((pair_key(p) for p in m),
                         key=lambda p: tuple(atom_key(x) for x in p)))
 
+def pair_profile_key(pair):
+    """Forget labels of ordinary vertices, but preserve core/ordinary endpoint type."""
+    core = tuple(sorted(x for x in pair if isinstance(x,int)))
+    ordinary_count = sum(not isinstance(x,int) for x in pair)
+    if len(core)==2 and ordinary_count==0:
+        return ("cc",core)
+    if len(core)==1 and ordinary_count==1:
+        return ("co",core[0])
+    if len(core)==0 and ordinary_count==2:
+        return ("oo",)
+    raise AssertionError(("not a two-endpoint matching edge",pair))
+
+def matching_profile_key(matching):
+    return tuple(sorted(pair_profile_key(p) for p in matching))
+
+def resolve_borrowed_pair(candidate_pair, matching):
+    matches = [tuple(p) for p in matching
+               if pair_profile_key(p)==pair_profile_key(candidate_pair)]
+    assert len(matches)==1, (candidate_pair,matching,matches)
+    return matches[0]
+
 def canon_directed(cycle):
     cycle = tuple(cycle)
     return min((cycle[i:]+cycle[:i] for i in range(len(cycle))),
@@ -145,7 +166,7 @@ def selector_candidates(source, matching):
                 d = next(iter(remaining))
                 B = (d,"p0")
                 M = matching_key(list(pairs0)+[B])
-                if M != matching_key(matching) or r_value(S,matching)>36:
+                if matching_profile_key(list(pairs0)+[B]) != matching_profile_key(matching) or r_value(S,matching)>36:
                     continue
                 out.append({"support":name,"root":v,"D":tuple(sorted(D)),
                             "borrowed_pair":B,"h":H7[name][v],
@@ -155,7 +176,7 @@ def selector_candidates(source, matching):
                     continue
                 B = ("p0","p1")
                 M = matching_key(list(pairs0)+[B])
-                if M != matching_key(matching) or r_value(S,matching)>36:
+                if matching_profile_key(list(pairs0)+[B]) != matching_profile_key(matching) or r_value(S,matching)>36:
                     continue
                 out.append({"support":name,"root":v,"D":tuple(sorted(D)),
                             "borrowed_pair":B,"h":H7[name][v],
@@ -186,7 +207,8 @@ def make_pool_targets(source, matching, candidates):
         root = c["root"]
         i = source.index(root)
         prev,nxt = source[i-1],source[(i+1)%len(source)]
-        a,b = c["borrowed_pair"]
+        borrowed_pair = resolve_borrowed_pair(c["borrowed_pair"],matching)
+        a,b = borrowed_pair
         for left,right in ((a,b),(b,a)):
             if not (F(prev,left) and F(left,right) and F(right,nxt)):
                 continue
@@ -253,9 +275,9 @@ def global_target_supports(root,C14,residual):
             if qualified:
                 prev,nxt = source[-1],source[1]
                 for c in candidates:
-                    if c["root"] != root or pair_key(c["borrowed_pair"]) != pair_key(B):
+                    if c["root"] != root or pair_profile_key(c["borrowed_pair"]) != pair_profile_key(B):
                         continue
-                    a,b = c["borrowed_pair"]
+                    a,b = B
                     for left,right in ((a,b),(b,a)):
                         if not (F(prev,left) and F(left,right) and F(right,nxt)):
                             continue
