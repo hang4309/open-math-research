@@ -396,7 +396,7 @@ def verify(proj,a):
                     "even_length":z["slot"][1],"direction":z["slot"][3],
                     "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]]},
                     "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
-                    "Q_length":qlen,"root":zroot,
+                    "Q_length":qlen,"root":json_vertex(zroot),
                     "core_vertices_in_matching":sorted(core_matching),
                     "ordinary_roots":ordinary_roots,"g_s":len(ordinary_roots),
                     "receiver_root_in_G":receiver_root_in_G,
@@ -426,11 +426,35 @@ def verify(proj,a):
           "scope":"R21 I inverses are included in H/S0/SK/SW; R52 applicability classified by actual target geometry and e>=30 theorem domain"}
         if ext!=expected_ext:reject("external source intersection classification mismatch")
         claimed_candidates=r.get("R52_long_inverse_candidates")
-        if claimed_candidates!=r52_candidates:
-            difference=first_json_difference(claimed_candidates,r52_candidates,
-                                              "$.R52_long_inverse_candidates")
-            reject("R52 long inverse candidate source family mismatch: "+
-                   json.dumps(difference,default=str,sort_keys=True))
+        if not isinstance(claimed_candidates,list):
+            reject("R52 long inverse candidate list missing")
+        def candidate_identity(row):
+            srcrow=row["full_source_key"]
+            source_id=sk(srcrow["odd_cycles"],srcrow["matching"],srcrow["retained_even"])
+            slotrow=row["slot"]
+            slot_id=(rot(slotrow["even_cycle"]),ep(slotrow["block"]),slotrow["direction"])
+            return (source_id,slot_id)
+        claimed_map={};independent_map={}
+        for label,seq,dst in (("producer",claimed_candidates,claimed_map),
+                              ("verifier",r52_candidates,independent_map)):
+            for index,row in enumerate(seq):
+                ident=candidate_identity(row)
+                if ident in dst:
+                    reject("duplicate R52 inverse candidate identity in "+label+
+                           " at index "+str(index)+": "+repr(ident))
+                dst[ident]=row
+        producer_only=set(claimed_map)-set(independent_map)
+        verifier_only=set(independent_map)-set(claimed_map)
+        if producer_only or verifier_only:
+            reject("R52 inverse candidate identity-set mismatch: "+
+                json.dumps({"producer_only":[repr(x) for x in sorted(producer_only,key=repr)],
+                  "verifier_only":[repr(x) for x in sorted(verifier_only,key=repr)]},default=str))
+        for ident in sorted(claimed_map,key=repr):
+            difference=first_json_difference(claimed_map[ident],independent_map[ident],
+                "$.R52_long_inverse_candidates[identity="+repr(ident)+"]")
+            if difference:
+                reject("R52 inverse candidate field mismatch: "+
+                       json.dumps(difference,default=str,sort_keys=True))
         if S0+SK+SW!=1-H:reject("column slack identity")
         if margin<0:reject("R21 reroute exceeds component column capacity")
         if SW<=inc+r52_upper:reject("SW does not cover R21 plus R52 long upper")
