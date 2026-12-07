@@ -269,8 +269,8 @@ def new_r25_direction_sources(root,support_name,expected_key,operation_sources):
     forward operation. expected_key is comparison-only and never serialized
     into a direction record.
     """
-    support=C5[support_name]
-    assert root in PER_DIRECTION[support_name]
+    assert support_name=="T" and root in R50_T_ROOT_WEIGHTS
+    support=R25_SUPPORT_CYCLE
     forward=root_oriented_cycle(support,root)
     reverse=root_oriented_cycle(tuple(reversed(support)),root)
     assert forward!=reverse and reverse==(root,)+tuple(reversed(forward[1:]))
