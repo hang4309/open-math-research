@@ -388,10 +388,13 @@ These final provenance changes are committed in:
 
 The exact-SHA workflow for this final provenance-hardening code is
 Run 47832808251, job 146675820884, triggered at
-5abf43f12bf9945683379278693fbfd27119489b. At this handoff update it is
-still QUEUED. Do not claim these final provenance changes passed CI until
-that exact run and its artifact are inspected. The preceding success at
-4b0eb107... does not validate the three later commits.
+5abf43f12bf9945683379278693fbfd27119489b. It subsequently completed FAILURE on the producer with NameError for the
+nonexistent standalone names C5/PER_DIRECTION. This was fixed in
+a59e180f628bc4991a218ee1afcfad5d5e470e02 by using the actual local
+R25_SUPPORT_CYCLE and R50_T_ROOT_WEIGHTS. The later exact-SHA run
+47833360163 on that corrected code passed and its artifact was inspected
+(see §7 final provenance-hardening acceptance). The preceding success at
+4b0eb107... did not validate the three later commits.
 
 The actual Run-49 one-source result remains a finite named slice only. It
 does not prove restoration for the zero-ordinary-root source, does not close
