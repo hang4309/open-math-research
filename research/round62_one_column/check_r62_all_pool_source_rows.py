@@ -194,6 +194,23 @@ def main():
         assert directed[0]!=directed[1]
         assert directed[1]==(pk[0],)+tuple(reversed(directed[0][1:]))
         assert all(x["root"]==pk[0] and x["physical_target_key"]==key_json(pk) for x in r25_rows)
+        # Independently replay each attached old-source forward operation.
+        # The serialized target is accepted only if the operation itself
+        # regenerates exactly one matching full physical key.
+        for direction_index,record in enumerate(r25_rows):
+            assert record["direction_index"]==direction_index
+            witness=record["operation_witness"]
+            source_Q=from_json(witness["source_Q"])
+            source_matching=from_json(witness["source_matching"])
+            retained_odd=from_json(witness["retained_odd_cycles"])
+            retained_even=from_json(witness["retained_even_cycles"])
+            borrowed_pair=from_json(witness["borrowed_pair"])
+            generated=forward_outputs(source_Q,source_matching,retained_odd,
+                                      retained_even,borrowed_pair)
+            regenerated=[candidate for candidate in generated if candidate==pk]
+            assert len(regenerated)==1, (direction_index,len(regenerated))
+            assert key_json(regenerated[0])==record["physical_target_key"]
+            assert source_Q[0]==record["root"]==pk[0]
         support={pk[0]}|{v for pair in pk[3] for v in pair if isinstance(v,int) and 0<=v<12}
         assert set(directed[0])==set(directed[1])==support
         h=sum((Q(x["root_weight"]) for x in r25_rows),Q(0))
