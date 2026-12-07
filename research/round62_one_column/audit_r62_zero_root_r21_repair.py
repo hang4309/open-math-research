@@ -237,7 +237,7 @@ def r52_long_operation_audit(target_key,slots,active,signatures,metric_cache):
                 "borrowed_pair":[list(v) if isinstance(v,tuple) else v for v in target_hits[0]["borrowed_pair"]],
                 "endpoint_order":target_hits[0]["endpoint_order"],
                 "directed_output":target_hits[0]["directed_output"],
-                "directed_even":[list(v) if isinstance(v,tuple) else v for v in target_hits[0]["directed_even"]}})
+                "directed_even":[list(v) if isinstance(v,tuple) else v for v in target_hits[0]["directed_even"]]}})
     total_upper=sum((Q(x["R52_exit_weight_upper"]) for x in rows if x["target_hit_count"]),Q(0))
     total_known=sum((Q(x["R52_exit_weight_known_component"]) for x in rows if x["target_hit_count"]),Q(0))
     return {"receiver_key":key_json(target_key),"receiver_root":target_root,
