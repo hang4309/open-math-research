@@ -106,7 +106,7 @@ def derive_signatures():
             sig[key]=(name,weight)
     return sig
 def build(fixed):
-    sig=derive_signatures()
+    signatures=derive_signatures()
     zr=next(x for x in fixed["zero_ordinary_root_long_rows"]["rows"] if x["source_id"]==SOURCE_ID)
     src=next(x for x in fixed["source_rows"] if x["source_id"]==SOURCE_ID)
     sk=source_key(zr["source_key"]["Q"],zr["source_key"]["matching"],zr["source_key"]["retained_even"])
@@ -137,14 +137,14 @@ def build(fixed):
         qrot=q[qi:]+q[:qi]
         for mi,pair in enumerate(m):
             residual=matching_key(z for z in m if pair_key(z)!=pair_key(pair))
-            sig=sig.get((root,residual))
-            if sig is None:
+            signature=signatures.get((root,residual))
+            if signature is None:
                 signature_scan.append({"Q_index":qi,"root":root,"matching_index":mi,
                     "deleted_pair":[list(x) if isinstance(x,tuple) else x for x in pair],
                     "residual_matching":[[list(x) if isinstance(x,tuple) else x for x in z] for z in residual],
                     "positive_R25_signature":False,"authorized_forward_outputs":0})
                 continue
-            support_name,per_direction_weight=sig
+            support_name,per_direction_weight=signature
             outputs=forward(qrot,m,tuple(tuple(c) for c in SAT),e,pair)
             out_keys=[x["key"] for x in outputs]
             if len(out_keys)!=4 or len(set(out_keys))!=4:
@@ -193,7 +193,7 @@ def build(fixed):
             if sum((s["beta"] for s in slots),Q(0))!=1 or H+S0+SK+SW!=1:
                 raise AssertionError(("candidate column conservation",key_json(k)))
             delta=delta_map.get(k,Q(0)); incoming=incoming_map.get(k,0)
-            available=1-S0-SK; signature=sig.get((k[0],k[3]))
+            available=1-S0-SK; signature=signatures.get((k[0],k[3]))
             candidates.append({"candidate_id":len(candidates),"source_id":SOURCE_ID,
                 "source_key":source_json(sk),"source_loss":str(Q(zr["source_loss"])),
                 "P_s_pool_keys":[key_json(x) for x in sorted(poolkeys,key=repr)],
