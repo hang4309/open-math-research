@@ -1,104 +1,82 @@
 {
-  "scope": "finite 43-vertex R62 T10 pool/source/receiver closure; not arbitrary-n",
-  "input": {
-    "run_id": 47759848167,
-    "artifact_id": 16033692170,
-    "sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  "R25_weight_provenance": {
+    "h_t": "1",
+    "new_directed_source_rows": 2,
+    "per_direction_root10_weight": "1/2"
   },
   "closure": {
-    "seed_pools": 16,
-    "pools": 1440,
-    "sources": 5760,
+    "pool_H_distribution": {"2501/6622": 1440},
+    "pool_S0_distribution": {"12/47": 1440},
+    "pool_SK_distribution": {"3/47": 1440},
+    "pool_SW_distribution": {"94357/311234": 1440},
+    "pool_h_distribution": {"1": 1440},
+    "pool_rho_distribution": {"1": 1440},
     "pool_source_incidences": 23040,
-    "pool_support_distribution": {
-      "T": 1440
+    "pool_support_distribution": {"T": 1440},
+    "pools": 1440,
+    "seed_pools": 16,
+    "source_P_size_distribution": {"4": 5760},
+    "sources": 5760
+  },
+  "evidence_files": {
+    "pool_source_closure": {
+      "bytes": 2150856,
+      "path": "pool_source_closure.json.gz",
+      "sha256": "149df56b7fb99d4309a27b8b50043f68e59b720c17bfea0ff4db2add399a98ac"
     },
-    "pool_h_distribution": {
-      "1": 1440
-    },
-    "pool_rho_distribution": {
-      "1": 1440
-    },
-    "pool_H_distribution": {
-      "2501/6622": 1440
-    },
-    "pool_S0_distribution": {
-      "12/47": 1440
-    },
-    "pool_SK_distribution": {
-      "3/47": 1440
-    },
-    "pool_SW_distribution": {
-      "94357/311234": 1440
-    },
-    "source_P_size_distribution": {
-      "4": 5760
+    "source_receiver_edges": {
+      "bytes": 1358823,
+      "path": "source_receiver_edges.jsonl.gz",
+      "sha256": "b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f"
     }
   },
-  "source_rows": {
-    "f_distribution": {
-      "1/28": 2880,
-      "1/88": 1440,
-      "1/86": 1440
-    },
-    "ell_distribution": {
-      "1/7": 2880,
-      "1/22": 1440,
-      "2/43": 1440
-    },
-    "exit_count_distribution": {
-      "8": 2880,
-      "12": 1440,
-      "24": 720,
-      "48": 720
-    },
-    "total_loss": "1800720/3311",
-    "total_restoration": "1800720/3311"
+  "full_key_sha256": {
+    "pools": "70fe9b965d477e5c41f5a41873fbe170a12b961e599a65d52b0f395a19100973",
+    "receivers": "8e554330fd2d62ac5b7fd0c548e98c17421b671a086e48b44cf60d6e48e253f3",
+    "source_receiver_incidences": "db97575acb548efbeb2f87e3a509a2be732ed817384eed0d39ccbd5e460f7651",
+    "sources": "99e3fa39b5b3389316aa55aefb9f84801b9b7db593e950a6822836a8827a9359"
+  },
+  "input": {
+    "artifact_id": 16033692170,
+    "run_id": 47759848167,
+    "sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "negative_controls": {
+    "all_core_exit_candidates_split_into_exact_pool_hits_and_nonpool_exits": true,
+    "missing_second_R25_direction_rho_zero": true,
+    "omitted_T10_signature_reduces_pool_hits": true
+  },
+  "receiver_tsv": {
+    "bytes": 2979360,
+    "path": "receiver_targets.tsv",
+    "sha256": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503"
   },
   "receivers": {
     "columns": 44640,
-    "incoming_distribution": {
-      "2": 43200,
-      "4": 1440
-    },
-    "formal_inverse_slots": 1607040,
-    "qualified_inverse_slots": 809280,
+    "incoming_distribution": {"2": 43200, "4": 1440},
     "total_increment": "1800720/3311"
   },
-  "capacity": {
-    "definition_load": "L=H+Delta",
-    "definition_remaining": "R=1-S0-SK-L",
-    "per_column_identity": "H+S0+SK+SW=1",
-    "max_final_load": "301607197/613575600",
-    "max_final_parts": [
-      "98986299/204525200",
-      "0",
-      "3/47",
-      "1/132"
-    ],
-    "max_final_receiver_key_tsv": "17 12 13 14 15 22 1 2 3 4 5 6 16 11 18 10 19 9 7 20 21 0 8 1 132 2",
-    "max_row_remaining": "272804003/613575600",
-    "min_remaining_margin": "19391/121260",
-    "min_margin_parts": [
-      "91/215",
-      "12/47",
-      "15/94",
-      "1/516"
-    ],
-    "min_margin_receiver_key_tsv": "2 12 13 14 15 22 17 10 18 19 11 16 6 5 4 3 20 21 1 0 8 7 9 1 516 2",
-    "all_columns_pass": true,
-    "negative_control_margin": "-41239/121260"
+  "scope": "finite 43-vertex R62 closure seeded by the eight zero-ordinary-root rows; not arbitrary-n",
+  "selector": {
+    "C5_supports": {
+      "T": [0,8,7,9,10],
+      "U": [4,5,6,10,9],
+      "V": [5,6,10,9,7],
+      "W": [6,8,7,9,10],
+      "X1": [4,5,11,10,9],
+      "X2": [5,7,9,10,11]
+    },
+    "C7_exclusion": "m=3 source matching minus one borrowed pair leaves two; selected C7 pools require three",
+    "root_matching_signatures": 19
   },
-  "artifact_hashes": {
-    "receiver_targets_tsv": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503",
-    "pool_source_closure_gz": "149df56b7fb99d4309a27b8b50043f68e59b720c17bfea0ff4db2add399a98ac",
-    "source_receiver_edges_gz": "b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f",
-    "capacity_audit_txt": "e60ac90b2f449dac22595732cd394071ca8240755acb2f87a93baa786e4a12ab"
-  },
-  "verification": {
-    "source_row_conservation": "5760/5760",
-    "receiver_aggregation": "44640/44640",
-    "capacity": "44640/44640",
-    "negative_controls": "PASS"
+  "source_rows": {
+    "core_exit_count_distribution": {"8": 2880, "48": 720},
+    "ell_distribution": {"1/22": 1440, "1/7": 2880, "2/43": 1440},
+    "exit_count_distribution": {"8": 2880, "12": 1440, "24": 720, "48": 720},
+    "f_distribution": {"1/28": 2880, "1/86": 1440, "1/88": 1440},
+    "ordinary_root_count_distribution": {"0": 3600, "1": 1440, "2": 720},
+    "recovery_mode_distribution": {"core-roots": 3600, "ordinary-roots": 2160},
+    "total_loss": "1800720/3311",
+    "total_restoration": "1800720/3311"
   }
 }
