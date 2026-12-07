@@ -119,15 +119,33 @@ def main(fixed_path,r21_path,audit_path):
             reject(("pool capacity identity",pid))
         pools.append({"pool_id":pid,"H_t":p["H_t"],"S0":p["S0"],"SK":p["SK"],"SW":p["SW"],
           "incidence_count":len(inc),"sum_f_s":str(total),"source_ids":sorted(z["source_id"] for z in inc)})
-    if len(audit["pool_aggregation"]["pool_records"])!=8:reject("pool aggregate record count")
+    saved_pool_records=audit["pool_aggregation"]["pool_records"]
+    if len(saved_pool_records)!=8:reject("pool aggregate record count")
+    for computed in pools:
+        saved=next((z for z in saved_pool_records if z["pool_id"]==computed["pool_id"]),None)
+        if saved is None:reject(("pool aggregate ID missing",computed["pool_id"]))
+        for field in ("H_t","S0","SK","SW","incidence_count","sum_f_s","source_ids"):
+            if saved[field]!=computed[field]:reject(("pool aggregate field mismatch",computed["pool_id"],field))
+    expected_sets={str(k):v for k,v in source_pool_sets.items()}
+    if audit["pool_aggregation"]["source_P_s_sets"]!=expected_sets:
+        reject("source P_s pool-set mapping mismatch")
+    if audit["pool_aggregation"]["pool_ids"]!=sorted(set().union(*(set(v) for v in source_pool_sets.values()))):
+        reject("pool aggregation key set mismatch")
     # Shared receiver aggregate: four distinct source rows, not just 3264.
     for idx,exp in zip((76,77),expected_receivers):
         col=r21["receiver_columns"][idx]["column"]
         old=Q(col["existing_Delta_component"]);r52=Q(r21["receiver_columns"][idx]["R52_long_operation_audit"]["rigorous_R52_Delta_upper_using_rho_le_1"])
         increments=sum((Q(h["per_exit_increment"]) for h in exp["sealed_zero_root_source_intersection"]),Q(0))
         if increments!=Q(4,1763) or old!=0 or r52!=0:reject(("shared receiver aggregate",idx))
-        sw=Q(col["SW"])
-        if sw-increments-r52<=0 or 1-Q(col["H"])-old-increments-r52<=0:reject(("shared receiver capacity",idx))
+        sw=Q(col["SW"]);sw_remaining=sw-increments-r52
+        component_remaining=1-Q(col["H"])-old-increments-r52
+        if sw_remaining<=0 or component_remaining<=0:reject(("shared receiver capacity",idx))
+        saved=next(z for z in audit["receiver_columns"] if z["receiver_index"]==idx)
+        if (Q(saved["aggregate_R50_increment"])!=increments or
+            Q(saved["SW"])!=sw or Q(saved["SW_remaining_after_four_sources"])!=sw_remaining or
+            Q(saved["component_remaining"])!=component_remaining or
+            Q(saved["old_Delta"])!=old or Q(saved["R52_upper"])!=r52):
+            reject(("saved same-key capacity ledger mismatch",idx))
     print(json.dumps({"independent_backward_intersection_accept":True,
       "sealed_zero_root_sources_checked":720,"receivers":[76,77],
       "formal_slots_per_receiver":36,"selected_legal_slots_per_receiver":14,
