@@ -142,7 +142,7 @@ def inverse_slots(target,metric_cache):
                 beta=channels[0]["beta_i"]
                 selected=legal and Ktot>=1 and Wtot>=1
                 out.append({"component_index":ci,"even_length":n,"block_index":j,
-                    "block":block,"direction":direction,"Q":old,"M":oldM,"E":E,
+                    "block":block,"even_cycle":R,"direction":direction,"Q":old,"M":oldM,"E":E,
                     "odd_cycles":oldOdd,"source_key":sk,"endpoint_legal":legal,
                     "K_k":Ktot,"W_s":Wtot,"beta":beta,
                     "f_st":beta/Wtot if selected else Q(0),"selected":selected})
@@ -255,8 +255,8 @@ def main(projection_path,out_path):
                     ordinary_roots.append(v)
             if qlen==target_long_length-1 and zordinary and len(core_matching_vertices)>=4 and ordinary_roots:
                 r52_long_inverse_candidates.append({
-                    "slot":{"component_index":z["component_index"],"even_length":z["even_length"],
-                      "block_index":z["block_index"],"direction":z["direction"],
+                    "slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
+                      "even_length":z["even_length"],"direction":z["direction"],
                       "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
                     "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
                     "Q_length":qlen,"root":zroot,
@@ -284,9 +284,9 @@ def main(projection_path,out_path):
             "block_index":sl["block_index"],"block":[list(z) if isinstance(z,tuple) else z for z in sl["block"]],
             "direction":sl["direction"],"endpoint_legal":sl["endpoint_legal"],
             "K_k":str(sl["K_k"]),"W_s":str(sl["W_s"]),"beta":str(sl["beta"]),"f_st":str(sl["f_st"])},
-          "inverse_source_intersections":[{"slot_id":{"component_index":z["component_index"],
-              "even_length":z["even_length"],"block_index":z["block_index"],
-              "direction":z["direction"],"block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
+          "inverse_source_intersections":[{"slot_id":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
+              "even_length":z["even_length"],"direction":z["direction"],
+              "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
             "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
             "endpoint_legal":z["endpoint_legal"],"K_k":str(z["K_k"]),
             "W_s":str(z["W_s"]),"beta":str(z["beta"]),"f_st":str(z["f_st"]),
