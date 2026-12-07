@@ -1,3 +1,5 @@
+status=HISTORICAL_LOCAL_CANDIDATE_NOT_REPRODUCED_ON_BRANCH_HEAD
+global_receiver_capacity=WITHDRAWN
 columns=44640
 formal_slots=1607040
 qualified_slots=809280
