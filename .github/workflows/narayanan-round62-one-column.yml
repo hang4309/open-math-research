@@ -119,7 +119,6 @@ jobs:
             /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
             /tmp/narayanan-r62-one-column/empty_pool_balance.json
             /tmp/narayanan-r62-one-column/high_group_flow_guard.json
-            /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
             /tmp/narayanan-r62-one-column/short_long_c5_target.json
             /tmp/narayanan-r62-one-column/all_pool_source_rows.json
             /tmp/narayanan-r62-one-column/run74_raw_flow_audit.json

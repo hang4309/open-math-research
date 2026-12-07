@@ -169,6 +169,13 @@ pool_plus=set(forward_outputs(Qshort,M6,SATELLITES,(C14,),(c,d)))
 pool_minus=set(forward_outputs((ROOT,b,a),M6,SATELLITES,(C14,),(c,d)))
 assert len(pool_plus)==4 and pool_plus==pool_minus
 R50_T_ROOT_WEIGHTS={9:Q(1,2),10:Q(1,2)}
+# R49 §6 / R50 §2: these are the TWO NEW R25 directed source rows,
+# not the two old I source directions whose output sets happen to agree.
+# Each new R25 direction allocates 1/2 to root 10; both directions map to
+# the same complete physical pool key (root + all cycles + matching).
+NEW_R25_DIRECTIONS=("forward","reverse")
+def new_r25_pool_demand(root):
+    return sum((R50_T_ROOT_WEIGHTS[root] for _direction in NEW_R25_DIRECTIONS),Q(0))
 pool_ledgers=[];pool_h={}
 for key in sorted(pool_plus,key=repr):
     root,odds,evens,matching=key
@@ -180,15 +187,15 @@ for key in sorted(pool_plus,key=repr):
     led=ledger_for_target(root,odds,(ev4,ev14),matching)
     assert led["H"]==Q(2501,6622)
     assert led["S0"]==Q(12,47) and led["SK"]==Q(3,47) and led["SW"]==Q(94357,311234)
-    allocations=[]
-    if key in pool_plus:allocations.append(R50_T_ROOT_WEIGHTS[ROOT])
-    if key in pool_minus:allocations.append(R50_T_ROOT_WEIGHTS[ROOT])
-    h=sum(allocations,Q(0));assert h==1
+    new_direction_weights=[R50_T_ROOT_WEIGHTS[root] for _ in NEW_R25_DIRECTIONS]
+    h=new_r25_pool_demand(root)
+    assert new_direction_weights==[Q(1,2),Q(1,2)] and h==Q(1)
     H=led["H"];rho=max(Q(0),H+h-1)/H if H else Q(0);assert rho==1
     pool_h[key]=h
     pool_ledgers.append({"physical_target_key":serial(key),"selector_support_metadata":list(core_support),
         "H_t":str(H),"S0":str(led["S0"]),"SK":str(led["SK"]),"SW":str(led["SW"]),
-        "new_demand_from_two_directions":str(h),"rho_t":str(rho),
+        "new_R25_directed_source_rows":[{"direction":d,"root_weight":str(w)} for d,w in zip(NEW_R25_DIRECTIONS,new_direction_weights)],
+        "new_demand_h_t":str(h),"rho_t":str(rho),
         "post_withdrawal_load":str((1-rho)*H+h)})
 assert len(pool_h)==4 and set(pool_h.values())=={Q(1)}
 
@@ -241,8 +248,8 @@ out={
        "forward_reconstructs_exact_target":receiver_key in forward_outputs(x["Q"],x["matching"],SATELLITES,(C4,),x["block"])}
        for x in long_rows]}},
  "R25_original_pool_ledger":{"selector_support_metadata_not_a_target_component":[0,7,8,9,10],
-     "physical_pool_target_count":4,"two_old_directed_source_rows":2,
-     "R50_T_root_weights":{"9":"1/2","10":"1/2"},"root10_allocation_per_direction":"1/2",
+     "physical_pool_target_count":4,"two_new_R25_directed_source_rows":2,
+     "R50_T_root_weights":{"9":"1/2","10":"1/2"},"root10_allocation_per_new_R25_direction":"1/2",
      "h_t_per_physical_pool":"1","H_t":"2501/6622","S0":"12/47","SK":"3/47","SW":"94357/311234",
      "rho_t":"1","post_withdrawal_load":"1","targets":pool_ledgers},
  "short_source_row_budget":{"Q_forward":serial(Qshort),"Q_reverse":serial((ROOT,b,a)),"M6":serial(M6),

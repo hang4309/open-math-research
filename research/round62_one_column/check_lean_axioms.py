@@ -23,7 +23,13 @@ EXPECTED={
 ALLOWED={"propext","Classical.choice","Quot.sound"}
 DEPEND=re.compile(r"'([^']+)'\s+depends on axioms:\s*\[(.*?)\]",re.S)
 NO_AXIOMS=re.compile(r"'([^']+)'\s+does not depend on any axioms")
-FORBIDDEN_DECL=re.compile(r"(?m)^\s*(?:axiom|opaque)\s+[A-Za-z_]|@\[\s*implemented_by\b|^\s*unsafe\s+(?:def|theorem|opaque)\s+")
+FORBIDDEN_SOURCE_PATTERNS={
+ "modified axiom/opaque declaration":re.compile(r"(?m)^\\s*(?:(?:private|protected|noncomputable|partial|unsafe)\\s+)*(?:axiom|opaque)\\s+[A-Za-z_]"),
+ "unsafe declaration":re.compile(r"(?m)^\\s*unsafe\\s+(?:def|theorem|opaque)\\s+"),
+ "implemented_by attribute":re.compile(r"(?i)@\\[[^\\]]*\\bimplemented_by\\b"),
+ "extern declaration/attribute":re.compile(r"(?i)\\bextern\\b"),
+ "kernel type-check bypass":re.compile(r"(?i)\\bdebug\\.skipKernelTC\\b"),
+}
 
 class AuditError(AssertionError):pass
 
@@ -48,7 +54,12 @@ def audit(text):
  return found
 
 def source_audit(path):
- bad=FORBIDDEN_DECL.findall(Path(path).read_text(encoding="utf-8"))
+ source=Path(path).read_text(encoding="utf-8")
+ bad=[]
+ for label,pattern in FORBIDDEN_SOURCE_PATTERNS.items():
+  for match in pattern.finditer(source):
+   line=source.count("\\n",0,match.start())+1
+   bad.append({"rule":label,"line":line,"text":match.group(0)})
  if bad:raise AuditError({"forbidden_source_declarations":bad})
 
 def expect_reject(text,label):
@@ -67,9 +78,13 @@ def self_test(fixture):
  expect_reject(base+"\n"+first_match.group(0),"duplicate declaration")
  expect_reject(base.replace(first_match.group(0),"",1),"missing declaration")
  expect_reject(base+"\n'Unexpected.theorem' does not depend on any axioms\n","unexpected declaration")
- for decl in ("axiom fakeFalse : False\n","opaque fakeValue : Nat\n",
-              "@[implemented_by fakeValueImpl] def fakeValue : Nat := 0\n",
-              "unsafe def fakeUnsafe : Nat := 0\n"):
+ for decl in ("axiom fakeFalse : False\\n","private axiom fakePrivateFalse : False\\n",
+              "protected axiom fakeProtectedFalse : False\\n","opaque fakeValue : Nat\\n",
+              "noncomputable opaque fakeNoncomputable : Nat\\n",
+              "@[implemented_by fakeValueImpl] def fakeValue : Nat := 0\\n",
+              "@[extern \\"fakeExtern\\"] def fakeExtern : Nat := 0\\n",
+              "set_option debug.skipKernelTC true\\n",
+              "unsafe def fakeUnsafe : Nat := 0\\n"):
   with tempfile.NamedTemporaryFile("w",encoding="utf-8",delete=False) as f:
    f.write(decl);name=f.name
   try:

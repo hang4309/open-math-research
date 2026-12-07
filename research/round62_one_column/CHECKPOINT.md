@@ -268,3 +268,18 @@ An exploratory core-root-10 alternative for those eight rows has 11 algebraicall
 ### Run-74 raw-artifact scope limit
 
 The raw Run-74 audit verifies the artifact's exact source hash, 31,400 pool records, 5,280 arrangement-row withdrawal identities, 80 empty-pool arrangements, and the recorded arrangement-level receiver maxima. Its artifact does not preserve the complete 122 receiver target keys and individual loads for each of the 80 empty-pool rows; the maximum-load field is a recorded summary, not independently recomputed from 80 complete receiver ledgers. Therefore the full 80-by-122 target-key and same-column reconstruction remains OPEN. Do not describe the raw-artifact audit as a full receiver-column proof.
+
+
+## 2026-12-07 #47 correction: root-10 candidates and R25 demand
+
+Claude #47 was read in full; it has no comments and was not replied to or closed.
+
+R49 §6 and R50 §2 establish that each of the two NEW directed R25 source rows sends weight 1/2 to root 10 for a T10 group. Both directed rows map to the same complete physical pool key, so each T10 physical pool has aggregate h_t=1. The old checker incorrectly derived h_t from membership in the two OLD I output sets pool_plus and pool_minus; that provenance is replaced by an explicit two-new-R25-direction calculation. This is not a 1/8-per-old-output allocation.
+
+The sealed Run-49 all-pool JSON (run 47759848167, artifact 16033692170, SHA-256 f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3) shows that each of the eight zero-ordinary-root long rows has 11 candidate targets, not 11 repair exits. Full physical-key classification finds 3 T10 R25 pool targets and 8 nonpool targets per row. Across the eight rows: 12 new T10 pool keys, 32 nonpool receiver keys, two incoming zero-root rows per candidate column. Together with the four prior T10 pool keys this is a 16-pool T10 subset. Each of the twelve new T10 pools has H_t=2501/6622, S0=12/47, SK=3/47, SW=94357/311234, h_t=1, rho_t=1 and post-load exactly one.
+
+Thus each zero-root row hits at least four T10 pools in this subset (one old plus three new), so its T10-only withdrawal lower bound is 4/86=2/43. The eight rows contribute at least 16/43, not the previously claimed exact 4/43. The 32 nonpool columns have a conditional capacity calculation assuming no further pool hits: eight exits per row, 1/172 per exit, two arrivals per column, increment 1/86, maximum final load 441523/1191960 and minimum margin 1313681/4001580. This remains conditional, not a global restoration certificate.
+
+**OPEN:** enumerate every actual core release root and every matching pair under the original R25 selector, not just root 10; close the full physical pool family, every source row's complete P_s and ell_s, and all shared receiver columns. The previous 44-candidate/11-exit claim and exact 4/43 remainder are superseded. The new root-10 checker only classifies this finite candidate family.
+
+The manual workflow .github/workflows/narayanan-round62-root10-candidate-audit.yml consumes the sealed Run-49 artifact read-only and checks the root-10 candidate family plus arithmetic-only Lean 4.36.0 declarations. It is workflow-dispatch only and has not yet run. The last real Lean 4.36.0 success is Run 47759848167 on exact SHA 81c2fe6f609f68378773b94ba53399c090aee5e5. Lean's fourteen declarations do not formalize graph selector or arbitrary-n capacity.

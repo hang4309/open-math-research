@@ -1,0 +1,62 @@
+name: Narayanan R62 root-10 candidate pool audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  root10-candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: narayanan-01-20261201
+          fetch-depth: 1
+      - name: Record exact source checkout
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/narayanan-r62-root10
+          git rev-parse HEAD | tee /tmp/narayanan-r62-root10/checkout.sha
+      - name: Download sealed Run-49 evidence read-only
+        uses: actions/download-artifact@v4
+        with:
+          name: narayanan-r62-one-column-inverse-audit
+          repository: ${{ github.repository }}
+          run-id: 47759848167
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/narayanan-r62-root10/run49
+      - name: Verify sealed input and classify full physical root-10 keys
+        run: |
+          set -euo pipefail
+          cp /tmp/narayanan-r62-root10/run49/all_pool_source_rows.json /tmp/narayanan-r62-root10/all_pool_source_rows.json
+          echo "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3  /tmp/narayanan-r62-root10/all_pool_source_rows.json" | sha256sum -c -
+          python3 -I research/round62_one_column/audit_r62_root10_candidate_pools.py /tmp/narayanan-r62-root10/all_pool_source_rows.json > /tmp/narayanan-r62-root10/root10_candidate_audit.json
+          echo "3b45a968158a845d4752fc8ebc4d7dbba64b61a348c3c575c22e6d13f5fd043c  /tmp/narayanan-r62-root10/root10_candidate_audit.json" | sha256sum -c -
+          python3 -I -m json.tool /tmp/narayanan-r62-root10/root10_candidate_audit.json >/dev/null
+      - name: Compile arithmetic-only Lean 4.36.0 certificate
+        uses: leanprover/lean-action@v1.7.1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: true
+      - name: Check arithmetic theorem closures and source escape hatches
+        run: |
+          set -euo pipefail
+          lean --version
+          lake env lean research/round62_one_column/ReceiverColumn.lean | tee /tmp/narayanan-r62-root10/lean-axioms.txt
+          python3 -I research/round62_one_column/check_lean_axioms.py /tmp/narayanan-r62-root10/lean-axioms.txt --source research/round62_one_column/ReceiverColumn.lean --self-test-fixture research/round62_one_column/lean_axioms_14.stdout.txt | tee /tmp/narayanan-r62-root10/lean-axiom-audit.txt
+      - name: Preserve root-10 audit receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-root10-candidate-audit
+          path: |
+            /tmp/narayanan-r62-root10/checkout.sha
+            /tmp/narayanan-r62-root10/root10_candidate_audit.json
+            /tmp/narayanan-r62-root10/lean-axioms.txt
+            /tmp/narayanan-r62-root10/lean-axiom-audit.txt
+          if-no-files-found: warn
