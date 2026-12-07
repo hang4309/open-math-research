@@ -6200,3 +6200,17 @@ R62 one-column follow-up verification note: after the initial checkpoint entry, 
 
 
 Final continuation state: the preceding content update is commit `af89296da5da5cbff9a90083cf4ed31d76b017e7`; this handoff refresh is the branch-tip commit `7f91cc9a3af9273ed32963f64f34b5f12d8c811c`. The Slot Ledger and HANDOFF now state the same two-stage rule: group by full target key first; only then deduplicate support allocations by (root,D) inside that target. Latest dedicated workflow run `47729510176` / job `146335407017` remained queued at the final poll, with no logs or artifact yet. Therefore the exact rational values above are independently computed and asserted in the committed checker, but CI execution and Lean compilation are still pending; do not label them CI-verified.
+
+
+## R62 corrected one-column continuation — 2026-12-07
+
+The previous one-column checkpoint's receiver selection and source scope were incomplete. Run `47729510176` / job `146335407017` failed at the root assertion because the checker chose `physical_exits(...)[0]` rather than the exact key written in CHECKPOINT.md; the Lean step was skipped. That exact key is now fixed explicitly:
+root `o3.0`, directed C14 `(2,o0.0,5,6,11,10,9,o3.1,...,o3.7)`, residual matching `{01,34,78}`.
+
+A second audit found the more important scope defect: the receiver's 28 inverse slots do not all lie in the 86 m4/c4 groups. They split into 8 m4/c4, 8 m4/c5, and 12 m4/c6 slots. The prior m4/c4-only two-row withdrawal and final-load figures are withdrawn; do not reuse them. The corrected checker reconstructs m4/c5 and m4/c6 selectors from the full inherited R50/R51 C7 ROOT7/H7 table and the exact fixed-core mixed/ordinary rules, while m4/c4 uses the complete pinned 86-group JSON. It uses the pinned Run-31 fixed-core JSON to enforce the m4,c>=7 structural exclusion.
+
+For every actual affected core pool, the checker reverses all 28 slots, searches all three relevant source classes, aggregates selector allocations by full target key first, then deduplicates by (root,D), computes actual h_t/rho_t and each old row's complete withdrawal. It retains the full actual ordinary-root exit set as the restoration denominator. It no longer asserts the previous c4-only two-source count or previous capacity fraction.
+
+New isolated CI workflow now installs Lean from `leanprover/lean-action@v1.7.1` and explicitly retrieves the Mathlib cache before running the Lean file. Lean proves only 14×2 formal-slot cardinality and generic uniform-restoration arithmetic; it is not claimed to prove the graph enumeration.
+
+Corrected run `47733536526`, job expected under the isolated one-column workflow, was queued after commit `b634cad4b1b672fb9b3d5fd5f0279d3cecf94843`; inspect its actual steps/logs/artifact before marking either Python or Lean green. Continue R62 only. The global arbitrary-n conjecture remains OPEN; R52 §11 core-root short-source columns remain separate. No R61 rerun, no four-high-group/43-point rerun, no R63, no main/CRIM/Draft PR #5 changes, and no issue #41 reply/closure.
