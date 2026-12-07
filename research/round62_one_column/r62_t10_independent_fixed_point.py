@@ -13,7 +13,7 @@ from collections import Counter, defaultdict, deque
 from fractions import Fraction as Q
 from pathlib import Path
 
-SEED_SHA = "1175c1d6cb5b89b049a0f927b3aba1df09034865e4aed7d8222730541db09e92"
+SEED_SHA = "f3b66707a56cf642e616bed963041a36b9f931d9f8d5fdb2dc58c8528ad3085b"
 CORE_F = {tuple(sorted(e)) for e in {
     (0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(0,6),(4,7),(7,8),(0,8),
     (4,9),(9,10),(0,10),(5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11)
@@ -230,11 +230,17 @@ def r25_pair_for_pool(pk,signatures,source_map):
         revsr=source_map.get(revsk)
         if revsr is None: continue
         rev_matches=[]
-        for rp in m:
-            rev_outputs=forward_outputs(revq,m,odd,e,rp)
-            rev_matches.extend([x for x in rev_outputs if x[0]==pk])
-        if len(rev_matches)==1 and pair_key(p)==pair_key(rp):
-            witnesses=[(q,m,e,p,op),(revq,m,e,rp,rev_matches[0])]
+        rev_pair=None
+        for rp0 in m:
+            rev_outputs=forward_outputs(revq,m,odd,e,rp0)
+            candidate_matches=[x for x in rev_outputs if x[0]==pk]
+            if candidate_matches:
+                if len(candidate_matches)!=1: raise AssertionError(("reverse witness not unique",key_json(pk)))
+                rev_pair=rp0
+                rev_matches=candidate_matches
+                break
+        if len(rev_matches)==1 and rev_pair is not None and pair_key(p)==pair_key(rev_pair):
+            witnesses=[(q,m,e,p,op),(revq,m,e,rev_pair,rev_matches[0])]
             break
     if len(witnesses)!=2:
         raise AssertionError(("pool missing opposite old-source forward witnesses",key_json(pk),len(witnesses)))
@@ -258,7 +264,7 @@ def r25_pair_for_pool(pk,signatures,source_map):
 def source_id_key(k):
     return repr(k)
 
-def main(seed_path,out_path):
+def main(seed_path,batch_path,out_path):
     seed_raw=Path(seed_path).read_bytes()
     seed_sha=hashlib.sha256(seed_raw).hexdigest()
     if seed_sha!=SEED_SHA: raise SystemExit(("seed manifest SHA mismatch",seed_sha))
@@ -266,10 +272,9 @@ def main(seed_path,out_path):
     if seed.get("schema")!="narayanan-r62-independent-closure-seed-v1":
         raise SystemExit("wrong seed schema")
     # This is the verified four-pool artifact output, not the sealed source table.
-    batch_path=Path(sys.argv[3])
-    batch_raw=batch_path.read_bytes()
+    batch_raw=Path(batch_path).read_bytes()
     batch_sha=hashlib.sha256(batch_raw).hexdigest()
-    expected=batch["provenance"]["source_member_sha256"] if False else seed["provenance"]["source_member_sha256"]
+    expected=seed["provenance"]["source_member_sha256"]
     if batch_sha!=expected: raise SystemExit(("verified seed artifact member SHA mismatch",batch_sha))
     batch=json.loads(batch_raw)
     seed_pools=[x["pool_key"] for x in batch["pool_inverse_scan"]["per_pool_ledgers"]]
@@ -520,9 +525,13 @@ def main(seed_path,out_path):
     wrong_root_rejected=physical_key(wrong_root)!=first_pool
     sample_pool_row=pool_rows[0]
     dirs=sample_pool_row["R25_directions"]
-    duplicate_direction_rejected=(dirs[0]["directed_R25_cycle"]==dirs[1]["directed_R25_cycle"])
-    missing_direction_rejected=(len(dirs)!=2)
-    if not (missing_edge_rejected and wrong_root_rejected and duplicate_direction_rejected is False and missing_direction_rejected is False):
+    def valid_r25_pair(records):
+        return (len(records)==2 and records[0]["directed_R25_cycle"]!=records[1]["directed_R25_cycle"]
+            and tuple(records[1]["directed_R25_cycle"])==(records[0]["root"],)+tuple(reversed(records[0]["directed_R25_cycle"][1:]))
+            and all(x["generated_physical_target_key"]==records[0]["generated_physical_target_key"] for x in records))
+    duplicate_direction_rejected=not valid_r25_pair([dirs[0],dirs[0]])
+    missing_direction_rejected=not valid_r25_pair(dirs[:1])
+    if not (missing_edge_rejected and wrong_root_rejected and duplicate_direction_rejected and missing_direction_rejected):
         raise AssertionError("negative-control setup did not detect the intended mutation")
 
     # Seed-generation subset: sources discovered from the four initial pools only.
@@ -535,7 +544,7 @@ def main(seed_path,out_path):
     seed_zero_mass=sum((Q(x["source_loss"]) for x in seed_zero_long),Q(0))
     all_zero_mass=sum((Q(x["source_loss"]) for x in zero_long),Q(0))
     total_loss=sum((Q(x["source_loss"]) for x in source_rows),Q(0))
-    total_restored=sum((Q(x["per_exit_restore"])*x["recovery_edge_count"] for x in source_rows),Q(0))
+    total_restored=sum((sr["per_exit_restore"]*sr["recovery_edge_count"] for sr in source_map.values()),Q(0))
     all_margin_pass=all(x["capacity_pass"] for x in receiver_rows)
 
     result={"scope":"least fixed point of the positive-R25 selected-root operation reachable from four verified R52 physical pool seeds; not the historical global T10 table and not an arbitrary-n theorem",
@@ -564,8 +573,8 @@ def main(seed_path,out_path):
         "minimum_remaining_margin":min((Q(x["remaining_margin"]) for x in receiver_rows),default=Q(0)).__str__()},
       "negative_controls":{"missing_recovery_edge_rejected":missing_edge_rejected,
         "wrong_root_rejected":wrong_root_rejected,
-        "duplicate_R25_direction_rejected":not duplicate_direction_rejected,
-        "missing_R25_direction_rejected":not missing_direction_rejected},
+        "duplicate_R25_direction_rejected":duplicate_direction_rejected,
+        "missing_R25_direction_rejected":missing_direction_rejected},
       "global_comparison":{"historical_103680_internal_inverse_incidences":"NOT_USED_AS_INPUT",
         "historical_92160_recovery_edges":"NOT_USED_AS_INPUT",
         "historical_11520_external_source_rows":"NOT_INCLUDED_DIFFERENT_UNIT",
@@ -583,4 +592,4 @@ def main(seed_path,out_path):
 
 if __name__=="__main__":
     if len(sys.argv)!=4: raise SystemExit("usage: generator seed_manifest.json verified_batch.json output.json")
-    main(sys.argv[1],sys.argv[3])
+    main(sys.argv[1],sys.argv[2],sys.argv[3])
