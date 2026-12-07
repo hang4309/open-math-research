@@ -128,6 +128,47 @@ def build(fixed):
     selected=src["selected_positive_roots"]
     assert len(selected)==1 and selected[0]["root"]==10 and selected[0]["support"]=="T"
     assert pair_key(selected[0]["borrowed_pair"])==pair_key(m[0])
+
+    # Exhaust every possible original R25 root/deleted-matching choice on
+    # this source. This is a row-local authorization scan, not a search over
+    # arbitrary core-root candidates.
+    signature_scan=[]
+    for qi,root in enumerate(q):
+        qrot=q[qi:]+q[:qi]
+        for mi,pair in enumerate(m):
+            residual=matching_key(z for z in m if pair_key(z)!=pair_key(pair))
+            sig=sig.get((root,residual))
+            if sig is None:
+                signature_scan.append({"Q_index":qi,"root":root,"matching_index":mi,
+                    "deleted_pair":[list(x) if isinstance(x,tuple) else x for x in pair],
+                    "residual_matching":[[list(x) if isinstance(x,tuple) else x for x in z] for z in residual],
+                    "positive_R25_signature":False,"authorized_forward_outputs":0})
+                continue
+            support_name,per_direction_weight=sig
+            outputs=forward(qrot,m,tuple(tuple(c) for c in SAT),e,pair)
+            out_keys=[x["key"] for x in outputs]
+            if len(out_keys)!=4 or len(set(out_keys))!=4:
+                raise AssertionError(("authorized R25 operation output multiplicity",qi,mi,len(out_keys)))
+            in_ps=sum(k in poolkeys for k in out_keys)
+            signature_scan.append({"Q_index":qi,"root":root,"matching_index":mi,
+                "deleted_pair":[list(x) if isinstance(x,tuple) else x for x in pair],
+                "residual_matching":[[list(x) if isinstance(x,tuple) else x for x in z] for z in residual],
+                "positive_R25_signature":True,"support":support_name,
+                "per_direction_weight":str(per_direction_weight),
+                "authorized_forward_outputs":len(out_keys),"outputs_in_full_P_s":in_ps,
+                "outputs_outside_full_P_s":len(out_keys)-in_ps})
+    authorized=[x for x in signature_scan if x["positive_R25_signature"]]
+    if len(authorized)!=1 or authorized[0]["root"]!=10 or authorized[0]["matching_index"]!=0:
+        raise AssertionError(("unexpected positive R25 row routes",authorized))
+    if authorized[0]["outputs_in_full_P_s"]!=4 or authorized[0]["outputs_outside_full_P_s"]!=0:
+        raise AssertionError(("positive R25 route leaves P_s",authorized[0]))
+    direction_weight=Q(authorized[0]["per_direction_weight"])
+    positive_budget=2*direction_weight
+    if positive_budget!=1:
+        raise AssertionError(("R25 opposite-direction budget not conserved",str(positive_budget)))
+    ordinary_exit_count=12*len(ordinary)
+    if ordinary_exit_count!=0:
+        raise AssertionError(("zero-ordinary-root source unexpectedly has R52 exits",ordinary_exit_count))
     candidates=[]; pool_hits=[]; seen={}
     for mi,pair in enumerate(m):
         for out in forward(q,m,tuple(tuple(c) for c in SAT),e,pair):
@@ -188,6 +229,19 @@ def build(fixed):
         "beta":str(st["beta"]),"f_s":str(st["f_s"]),"source_loss":str(Q(zr["source_loss"])),
         "full_P_s_count":len(poolkeys),"ordinary_roots":[],"selected_positive_root":selected[0]},
       "selected_P_s_pool_hits":pool_hits,"non_pool_candidate_count":len(candidates),"candidate_columns":candidates,
+      "exhaustive_R25_row_route_scan":signature_scan,
+      "row_transport_obstruction":{"source_loss":str(Q(zr["source_loss"])),
+        "positive_R25_direction_weight":str(direction_weight),
+        "opposite_direction_total_budget":str(positive_budget),
+        "authorized_positive_R25_signatures":len(authorized),
+        "authorized_positive_R25_outputs_in_full_P_s":authorized[0]["outputs_in_full_P_s"],
+        "authorized_positive_R25_outputs_outside_full_P_s":authorized[0]["outputs_outside_full_P_s"],
+        "ordinary_root_count":len(ordinary),"R52_ordinary_exit_count":ordinary_exit_count,
+        "R50_row_balance_requires_pi_total":"1",
+        "R52_available_exit_distribution_size":ordinary_exit_count,
+        "cross_source_exchange_allowed":False,
+        "cross_source_exchange_reason":"R50 conservation is source-row local; another row's pi cannot fill this row's missing ell_s without a legal edge in this row's A_s",
+        "conclusion":"NO_AUTHORIZED_ROW_ROUTE_WITHIN_R25_POSITIVE_SIGNATURES_AND_R52_ORDINARY_ROOT_EXITS"})
       "allocation":{"authorized_edges":0,"candidate_edge_weights_allocated":"0",
         "reason":"root 10 with either core borrowed pair leaves a residual matching that is not any of the 19 derived positive R25 root/deletion signatures; root 10 is not an ordinary R52 root for this long source"},
       "negative_control_expectations":{"missing_candidate_edge":"reject","wrong_receiver_root":"reject","capacity_available_mutation":"reject"},
