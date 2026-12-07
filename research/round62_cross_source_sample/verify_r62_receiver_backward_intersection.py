@@ -9,7 +9,14 @@ INDEPENDENT_R21="research/round62_one_column/verify_r62_zero_root_r21_repair.py"
 def load_r21():
     spec=importlib.util.spec_from_file_location("independent_r21_verifier",INDEPENDENT_R21)
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-def reject(msg):raise SystemExit("BACKWARD_INTERSECTION_REJECT: "+msg)
+def reject(msg):
+    # Keep a stable, specific rejection reason for mutation tests; include
+    # tuple diagnostics without raising a secondary TypeError.
+    if isinstance(msg,tuple) and msg and isinstance(msg[0],str):
+        detail=msg[0]+(": "+repr(msg[1:]) if len(msg)>1 else "")
+    else:
+        detail=str(msg)
+    raise SystemExit("BACKWARD_INTERSECTION_REJECT: "+detail)
 def thaw(x):return [thaw(y) for y in x] if isinstance(x,tuple) else x
 def main(fixed_path,r21_path,audit_path):
     fb=Path(fixed_path).read_bytes();rb=Path(r21_path).read_bytes()
