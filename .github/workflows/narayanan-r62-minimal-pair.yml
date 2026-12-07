@@ -1,0 +1,80 @@
+name: Narayanan R62 minimal source and opposite-R25 pair
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_one_column/check_short_long_c5_target.py"
+      - "research/round62_one_column/check_r62_all_pool_source_rows.py"
+      - "research/round62_one_column/replay_r62_t10_minimal_pair.py"
+      - ".github/workflows/narayanan-r62-minimal-pair.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  exact-checkout-minimal-pair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download immutable Run-49 input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-run49
+          gh run download 47759848167 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-one-column-inverse-audit \
+            --dir /tmp/r62-run49
+          printf '%s  %s\n' \
+            f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3 \
+            /tmp/r62-run49/all_pool_source_rows.json | sha256sum -c -
+      - name: Run current C5 producer and its consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_one_column/check_short_long_c5_target.py \
+            > /tmp/r62-c5-output.json
+          python -I research/round62_one_column/check_r62_all_pool_source_rows.py \
+            /tmp/r62-c5-output.json > /tmp/r62-c5-consumer.json
+      - name: Run one actual Run-49 source and opposite R25 directions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_one_column/replay_r62_t10_minimal_pair.py \
+            /tmp/r62-run49/all_pool_source_rows.json \
+            > /tmp/r62-minimal-pair.json
+          python - <<'PY'
+          import json
+          x=json.load(open("/tmp/r62-minimal-pair.json"))
+          assert x["selected_pool_targets"] == 4
+          assert x["inverse_slot_totals"] == {
+              "formal": 144, "endpoint_legal": 80, "K_W_qualified": 64
+          }
+          assert x["source_loss_over_these_four_pools"] == "2/43"
+          assert x["ordinary_recovery_exit_count"] == 0
+          print("minimal_pair_acceptance=PASS")
+          print("scope=" + x["scope"])
+          PY
+      - name: Verify exact checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-minimal-pair-${{ github.sha }}
+          path: |
+            /tmp/r62-c5-output.json
+            /tmp/r62-c5-consumer.json
+            /tmp/r62-minimal-pair.json
