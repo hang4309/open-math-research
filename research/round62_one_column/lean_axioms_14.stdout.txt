@@ -1,0 +1,22 @@
+'NarayananR62OneReceiver.formal_long_inverse_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.exact_final_load_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.exact_remaining_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.receiver_column_strictly_below_capacity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'NarayananR62OneReceiver.receiver_remaining_capacity_positive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'NarayananR62OneReceiver.uniform_row_restoration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.two_directed_rows_share_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.short_slot_weight_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.long_qualified_slot_slack_nonnegative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'NarayananR62OneReceiver.long_missing_block_slack_nonnegative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'NarayananR62OneReceiver.long_slot_weight_slack_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.empty_pool_row_withdrawal_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.short_component_slack_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NarayananR62OneReceiver.receiver_base_load_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]

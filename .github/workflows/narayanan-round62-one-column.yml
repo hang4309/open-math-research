@@ -55,6 +55,12 @@ jobs:
           test -s /tmp/narayanan-r62-one-column/short_long_c5_target.json
           python3 -I -m json.tool /tmp/narayanan-r62-one-column/short_long_c5_target.json >/dev/null
           cat /tmp/narayanan-r62-one-column/short_long_c5_target.json
+      - name: Reconstruct R52 physical R25 pools and R52 recovery columns
+        run: |
+          set -euo pipefail
+          python3 -I research/round62_one_column/check_short_long_c5_target.py > /tmp/narayanan-r62-one-column/short_long_physical_targets.json
+          python3 -I -m json.tool /tmp/narayanan-r62-one-column/short_long_physical_targets.json >/dev/null
+          cat /tmp/narayanan-r62-one-column/short_long_physical_targets.json
       - name: Assert sealed high-group flow capacities and negative control
         run: |
           set -euo pipefail
@@ -76,7 +82,7 @@ jobs:
           set -euo pipefail
           lean --version
           lake env lean research/round62_one_column/ReceiverColumn.lean | tee /tmp/narayanan-r62-one-column/lean-axioms.txt
-          python3 -I research/round62_one_column/check_lean_axioms.py /tmp/narayanan-r62-one-column/lean-axioms.txt | tee /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
+          python3 -I research/round62_one_column/check_lean_axioms.py /tmp/narayanan-r62-one-column/lean-axioms.txt --source research/round62_one_column/ReceiverColumn.lean --self-test-fixture research/round62_one_column/lean_axioms_14.stdout.txt | tee /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
       - name: Preserve one-column evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -91,5 +97,7 @@ jobs:
             /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
             /tmp/narayanan-r62-one-column/empty_pool_balance.json
             /tmp/narayanan-r62-one-column/high_group_flow_guard.json
+            /tmp/narayanan-r62-one-column/short_long_physical_targets.json
+            /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
             /tmp/narayanan-r62-one-column/short_long_c5_target.json
           if-no-files-found: warn

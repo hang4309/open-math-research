@@ -1,226 +1,260 @@
 #!/usr/bin/env python3
-"""Exact R52 short-C4 / long-C14 slot separation and shared pool ledger.
+"""R52 exact physical R25-pool / R52-recovery audit for one 43-vertex source.
 
-This is a named 43-vertex R50+x target. It does not rerun the four
-high groups, the earlier 43-point flow, or any R61 computation.
+Selector support is derived metadata reconstructed from root plus matching endpoints.
+It is never inserted as a component of a physical target key.
 """
 import json
 from fractions import Fraction as Q
-from itertools import combinations
 
 ROOT = 10
-# Original R50 core F-edge graph on 0,...,11.
-F_EDGES = {
+CORE_F = {
     (0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(0,6),
     (4,7),(7,8),(0,8),(4,9),(9,10),(0,10),
-    (5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11)
+    (5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11),
 }
-F_EDGES = {tuple(sorted(e)) for e in F_EDGES}
+CORE_F = {tuple(sorted(e)) for e in CORE_F}
+SATELLITES = tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
+SAT_OWNER = {v:j for j,C in enumerate(SATELLITES) for v in C}
+SAT_F = {tuple(sorted((C[i],C[(i+1)%5])) for C in SATELLITES for i in range(5)}
+SAT_BRIDGES = {(0,C[0]) for C in SATELLITES}
+ORDINARY = tuple(("o",i) for i in range(11))
+a,b,c,d,*long_o = ORDINARY
+C4 = (0,8,a,b)
+C14 = (1,2,3,4,5,6,long_o[0],11,*long_o[1:])
+RESIDUAL_M4 = ((7,9),(c,d))
 
-def F(a,b):
-    if a == b:
-        return False
-    if isinstance(a,int) and isinstance(b,int):
-        return tuple(sorted((a,b))) in F_EDGES
-    return True
+def F(x,y):
+    if x==y:return False
+    if isinstance(x,int) and isinstance(y,int):
+        if x in SAT_OWNER or y in SAT_OWNER:
+            if x in SAT_OWNER and y in SAT_OWNER:
+                return tuple(sorted((x,y))) in SAT_F
+            return tuple(sorted((x,y))) in SAT_BRIDGES
+        return tuple(sorted((x,y))) in CORE_F
+    if isinstance(x,tuple) and x and x[0]=="o":
+        return (isinstance(y,tuple) and y and y[0]=="o") or (isinstance(y,int) and y in range(12))
+    if isinstance(y,tuple) and y and y[0]=="o":
+        return isinstance(x,int) and x in range(12)
+    return False
 
-def row_stats(cycle, matching, A):
-    n, m = len(cycle), len(matching)
-    r = sum(not F(v,z) for v in cycle for edge in matching for z in edge)
-    J = 0
+def atom_key(x):return (isinstance(x,str),str(x))
+def pair_key(pair):return tuple(sorted(pair,key=atom_key))
+def matching_key(matching):
+    return tuple(sorted((pair_key(p) for p in matching),key=lambda p:tuple(map(atom_key,p))))
+def canon_directed(cycle):
+    cycle=tuple(cycle)
+    return min((cycle[i:]+cycle[:i] for i in range(len(cycle))),key=lambda z:tuple(map(atom_key,z)))
+def cycle_family(cycles):return tuple(sorted((canon_directed(c) for c in cycles),key=repr))
+def physical_target_key(root,odd_cycles,even_cycles,matching):
+    return (root,cycle_family(odd_cycles),cycle_family(even_cycles),matching_key(matching))
+def phi(cycles):return sum((Q(len(c),2*(len(c)-1)) for c in cycles),Q(0))
+
+def source_channel(cycle,matching,retained_even):
+    n=len(cycle);m=len(matching);A=phi(retained_even)+Q(n+1,2*n)
+    r=sum(not F(v,z) for v in cycle for edge in matching for z in edge)
+    legal_patterns=0;double_absent=0
     for i in range(n):
-        a,b = cycle[i-1],cycle[(i+1)%n]
+        left,right=cycle[i-1],cycle[(i+1)%n]
         for u,v in matching:
-            J += int(not F(a,u) and not F(b,v))
-            J += int(not F(a,v) and not F(b,u))
-    DI = 4*(m*n-r)+2*J
-    K = (Q(m)-Q(r,n))/A
-    W = Q(DI,4*n)/A
-    return r,J,DI,K,W
+            for x,y in ((u,v),(v,u)):
+                yes1,yes2=F(left,x),F(right,y)
+                legal_patterns+=int(yes1 and yes2)
+                double_absent+=int(not yes1 and not yes2)
+    degree=2*legal_patterns
+    assert degree==4*(m*n-r)+2*double_absent
+    beta=Q(1,4*n*A);K=max(Q(0),Q(m)-Q(r,n))/A;W=degree*beta
+    return {"length":n,"r":r,"J":double_absent,"D_I":degree,"A":A,"beta":beta,"K":K,"W":W}
 
-def canon(cycle):
-    cycle = tuple(cycle)
-    return min((cycle[i:]+cycle[:i] for i in range(len(cycle))),
-               key=lambda z: tuple((isinstance(x,str),str(x)) for x in z))
+def complete_source_stats(main_cycle,matching,retained_even):
+    main=source_channel(main_cycle,matching,retained_even)
+    satellite_channels=[source_channel(s,matching,retained_even) for s in SATELLITES]
+    assert all(x["K"]==0 and x["W"]==0 and x["D_I"]==0 for x in satellite_channels)
+    return {"main":main,"satellite_channels":satellite_channels,"K":main["K"],"W":main["W"],
+            "D_I":main["D_I"],"f_s":main["beta"]/main["W"]}
 
-# One actual selected core C5 support and its deletion matching. This is
-# selector metadata, not a disjoint component of the pool target.
-C5_SUPPORT = (0,8,7,9,10)
-D = ((0,8),(7,9))
-SAT = tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
-SAT_VERTICES = {v for cyc in SAT for v in cyc}
-assert all(F(C5_SUPPORT[i],C5_SUPPORT[(i+1)%5]) for i in range(5))
-assert all(not F(a,b) for a,b in combinations(C5_SUPPORT,2)
-           if tuple(sorted((a,b))) not in {
-               tuple(sorted((C5_SUPPORT[i],C5_SUPPORT[(i+1)%5])))
-               for i in range(5)
-           })
+def make_inverse_rows(circle,residual,other_even,component_tag):
+    rows=[];n=len(circle)
+    for j in range(n):
+        block=(circle[j],circle[(j+1)%n]);path=tuple(circle[(j+2+k)%n] for k in range(n-2))
+        legal=F(ROOT,path[0]) and F(ROOT,path[-1])
+        for direction in (0,1):
+            Qcycle=(ROOT,)+(path if direction==0 else tuple(reversed(path)))
+            matching=tuple(residual)+(block,)
+            stats=complete_source_stats(Qcycle,matching,other_even)
+            qualified=legal and stats["K"]>=1 and stats["W"]>=1
+            source_vertices=[*Qcycle,*[v for p in matching for v in p],
+                *[v for R in other_even for v in R],*[v for C in SATELLITES for v in C]]
+            assert len(source_vertices)==43 and len(set(source_vertices))==43
+            if qualified:assert stats["D_I"]*stats["f_s"]==1
+            rows.append({"component":component_tag,"block_index":j,"block":block,"direction":direction,
+                "Q":Qcycle,"matching":matching,"legal":legal,"qualified":qualified,**stats})
+    return rows
 
-# The short source-side receiver circle is not retained as a C4 component
-# in the C5 pool description. Its four ordinary vertices are recovered
-# from the short inverse key and are disjoint from the actual long C14.
-C4 = ("o6","o7","o8","o9")
-# The pool's displayed C5 is obtained by absorbing the short C4 at root 10.
-# Deleting root 10 and closing its two neighbors recovers the source-side C4.
-POOL_C5 = (ROOT,)+C4
-assert len(POOL_C5)==5
-assert all(F(POOL_C5[i],POOL_C5[(i+1)%5]) for i in range(5))
-Q13 = (2,3,4,5,6,"o0",11,10,"o1","o2","o3","o4","o5")
-B0 = (1,"p0")
-assert len(Q13)==13 and ROOT in Q13 and set(Q13).isdisjoint(C4)
-assert set(C4).issubset(set(POOL_C5))
-assert set(D[0]+D[1]).isdisjoint(set(Q13))
-assert set(B0).isdisjoint(set(Q13))
-i = Q13.index(ROOT)
-path = Q13[i+1:]+Q13[:i]
-C14 = path+B0
-assert len(C14)==14 and len(set(C14))==14
-assert set(C4).isdisjoint(C14)
-assert set(POOL_C5).isdisjoint(C14)
-assert set(POOL_C5).isdisjoint(set(D[0]+D[1]))
-assert set(D[0]+D[1]).isdisjoint(C14)
-assert set(C4).isdisjoint(set(D[0]+D[1]))
-assert set(C4).isdisjoint(set(B0))
+def forward_outputs(source_Q,matching,retained_odd,retained_even,borrowed_pair):
+    root=source_Q[0];assert root==ROOT;path=tuple(source_Q[1:]);out=[]
+    for x,y in (borrowed_pair,borrowed_pair[::-1]):
+        if F(path[-1],x) and F(y,path[0]):
+            new_cycle=path+(x,y)
+            for directed in (new_cycle,tuple(reversed(new_cycle))):
+                out.append(physical_target_key(root,retained_odd,tuple(retained_even)+(directed,),
+                    tuple(p for p in matching if pair_key(p)!=pair_key(borrowed_pair))))
+    return out
 
-# The full physical pool key is shared by the two source families.
-POOL_KEY = (ROOT, C5_SUPPORT, D, canon(POOL_C5), canon(C14), "four-C5-satellites")
+def ledger_for_target(root,odd_cycles,even_cycles,matching):
+    rows=[]
+    for R in even_cycles:
+        other=tuple(c for c in even_cycles if c is not R)
+        rows.extend(make_inverse_rows(R,matching,other,"C4" if len(R)==4 else "C14"))
+    qualified=[x for x in rows if x["qualified"]]
+    H=sum((x["main"]["beta"]/x["W"] for x in qualified),Q(0))
+    S0=sum((x["main"]["beta"] for x in rows if not x["legal"]),Q(0))
+    SK=sum((x["main"]["beta"] for x in rows if x["legal"] and not x["qualified"]),Q(0))
+    SW=sum((x["main"]["beta"]*(1-1/x["W"]) for x in qualified),Q(0))
+    raw=sum((x["main"]["beta"] for x in rows),Q(0))
+    assert raw==1 and H+S0+SK+SW==1
+    return {"H":H,"S0":S0,"SK":SK,"SW":SW,"raw_slot_mass":raw,
+            "formal_slots":len(rows),"legal_slots":sum(x["legal"] for x in rows),
+            "qualified_slots":len(qualified),"rows":rows}
 
-# Short keys: four adjacent blocks of the actual short C4, two directions.
-short_rows = []
-short_keys = set()
-A = Q(47,39)  # Phi({C4,C14}) for e=14.
-beta4 = Q(13,188)
-for i in range(4):
-    block = (C4[i],C4[(i+1)%4])
-    path2 = (C4[(i+2)%4],C4[(i+3)%4])
-    for direction in (0,1):
-        Q3 = (ROOT,)+(path2 if direction==0 else tuple(reversed(path2)))
-        M6 = D+(block,)
-        legal = F(ROOT,path2[0]) and F(ROOT,path2[-1])
-        r,J,DI,K,W = row_stats(Q3,M6,A)
-        key = (POOL_KEY,"short-C4-recovered-from-C5",canon(C4),block,direction,Q3,tuple(M6))
-        assert key not in short_keys
-        short_keys.add(key)
-        assert legal and K>=1 and W>=1
-        short_partition = set(Q3) | set(M6[0]+M6[1]+M6[2]) | set(C14) | SAT_VERTICES
-        assert len(short_partition)==43 and short_partition==ALL_VERTICES
-        short_rows.append({
-            "block_index":i,"direction":direction,"block":list(block),
-            "Q3":list(Q3),"matching":list(map(list,M6)),
-            "legal":legal,"r":r,"J":J,"D_I":DI,
-            "K":str(K),"W":str(W),"normalized_weight":str(beta4/W)
-        })
-assert len(short_rows)==8
-assert {x["K"] for x in short_rows}=={"91/47"}
-assert {x["W"] for x in short_rows}=={"91/47"}
+def serial(v):
+    if isinstance(v,tuple):return [serial(x) for x in v]
+    if isinstance(v,list):return [serial(x) for x in v]
+    return v
 
-# Long keys: all 14 adjacent blocks x two directions of actual C14.
-beta14 = Q(3,188)
-long_rows = []
-long_keys = set()
-for i in range(14):
-    block = (C14[i],C14[(i+1)%14])
-    path12 = tuple(C14[(i+2+j)%14] for j in range(12))
-    for direction in (0,1):
-        Q13_inv = (ROOT,)+(path12 if direction==0 else tuple(reversed(path12)))
-        M6 = D+(block,)
-        legal = F(ROOT,path12[0]) and F(ROOT,path12[-1])
-        r,J,DI,K,W = row_stats(Q13_inv,M6,A)
-        key = (POOL_KEY,"long-C14",canon(C14),block,direction,Q13_inv,tuple(M6))
-        assert key not in long_keys
-        long_keys.add(key)
-        qualified = legal and K>=1 and W>=1
-        long_partition = set(Q13_inv) | set(M6[0]+M6[1]+M6[2]) | set(C4) | SAT_VERTICES
-        assert len(long_partition)==43 and long_partition==ALL_VERTICES
-        long_rows.append({
-            "block_index":i,"direction":direction,"block":list(block),
-            "Q13":list(Q13_inv),"matching":list(map(list,M6)),
-            "legal":legal,"r":r,"J":J,"D_I":DI,
-            "K":str(K),"W":str(W),"qualified":qualified,
-            "normalized_weight":str(beta14/W) if qualified else "0"
-        })
-assert len(long_rows)==28
-legal_long = [x for x in long_rows if x["legal"]]
-qualified_long = [x for x in long_rows if x["qualified"]]
-assert sorted({x["block_index"] for x in legal_long}) == [0,1,2,11,12]
-assert sorted({x["block_index"] for x in qualified_long}) == [0,1,2]
-assert len(legal_long)==10 and len(qualified_long)==6
+vertex_list=[ROOT,*C4,*C14,*[v for p in RESIDUAL_M4 for v in p],*[v for C in SATELLITES for v in C]]
+assert len(vertex_list)==43 and len(set(vertex_list))==43
+assert all(F(C4[i],C4[(i+1)%4]) for i in range(4))
+assert all(F(C14[i],C14[(i+1)%14]) for i in range(14))
+assert [F(ROOT,v) for v in C4]==[True,False,True,True]
+assert F(7,9) and F(c,d) and set(C4).isdisjoint(C14)
+assert canon_directed(C14)!=canon_directed(tuple(reversed(C14)))
 
-# The short and long slot identities share the same pool key, but their
-# actual source-side consumed components and borrowed endpoint sets differ.
-assert short_keys.isdisjoint(long_keys)
-short_borrowed = {x for row in short_rows for x in row["block"]}
-long_borrowed = {x for row in long_rows for x in row["block"]}
-assert short_borrowed.isdisjoint(long_borrowed)
-assert {len(x["Q3"]) for x in short_rows}=={3}
-assert {len(x["Q13"]) for x in long_rows}=={13}
+short_rows=make_inverse_rows(C4,RESIDUAL_M4,(C14,),"actual-C4")
+long_rows=make_inverse_rows(C14,RESIDUAL_M4,(C4,),"actual-C14")
+assert len(short_rows)==8 and len(long_rows)==28
+assert sum(x["legal"] for x in short_rows)==4 and sum(x["qualified"] for x in short_rows)==4
+assert sum(x["legal"] for x in long_rows)==12 and sum(x["qualified"] for x in long_rows)==12
 
-# Complete single-column inverse load: all qualified short and long slots
-# are summed ONCE in the same pool column, not given private capacities.
-H_short = sum((Q(x["normalized_weight"]) for x in short_rows),Q(0))
-H_long = sum((Q(x["normalized_weight"]) for x in qualified_long),Q(0))
-H = H_short+H_long
-S0 = (28-len(legal_long))*beta14
-SK = (len(legal_long)-len(qualified_long))*beta14
-SW = sum((beta4-Q(x["normalized_weight"]) for x in short_rows),Q(0))
-SW += sum((beta14-Q(x["normalized_weight"]) for x in qualified_long),Q(0))
-assert H_short == Q(2,7)
-assert H_long == Q(2521,34440)
-assert H == Q(12361,34440)
-assert S0 == Q(27,94)
-assert SK == Q(3,47)
-assert SW == Q(469453,1618680)
-assert H+S0+SK+SW == 1
+receiver_key=physical_target_key(ROOT,SATELLITES,(C4,C14),RESIDUAL_M4)
+slot_keys=set()
+for row in short_rows+long_rows:
+    key=(receiver_key,row["component"],canon_directed(C4 if row["component"]=="actual-C4" else C14),
+         row["block"],row["direction"],row["Q"],matching_key(row["matching"]))
+    assert key not in slot_keys;slot_keys.add(key)
+    if row["legal"]:
+        outs=forward_outputs(row["Q"],row["matching"],SATELLITES,
+            (C14,) if row["component"]=="actual-C4" else (C4,),row["block"])
+        assert outs.count(receiver_key)==1
 
-# R50 root allocation for this selected C5 support is 1/2 per new
-# direction, hence aggregate physical pool demand h=1.
-h = Q(1)
-rho = max(Q(0),H+h-1)/H
-post_load = (1-rho)*H+h
-assert rho==1 and post_load==1
+changed_short=[x for x in short_rows if x["qualified"] and pair_key(x["block"])==pair_key((0,8))]
+assert len(changed_short)==2 and all(x["Q"] in ((ROOT,a,b),(ROOT,b,a)) for x in changed_short)
+assert all(all(not isinstance(v,int) for v in x["Q"][1:]) for x in changed_short)
+receiver_ledger=ledger_for_target(ROOT,SATELLITES,(C4,C14),RESIDUAL_M4)
+assert receiver_ledger["H"]==Q(474889,1771770)
+assert receiver_ledger["S0"]==Q(25,47) and receiver_ledger["SK"]==0
+assert receiver_ledger["SW"]==Q(16659157,83273190)
 
-out = {
-    "scope":"one exact R50+x C5 pool target; structural R21/R52 short-C4 versus long-C14 slot audit and one shared pool ledger",
-    "pool_key":{
-        "root":ROOT,"selected_core_C5_support":list(C5_SUPPORT),
-        "deletion_matching":list(map(list,D)),
-        "pool_C5_cycle":list(map(str,POOL_C5)),
-        "directed_C14":list(map(str,C14)),
-        "target_component_sizes":{"C5":5,"M4":4,"C14":14,"satellites":20,"total":43},
-        "satellites":[list(cyc) for cyc in SAT]
-    },
-    "short_component":{
-        "C4":list(C4),"recovered_from_pool_C5_by_deleting_root_and_closing_its_two_neighbors":True,
-        "source_component_not_retained_as_a_separate_pool_target_cycle":True,
-        "formal_slots":8,"legal_and_original_KW_qualified":8,
-        "K":"91/47","W":"91/47","per_direction_weight":"1/28",
-        "source_rows":short_rows
-    },
-    "long_component":{
-        "C14":list(map(str,C14)),"formal_slots":28,
-        "legal_slots":10,"original_KW_qualified_slots":6,
-        "legal_block_indices":[0,1,2,11,12],
-        "qualified_block_indices":[0,1,2],
-        "source_rows":long_rows
-    },
-    "separation":{
-        "same_full_pool_key":True,
-        "all_short_source_partitions_exact_order_43":True,
-        "all_long_source_partitions_exact_order_43":True,
-        "short_borrowed_vertices":sorted(short_borrowed),
-        "long_borrowed_vertices":sorted(long_borrowed),
-        "borrowed_endpoint_sets_disjoint":True,
-        "short_Q_length":3,"long_Q_length":13,
-        "short_long_slot_keys_disjoint":True,
-        "reason":"The pool C5 is the root plus the four vertices of the short C4. Removing the root and closing its two C5 neighbors uniquely recovers the source-side C4. The C14 is a separate disjoint target component. Thus every short borrowed pair lies in V(C5)\\{root}, every long borrowed pair lies in V(C14), and the endpoint sets cannot coincide. The C4 is not assumed to remain as a separate pool-target cycle."
-    },
-    "shared_capacity":{
-        "A":"47/39","beta4":"13/188","beta14":"3/188",
-        "H_short":str(H_short),"H_long":str(H_long),"H_total":str(H),
-        "S0":str(S0),"SK":str(SK),"SW":str(SW),
-        "h_t":str(h),"rho_t":str(rho),"final_pool_load":str(post_load),
-        "identity":"H+S0+SK+SW=1; (1-rho_t)H+h_t=1"
-    },
-    "limits":"Named exact target and inherited source profile. Proves structural slot separation and shared capacity for this target; it is not an arbitrary-n source-union theorem."
+Qshort=(ROOT,a,b);M6=((0,8),(7,9),(c,d))
+short_source=complete_source_stats(Qshort,M6,(C14,))
+reverse_short_source=complete_source_stats((ROOT,b,a),M6,(C14,))
+assert short_source["D_I"]==28 and short_source["f_s"]==Q(1,28)
+assert reverse_short_source["D_I"]==28 and reverse_short_source["f_s"]==Q(1,28)
+assert short_source["D_I"]*short_source["f_s"]==1
+assert reverse_short_source["D_I"]*reverse_short_source["f_s"]==1
+
+# The R25 pool key is the singleton root plus its actual even circles and residual matching.
+# U=(0,7,8,9,10) is selector metadata reconstructed from root + matching endpoints.
+pool_plus=set(forward_outputs(Qshort,M6,SATELLITES,(C14,),(c,d)))
+pool_minus=set(forward_outputs((ROOT,b,a),M6,SATELLITES,(C14,),(c,d)))
+assert len(pool_plus)==4 and pool_plus==pool_minus
+R50_T_ROOT_WEIGHTS={9:Q(1,2),10:Q(1,2)}
+pool_ledgers=[];pool_h={}
+for key in sorted(pool_plus,key=repr):
+    root,odds,evens,matching=key
+    assert root==ROOT and odds==cycle_family(SATELLITES)
+    core_support=tuple(sorted(set([root]+[v for p in matching for v in p if isinstance(v,int)])))
+    assert core_support==(0,7,8,9,10)
+    assert all(v not in {x for C in odds for x in C} for v in core_support)
+    ev4=next(C for C in evens if len(C)==4);ev14=next(C for C in evens if len(C)==14)
+    led=ledger_for_target(root,odds,(ev4,ev14),matching)
+    assert led["H"]==Q(2501,6622)
+    assert led["S0"]==Q(12,47) and led["SK"]==Q(3,47) and led["SW"]==Q(94357,311234)
+    allocations=[]
+    if key in pool_plus:allocations.append(R50_T_ROOT_WEIGHTS[ROOT])
+    if key in pool_minus:allocations.append(R50_T_ROOT_WEIGHTS[ROOT])
+    h=sum(allocations,Q(0));assert h==1
+    H=led["H"];rho=max(Q(0),H+h-1)/H if H else Q(0);assert rho==1
+    pool_h[key]=h
+    pool_ledgers.append({"physical_target_key":serial(key),"selector_support_metadata":list(core_support),
+        "H_t":str(H),"S0":str(led["S0"]),"SK":str(led["SK"]),"SW":str(led["SW"]),
+        "new_demand_from_two_directions":str(h),"rho_t":str(rho),
+        "post_withdrawal_load":str((1-rho)*H+h)})
+assert len(pool_h)==4 and set(pool_h.values())=={Q(1)}
+
+f_s=short_source["f_s"];P_s=pool_plus
+ell_plus=sum((f_s for _ in P_s),Q(0));ell_minus=ell_plus
+assert ell_plus==ell_minus==Q(1,7)
+recovery_plus=set(forward_outputs(Qshort,M6,SATELLITES,(C14,),(0,8)))
+recovery_minus=set(forward_outputs((ROOT,b,a),M6,SATELLITES,(C14,),(0,8)))
+assert len(recovery_plus)==4 and recovery_plus==recovery_minus and pool_plus.isdisjoint(recovery_plus)
+per_exit_plus=ell_plus/len(recovery_plus);per_exit_minus=ell_minus/len(recovery_minus)
+assert per_exit_plus==per_exit_minus==Q(1,28)
+
+recovery_ledgers=[]
+for key in sorted(recovery_plus,key=repr):
+    root,odds,evens,matching=key
+    ev4=next(C for C in evens if len(C)==4);ev14=next(C for C in evens if len(C)==14)
+    led=ledger_for_target(root,odds,(ev4,ev14),matching)
+    Delta=per_exit_plus+per_exit_minus
+    assert Delta==Q(1,14) and led["H"]+Delta<=1-led["S0"]-led["SK"]
+    recovery_ledgers.append({"physical_target_key":serial(key),"H_t":str(led["H"]),
+        "S0":str(led["S0"]),"SK":str(led["SK"]),"SW":str(led["SW"]),
+        "forward_old_direction_increment":str(per_exit_plus),"reverse_old_direction_increment":str(per_exit_minus),
+        "Delta_t":str(Delta),"final_load":str(led["H"]+Delta),
+        "available_after_S0_SK":str(1-led["S0"]-led["SK"]),
+        "remaining_total_slack":str(1-led["H"]-Delta)})
+assert len({(x["H_t"],x["S0"],x["SK"],x["SW"],x["Delta_t"],x["final_load"]) for x in recovery_ledgers})==1
+
+out={
+ "scope":"one exact 43-vertex R52 source; exact R25 original pools and separate R52 recovery columns; no arbitrary-n selector theorem",
+ "graph":{"core_vertices":list(range(12)),"ordinary_vertices":[list(x) for x in ORDINARY],
+          "satellites":[list(x) for x in SATELLITES],"order":43},
+ "physical_R52_recovery_target":{"key":serial(receiver_key),"root":ROOT,"C4":list(C4),
+     "directed_C14":list(C14),"residual_matching":[list(x) for x in RESIDUAL_M4],
+     "satellites":[list(x) for x in SATELLITES]},
+ "R21_inverse_slots":{
+   "short":{"formal":8,"legal":4,"K_W_qualified":4,"changed_wholly_core_block_directions":2,
+     "all_qualified_source_rows_have_D_I_times_f_s_one":all(x["D_I"]*x["f_s"]==1 for x in short_rows if x["qualified"]),
+     "rows":[{"block_index":x["block_index"],"block":serial(x["block"]),"direction":x["direction"],
+       "Q":serial(x["Q"]),"matching":serial(x["matching"]),"legal":x["legal"],
+       "r":x["main"]["r"],"J":x["main"]["J"],"D_I":x["D_I"],"K":str(x["K"]),"W":str(x["W"]),
+       "beta":str(x["main"]["beta"]),"f_s":str(x["f_s"]),
+       "forward_reconstructs_exact_target":receiver_key in forward_outputs(x["Q"],x["matching"],SATELLITES,(C14,),x["block"])}
+       for x in short_rows]},
+   "long":{"formal":28,"legal":12,"K_W_qualified":12,
+     "all_qualified_source_rows_have_D_I_times_f_s_one":all(x["D_I"]*x["f_s"]==1 for x in long_rows if x["qualified"]),
+     "rows":[{"block_index":x["block_index"],"block":serial(x["block"]),"direction":x["direction"],
+       "Q":serial(x["Q"]),"matching":serial(x["matching"]),"legal":x["legal"],
+       "r":x["main"]["r"],"J":x["main"]["J"],"D_I":x["D_I"],"K":str(x["K"]),"W":str(x["W"]),
+       "beta":str(x["main"]["beta"]),"f_s":str(x["f_s"]),
+       "forward_reconstructs_exact_target":receiver_key in forward_outputs(x["Q"],x["matching"],SATELLITES,(C4,),x["block"])}
+       for x in long_rows]}},
+ "R25_original_pool_ledger":{"selector_support_metadata_not_a_target_component":[0,7,8,9,10],
+     "physical_pool_target_count":4,"two_old_directed_source_rows":2,
+     "R50_T_root_weights":{"9":"1/2","10":"1/2"},"root10_allocation_per_direction":"1/2",
+     "h_t_per_physical_pool":"1","H_t":"2501/6622","S0":"12/47","SK":"3/47","SW":"94357/311234",
+     "rho_t":"1","post_withdrawal_load":"1","targets":pool_ledgers},
+ "short_source_row_budget":{"Q_forward":serial(Qshort),"Q_reverse":serial((ROOT,b,a)),"M6":serial(M6),
+     "D_I":28,"beta":"13/188","W":"91/47","f_s":"1/28","D_I_times_f_s":"1",
+     "pool_edges_per_direction":4,"ell_s_per_direction":"1/7","recovery_exits_per_direction":4,
+     "mass_per_exit_per_direction":"1/28","row_mass_after_withdrawal_and_recovery":"1"},
+ "R52_recovery_column_ledger":{"physical_target_count":4,"old_short_directions_per_target":2,
+     "H_t":"474889/1771770","S0":"25/47","SK":"0","SW":"16659157/83273190",
+     "Delta_t":"1/14","final_load":"300722/885885","available_after_S0_SK":"22/47",
+     "remaining_total_slack":"585163/885885","targets":recovery_ledgers},
+ "identities":{"pool":"H_t=sum of all originally K-qualified R21 inverse weights beta_R/W_s; 1-H_t=S0+SK+SW; rho=max(0,H_t+h_t-1)/H_t; (1-rho)H_t+h_t=1",
+     "recovery":"H_t=sum of all originally K-qualified C4 and C14 inverse weights beta_R/W_s; 1-H_t=S0+SK+SW; H_t+Delta_t<=1-S0-SK"},
+ "limits":"Named exact source and physical target. The R25 selector support is derived metadata, not a target component. This validates the stated R52 short-source family and exact target column; it does not establish arbitrary-n selector completeness or all other short profiles."
 }
 print(json.dumps(out,indent=2,sort_keys=True))

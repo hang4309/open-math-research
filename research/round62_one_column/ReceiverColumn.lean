@@ -1,16 +1,20 @@
 import Mathlib
 
+/-- This file proves arithmetic contracts only. It does not formalize the graph
+inverse map, selector completeness, or physical target reconstruction. Those
+remain analytical/computational obligations in the R62 certificates. -/
+
 namespace NarayananR62OneReceiver
 
-/-- The fixed receiver's pre-restoration C4+C14 load from the exact ledger. -/
+/-- Arithmetic constant: the fixed receiver's pre-restoration C4+C14 load. -/
 def baseLoad : ℚ := 270754727 / 700348320
 
-/-- Sum of all 18 actual directed source-row restorations into this receiver. -/
+/-- Arithmetic constant: the exact sum of the 18 recorded directed row contributions. -/
 def combinedRestore : ℚ :=
   31545500083852666498689307769478809410102855441 /
   122100779418518558210810883413064813622458807796620
 
-/-- Exact final load, including all c4/c5/c6 actual source classes. -/
+/-- Arithmetic constant: exact final load from the sealed finite receiver ledger. -/
 def finalLoad : ℚ :=
   377885747319967835969525410167689235289099359011009 /
   976806235348148465686487067304518508979670462372960
@@ -94,7 +98,8 @@ theorem short_component_slack_nonnegative (Cp : ℚ)
     0 ≤ 26 / 47 - Cp := by
   linarith
 
-/-- The exact R62 receiver decomposition turns nonnegative slack into H <= 1. -/
+/-- Conditional arithmetic implication only. The graph proof must establish the
+slack hypotheses from the actual physical-column ledger. -/
 theorem receiver_base_load_le_one (H S0 SK SW : ℚ)
     (hdecomp : S0 + SK + SW = 1 - H)
     (hS0 : 0 ≤ S0) (hSK : 0 ≤ SK) (hSW : 0 ≤ SW) :
