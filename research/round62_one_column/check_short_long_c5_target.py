@@ -122,6 +122,12 @@ def serial(v):
     if isinstance(v,list):return [serial(x) for x in v]
     return v
 
+def physical_target_json(key):
+    root,odd,even,matching=key
+    return {"root":serial(root),"odd_cycles":[serial(c) for c in odd],
+            "even_cycles":[serial(c) for c in even],
+            "matching":[serial(p) for p in matching]}
+
 vertex_list=[ROOT,*C4,*C14,*[v for p in RESIDUAL_M4 for v in p],*[v for C in SATELLITES for v in C]]
 assert len(vertex_list)==43 and len(set(vertex_list))==43
 assert all(F(C4[i],C4[(i+1)%4]) for i in range(4))
@@ -185,7 +191,7 @@ def new_r25_direction_sources(root,target_key):
     weight=R50_T_ROOT_WEIGHTS[root]
     return [
         {"directed_cycle":serial(forward),"root":root,"root_weight":str(weight),
-         "physical_target_key":serial(target_key)},
+         "physical_target_key":physical_target_json(target_key)},
         {"directed_cycle":serial(reverse),"root":root,"root_weight":str(weight),
          "physical_target_key":serial(target_key)}
     ]
@@ -207,7 +213,7 @@ for key in sorted(pool_plus,key=repr):
     assert [Q(x["root_weight"]) for x in direction_sources]==[Q(1,2),Q(1,2)] and h==Q(1)
     H=led["H"];rho=max(Q(0),H+h-1)/H if H else Q(0);assert rho==1
     pool_h[key]=h
-    pool_ledgers.append({"physical_target_key":serial(key),"selector_support_metadata":list(core_support),
+    pool_ledgers.append({"physical_target_key":physical_target_json(key),"selector_support_metadata":list(core_support),
         "H_t":str(H),"S0":str(led["S0"]),"SK":str(led["SK"]),"SW":str(led["SW"]),
         "new_R25_directed_source_rows":direction_sources,
         "new_demand_from_two_directions":str(h),"new_demand_h_t":str(h),"rho_t":str(rho),
