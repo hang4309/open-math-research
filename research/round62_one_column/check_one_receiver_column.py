@@ -6,7 +6,7 @@ from pathlib import Path
 import hashlib
 import json
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 INPUT = ROOT / "audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json"
 raw = INPUT.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == "9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d"
@@ -172,6 +172,124 @@ residual = tuple(p for p in matching0 if pair_key(p) not in {
     pair_key(p) for p in matching0 if matching_key([x for x in matching0 if x != p]) == residual_key
 })
 # The expression above is intentionally replaced by a direct unique reconstruction.
+residual_candidates = [tuple(p for p in matching0 if pair_key(p) != pair_key(b))
+                      for b in matching0]
+residual = next(r for r in residual_candidates if matching_key(r) == residual_key)
+assert root == ("o",3,0)
+
+# Match each of the 28 formal C14 inverse slots against all 86 source groups.
+group_lookup = {}
+for gi, g in enumerate(GROUPS):
+    key = (tuple(sorted(g["S"])), matching_key(tuple(tuple(p) for p in g["M"])))
+    assert key not in group_lookup
+    group_lookup[key] = gi
+formal = []
+for i in range(14):
+    block = (C14[i], C14[(i+1) % 14])
+    path = tuple(C14[(i+2+j) % 14] for j in range(12))
+    for orientation in (0,1):
+        q = (root,) + (tuple(reversed(path)) if orientation else path)
+        M = residual + (block,)
+        S = tuple(sorted(x for x in q if isinstance(x,int)))
+        gi = group_lookup.get((S, matching_key(M)))
+        if gi is None:
+            continue
+        st = row_stats(q, M)
+        if st["K"] < 1 or st["W"] < 1:
+            continue
+        actual = chosen_receiver in physical_exits(q, M)
+        formal.append({"group":gi, "block_index":i, "block":block,
+                       "orientation":orientation, "K":str(st["K"]),
+                       "W":str(st["W"]), "actual_exit":actual,
+                       "source":q, "matching":M})
+assert len(formal) == 6
+actual_sources = [x for x in formal if x["actual_exit"]]
+assert len(actual_sources) == 2
+assert {x["group"] for x in actual_sources} == {29}
+
+# Compute complete withdrawals for both actual directed old rows, deduplicating
+# pool targets by (root, directed C14 modulo rotation, residual matching), and
+# support allocations by (root,D), never by candidate-array index.
+source_rows = []
+combined_restore = Q(0)
+for src in actual_sources:
+    q, M, gi = tuple(src["source"]), tuple(src["matching"]), src["group"]
+    audit = source_withdrawal(q, M, GROUPS[gi]["physical_root_deletion_keys"])
+    exits = physical_exits(q, M)
+    assert chosen_receiver in exits
+    contribution = audit["ell"] / len(exits)
+    combined_restore += contribution
+    source_rows.append({
+        "group":gi, "source":q, "matching":M,
+        "block_index":src["block_index"], "borrowed_block":src["block"],
+        "orientation":src["orientation"], "K":str(audit["stats"]["K"]),
+        "W":str(audit["stats"]["W"]), "f_s":str(audit["f"]),
+        "pool_target_count":len(audit["targets"]),
+        "sum_rho_t":str(audit["sum_rho"]), "actual_row_withdrawal_ell":str(audit["ell"]),
+        "ordinary_root_exit_count":len(exits), "restoration_to_this_column":str(contribution),
+        "pool_targets":audit["pool_rows"]
+    })
+    assert len(exits) == 106
+    assert len(audit["targets"]) == 8
+    assert audit["sum_rho"] == Q(26138516411004824,73592727115871565)
+    assert audit["ell"] == Q(13069258205502412,4930712716763394855)
+
+base = pool_ledger(root, C14, residual)
+final_load = base["H"] + combined_restore
+margin = 1 - final_load
+assert base["C_p"] == Q(1,6)
+assert base["L"] == Q(154030007,700348320)
+assert base["H"] == Q(270754727,700348320)
+assert base["legal_long"] == base["qualified_long"] == 28
+assert combined_restore == Q(13069258205502412,261327773988459927315)
+assert final_load == Q(28176398175903610638131,72873116403639111159840)
+assert margin == Q(44696718227735500521709,72873116403639111159840)
+assert final_load < 1
+
+# Independent cross-group pool-key collision: group 0 and group 3 reach the
+# same complete physical target, despite different borrowed pairs. The support
+# allocation is the same (root,D), so h=2/7 is counted once, not 4/7.
+q0 = make_q((0,6,7,8), (0,1,0,8))
+q3 = make_q((9,0,7,8), (0,1,0,8))
+t0 = make_pool_targets(q0, tuple(tuple(p) for p in GROUPS[0]["M"]), GROUPS[0]["physical_root_deletion_keys"])
+t3 = make_pool_targets(q3, tuple(tuple(p) for p in GROUPS[3]["M"]), GROUPS[3]["physical_root_deletion_keys"])
+common = sorted(set(t0) & set(t3), key=repr)
+assert len(common) == 2
+collision_key = common[0]
+a, b = t0[collision_key], t3[collision_key]
+assert collision_key[0] == 0
+assert a["supports"].keys() == b["supports"].keys()
+assert len(a["supports"]) == 1
+support_id, = a["supports"]
+assert support_id == (0,(1,2,3,4,5,11))
+assert a["supports"][support_id] == b["supports"][support_id] == Q(2,7)
+cross_group_witness = {
+    "groups":[0,3], "full_target_key":repr(collision_key),
+    "group0_borrowed_pair":[10,9], "group3_borrowed_pair":[10,6],
+    "shared_support_id":repr(support_id),
+    "deduplicated_h_t":str(a["supports"][support_id]),
+    "incorrect_double_count_if_keyed_by_group":"4/7"
+}
+
+out = {
+    "scope":"one complete ordinary-root C14 receiving column; all 28 formal inverse slots searched against all 86 m4/c4 groups; exact source withdrawals and receiver restoration",
+    "input":{"group_count":86,"candidate_groups_sha256":"9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d"},
+    "cross_group_pool_collision":cross_group_witness,
+    "receiver_column":{
+        "root":repr(root), "directed_C14_mod_rotation":[repr(x) for x in C14],
+        "residual_matching":[[repr(x) for x in p] for p in residual],
+        "formal_inverse_slots":28, "K_W_qualified_formal_sources":len(formal),
+        "actual_legal_sources":len(actual_sources),
+        "formal_sources":[{k:v for k,v in x.items() if k not in ("source","matching")} for x in formal],
+        "base_C_p":str(base["C_p"]), "base_L_t":str(base["L"]),
+        "base_H_t":str(base["H"]), "qualified_long_slots":base["qualified_long"],
+        "actual_source_rows":source_rows,
+        "combined_actual_restoration":str(combined_restore),
+        "final_receiver_load":str(final_load), "remaining_capacity":str(margin)
+    },
+    "limits":"This is one exact receiver column plus one cross-group pool collision. It is not yet the 86-group global source-union/receiver-capacity theorem. The arbitrary-n conjecture remains OPEN."
+}
+print(json.dumps(out, indent=2, sort_keys=True))# Reconstruct the exact residual matching from the full receiver key.
 residual_candidates = [tuple(p for p in matching0 if pair_key(p) != pair_key(b))
                       for b in matching0]
 residual = next(r for r in residual_candidates if matching_key(r) == residual_key)
