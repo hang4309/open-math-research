@@ -3688,3 +3688,101 @@ specific rejection reasons and no traceback, then the strengthened five
 forward mutations, final input/output hashes and artifact upload. The
 previous run's successful producer and positive verifier do not substitute
 for this retry's negative-control and artifact receipts.
+
+
+## 28. Forward cross-source verifier tuple-diagnostic fix — 2026-12-08
+
+### 28.1 Exact starting state and prior run receipts
+
+Before edits, branch `narayanan-01-20261201` was compared with requested
+tip `eee63f553e494c7317e517d63e7da4bfc6c9ed37`; it was identical.
+HANDOFF §27 was reread.
+
+Run 47928176737 / job 147009084387 checked out exact SHA
+`c10b1899262553acaa8cdd6829e73e16bce90ceb`. It passed exact checkout,
+the three sealed member SHA checks, Python compilation, the full 720-key
+backward producer, the independent backward verifier, both receiver
+intersections, the four-source set and all 128 pool-incidence records.
+The three backward negative controls passed their specific rejection
+checks.
+
+The positive forward verifier also passed. The strengthened forward
+negative-control step failed on its second mutation, wrong shared target.
+The forward verifier correctly reached:
+`reject(("shared target physical key mismatch", i))`
+but its line-76 helper attempted
+`"CROSS_SOURCE_REJECT: " + msg`, raising
+`TypeError: can only concatenate str (not "tuple") to str`.
+The mutation harness therefore correctly rejected the run: the intended
+specific reason was not emitted, and a traceback occurred. The remaining
+three forward mutations, final SHA and artifact upload were skipped.
+
+### 28.2 Narrow forward reject() correction
+
+All forward verifier `reject((...))` call sites were reread. They cover:
+- source row profile;
+- source metrics;
+- forward edge uniqueness;
+- pool/exits partition;
+- scan summary;
+- complete source key;
+- P_s/edge counts;
+- earlier-prefix no-hit condition;
+- shared target physical key;
+- shared R21 operation witness;
+- old incoming edge;
+- shared column ledger;
+- aggregate incoming;
+- S_W residual;
+- component residual.
+
+The five harness-expected reasons were checked against their exact
+assertion sites:
+1. missing exit -> `external exit key list length mismatch`;
+2. wrong shared target -> `shared target physical key mismatch`;
+3. undercounted flow -> `shared column aggregate incoming mismatch`;
+4. wrong direction -> `shared R21 operation witness mismatch`;
+5. duplicate exit -> `duplicate external exit physical key`.
+
+The helper now formats tuple diagnostics safely:
+```python
+def reject(msg):
+    if isinstance(msg, tuple) and msg and isinstance(msg[0], str):
+        detail = msg[0] + (": " + repr(msg[1:]) if len(msg) > 1 else "")
+    else:
+        detail = str(msg)
+    raise SystemExit("CROSS_SOURCE_REJECT: " + detail)
+```
+No assertion, mutation or expected rejection reason was removed. The
+duplicate-key guard remains before list-length checking, so the duplicated
+82nd key is specifically reported as a duplicate, while a genuinely
+missing key is reported as a length mismatch. The harness still requires
+exact exit code 1, the exact reason prefix and absence of `Traceback`.
+
+Fix commit:
+`95ff3c26f9660cdbaba5436e82958fbaf04a8e2f`.
+
+### 28.3 New exact-SHA run
+
+The normal focused workflow push triggered:
+- Run 47931076746;
+- job 147019342234;
+- trigger SHA `95ff3c26f9660cdbaba5436e82958fbaf04a8e2f`;
+- branch `narayanan-01-20261201`.
+
+At this HANDOFF update the job is QUEUED. It must rerun the backward
+producer/verifier, all three backward controls, the forward verifier and
+all five exact-reason forward controls, followed by final input/output SHA
+checks and artifact upload. No success is claimed yet.
+
+### 28.4 Mathematical scope
+
+The backward positive evidence remains the finite 720-source intersection
+at receivers 76 and 77, with four selected source keys and 128 pool
+incidence records. The forward positive evidence remains the two-source
+collision sample and its two shared columns. The four-source intersection
+and 162-column aggregate are not a global theorem. The 162-column ledger
+has not yet received an independent artifact acceptance. No other 695
+sources were scanned. C5, source 3240 and old closure were not rerun.
+Lean 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues
+remain untouched.
