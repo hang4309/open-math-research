@@ -1,6 +1,7 @@
 name: Narayanan R62 source 3240 R21 reroute
 
 on:
+  workflow_dispatch:
   push:
     branches: [narayanan-01-20261201]
     paths:
