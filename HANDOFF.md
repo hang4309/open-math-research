@@ -6403,3 +6403,23 @@ The actual recovered C++ source compiled with g++ Debian 14.2.0 and rechecked al
 ### Scope and remaining limitation
 
 The finite replay reproduces the 1,440-pool, 5,760-source, 44,640-receiver T10 closure. It is not an arbitrary-n proof. Lean 4.36.0 remains NOT RUN: no local Lean/Lake/Elan and no connected workflow_dispatch action. No main/CRIM/Draft PR #5 changes, no R61/old43/Run74 reruns, no R63, and no Claude issue reply/close.
+
+
+## R62 external receiver competition scan — 2026-12-07
+
+A full scan of all 44,640 receiver columns was run from the normalized finite T10 receiver TSV. It reconstructed all 1,607,040 formal R21 inverse slots and evaluated the original K/W qualification and the six selected core-C5 root/deletion signatures (19 signatures; C7 is excluded for these three-pair sources because one borrow leaves two matching pairs).
+
+Results:
+- 809,280 qualified inverse incidences;
+- 249,660 distinct qualified inverse source rows;
+- 17,280 distinct qualified inverse sources with nonempty selected-pool sets;
+- 5,760 of those are exactly the previously closed T10 component;
+- **11,520 additional external pool-affected source rows** lie outside that component;
+- 25,920 qualified inverse incidences are external to the 5,760-row component;
+- across all pool-hit incidences, selected support types are T (472,320) and V (46,080), all at root 10;
+- pool-affected inverse row counts per receiver: 2 for 31,680 columns, 4 for 7,200, 6 for 4,320, and 8 for 1,440;
+- no seed-component source was missing from the receiver inverse scan.
+
+This disproves the assumption that the 1,440-pool T10 component alone accounts for all pool-affected source traffic at its 44,640 receiver columns. The component is internally closed, but external T/V pool families also reach the same receiver set. The prior 44,640-column capacity PASS includes only the 5,760 T10-component sources; it is **withdrawn as a global receiver-capacity proof**. Its maximum/minimum figures are conditional on the T10-only restoration increments and must be recomputed after external rows are included.
+
+The scan's compact summary is committed at `audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json`. The 11,520 external rows' complete physical P_s, exact ell_s, recovery exit sets, and shared receiver increments remain OPEN. Do not assume each external row has four pools or that all external pool keys belong to one component.
