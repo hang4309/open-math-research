@@ -152,7 +152,14 @@ def main(fixed_path,r21_path,audit_path):
         r52=r21["receiver_columns"][i]["R52_long_operation_audit"]
         expected_sw=Q(col["SW"]);residual=expected_sw-Q(col["R50_new_Delta"])-inc-Q(r52["rigorous_R52_Delta_upper_using_rho_le_1"])
         if Q(entry["SW"])!=expected_sw or Q(entry["source3240_increment"])!=Q(1,1763) or Q(entry["source3264_increment"])!=inc:reject(("shared column ledger fields",i))
-        if Q(entry["aggregate_known_incoming"])!=Q(2,1763) or Q(entry["SW_remaining"])!=residual or residual<=0:reject(("shared column aggregate capacity",i))
+        aggregate=old+Q(col["R50_new_Delta"])+inc+Q(r52["rigorous_R52_Delta_upper_using_rho_le_1"])
+        component_residual=1-Q(col["H"])-aggregate
+        if Q(entry["aggregate_known_incoming"])!=aggregate or aggregate!=Q(2,1763):
+            reject(("shared column aggregate incoming mismatch",i))
+        if Q(entry["SW_remaining"])!=residual or residual<=0:
+            reject(("shared column S_W residual mismatch",i))
+        if Q(entry["component_remaining"])!=component_residual or component_residual<=0:
+            reject(("shared column component residual mismatch",i))
     print(json.dumps({"independent_cross_source_sample_accept":True,"source_ids_checked":24,
         "first_collision_source":3264,"forward_edges":86,"P_s_pool_hits":4,
         "external_exits":82,"inverse_slots_checked":82*36,
