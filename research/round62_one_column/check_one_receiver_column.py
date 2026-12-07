@@ -5,7 +5,7 @@ from pathlib import Path
 import hashlib
 import json
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 INPUT = ROOT / "audit/narayanan01/round62/certificates/run34/m4c4_candidate_groups.json"
 raw = INPUT.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == "9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d"
