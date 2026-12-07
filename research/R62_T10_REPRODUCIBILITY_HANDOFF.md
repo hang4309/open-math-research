@@ -3533,3 +3533,121 @@ steps must independently execute the full 720-key reverse intersection,
 four-source forward replay, 128 pool-incidence checks, exact-reason negative
 controls, the strengthened duplicate-exit forward control, final hashes and
 artifact upload. No success is claimed yet.
+
+
+## 27. Receiver-backward verifier witness-key direction and pool-schema fixes — 2026-12-08
+
+### 27.1 Exact starting state
+
+Before edits, branch `narayanan-01-20261201` was compared with requested
+tip `1aa7aaf5bc68ee66e0da6135f730afd753a71291`; it was identical.
+HANDOFF §26 was reread.
+
+### 27.2 Confirmed first failure and narrow witness-key correction
+
+Run 47923459527 / job 146992442242 checked out exact SHA
+`c9fd9956a1eda8ea0f563b3a86b65cfb88bad199`. It passed:
+- exact trigger/checkout SHA;
+- all three sealed artifact member SHA checks;
+- specialized Python compilation;
+- reverse producer over all 720 sealed zero-root sources.
+
+The independent verifier failed at line 96 with:
+`KeyError: 'cycle_index'`.
+
+Source inspection establishes the actual sides:
+- `aw` is the independently reconstructed verifier witness, whose key is
+  `odd_cycle_index` (from the independent R21 verifier's `emit`);
+- `bw` is the producer certificate witness, whose key is
+  `cycle_index` (from the original audit producer's `forward_channel`).
+
+The mapping is explicitly `verifier_field -> producer_field`. The old code
+looked up `aw[producer_field]` and `bw[verifier_field]`, reversing the
+mapping. It now compares `aw[verifier_field]` against
+`bw[producer_field]`, preserving strict key presence and equality. There
+is no fallback for missing keys.
+
+For `directed_even` only, if the raw arrays differ, each side is canonicalized
+using the independent verifier's cycle-rotation-only `rot`. The canonical
+sequences must agree. This accepts a different cyclic starting vertex but
+never reverses the directed cycle. Root, root position, matching index,
+borrowed pair, endpoint order, directed output, full source key and inverse
+slot remain strict.
+
+A local focused test confirmed:
+- verifier-to-producer field mapping passes;
+- same-orientation cyclic rotation passes;
+- reversal is rejected.
+
+This is a small mapping/rotation test, not a substitute for the full
+workflow.
+
+The correction is commit
+`7cecc7ecb74c18d2588d0b3aa16a491a70acb502`.
+
+### 27.3 Next exact-SHA run exposed a separate pool-record schema mismatch
+
+To ensure the corrected code ran in the focused workflow, the workflow job
+pins the verifier revision in environment metadata. Run
+47927573655 / job 147006946643 checked out exact SHA
+`99b68662a49ea28f007bcb1462d6240199f7678d`. It passed sealed downloads,
+all SHA checks, compilation and the complete 720-source producer. It passed
+the corrected forward-operation witness comparison and advanced to the
+pool aggregate fieldwise comparison, where the first failure was:
+`KeyError: 'source_ids'`.
+
+This is a schema-name mismatch, not a missing incidence list:
+- backward producer serializes the field as `incidence_source_ids`;
+- independent verifier's computed record calls the same semantic field
+  `source_ids`.
+
+The verifier now has an explicit strict field map:
+`incidence_source_ids -> source_ids`.
+The mass field remains checked separately as
+`sum_inverse_f_s -> sum_f_s`. Pool IDs, (H_t,S_0,S_K,S_W),
+incidence counts, source identities and exact incidence mass remain
+independently recomputed and compared. No pool record or assertion was
+removed.
+
+The narrow schema fix is commit
+`89724ea7040a1c615da522ee9fee190f99fc00e8`.
+
+### 27.4 Latest exact-SHA acceptance
+
+The focused workflow push has created:
+- Run 47927849747;
+- job 147007913518;
+- trigger/checkout SHA
+  `89724ea7040a1c615da522ee9fee190f99fc00e8`;
+- branch `narayanan-01-20261201`.
+
+At this HANDOFF update the job is QUEUED. The next expected checks are
+the full independent 720-key receiver intersection, exact four-source
+forward replays, all 128 pool incidence records, backward three mutations,
+strengthened forward five mutations, exact output SHA checks and artifact
+upload. No success is claimed yet.
+
+### 27.5 Scope and next mathematics
+
+No 162-column expansion is accepted by this run; this workflow certifies
+the 76/77 reverse intersection and the eight (P_s) pool incidence ledgers.
+The 16 locally identified minimum-slack keys and all 162 receiver
+capacity ledgers still require a separate independently generated and
+verified artifact. Do not promote local arithmetic to CI acceptance.
+
+The four-source reverse intersection and source-row increments remain the
+current finite evidence:
+- exact sealed zero-root source universe: 720;
+- source IDs at each of receivers 76/77: 3240, 3264, 4302, 4806;
+- each source row has (ell_s=2/43), 82 distinct external exits and
+  per-exit contribution (1/1763);
+- two source pairs have identical 82-key exit sets, with two shared keys
+  between the pairs.
+
+Unknown external operation families remain OPEN. The max-flow/min-cut
+criterion in §26.7 is the reusable global feasibility condition, but no
+global 719-source cut or per-column bound has been proved.
+
+C5 §19 and source-3240 R21 §24 remain accepted and were not rerun. No old
+closure or fixed-point generation was rerun. Lean 4.36.0 was not run.
+Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
