@@ -95,7 +95,13 @@ def forward_outputs(source_Q,matching,retained_odd,retained_even,borrowed_pair):
 
 
 def from_json(x):
-    if isinstance(x,list): return tuple(from_json(y) for y in x)
+    if isinstance(x,dict) and {"root","odd_cycles","even_cycles","matching"} <= set(x):
+        return (from_json(x["root"]),
+                tuple(from_json(c) for c in x["odd_cycles"]),
+                tuple(from_json(c) for c in x["even_cycles"]),
+                tuple(from_json(p) for p in x["matching"]))
+    if isinstance(x,list):
+        return tuple(from_json(y) for y in x)
     return x
 
 
