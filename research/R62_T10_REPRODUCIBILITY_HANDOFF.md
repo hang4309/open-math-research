@@ -2459,3 +2459,109 @@ rerun. No other 719 sources were expanded. The 82-column minimum S_W,
 same-key old Delta, R52 upper and external overlap are not certified.
 Lean 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues
 remain untouched.
+
+
+## 22. R52 long-operation inverse-slot cycle normalization at the correct comparison path — 2026-12-08
+
+### 22.1 Exact starting state and confirmed failing receipt
+
+Before edits, the research branch was compared with requested tip
+`cbc9e461ae157240aa20e8875da70d4f99f9e6dc`; it was identical.
+HANDOFF §21 was reread.
+
+Run 47902726734 / job 146919691552 checked out exact SHA
+`bf0e7b25aa86afcbc7380035bbae5dd5fa48398b`. It passed exact checkout,
+fixed-point input download/SHA, specialized Python compilation, projection
+build and all 82 producer columns. The independent verifier failed at the
+earlier comparison of
+`R52_long_operation_audit.all_source_rows[*].inverse_slot.even_cycle`:
+`producer[0][1]=9`, `verifier[0][1]=10`.
+Negative controls, output hashes and upload were skipped.
+
+This is NOT the later
+`R52_long_inverse_candidates[*].slot.even_cycle` comparison, where
+rotation-only normalization had already been added. The failing path is
+the earlier `claimed_r52 = R52_long_operation_audit` comparison.
+
+### 22.2 Actual data types and exact inverse-slot identity
+
+Both producer and verifier build the R52 audit row from a complete inverse
+slot. Its identity consists of:
+- full reconstructed source key (all directed odd cycles, matching,
+  retained even skeleton);
+- the oriented even cycle modulo cyclic rotation only;
+- the physical adjacent block;
+- inverse direction.
+
+The new comparison independently builds a map for producer and verifier
+rows keyed by exactly these components. It rejects duplicate identities on
+either side and reports producer-only/verifier-only identities before
+comparing row fields. This establishes whether the same source and inverse
+slot are present independent of list order.
+
+For a matched identity, the verifier explicitly reads and retains both raw
+directed cycles, computes `rot(raw_cycle)` independently, and requires the
+two canonical oriented cycles to be equal. It then records the first full
+rotation witness (both raw cycles, common canonical cycle, complete source
+key, block and inverse direction) and a count of slots whose raw start
+positions differed. Reversal cannot pass this test because `rot()` does not
+reverse the sequence. Block, direction, source key, K/W, beta/f and all
+remaining fields are compared strictly by the first-field diagnostic.
+Only `inverse_slot.even_cycle` is normalized at this JSON comparison
+boundary.
+
+The producer output itself remains unchanged; the verifier independently
+reconstructs the row and emits the rotation witness in its acceptance
+summary. The later `R52_long_inverse_candidates` comparison retains its
+separate, previously implemented rotation-only normalization.
+
+### 22.3 Negative controls
+
+The R21 mutation harness now runs four actual data mutations through the
+same verifier CLI:
+1. remove a real R21 exit;
+2. change a complete receiver root;
+3. reverse one R52 inverse even cycle (not a rotation);
+4. inject external Delta above the receiver's remaining capacity.
+
+The positive case must exit 0. All four mutations must exit 1. The inverse
+cycle reversal control specifically checks that the newly permitted
+rotation normalization does not identify reversal with rotation.
+
+### 22.4 Latest code and trigger status
+
+Verifier comparison/rotation witness commit:
+`79471f159bf46e740ddd34e04373f27d6c5b7d33`.
+
+The additional four-way mutation harness commit:
+`0dcfb8b10ddf4d197416272f6ac23cf65d46238a`.
+
+The exact R21 workflow already has a push path filter including both the
+verifier and mutation harness. The workflow also has `workflow_dispatch`
+from the earlier configuration commit. No workflow trigger file was
+modified in this continuation.
+
+The commit-run lookup for code SHA
+`5b5f38c24e5d70340b695f628e203debba2f7dd0` returned no R21 workflow run.
+The connected GitHub action interface has no workflow-dispatch creation
+operation; it only exposes read/list and rerun-existing-job operations.
+Rerunning job 146919691552 would execute its old checkout SHA
+`bf0e7b...`, not the new verifier. Therefore it is not used as a false
+substitute for exact-SHA acceptance.
+
+At this handoff update:
+- latest code SHA is `5b5f38c24e5d70340b695f628e203debba2f7dd0`;
+- the workflow's dispatch capability is configured, but no dispatch run
+  exists in the available run records;
+- no full-projection local run was performed;
+- no latest-SHA producer/verifier/negative-control receipt, output SHA or
+  artifact is claimed.
+
+### 22.5 Remaining acceptance boundary
+
+C5 §19 remains accepted and was not rerun. No old closure or fixed-point
+generator was rerun. No other 719 source rows were expanded. The 82-column
+minimum S_W and same-key aggregation of old Delta, source-3240 increment
+and R52 upper remain unaccepted until the exact-SHA verifier and artifact
+pass. Lean 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude
+issues remain untouched.
