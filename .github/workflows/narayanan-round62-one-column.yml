@@ -1,0 +1,44 @@
+name: Narayanan R62 one-column inverse audit
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - 'research/round62_one_column/**'
+      - '.github/workflows/narayanan-round62-one-column.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  one-column:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run exact one-column Python audit
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/narayanan-r62-one-column
+          git rev-parse HEAD | tee /tmp/narayanan-r62-one-column/checkout.sha
+          python3 -I research/round62_one_column/check_one_receiver_column.py > /tmp/narayanan-r62-one-column/receiver_column.json
+          test -s /tmp/narayanan-r62-one-column/receiver_column.json
+          python3 -I -m json.tool /tmp/narayanan-r62-one-column/receiver_column.json >/dev/null
+          sha256sum /tmp/narayanan-r62-one-column/receiver_column.json
+          cat /tmp/narayanan-r62-one-column/receiver_column.json
+      - name: Compile exact rational Lean certificate
+        run: |
+          set -euo pipefail
+          lake env lean research/round62_one_column/ReceiverColumn.lean
+      - name: Preserve one-column evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-one-column-inverse-audit
+          path: |
+            /tmp/narayanan-r62-one-column/checkout.sha
+            /tmp/narayanan-r62-one-column/receiver_column.json
+          if-no-files-found: warn
