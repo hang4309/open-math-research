@@ -284,12 +284,12 @@ def verify(proj,a):
     dmap=defaultdict(Q);icount=defaultdict(int)
     for e in proj["actual_recovery_edges"]:
         k=pk(e["receiver_key"]);dmap[k]+=Q(e["per_exit_restore"]);icount[k]+=1
-    rows=a.get("receiver_columns")
-    if not isinstance(rows,list) or len(rows)!=82:reject("missing R21 exit rows")
-    if {pk(r["target_key"]) for r in rows}!=set(exits):reject("R21 exit target set differs")
-    if len({pk(r["target_key"]) for r in rows})!=82:reject("duplicate physical receiver column")
-    cache={};margins=[]
-    for r in rows:
+    receiver_rows=a.get("receiver_columns")
+    if not isinstance(receiver_rows,list) or len(receiver_rows)!=82:reject("missing R21 exit rows")
+    if {pk(r["target_key"]) for r in receiver_rows}!=set(exits):reject("R21 exit target set differs")
+    if len({pk(r["target_key"]) for r in receiver_rows})!=82:reject("duplicate physical receiver column")
+    cache={};margins=[];processed_columns=0;inverse_slot_counts=[]
+    for r in receiver_rows:
         k=pk(r["target_key"]);_,_,op=exits[k]
         got=r["R21_operation"]
         witness_fields={
@@ -315,6 +315,9 @@ def verify(proj,a):
             reject("R21 operation witness mismatch at target="+repr(r["target_key"])+
                    " differences="+json.dumps(bad,default=str,sort_keys=True))
         slots=inverses(r["target_key"],cache)
+        if len(slots)!=36:reject("receiver column does not have exactly 36 inverse slots")
+        inverse_slot_counts.append(len(slots))
+        processed_columns+=1
         claimed_slots=r.get("inverse_source_intersections")
         if not isinstance(claimed_slots,list) or len(claimed_slots)!=36:
             reject("missing complete 36-slot inverse-source intersection ledger")
@@ -372,9 +375,9 @@ def verify(proj,a):
             direction_id=slot["direction"]
             return (source_id,cycle_id,block_id,direction_id)
         claimed_row_map={};independent_row_map={}
-        for label,rows,dst in (("producer",claimed_rows,claimed_row_map),
-                               ("verifier",independent_rows,independent_row_map)):
-            for index,row in enumerate(rows):
+        for label,audit_rows,dst in (("producer",claimed_rows,claimed_row_map),
+                                     ("verifier",independent_rows,independent_row_map)):
+            for index,row in enumerate(audit_rows):
                 ident=inverse_row_identity(row)
                 if ident in dst:
                     reject("duplicate R52 inverse source/slot identity in "+label+
@@ -555,6 +558,9 @@ def verify(proj,a):
             if Q(c[field])!=value if isinstance(value,Q) else c[field]!=value:
                 reject("column field mismatch "+field)
         margins.append(margin)
+    if processed_columns!=82 or len(receiver_rows)!=82:reject("not all 82 physical receiver columns were processed")
+    if len(inverse_slot_counts)!=82 or any(n!=36 for n in inverse_slot_counts):
+        reject("82-column inverse-slot coverage is incomplete")
     if Q(a["source"]["K_k"])!=K or Q(a["source"]["W_s"])!=W:reject("source K/W claim")
     if a["R25_positive_signature_universe"]!={"derived_count":19,
         "all_82_R21_exits_disjoint_from_every_positive_R25_signature":True}:reject("R25 signature disjointness")
