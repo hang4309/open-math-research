@@ -130,7 +130,7 @@ def inverse_slots(target,metric_cache):
                 sk=source_key(oldOdd,oldM,E)
                 if sk not in metric_cache:metric_cache[sk]=row_metrics(oldOdd,oldM,E)
                 Ktot,Wtot,channels=metric_cache[sk]
-                beta=channels[0]["beta"]
+                beta=channels[0]["beta_i"]
                 selected=legal and Ktot>=1 and Wtot>=1
                 out.append({"component_index":ci,"even_length":n,"block_index":j,
                     "block":block,"direction":direction,"Q":old,"M":oldM,"E":E,
