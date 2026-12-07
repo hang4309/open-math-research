@@ -88,7 +88,6 @@ def target_key(root, C14, residual):
 def key_json(key):
     root, C14, residual = key
     return {"root":repr(root), "directed_C14_mod_rotation":[repr(x) for x in C14],
-            "undirected_C14_equivalence_class":[repr(x) for x in canon_undirected(C14)],
             "residual_matching":[[repr(x) for x in p] for p in residual]}
 
 def row_stats(cycle, matching, A=Q(47,39)):
