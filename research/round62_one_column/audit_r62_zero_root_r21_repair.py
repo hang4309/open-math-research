@@ -209,7 +209,7 @@ def main(projection_path,out_path):
     if increment!=Q(1,1763):raise AssertionError(("exit increment",increment))
     final_edge_weight=f+increment
     if final_edge_weight!=Q(1,82):raise AssertionError(("final row edge weight",final_edge_weight))
-    metric_cache={};exit_rows=[];column_min=None
+    metric_cache={};exit_rows=[];column_min=None;sw_min=None
     for edge in exits:
         target=edge["target_json"];slots=inverse_slots(target,metric_cache)
         B=sum((s["beta"] for s in slots),Q(0))
@@ -230,13 +230,48 @@ def main(projection_path,out_path):
         k=edge["target"];delta=existing_delta[k];incoming=existing_incoming[k]
         target_root=freeze(target["root"])
         c4=next(tuple(map(freeze,c)) for c in target["even_cycles"] if len(c)==4)
-        c4_all_ordinary=all(isinstance(v,tuple) and v and v[0]=="o" for v in c4)
+        c4_core_vertices=sum(isinstance(v,int) and 0<=v<12 for v in c4)
+        c4_all_ordinary=(c4_core_vertices==0)
         target_root_ordinary=isinstance(target_root,tuple) and target_root and target_root[0]=="o"
-        if not c4_all_ordinary or target_root_ordinary:
-            raise AssertionError(("R52 short/long exclusion geometry failed",target_root,c4))
+        long_even_lengths=[len(c) for c in target["even_cycles"] if len(c)>4]
+        target_long_length=max(long_even_lengths) if long_even_lengths else 0
+        # R52 short receiver geometry requires exactly two core endpoints
+        # in the C4. R52 long theorem is only stated for e>=30.
+        r52_short_receiver_geometry=(c4_core_vertices==2 and len(c4)==4)
+        r52_long_theorem_domain=(target_root_ordinary and target_long_length>=30)
+        r52_long_inverse_candidates=[]
+        for z in slots:
+            zroot=z["Q"][0]
+            zordinary=isinstance(zroot,tuple) and zroot and zroot[0]=="o"
+            qlen=len(z["Q"])
+            core_matching_vertices={v for pair0 in z["M"] for v in pair0
+                if isinstance(v,int) and 0<=v<12}
+            ordinary_roots=[]
+            for qi,v in enumerate(z["Q"]):
+                prev=z["Q"][qi-1];nxt=z["Q"][(qi+1)%len(z["Q"])]
+                if (isinstance(v,tuple) and v and v[0]=="o" and
+                    isinstance(prev,tuple) and prev and prev[0]=="o" and
+                    isinstance(nxt,tuple) and nxt and nxt[0]=="o"):
+                    ordinary_roots.append(v)
+            if qlen==target_long_length-1 and zordinary and len(core_matching_vertices)>=4 and ordinary_roots:
+                r52_long_inverse_candidates.append({
+                    "slot":{"component_index":z["component_index"],"even_length":z["even_length"],
+                      "block_index":z["block_index"],"direction":z["direction"],
+                      "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
+                    "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
+                    "Q_length":qlen,"root":zroot,
+                    "core_vertices_in_matching":sorted(core_matching_vertices),
+                    "ordinary_roots":ordinary_roots,"g_s":len(ordinary_roots),
+                    "K_k":str(z["K_k"]),"W_s":str(z["W_s"]),
+                    "beta":str(z["beta"]),"f_st":str(z["f_st"]),
+                    "selected_R21_source":z["selected"],
+                    "R52_long_e":target_long_length,
+                    "R52_theorem_e_ge_30":target_long_length>=30})
         r25_positive_pool_signature=(target_root,matching_key(target["matching"])) in signatures
         if r25_positive_pool_signature:raise AssertionError("receiver is an original positive R25 pool")
         margin=1-H-delta-increment
+        if SW<=increment:raise AssertionError(("R21 increment is not covered by SW alone",str(SW),str(increment)))
+        if sw_min is None or SW<sw_min:sw_min=SW
         if margin<0:raise AssertionError(("R21 exit allocation exceeds component capacity",str(margin)))
         if column_min is None or margin<column_min:column_min=margin
         exit_rows.append({"target_key":key_json(k),"source_id":SOURCE_ID,
@@ -260,16 +295,20 @@ def main(projection_path,out_path):
           "external_source_intersection":{"R21_I_inverse_slots":len(slots),
             "all_36_R21_inverse_sources_explicitly_listed":True,
             "positive_R25_pool_signature":r25_positive_pool_signature,
-            "R52_short_receiver_C4_all_ordinary":c4_all_ordinary,
+            "R52_short_receiver_C4_core_endpoint_count":c4_core_vertices,
             "R52_short_requires_two_core_C4_endpoints":True,
-            "R52_short_intersection":False,
+            "R52_short_intersection":r52_short_receiver_geometry,
             "R52_long_receiver_root_ordinary":target_root_ordinary,
-            "R52_long_intersection":False,
+            "R52_long_receiver_even_length":target_long_length,
+            "R52_long_theorem_e_ge_30":target_long_length>=30,
+            "R52_long_theorem_domain":r52_long_theorem_domain,
+            "R52_long_inverse_candidate_count":len(r52_long_inverse_candidates),
             "old_one_odd_and_modern_output_odd_cycle_count_at_most_two":True,
             "target_retained_odd_cycle_count":len(target["odd_cycles"]),
             "F_connected_component_extension_excluded":connected,
-            "known_external_R50_delta_upper_bound":"0",
-            "scope":"R21 I inverses are included in H/S0/SK/SW; R25/R52/legacy classes excluded by exact target geometry/signature"},
+            "known_external_R50_delta_upper_bound":"0" if not r52_short_receiver_geometry and not r52_long_theorem_domain else "NOT_ESTABLISHED",
+            "scope":"R21 I inverses are included in H/S0/SK/SW; R52 applicability classified by actual target geometry and e>=30 theorem domain"},
+          "R52_long_inverse_candidates":r52_long_inverse_candidates,
           "column":{"formal_inverse_slots":len(slots),"inverse_beta_sum":str(B),
             "H":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
             "existing_Delta_component":str(delta),"existing_incoming_edges_component":incoming,
@@ -306,6 +345,8 @@ def main(projection_path,out_path):
         "row_sum_after_withdrawal_plus_reroute":str(before-ell+82*increment)},
       "receiver_columns":exit_rows,
       "column_summary":{"count":len(exit_rows),
+        "minimum_SW_before_new_increment":str(sw_min),
+        "minimum_SW_after_new_increment":str(sw_min-increment),
         "minimum_remaining_margin_after_this_source":str(column_min),
         "maximum_H":str(max(Q(c["column"]["H"]) for c in exit_rows)),
         "minimum_H":str(min(Q(c["column"]["H"]) for c in exit_rows)),
