@@ -3786,3 +3786,60 @@ has not yet received an independent artifact acceptance. No other 695
 sources were scanned. C5, source 3240 and old closure were not rerun.
 Lean 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues
 remain untouched.
+
+
+## 29. First tight column in the 3264/4806 80-key family — 2026-12-08
+
+### 29.1 Exact starting state and read-only issue audit
+
+The handoff was reread through §28 before the new column work. Claude issues #47–#50 were read in full (including comments); all four remain OPEN with zero comments. No issue was replied to or closed.
+
+The branch was read at the user-supplied starting tip `0f8f554fca846794a592bd727834329e15823d73`. The first small checkpoint was committed, read back, and then corrected after canonical physical-key tie-breaking was independently checked. Current checkpoint files are:
+- `research/round62_cross_source_sample/FIRST_TIGHT_RECEIVER_CHECKPOINT.md`;
+- `research/round62_cross_source_sample/FIRST_TIGHT_RECEIVER_CHECKPOINT.json`.
+
+The final read-back values are the current ones; earlier intermediate checkpoint versions used a noncanonical raw-cycle tie-break and are superseded. The JSON's physical-key SHA is `cad980879c2ff05860bfc26b906dfb2593224602ac349ceae0fc2a0c6b96297a`.
+
+### 29.2 Exact 80-column candidate family and deterministic minimum
+
+Sources 3264 and 4806 each replay to 86 distinct physical outputs: 4 active-pool hits and 82 external exits. Their complete 82-key external exit sets agree. The other pair, 3240 and 4302, likewise has a common 82-key exit set. The two pair-sets intersect exactly at receivers 76 and 77, leaving 80 pair-exclusive receiver keys for 3264/4806.
+
+For each of those 80 complete physical keys, all 36 formal inverse slots were reconstructed and each complete directed source key was compared with the full sealed 720-key zero-ordinary-root source universe. Exact local arithmetic gives minimum raw `S_W=3271/20210`, attained by 8 columns. The deterministic tie-break is lexicographic order of the canonical JSON serialization of the normalized physical key. The selected first key has root 3, retained C4 `(o0,o1,o2,o3)`, long C14 in canonical rotation
+`(o10,1,2,o6,o9,4,5,6,o4,11,o7,o8,10,o5)`,
+and matching `{(0,8),(7,9)}`.
+
+Its inverse ledger has 36 formal slots, 22 endpoint-legal slots and 10 selected legal slots. The complete 720-key intersection of all 36 inverse slots is exactly source IDs 3264 and 4806. No other sealed source key matches any slot.
+
+### 29.3 Exact selected-column accounting
+
+`H=91/215`, `S0=21/94`, `SK=9/47`, `SW=3271/20210`, with exact identity
+`H+S0+SK+SW=1`. The old fixed-point recovery ledger has `Delta=0` and zero old incoming recovery edges.
+
+Both matching sources have `K=51/47`, `W=129/94`, `f_s=1/86`, four fully occupied `P_s) pools `{5,19,183,185}`, and `h_t=rho_t=1` on each of those four pool keys. Each source's actual withdrawal is `ell_s=2/43`, distributed over 82 distinct external exits, so its contribution to this receiver is exactly `1/1763`. The aggregate known increment is `2/1763`.
+
+Source 3264's unique target hit uses root position 5, matching index 0, borrowed pair `(o6,o9)`, endpoint order 0 and directed output 0. Source 4806's unique target hit uses root position 8, matching index 0, the same borrowed pair, endpoint order 1 and directed output 1. Both full forward replays have 86 outputs, 86 distinct physical keys, 4 pool hits, 82 external exits and exactly one hit of this target. Their complete Q, matching, retained C4 and directed output witnesses are in the JSON receipt.
+
+After these two known source rows, selected-slot remainder is
+`3271/20210 - 2/1763 = 3097/19270`; component remainder is
+`1 - 91/215 - 2/1763 = 118/205`. These are conditional remainders after the two named source rows only. Each source's total withdrawal is accounted for exactly once across its 82 exits; the 80 pair-exclusive keys plus the two shared keys 76/77 exhaust that same 82-key exit set. The contributions to 76/77 are already part of the four-source shared-column totals and are not additional source slack.
+
+### 29.4 R52 scope and remaining unknown families
+
+The retained C4 has zero core endpoints, not the two required by the R52 short-C4 rule. The target root is core vertex 3 and the long even cycle has length 14, so the R52 long rule's ordinary-root and `e>=30` hypotheses also fail. Neither R52 theorem supplies an upper bound here. The R52 upper is therefore `NOT_ESTABLISHED`, not zero. Unknown external operation families remain OPEN; `3097/19270` is not a final all-family capacity certificate.
+
+### 29.5 Local mutation checks versus CI status
+
+A local second-pass verifier recomputed the selected key, all 36 inverse slots, exact 720-key intersection, column identity, both forward replays and aggregate increment. Five mutated receipt probes were rejected with specific reasons and no traceback:
+- wrong target: `physical receiver key mismatch`;
+- missing slot: `inverse slot count mismatch`;
+- wrong direction: `inverse slot identity/metric mismatch`;
+- wrong source intersection: `sealed source intersection mismatch`;
+- undercounted source increment: `known R50 increment mismatch`.
+
+These are local checks, not a committed mutation harness and not an exact-SHA CI acceptance for the new 80-column scan. No CI PASS is claimed for the selected first-tight column.
+
+The checkpoint push also triggered existing workflows because their branch/path filters are broad. Run 47946502654 (job 147073264016), `Narayanan R62 first cross-source capacity sample`, completed successfully on the checkpoint commit. It validates the earlier prefix through first collision 3264: 24 source IDs, 86 forward outputs, 4 pool hits, 82 exits, 2 shared receivers 76/77, 2,952 inverse slots, four actual-reason mutations and artifact 16117076105. It does NOT validate the new 80-key family or this selected tight column.
+
+Run 47946502577 (job 147073264960), the existing receiver-backward-intersection workflow, was also automatically triggered and was still running when this section was written. Its 76/77 and pool-incidence work is not evidence for the new 80-column scan. These broad-trigger runs were not deliberately launched as a request to redo old closures. No Lean 4.36.0 run was performed.
+
+No C5, 3240-source closure, old full closure, 695-source scan, R61, main, CRIM, Draft PR #5 or R63 work was intentionally started. The arbitrary-`n` conjecture remains OPEN.
