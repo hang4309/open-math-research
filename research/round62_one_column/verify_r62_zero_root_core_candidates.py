@@ -90,6 +90,26 @@ def verify(fixed,audit):
     if zr["source_loss"]!="2/43" or len(src["P_s_pool_ids"])!=4:die("source full P_s/loss mismatch")
     ordinary=[i for i,v in enumerate(q) if isinstance(v,tuple) and v and v[0]=="o" and isinstance(q[i-1],tuple) and q[i-1][0]=="o" and isinstance(q[(i+1)%len(q)],tuple) and q[(i+1)%len(q)][0]=="o"]
     if ordinary:die("source unexpectedly has ordinary root")
+    # Independently enumerate every source vertex x matching deletion and
+    # derive the only R25-authorized forward operations from the original
+    # positive root/deletion signatures.
+    signature_table=sigs()
+    allowed=[]
+    for qi,root in enumerate(q):
+        qrot=q[qi:]+q[:qi]
+        for mi,p0 in enumerate(m):
+            residual=matching(z for z in m if pair(z)!=pair(p0))
+            entry=signature_table.get((root,residual))
+            if entry is None: continue
+            support,weight=entry
+            outputs=fw(qrot,m,SAT,e,p0)
+            if len(outputs)!=4 or len({x[0] for x in outputs})!=4:
+                die("authorized R25 operation has wrong output multiplicity")
+            allowed.append((qi,root,mi,p0,support,weight,outputs))
+    if len(allowed)!=1:die("positive R25 root/deletion route set is not singleton")
+    qi,root,mi,p0,support,weight,outputs=allowed[0]
+    if (qi,root,mi,support)!=(0,10,0,"T"):die("unexpected authorized R25 route")
+    if sum((weight for _ in (0,1)),Q(0))!=1:die("opposite R25 direction budget does not sum to one")
     pool_by_id={x["pool_id"]:x for x in fixed["pool_keys"]}
     pset={key(pool_by_id[i]["pool_key"]) for i in src["P_s_pool_ids"]}
     expected={};poolhit=0
@@ -99,6 +119,22 @@ def verify(fixed,audit):
             if k in expected:die("duplicate candidate physical key")
             expected[k]=(mi,p,oi,di,directed)
     if poolhit!=4 or len(expected)!=8:die("forward candidate count or selected-pool hit mismatch")
+    authorized_outside=[x for x in outputs if x[0] not in pset]
+    if len(authorized_outside)!=0:die("authorized positive R25 route leaves full P_s")
+    if len(outputs)!=4 or sum((weight for _ in (0,1)),Q(0))!=1:
+        die("positive R25 source-row budget is not conserved")
+    if ordinary or 12*len(ordinary)!=0:
+        die("R52 ordinary-root exit family is nonempty for zero-root source")
+    obstruction=audit.get("row_transport_obstruction",{})
+    if Q(obstruction.get("source_loss","0"))!=Q(2,43):die("wrong source loss")
+    if Q(obstruction.get("opposite_direction_total_budget","0"))!=1:die("wrong R25 budget identity")
+    if obstruction.get("authorized_positive_R25_signatures")!=1:die("wrong authorized route count")
+    if obstruction.get("authorized_positive_R25_outputs_in_full_P_s")!=4:die("authorized outputs not all in P_s")
+    if obstruction.get("authorized_positive_R25_outputs_outside_full_P_s")!=0:die("authorized route leaks outside P_s")
+    if obstruction.get("R52_ordinary_exit_count")!=0:die("R52 ordinary exits unexpectedly present")
+    if obstruction.get("R50_row_balance_requires_pi_total")!="1":die("R50 row probability budget missing")
+    if obstruction.get("R52_available_exit_distribution_size")!=0:die("R52 exit set not empty")
+    if obstruction.get("cross_source_exchange_allowed") is not False:die("unauthorized cross-source exchange")
     delta_map={};incoming_map={}
     for er in fixed["actual_recovery_edges"]:
         ek=key(er["receiver_key"]);delta_map[ek]=delta_map.get(ek,Q(0))+Q(er["per_exit_restore"])
