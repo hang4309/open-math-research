@@ -2371,3 +2371,91 @@ No R21 positive verifier, negative controls, output hash or artifact upload
 has passed after the latest comparison edit. The 82-column minimum S_W and
 same-key Delta aggregation remain unaccepted. C5 §19 remains accepted and
 was not rerun. Lean 4.36.0 was not run.
+
+
+## 21. R21 workflow trigger audit after rotation-only inverse-slot fix — 2026-12-08
+
+### 21.1 Exact starting tip
+
+Before edits, branch `narayanan-01-20261201` was compared with requested
+tip `a68254dcd0a40923522776f35837227e8c219e7b`; it was identical.
+HANDOFF §20 was reread.
+
+### 21.2 Actual ordinary-root fix and next verifier failure
+
+Run 47899319468 / job 146910273736 checked out exact SHA
+`c424bb0837067534eb3dc1afcc1a5a88aedfd56b`. It passed exact checkout,
+fixed-point input download/SHA, four specialized Python compilations,
+projection build and all 82 producer columns. The verifier advanced beyond
+the ordinary-root TypeError and failed at the first candidate's inverse
+slot:
+```
+$.all_source_rows[0].inverse_slot.even_cycle[0][1]
+producer: 9
+verifier: 10
+```
+The full candidate identity had already matched by complete source key and
+oriented inverse-slot identity. The remaining field represented the same
+oriented even cycle with a different cyclic starting vertex.
+
+Commit `baabaa75896f8467dbbbaef3d231c6c5c4833590` normalizes only
+`slot.even_cycle` modulo cyclic rotation immediately before strict
+fieldwise comparison. It leaves the physical adjacent block and inverse
+direction exact. The rotation canonicalizer does not reverse orientation.
+No recursive loose equality or candidate sorting is used.
+
+### 21.3 Actual R21 workflow trigger configuration
+
+The exact workflow file is
+`.github/workflows/narayanan-r62-zero-root-r21-repair.yml`. At the time
+of inspection its push trigger is:
+- branch exactly `narayanan-01-20261201`;
+- paths exactly include the projection builder, producer, verifier,
+  mutation harness, and the workflow YAML itself.
+
+Thus the verifier path modified by commit `baabaa...` is explicitly
+included in the push path filter. The workflow previously ran on exact SHA
+`c424bb...` (Run 47899319468), proving the workflow is enabled and its
+branch/path configuration can trigger.
+
+A workflow-only change added `workflow_dispatch:` in commit
+`bf0e7b25aa86afcbc7380035bbae5dd5fa48398b`, retaining the same push
+branch/path filter. This makes the workflow manually dispatchable through
+GitHub's workflow-dispatch API/UI and defaults checkout to the selected
+ref's `github.sha`.
+
+However, the connected GitHub tool inventory exposes only run listing,
+job/artifact/log reads, and rerun of an existing failed run/job. It does NOT
+expose `createWorkflowDispatch` / `workflow_dispatch`. A rerun of
+47899319468 would re-execute its old SHA `c424bb...`, not the new verifier
+SHA, and is therefore not an acceptable substitute.
+
+The commit-run listing for `bf0e7b...` returned only unrelated historical
+workflow runs and no R21 run. The current branch push path should match the
+workflow's self-path filter, so available evidence does NOT prove that the
+path filter itself excluded the run. It proves only that no R21 run was
+created/visible for that commit. The cause (GitHub event delivery / token
+trigger suppression / repository Actions configuration) cannot be
+distinguished from the available read-only evidence. Do not assert a
+specific cause without a real event/run record.
+
+### 21.4 Latest repository state and acceptance boundary
+
+- rotation-only verifier commit:
+  `baabaa75896f8467dbbbaef3d231c6c5c4833590`;
+- workflow-dispatch enablement commit:
+  `bf0e7b25aa86afcbc7380035bbae5dd5fa48398b`;
+- latest HANDOFF commit: this section's commit.
+
+No R21 run has been returned for the latest rotation-only verifier SHA or
+the workflow-dispatch enablement SHA. The latest completed full-projection
+run remains 47899319468 / job 146910273736, which failed at the raw cycle
+start comparison before negative controls, output hashes and artifact
+upload. No latest-SHA positive verifier, mutation receipts or artifact are
+available.
+
+C5 §19 remains accepted and was not rerun. No old fixed-point closure was
+rerun. No other 719 sources were expanded. The 82-column minimum S_W,
+same-key old Delta, R52 upper and external overlap are not certified.
+Lean 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues
+remain untouched.
