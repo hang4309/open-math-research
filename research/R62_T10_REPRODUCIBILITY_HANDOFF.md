@@ -665,3 +665,214 @@ the targeted batch workflow. None was manually rerun; no historical workflow
 or source file was edited. Main, CRIM, Draft PR #5, R61 and R63 were untouched.
 Claude issues were not replied to or closed. No Lean 4.36.0 execution
 occurred.
+
+
+## 9. Independent R25-selected T10 fixed-point closure from the four verified pool seeds — 2026-12-07
+
+### 9.1 Exact provenance and acceptance
+
+The branch was re-read from the user-supplied base
+`19ee22dfc09f125ab97919f222a45dd76a114957`. The independent closure
+implementation and seed manifest were committed in the research branch; the
+final executable source SHA is
+`5c57a7a4251db2e25943a589c315cf29c90691c8`.
+
+The seed is not the old source table and not an old aggregate. It is exactly
+the four complete physical pool keys from the independently verified batch
+artifact:
+- source run 47837962029, job 146693776296;
+- artifact 16067539759,
+  `narayanan-r62-internal-source-batch-d533f247326a0a3a12955f1fafdf9e45d37897e3`;
+- archive SHA-256
+  `53c92db12d0ced377097ab359fb1ee6dc199dbd1cb2e3621f51a848b1a271de2`;
+- member `r62-internal-source-batch.json`, 3,196,201 bytes,
+  SHA-256 `4bf5f6ddfd463889bcf497c59c954aefd2dc8cf710accd77b93b20a1ba684f40`;
+- source code SHA `d533f247326a0a3a12955f1fafdf9e45d37897e3`.
+
+The fixed-point generator is
+`research/round62_one_column/r62_t10_independent_fixed_point.py`;
+the provenance manifest is
+`research/round62_one_column/r62_t10_independent_closure_seed.json`;
+the exact-SHA workflow is
+`.github/workflows/narayanan-r62-independent-fixed-point.yml`.
+
+Exact-SHA run:
+- Run 47847555674, job 146727282545: SUCCESS.
+- trigger SHA and checkout SHA both equal
+  `5c57a7a4251db2e25943a589c315cf29c90691c8`.
+- the seed artifact member SHA was verified before generation;
+- generator, exact checkout post-check, JSON acceptance checks, and artifact
+  upload all passed.
+- [Run 47847555674](https://github.com/hang4309/open-math-research/actions/runs/47847555674).
+
+Artifact 16073620534:
+- ZIP size 5,675,657 bytes;
+- ZIP SHA-256
+  `936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`;
+- member `r62-t10-independent-fixed-point.json`, 326,372,621 bytes;
+- member SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+
+The artifact was downloaded, decompressed, parsed, and its complete key
+tables and rational ledgers inspected independently.
+
+An earlier run 47846531342 failed because the workflow named the seed
+artifact incorrectly. That failure is not evidence against the generator.
+The artifact name was corrected to the exact GitHub artifact name; run
+47847090890 also completed successfully on its earlier code version. The
+final run above validates the later source, including the explicit seed-only
+versus full-P_s gap fields. No historical source files or old workflows were
+edited or manually rerun.
+
+### 9.2 Least fixed point: operation-derived counts, not preset targets
+
+The generator derives the positive R25 root signatures by:
+1. iterating all six R25 C5 supports;
+2. iterating only roots with positive R50 per-direction weights;
+3. independently finding the unique perfect matching on support minus root;
+4. joining a source only when (root, residual matching) equals one of those
+   derived signatures;
+5. applying the original selected-root / borrowed-matching-pair forward
+   operation, preserving both endpoint orders and both directed even-cycle
+   orientations.
+
+It does not hardcode a 30-to-19 selector count. It dynamically derives 19
+positive root/deletion signatures. In this reachable fixed point, only the
+T support at root 10 is actually used.
+
+Starting from four complete seed pool keys, the exact frontier layers are:
+- 4 processed, 38 new, cumulative 42 pools / 44 sources;
+- 38 processed, 90 new, cumulative 132 / 264;
+- 90 processed, 156 new, cumulative 288 / 720;
+- 156 processed, 220 new, cumulative 508 / 1,464;
+- 220 processed, 256 new, cumulative 764 / 2,440;
+- 256 processed, 248 new, cumulative 1,012 / 3,496;
+- 248 processed, 200 new, cumulative 1,212 / 4,440;
+- 200 processed, 132 new, cumulative 1,344 / 5,136;
+- 132 processed, 68 new, cumulative 1,412 / 5,544;
+- 68 processed, 24 new, cumulative 1,436 / 5,720;
+- 24 processed, 4 new, cumulative 1,440 / 5,760;
+- 4 processed, 0 new: fixed point.
+
+Thus this independently generated reachable component has:
+- 1,440 distinct full physical pool keys;
+- 5,760 distinct qualified physical source rows;
+- 23,040 pool/source inverse incidences;
+- every source has exactly four generated P_s pool keys;
+- every source's full generated P_s set equals the set of complete pool keys
+  whose inverse slots produced it;
+- every pool has 36 formal inverse slots and 16 K/W-qualified slots.
+
+These are counts of this new reachable component. They are not asserted to
+equal the old historical global 103,680/92,160 population. No old aggregate
+was used as a target or an input.
+
+### 9.3 First genuinely new physical pool and opposite-direction replay
+
+The first seed pool in stable physical-key order has root 10, C4
+`(o0,o1,o2,o3)`, directed C14
+`(o10,1,2,3,4,5,6,o4,11,o5,o6,o7,o8,o9)`, and matching
+`{(0,8),(7,9)}`.
+
+Its first inverse source that generates a nonseed pool is:
+- Q = `(10,o3,o0)`;
+- matching = `{(o1,o2),(0,8),(7,9)}`;
+- retained even component = the above C14;
+- inverse slot: component 0 (C4), length 4, block index 1,
+  borrowed block `(o1,o2)`, direction 0;
+- endpoint legal = true;
+- D_I=28, K=91/47, W=91/47, beta=13/188, f_s=1/28;
+- selected nonzero root = 10, support T, R50 weight 1/2 per direction.
+
+Its complete generated P_s contains four full physical pool keys: two are
+the original seed keys and two are genuinely new. The first new target has:
+- root 10;
+- odd cycles equal to the four retained satellite C5s;
+- directed C4 `(o0,o2,o1,o3)`;
+- directed C14 unchanged as above;
+- matching `{(0,8),(7,9)}`.
+
+The other new C4 target is `(o0,o3,o1,o2)`, with the same C14 and matching.
+The opposite inverse source Q `(10,o0,o3)`, with the same matching and
+retained C14, independently regenerates the same four P_s targets. The
+artifact records the full source keys, inverse slot, borrowed pair, endpoint
+order, directed output, both opposite R25 directed support cycles, their
+1/2 weights, and both old-source forward-operation witnesses.
+
+For every one of the 1,440 pool keys, the generator finds and verifies both
+opposite old-source forward witnesses. Each pool's R25 support is T at root
+10, h_t=1 from the two actual 1/2 direction weights, and rho_t=1. The
+identical exact pool inverse ledger across all 1,440 targets is:
+- H_t=2501/6622;
+- S0=12/47;
+- SK=3/47;
+- SW=94357/311234;
+- 36 formal slots, 16 qualified slots.
+
+### 9.4 Separate actual recovery-edge table and receiver columns
+
+The generator separately rebuilds the R52 restoration operation from every
+unique source row:
+- short Q length 3: the canonical core matching pair, four actual forward
+  outputs per source;
+- long Q length 13: every ordinary root with two ordinary neighbours, and
+  every matching pair, four actual outputs per root/pair;
+- long sources with no ordinary root receive zero actual recovery edges and
+  remain explicitly OPEN.
+
+Computed source distribution:
+- 2,880 short sources, 4 recovery edges each: 11,520;
+- 1,440 long sources with one ordinary root, 12 each: 17,280;
+- 720 long sources with two ordinary roots, 24 each: 17,280;
+- 720 long sources with no ordinary root: 0;
+- total actual recovery edges: 46,080.
+
+Each generated recovery edge is joined to exactly one inverse slot of its
+complete receiver physical key. All 46,080 receiver inverse slots are
+endpoint-legal and K/W-qualified. The 46,080 edges are distinct under the
+full source/receiver/operation identity.
+
+The 21,600 complete receiver columns have:
+- 20,160 columns with two incoming recovery edges;
+- 1,440 columns with four incoming recovery edges;
+- every receiver capacity check passes;
+- maximum final load = 301607197/613575600;
+- minimum remaining margin = 5355536/41636595.
+
+Exact aggregate mass in this newly generated reachable component:
+- total source loss = 1800720/3311;
+- actual recovery mass = 1689840/3311;
+- unrecovered mass = 1440/43;
+- the 720 long zero-ordinary-root rows account for exactly 1440/43.
+
+The eight zero-ordinary-root long rows in the first four-pool seed generation
+are separately listed. Their full positive-root P_s has four targets each,
+so their full-P_s loss is 16/43. The old batch's 4/43 figure was restricted
+to the intersection with the original four seed pools (one pool per row);
+the new generator records that seed-only intersection loss as 4/43 separately
+from the full-P_s loss 16/43. This is not a contradiction: it is the
+explicitly measured change when P_s is expanded to all actual forward
+targets rather than clipped to the four initial seeds.
+
+### 9.5 Negative controls and boundaries
+
+The actual generator rejects:
+- a wrong root in the full physical key;
+- a duplicated R25 directed cycle;
+- a missing R25 direction;
+- omission of an actual recovery edge;
+- a source whose complete P_s differs from the inverse-pool union;
+- a recovery edge without exactly one full-key receiver inverse slot.
+
+All four explicit mutation controls in the artifact are true.
+
+**Global limitation:** this fixed point is the complete positive-R25 T-root-10
+component reachable from the four verified seed pools. It does not include
+unreachable/external source populations. Its 23,040 inverse incidences and
+46,080 actual recovery edges are not to be substituted for the old historical
+103,680 and 92,160 aggregate counts. The external 11,520 source ROWS are not
+included and have a different unit from the 11,520 aggregate incidence
+difference. The global reconciliation remains OPEN.
+
+No Lean 4.36.0 execution occurred. No main, CRIM, Draft PR #5, R63, issue
+reply, or issue closure occurred.
