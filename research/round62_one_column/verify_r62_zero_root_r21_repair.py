@@ -108,7 +108,8 @@ def inverses(t,cache):
                 if sid not in cache:cache[sid]=metrics(O0,M0,E)
                 K,W,channels=cache[sid];beta=channels[0][5]
                 selected=legal and K>=1 and W>=1
-                result.append({"slot":(i,L,j,d,block),"even_cycle":R,"source":sid,"legal":legal,
+                result.append({"slot":(i,L,j,d,block),"even_cycle":R,"Q":q,"M":M0,"E":E,
+                    "odd_cycles":O0,"source":sid,"legal":legal,
                     "K":K,"W":W,"beta":beta,"f":beta/W if selected else Q(0),
                     "selected":selected})
     return result
