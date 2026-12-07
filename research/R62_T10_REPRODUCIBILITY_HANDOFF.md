@@ -1524,3 +1524,149 @@ not establish the 82-column external R52 exclusion.
 Lean 4.36.0 has not been run. No fixed-point generator or historical
 workflow was rerun. Main, CRIM, Draft PR #5, R63 and Claude issues remain
 untouched.
+
+
+## 15. First ordinary-root receiver and exact R52 long inverse scan — 2026-12-08
+
+### 15.1 Withdrawal of the §13 blanket R52-long exclusion
+
+Section 13's statement that every R21 receiver root is core vertex 10 is
+explicitly withdrawn. The exact producer loop enumerates all roots of the
+13-cycle. The first non-pool receiver in the actual R21 output order has
+ordinary root `o5`; its retained C4 is
+`(o0,o1,o2,o3)`, entirely ordinary. This was the first failing case in
+Run 47872580789 / job 146815706778:
+`AssertionError: (R52 short/long exclusion geometry failed, (o,5),
+((o,0),(o,1),(o,2),(o,3)))`.
+The assertion was invalid and has been removed. The true receiver family is
+mixed-root; it must be classified per full target key.
+
+### 15.2 First receiver: exact full physical key and forward witness
+
+The first receiver is generated from source 3240 by:
+- original source odd cycle
+  `Q=(10,o5,o10,1,2,3,4,5,6,o4,11,o6,o7)`;
+- root position 1, root `o5`;
+- borrowed matching pair `(o8,o9)`;
+- endpoint attachment order 0, i.e. (o8,o9);
+- directed output 0, i.e. retain the forward cycle order.
+
+The rooted source is
+`(o5,o10,1,2,3,4,5,6,o4,11,o6,o7,10)`.
+The generated directed C14 is
+`(o10,1,2,3,4,5,6,o4,11,o6,o7,10,o8,o9)`.
+The retained C4 is `(o0,o1,o2,o3)`; the residual matching is
+`{(0,8),(7,9)}`; the four satellite odd cycles are unchanged.
+
+The complete physical receiver key is:
+```text
+root = o5
+odd_cycles = [
+  (1000,1001,1002,1003,1004),
+  (1005,1006,1007,1008,1009),
+  (1010,1011,1012,1013,1014),
+  (1015,1016,1017,1018,1019)
+]
+even_cycles = [
+  (o0,o1,o2,o3),
+  (o10,1,2,3,4,5,6,o4,11,o6,o7,10,o8,o9)
+]
+matching = {(0,8),(7,9)}
+```
+The reverse directed C14 is a distinct physical target, not a rotation. Its
+R21 source witness is retained separately.
+
+### 15.3 First formal R52-long inverse that can replay this receiver
+
+Delete the adjacent block `(11,o6)` from the C14 (zero-based block index 8)
+and use inverse direction 0. This reconstructs the full source:
+```text
+Q = (o5,o7,10,o8,o9,o10,1,2,3,4,5,6,o4)
+M = {(0,8),(7,9),(11,o6)}
+retained_even = (o0,o1,o2,o3)
+retained_odd = Q plus the same four satellite C5 cycles
+```
+It has five core vertices in its matching, two ordinary roots
+`{o5,o9}`, so g_s=2. Its independently recomputed complete R21 values are:
+`K_k=45/47`, `W_s=111/94`, `beta=3/188`,
+`f_st=1/74`. The original K gate fails because 45/47<1. The R52
+ordinary-root operation at root o5, borrowing exactly (11,o6), does reproduce
+the receiver target, but this formal source is NOT an admitted old row and
+therefore contributes no R52 restoration edge.
+
+A second important inverse is block `(o6,o7)`, index 9, direction 0:
+`Q=(o5,10,o8,o9,o10,1,2,3,4,5,6,o4,11)`.
+It has K=51/47, W=66/47 and g_s=1, but its only ordinary root is o9,
+not o5. Its R52 ordinary-root exits have root o9 and therefore cannot
+produce this receiver with root o5. This is the first case showing why
+"ordinary receiver root" alone does not imply R52 traffic: the inverse
+source's actual G_s must contain that same root.
+
+The complete 28-slot C14 inverse scan is now recorded per receiver. For each
+formal long-shaped inverse source it stores the full source key, slot cycle
+and block, core matching vertices, every actual ordinary root, g_s, exact
+K_k/W_s/beta/f_st, whether it passes the original K gate, and an independent
+forward replay from the receiver root using the deleted block. The scan does
+not infer eligibility from the target's root label.
+
+### 15.4 Exact R52 §3 operation and conservative loss bound
+
+For every inverse source that is actually selected by the original R21 gate
+and has g_s>0, the producer reconstructs its complete positive-R25 P_s from
+all derived root/deleted-matching signatures and original forward outputs.
+It then independently executes the original R52 §3 ordinary-root operation:
+for every root in G_s, every one of the three matching pairs, both endpoint
+attachment patterns and both directed outputs. It verifies exactly 12g_s
+distinct exits, all rooted at actual ordinary roots and disjoint from active
+R25 pools.
+
+For each such row, it records:
+- complete P_s physical keys and their R25 root/deletion witnesses;
+- exact old edge weight f_st=beta_Q/W_s;
+- known active-component `sum rho_t f_st`;
+- every P_s key outside the 1,440-pool verified component;
+- the rigorous global row-loss bound
+  `ell_s <= |P_s| f_st`, using only the original R50 constraint
+  `0<=rho_t<=h_t<=1`;
+- the per-exit bound `ell_s/(12g_s)`;
+- whether the exact receiver key is one of this source's R52 exits.
+
+The receiver's external R52 Delta upper is the sum of these per-exit upper
+bounds over distinct admitted inverse source rows whose R52 operation
+actually produces this receiver. This is stronger than comparing against the
+46,080 internal recovery edges and does not assume unknown outside-pool rho
+values are zero.
+
+### 15.5 Column slack: reserve S_W first
+
+For every receiver, the exact R21 inverse identity is recomputed:
+`H+S0+SK+SW=1`. The R50 increment from source 3240 is
+`Delta_3240=1/1763`. We do not treat S0 or SK as freely spendable: S0
+represents endpoint-invalid formal slots and SK represents endpoint-legal
+but original-K-unselected slots. The safer budget is the selected rows'
+actual unused normalization `S_W`.
+
+The revised producer requires, for every column,
+`S_W > Delta_3240 + Delta_R52_upper`.
+It records `Delta_component`, `Delta_3240`, the independently reconstructed
+R52 long upper, and the remaining SW after both. Any operation family not
+covered by the explicit R21/R25/R52/legacy inverse classification remains
+an additional conditional external Delta; it must fit the residual SW.
+No inference from component Delta=0 to global Delta=0 is used.
+
+### 15.6 Latest exact-SHA validation
+
+The revised producer and verifier commits:
+- producer `659304ac34d7d8e58c8fc8e61c7c31243625f4c2`;
+- verifier `66d9cb236484974b79d0535cd2694f916f3cfa7e`;
+- further independent R52 inverse/forward witness verifier
+  `aef58206b3bc0b98c0e7da52a3ccb72d86bc1d77`.
+
+The targeted workflow at the latest code SHA is
+Run 47878463325, job 146836419745. At this handoff update it is QUEUED.
+Do not claim producer, independent verifier, negative controls or artifact
+upload succeeded until each step is read from the completed exact-SHA run.
+Earlier green runs do not validate this R52 source-family audit.
+
+No old fixed-point generator or historical round was rerun. Lean 4.36.0
+was not run. Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
