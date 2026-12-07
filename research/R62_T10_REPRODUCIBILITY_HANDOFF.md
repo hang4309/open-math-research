@@ -512,3 +512,156 @@ The push automatically queued 14 unrelated historical workflows in addition
 to the targeted minimal-pair workflow. No historical workflow was manually
 rerun, and no historical workflow/source files were edited. No Lean 4.36.0
 execution occurred.
+
+
+## 9. Sealed internal-source sample and 44-row batch reconciliation — 2026-12-07
+
+### 9.1 One exact internal source row: independent pool inverse and original recovery map
+
+The sealed Run-49 artifact 16033692170 was downloaded read-only. Its ZIP
+is 40,604 bytes, SHA-256
+2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0.
+The embedded all_pool_source_rows.json is 1,572,427 bytes, SHA-256
+f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3.
+This input contains 44 deduplicated source rows and four pool targets; it is
+not the 5,760-source or 103,680-incidence global scan.
+
+New executable:
+research/round62_one_column/audit_r62_one_internal_source.py.
+
+It selects actual sealed source_rows[0] and independently:
+- computes D_I, r, J, beta, K, W and f_s from the graph and source key;
+- enumerates all 144 formal inverse slots of the four pool targets;
+- finds exactly one slot equal to the complete source key;
+- verifies that slot is endpoint-legal and K/W-qualified;
+- verifies the pool is exactly the source's original P_s;
+- reconstructs the two opposite root-10 T-support R25 directions, each with
+  weight 1/2, h_t=1;
+- replays the original ordinary-root forward operation for all 12 recovery
+  targets and compares the complete physical-key set to the sealed
+  ordinary_recovery_targets;
+- finds exactly one R21 inverse slot for each recovery receiver target.
+
+Sample source:
+Q=(10,o10,1,2,3,4,5,6,o4,11,o5,o6,o7);
+M={(0,8),(7,9),(o8,o9)};
+retained even component=(o0,o1,o2,o3).
+Exact values: D_I=88, r=22, J=10, beta=3/188, K=51/47,
+W=66/47, f_s=1/88, ell_s=1/88.
+The selected pool inverse slot is the C14 block (o8,o9), block index 12,
+direction 0, with K/W qualification. The original recovery root is o6;
+the 12 recovery edges each carry 1/1056, summing to 1/88. Every receiver
+key is matched to exactly one inverse slot. All 12 generated receiver keys
+equal the sealed original mapping.
+
+Exact-SHA workflow:
+Run 47836035923, job 146687085468, checkout SHA
+d2a3d3b7fa1576bad55c24d89bb213f0b7c532c3: SUCCESS.
+Artifact 16066577429, 3,420 bytes, ZIP SHA-256
+7a99dabab819195c09e1b88ead223ba2e376e4958a51254e6284d533de2aa03b.
+The JSON member is 84,602 bytes, SHA-256
+712f5832f6b8a338c1250ef374caf1cf24ea52d91a2ca30040bfa0b20239b772.
+Actual negative controls reject receiver-root mutation, removal of one
+original recovery edge, missing/duplicate R25 direction, and directed C14
+reversal. Lean 4.36.0 was not run.
+
+### 9.2 Batch reconciliation of the complete sealed 44-source / four-pool profile
+
+New executable:
+research/round62_one_column/audit_r62_internal_source_batch.py.
+
+It independently recomputes the inverse slots for each of the four complete
+pool keys, deduplicates sources by full directed Q + matching + retained-even
+key, reconstructs every source's original pool set P_s, and rebuilds the
+two distinct original recovery-map schemas:
+- long sources: ordinary_roots and ordinary_recovery_targets;
+- short sources: canonical_core_pair and recovery_targets.
+
+This distinction matters. An initial local batch attempt that inspected only
+ordinary_recovery_targets omitted the short rows' separate recovery_targets
+map. The final checker handles both schemas and does not count the eight
+long zero-ordinary-root rows' unproved candidate targets as actual recovery
+edges.
+
+Exact local batch result, then reproduced by exact-SHA Actions:
+- 4 pool targets, 144 formal inverse slots, 64 K/W-qualified pool/source
+  incidences, 44 distinct source rows;
+- inverse-incidence multiplicity per source: 32 sources hit one pool,
+  8 hit two pools, 4 hit all four pools;
+- all 44 independently reconstructed P_s sets equal their sealed P_s;
+- no qualified pool inverse slot is unowned;
+- 432 actual recovery edges generated, 432 sealed recovery edges;
+- all 44 source rows' complete generated recovery-key sets equal the
+  corresponding sealed original recovery-map sets;
+- each recovery edge records its complete source key, all P_s pool keys,
+  complete receiver-column key, original forward operation (root, borrowed
+  pair, endpoint order and directed output), unique R21 inverse slot identity,
+  K/W qualification, f_s/per-exit weight, and original-map membership;
+- four pool ledgers each recompute H/S0/SK/SW from their inverse slots and
+  derive h_t=1 from two opposite R25 directions of weight 1/2, rho_t=1.
+
+Mass accounting for this named 44-row profile:
+- total source loss: 5002/3311;
+- actual recovery mass: 4694/3311;
+- still-unrestored mass: 4/43;
+- long loss 174/473, long actual recovery 130/473, long open 4/43;
+- short loss 8/7, short actual recovery 8/7, short open 0.
+
+The eight long rows with no ordinary roots remain open, each with source loss
+1/86. Their candidate targets are not counted as actual edges. The 12 short
+rows use the separate four-edge recovery_targets mapping and are fully
+reconciled. This is a finite named-profile result, not the global
+103,680/92,160 reconciliation.
+
+Exact-SHA workflow:
+Run 47837962029, job 146693776296, checkout SHA
+d533f247326a0a3a12955f1fafdf9e45d37897e3: SUCCESS.
+The job verified checkout SHA before and after execution and verified the
+sealed input SHA. Artifact 16067539759, 54,524 bytes, ZIP SHA-256
+53c92db12d0ced377097ab359fb1ee6dc199dbd1cb2e3621f51a848b1a271de2.
+Downloaded JSON member r62-internal-source-batch.json: 3,196,201 bytes,
+SHA-256
+4bf5f6ddfd463889bcf497c59c954aefd2dc8cf710accd77b93b20a1ba684f40.
+Actual negative controls reject removal of one inverse incidence, removal of
+one recovery edge, receiver-root mutation, directed even-cycle reversal,
+missing R25 direction, and duplicate R25 direction.
+
+### 9.3 First missing global evidence row: located, not invented
+
+The current sealed input artifact contains only the 44-row / four-pool named
+profile described above. The accessible
+audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json
+is a summary object only: it reports 249,660 unique qualified inverse
+sources, 17,280 pool-affected sources, 5,760 seed-component sources,
+11,520 external pool-affected source rows, 129,600 pool-affected inverse
+incidences, and 25,920 external inverse incidences. It has no per-source
+records, no physical source keys, no pool keys, no inverse-slot identities,
+and no original recovery-edge mapping. The Run-49 artifact list for
+47759848167 contains only artifact 16033692170; it does not contain a
+global 103,680/92,160 row ledger.
+
+Therefore the first uncheckable global record is the first source row in the
+external 11,520-row set: its ordinal count is reported, but its physical key
+and qualifying inverse-slot identity are absent from every currently
+available sealed artifact/file. There is likewise no raw global recovery
+edge row table from which to identify the first of the reported 92,160
+recovery edges. No row ID is fabricated.
+
+The 44-source batch proves 64 qualified pool incidences and 432 actual
+recovery edges for its finite profile only. It cannot be subtracted from the
+global totals or used to explain 11,520. The 11,520 external source ROWS and
+11,520 aggregate incidence DIFFERENCE remain different units.
+
+The next global obligation is blocked until the original external scan's
+row-level output (full source keys and slot identities) and the original
+recovery mapping/edge output (full source-to-receiver keys) are recovered.
+Re-running an old sealed workflow is not an acceptable substitute. No global
+103,680 or 92,160 claim is upgraded by this finite batch.
+
+### 9.4 Workflow fanout and scope
+
+The push automatically queued 18 unrelated historical workflows alongside
+the targeted batch workflow. None was manually rerun; no historical workflow
+or source file was edited. Main, CRIM, Draft PR #5, R61 and R63 were untouched.
+Claude issues were not replied to or closed. No Lean 4.36.0 execution
+occurred.
