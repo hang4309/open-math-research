@@ -6213,4 +6213,53 @@ For every actual affected core pool, the checker reverses all 28 slots, searches
 
 New isolated CI workflow now installs Lean from `leanprover/lean-action@v1.7.1` and explicitly retrieves the Mathlib cache before running the Lean file. Lean proves only 14×2 formal-slot cardinality and generic uniform-restoration arithmetic; it is not claimed to prove the graph enumeration.
 
-Corrected run `47733536526`, job expected under the isolated one-column workflow, was queued after commit `b634cad4b1b672fb9b3d5fd5f0279d3cecf94843`; inspect its actual steps/logs/artifact before marking either Python or Lean green. Continue R62 only. The global arbitrary-n conjecture remains OPEN; R52 §11 core-root short-source columns remain separate. No R61 rerun, no four-high-group/43-point rerun, no R63, no main/CRIM/Draft PR #5 changes, and no issue #41 reply/closure.
+Corrected run `47733536526` / job `146348171478` failed in the all-class checker at heterogeneous matching-key ordering; the placeholder normalization was repaired. Run `47734694279` / job `146351879326` then completed successfully on exact checkout `d8c1e3d3bde6a2939b1a9d2f9612b34a65803c33`: Python, Lean installation/cache, and Lean compilation all succeeded. Artifact `16023551895` contains the exact receiver JSON; its raw JSON SHA-256 is `96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6`. The full 18-row result is recorded in `research/round62_one_column/CHECKPOINT.md` and `research/NARAYANAN_01_ROUND62_C4_C14_CHECKPOINT.md`. The earlier m4/c4-only two-row capacity figure remains withdrawn. The arbitrary-n conjecture remains OPEN; R52 §11 core-root short-source columns remain separate. No R61 rerun, no four-high-group/43-point rerun, no R63, no main/CRIM/Draft PR #5 changes, and no issue #41 reply/closure.
+
+
+## R62 issue audit and current obligations — 2026-12-07
+
+Claude issues #42 (mathematics/checker), #43 (CI), and #44 (documentation) were read in full, including their complete comment arrays. All three remain OPEN; each had zero comments at the time of this audit. No issue was replied to or closed.
+
+### #42 — mathematics and checker
+
+1. **R52 §11 short-pool 8/28 nonintersection: OPEN.** The short-pool target is C5 + residual M4 + generated C14 + satellites; it does not retain a C4. The earlier sentence claiming nonintersection because the positive target retains C4 was false for this target and has been corrected in the 43-vertex checkpoint. The ordinary-root target with a retained C4 has its own component-tag argument, but that does not prove the short-pool case. No substitute proof is currently claimed.
+2. **Cross-row uniqueness: corrected wording.** The finite no-duplicate check on (target, borrowed block, orientation) is reversible by construction because those fields reconstruct Q and M. It is not an independent physical-slot injection test. The actual injectivity claim is attributed to R21's analytic inverse identity; the 4,543,536 finite no-duplicate count is not cited as proof.
+3. **Directed versus undirected C14: resolved at the identity level.** A directed Hamilton C14 is a successor permutation in the permanent expansion. Reversal changes that permutation and is a distinct permanent term. The physical pool key therefore keeps directed C14 modulo rotation and does not quotient reversal; each orientation has its own capacity term. The one-column checker now computes the undirected equivalence class diagnostically and asserts that reversal changes the directed key while preserving the undirected class. The directed/undirected metadata is sealed in research/round62_one_column/certificates/receiver_column.directed.json.gz.b64.
+4. **80 empty-pool source rows: OPEN.** There are 80 valid high-group arrangements with no selected physical pool target (40 in group 0 and 40 in group 3). The empty target sum gives ell_s=0, but this alone does not prove the full source-row inequality or identify where the originally qualified f_s>0 contribution is retained in the complete source-union ledger. The Slot Ledger now says this explicitly; no balancing theorem is claimed.
+5. **High-group flow overload assertions and negative control: OPEN.** The existing checker records overload counts but does not fail on an overloaded pool/receiver. A true rho<=1, post-withdrawal load assertion, receiver-column no-overload assertion, and a negative control using the same overload predicate remain to be implemented and tested. The four sealed high-group computations were not rerun.
+6. **Fixed-core gap bucket labels: deferred.** min_exits_by_long2_gaps and valid_arrangements_by_long2_gaps count gaps of length exactly two, not long gaps. Correcting the labels or changing to a full gap-multiset partition requires regenerating the fixed-core JSON and updating its pinned blob/hash. No sealed six-class computation was rerun.
+7. **Historical witness exit count: deferred.** The literal 8+2*len(extra_paths) still contains a hard-coded 8; a true historical exit enumeration is required.
+8. **Sweep per-core-order breakdown: deferred.** The existing valid_by_core_order currently records only the last order per group; the intended six per-order records (220 each) need a separate correction and deterministic certificate regeneration.
+9. **(root,D) selector uniqueness: corrected wording.** Because D determines U after adjoining root, that equality check is a construction identity, not independent global selector uniqueness. The checkpoint and HANDOFF no longer present it as a separate proof.
+10. **c5/c6 placeholder regression: fixed and asserted.** The checker normalizes core-core, core-ordinary, and ordinary-ordinary matching edge profiles, resolves placeholders to actual matching edges, and now asserts that c5 and c6 inverse slots have selected candidates. Run 12 demonstrated nonzero c5/c6 sources.
+
+### #43 — CI credibility
+
+1. **HANDOFF notation failure: fixed and verified.** The token m4 in the new R62 addendum was changed to m=4. Main verification run 47738508740 succeeded on exact checkout dbc5e9cfa661a2bf546b9759cfc8a8a1350a2716; notation step 4, Lean build step 5, and original statement/root-word axiom check step 6 all completed (none skipped). The axiom audit reported only propext, Classical.choice, and Quot.sound.
+2. **R62 fixed-core and actual-flow trigger SHA: code corrected; fresh run verification pending.** Both workflows now rely on the default checkout of the triggering commit, print GITHUB_SHA and git rev-parse HEAD, and assert equality. The old branch-tip fetch/explicit branch ref was removed. The next actual runs must be inspected to confirm the log checkout SHA equals the run head.
+3. **56 MB JSON log flooding: fixed in workflow source.** The fixed-core workflow no longer cats the full flow JSON; it prints a compact summary after validating the exact SHA and byte count.
+4. **Timeout margin: raised, not yet empirically revalidated.** The fixed-core workflow timeout is now 60 minutes rather than 30. The expensive four-group checker was not rerun in this continuation.
+5. **One-column deterministic output and Lean axiom audit: implemented; fresh CI pending.** The exact Run-12 JSON is archived in compressed deterministic form. The isolated workflow decodes it, checks SHA-256 and byte-for-byte cmp, prints the seven local theorem axiom closures, and rejects nonstandard axioms. Run 12 predates these additional exact-fraction Lean theorems and per-target undirected metadata; the current workflow run must pass on one exact SHA before those additions are called CI-verified.
+
+### #44 — documentation
+
+1. **ROUND62 corrected-checkpoint dead link: fixed.** The extra YA in the filename was removed.
+2. **Slot Ledger pending status and empty pools: fixed.** Historical #69–#75 successes are described as historical branch-tip runs, not exact-trigger-SHA proof. The 80 empty-pool arrangements and their unresolved source-row balance are now explicit.
+3. **HANDOFF one-column status: fixed.** Run 47733536526 is recorded as failed, Run 47734131994 as Python+Lean successful on its then-current checkout, and Run 47734694279 as successful on exact checkout d8c1e3d.
+4. **Exact one-column result: recorded.** The original Run-12 raw JSON, archive custody, all 18 source rows by class, complete exit denominators, exact rational withdrawals, exact combined restoration, final load, and remaining capacity are recorded in the one-column CHECKPOINT and the corrected 43-vertex checkpoint. The result is one finite receiver, not a global column theorem.
+
+### Current one-column exact values
+
+Run 47734694279, job 146351879326, exact checkout d8c1e3d3bde6a2939b1a9d2f9612b34a65803c33:
+- 28 formal slots, all 28 K/W-qualified;
+- 24 actual receiver-exit slots;
+- 18 actual selected directed source rows: c4=2, c5=4, c6=12;
+- 80 source-row/pool incidences, 40 distinct full pool-target keys;
+- base load 270754727/700348320;
+- combined actual restoration 31545500083852666498689307769478809410102855441/122100779418518558210810883413064813622458807796620;
+- final load 377885747319967835969525410167689235289099359011009/976806235348148465686487067304518508979670462372960 (approximately 0.38685845119045914);
+- remaining capacity 598920488028180629716961657136829273690571103361951/976806235348148465686487067304518508979670462372960.
+
+The deterministic raw JSON from that run is 172,097 bytes, SHA-256 96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6. The directed/undirected diagnostic derivative is separately sealed as receiver_column.directed.json.gz.b64, raw SHA-256 188edf6bdd6aebb8973c73e00f78f21c369868bc7919bd8bdd6ef03611402b40. The exact-fraction Lean theorem file and same-SHA cmp/axiom workflow have been updated after Run 12; their current CI is not yet claimed green.
+
+No R61, four-group flow, 43-point, or sealed Run-34 computation was rerun. No R63. Main, CRIM and Draft PR #5 remain untouched. Issues #41–#44 were not replied to or closed.
