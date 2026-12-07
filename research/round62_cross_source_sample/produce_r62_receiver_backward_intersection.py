@@ -82,8 +82,8 @@ def main(fixed_path,r21_path,out_path):
           "formal_inverse_slots":len(slots),"selected_legal_inverse_slots":len(selected),
           "sealed_zero_root_source_intersection":hits,"aggregate_R50_increment":str(total),
           "H":col["H"],"S0":col["S0"],"SK":col["SK"],"SW":str(sw),
-          "old_Delta":str(old),"source3240_increment":col["R50_new_Delta"],
-          "R52_upper":str(r52u),"SW_remaining_after_four_sources":str(sw-total-r52u),
+          "old_Delta":str(old),"R52_upper":str(r52u),
+          "SW_remaining_after_four_sources":str(sw-total-r52u),
           "component_remaining":str(1-Q(col["H"])-old-total-r52u)})
     # Pool-side aggregation: all 16 inverse incidences at each of the 8
     # P_s pools are read from the sealed incidence table and summed exactly.
