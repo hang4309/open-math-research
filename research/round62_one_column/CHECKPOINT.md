@@ -70,3 +70,52 @@ receiver is then summed across all actual source rows.
 No final receiver-load or positive-capacity claim is made until the corrected all-class Python output and Lean compile both pass on the same exact checkout SHA. A successful Lean arithmetic compile alone is not a graph-theoretic proof.
 
 The earlier two-row m4/c4-only withdrawal and final-load figures are superseded and must not be reused. The arbitrary-n conjecture remains OPEN. This is one fixed receiver, not the global receiver-column family. R52 §11 core-root short-source receiver columns remain a separate obligation. No R63, main, CRIM, or Draft PR #5 changes.
+
+
+## Run-12 exact artifact and all-class result
+
+Run `47734694279`, job `146351879326`, completed successfully on exact checkout
+`d8c1e3d3bde6a2939b1a9d2f9612b34a65803c33`. The Python audit, Lean installation/Mathlib cache step, and Lean compile all succeeded on that same checkout. Artifact `16023551895` contains `receiver_column.json` (172,097 bytes, SHA-256
+`96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6`); archive size 5,496 bytes, archive SHA-256
+`1f2b7ef3868810e5566ac2d97207e1ce5dc88e390d8a79ee0902e2116665025c`.
+
+The exact receiver audit reports 28 formal inverse slots, all 28 passing K/W; 24 actual receiver-exit slots; and 18 actual selected directed old rows (m4/c4=2, m4/c5=4, m4/c6=12). There are 80 row-target incidences and 40 distinct full pool-target keys. All actual exit denominators are retained: 106 for each c4 row, 96 or 94 for c5 rows, and 86 for c6 rows.
+
+Exact withdrawal/contribution groups:
+- c4 (2 rows): ell (13069258205502412/4930712716763394855) each; contribution (6534629102751206/261327773988459927315) each
+- c5 block 1 (2 rows): ell (727760323/600330174507) each; contribution (727760323/57631696752672) each
+- c5 block 6 (2 rows): ell (217065354122/158035160834367) each; contribution (108532677061/7427652559215249) each
+- c6 (12 rows): ell (4717/4277664) each; contribution (4717/367879104) each
+
+Receiver baseline:
+[
+C_p=1/6,quad L_t=154030007/700348320,quad H_t=270754727/700348320.
+]
+Combined restoration:
+[
+31545500083852666498689307769478809410102855441/
+122100779418518558210810883413064813622458807796620.
+]
+Final load:
+[
+377885747319967835969525410167689235289099359011009/
+976806235348148465686487067304518508979670462372960
+approx0.38685845119045914<1.
+]
+Remaining capacity:
+[
+598920488028180629716961657136829273690571103361951/
+976806235348148465686487067304518508979670462372960.
+]
+
+The committed deterministic gzip/base64 certificate is
+`certificates/receiver_column.json.gz.b64`; the directed/undirected diagnostic certificate is `certificates/receiver_column.directed.json.gz.b64`. The second certificate adds each target's undirected C14 equivalence class while retaining the directed C14 key. A directed 14-cycle and its reversal correspond to distinct successor permutations, hence distinct permanent terms and separate directed capacity columns. The current checker asserts directed keys differ under reversal while undirected classes agree.
+
+The Run-12 Lean file at that time proved only generic uniform-restoration arithmetic and slot cardinality. The exact artifact fractions have since been added to `ReceiverColumn.lean`; the new exact-fraction Lean and axiom-audit run is pending on the current branch SHA. Do not attribute the later Lean theorems to Run 12.
+
+## Remaining mathematical limits
+
+- The R52 §11 short-pool target is (C5+M4+C14+) satellites; it does not retain a C4. Therefore the earlier "8 short slots disjoint from 28 C14 slots because C4 is retained" reason is invalid for this target. A separate 8/28 nonintersection proof has not been established. Mark it OPEN.
+- R21's inverse map proves the analytic injectivity. A finite no-duplicate check on ((target,borrowed block,orientation)) is reversible by construction and is not an independent injectivity proof.
+- The 80 empty-pool source arrangements have (ell_s=0) from the empty target sum, but this alone does not prove the original (f_s>0) source-row contribution is correctly retained in the complete source-union account. The required inequality/bookkeeping is OPEN.
+- The one-column result is not the global 86-group or arbitrary-n receiver theorem. R52 §11 core-root short receiver type and all remaining source rows must be reconciled globally.
