@@ -1450,3 +1450,77 @@ this R21 reroute.
 No Lean 4.36.0 run occurred. No historical fixed-point generation or old
 round workflow was manually rerun. Main, CRIM, Draft PR #5, R63 and Claude
 issues remain untouched.
+
+
+## 14. Correction: R21 receiver roots are mixed; first ordinary-root case exposes R52 long scope — 2026-12-08
+
+The §13 statement that all 82 R21 receiver columns have core root 10 is
+withdrawn. It is false. The failed producer run 47872580789 / job
+146815706778 stopped at the first receiver whose actual root was
+`o5`, with retained C4
+`(o0,o1,o2,o3)`. This directly contradicts the earlier blanket
+root-10 assertion. Do not cite §13's R52-long exclusion as a proved
+classification.
+
+The actual producer loop does not guarantee a constant root: it enumerates
+all 86 R21 forward outputs over every root position of the 13-cycle. The
+receiver root must be read from each complete target key. The first observed
+ordinary-root target has:
+- root `o5`;
+- retained C4 `(o0,o1,o2,o3)`, all four vertices ordinary;
+- retained long even circle length 14 (C14);
+- four retained odd satellite cycles;
+- three matching pairs as encoded in its complete physical target key.
+
+This geometry has C4 core-endpoint count 0. Therefore it does NOT meet R52
+short receiver geometry, which requires exactly two core endpoints in the
+ordinary C4. However it does have an ordinary root, so it is a candidate
+receiver geometry for the R52 long branch. Its long even-circle length is
+only 14, while Theorem 52.2 / §12's long repair estimate assumes e>=30.
+Thus that theorem cannot be invoked for this target. A length-13 inverse
+source reconstructed by deleting a block from C14 is a formal long-shape
+candidate, but it is outside the e>=30 R52 theorem domain. This is a domain
+limitation, not a proof that no R52-style source could exist under a separately
+proved small-e extension.
+
+The producer has been corrected to remove the false all-core-root assertion.
+For each of the 82 targets it now records:
+- actual root and exact C4 core-endpoint count;
+- actual longest even-circle length;
+- whether the R52 short receiver geometry is met;
+- whether the R52 long theorem's ordinary-root and e>=30 hypotheses hold;
+- every formal 36-slot inverse source that has Q length e-1, ordinary root,
+  at least four core vertices in its matching, and at least one ordinary
+  root on Q, with its complete source key, exact K_k/W_s/beta/f_st and slot
+  identity.
+
+The independent verifier reconstructs this R52-long inverse candidate list
+from the 36 slots and compares every full source key and rational weight.
+It does not trust the producer's list.
+
+Capacity accounting is strengthened to require the R50 increment
+1/1763 to be covered by S_W alone at every column:
+`S_W > 1/1763`. This is safer than spending S0 or SK, which represent
+invalid/unselected formal directions and are not assumed freely allocable.
+The per-column residual SW after this increment is recorded. The exact full
+column identity remains `H+S0+SK+SW=1`; existing component Delta and the
+new source increment are kept separate. External Delta is only excluded for
+the source-operation families whose geometric/spectral hypotheses are
+actually verified; otherwise the remaining SW is a conditional upper
+allowance, not an assertion of zero external traffic.
+
+The revised producer and verifier commits are:
+- producer `91c32a921bbf1f40856052a588f2d7c18d7cddbb`;
+- verifier `d842dcac324bf58ea6ccb46644474549e21db9e6`.
+
+The targeted exact-SHA workflow triggered at
+`d842dcac324bf58ea6ccb46644474549e21db9e6`:
+Run 47876023384, job 146827812423. At this handoff update it is QUEUED.
+Do not claim acceptance until producer, independent verifier, all three
+same-entrypoint mutations, final SHA check and artifact upload complete.
+The previous Run 47866854728 failed on the false geometry assertion; it did
+not establish the 82-column external R52 exclusion.
+
+Lean 4.36.0 has not been run. No fixed-point generator or historical
+workflow was rerun. Main, CRIM, Draft PR #5, R63 and Claude issues remain
+untouched.
