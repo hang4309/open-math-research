@@ -12,8 +12,8 @@ gh run download 47759848167 \
   -R hang4309/open-math-research \
   -n narayanan-r62-one-column-inverse-audit \
   -D /tmp/r62-t10/run49
-unzip -p /tmp/r62-t10/run49/*.zip all_pool_source_rows.json \
-  > /tmp/r62-t10/all_pool_source_rows.json
+cp /tmp/r62-t10/run49/all_pool_source_rows.json \
+  /tmp/r62-t10/all_pool_source_rows.json
 printf '%s  %s\n' \
   f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3 \
   /tmp/r62-t10/all_pool_source_rows.json | sha256sum -c -
