@@ -2307,3 +2307,67 @@ artifact upload.
 C5 §19 is already accepted and is not rerun. No Lean 4.36.0 run occurred.
 No old closure was rerun, no other 719 sources were expanded, and main,
 CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+### 20.5 Next R21 difference: inverse even-cycle rotation, not a source mismatch
+
+The exact-SHA run after the ordinary-root vertex fix was:
+- Run 47899319468;
+- job 146910273736;
+- checkout SHA `c424bb0837067534eb3dc1afcc1a5a88aedfd56b`.
+
+It passed checkout, fixed-point input SHA, all four Python compilations,
+projection generation and the complete 82-column producer. The independent
+verifier advanced past the previous TypeError and reported:
+
+```
+$.all_source_rows[0].inverse_slot.even_cycle[0][1]
+producer: 9
+verifier: 10
+```
+
+The candidate identity maps had already matched by:
+- complete physical source identity;
+- oriented even cycle modulo rotation;
+- adjacent physical block;
+- inverse direction.
+
+Therefore this is a difference in the arbitrary starting vertex of the
+same oriented inverse even cycle, not a different source or a reversed
+direction. The identity key's `rot()` normalizes cyclic rotations only and
+does not reverse the cycle. The fieldwise comparison was still comparing
+the raw serialized starting positions.
+
+The verifier now copies the two candidate rows and normalizes only
+`slot.even_cycle` with that same rotation-only canonicalizer before the
+strict field comparison. It leaves `slot.block`, `slot.direction`, full
+source key, ordinary-root set, K/W, beta/f and forward replay untouched.
+This does not use blanket recursive equality and does not identify reversal
+with rotation.
+
+A local Python test was run for:
+- the exact ordinary-root vertex-vs-index TypeError and corrected direct
+  vertex serialization;
+- rotation accepted;
+- reversal rejected.
+
+Both local checks passed. This is a focused local test, NOT a full local
+82-column projection run. The local container cannot fetch the repository
+source tree from GitHub; the full fixed-point projection was only run in
+the exact-SHA GitHub workflow. Be explicit about this boundary.
+
+Verifier change commit:
+`baabaa75896f8467dbbbaef3d231c6c5c4833590`.
+
+A workflow-only comment commit was added to force an exact-SHA rerun:
+`a14d61f24973a308d9baf66366098bedcd40b9b6`.
+At the time of this handoff update, the GitHub commit-run listing returned
+no run for either the verifier commit or the workflow refresh commit. Thus
+there is no exact-SHA CI receipt yet for the rotation-only comparison edit.
+Do not infer a run exists from the previous Run 47899319468; that run
+checked out the prior verifier SHA and failed at the raw cycle-start field.
+
+No R21 positive verifier, negative controls, output hash or artifact upload
+has passed after the latest comparison edit. The 82-column minimum S_W and
+same-key Delta aggregation remain unaccepted. C5 §19 remains accepted and
+was not rerun. Lean 4.36.0 was not run.
