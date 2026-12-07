@@ -216,8 +216,8 @@ def r52_long_operation_audit(target_key,slots,active,signatures,metric_cache):
         increment_known=ell_known/len(exits)
         rows.append({"full_source_key":source_json(odd,M,E),
             "inverse_slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
-                "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
-                "direction":z["slot"][3]},
+                "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]],
+                "direction":z["direction"]},
             "Q_length":qlen,"root":root,"core_vertices_in_matching":sorted(core_matching),
             "ordinary_root_positions":ordinary_roots,"g_s":len(ordinary_roots),
             "K_k":str(z["K_k"]),"W_s":str(z["W_s"]),"beta":str(z["beta"]),
