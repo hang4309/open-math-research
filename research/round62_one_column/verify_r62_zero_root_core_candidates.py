@@ -8,7 +8,7 @@ SOURCE_ID=3240
 CORE_F={tuple(sorted(e)) for e in {(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(0,6),(4,7),(7,8),(0,8),(4,9),(9,10),(0,10),(5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11)}}
 SAT=tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
 OWNER={v:j for j,c in enumerate(SAT) for v in c}
-SAT_F={tuple(sorted((c[i],c[(i+1)%5])) for c in SAT for i in range(5))}
+SAT_F={tuple(sorted((c[i],c[(i+1)%5]))) for c in SAT for i in range(5)}
 BRIDGES={(0,c[0]) for c in SAT}
 C5={"T":(0,8,7,9,10),"U":(4,5,6,10,9),"V":(5,6,10,9,7),"W":(6,8,7,9,10),"X1":(4,5,11,10,9),"X2":(5,7,9,10,11)}
 WEIGHTS={"T":{9:Q(1,2),10:Q(1,2)},"U":{9:Q(1,2),10:Q(1,2)},"V":{7:Q(3,8),9:Q(3,8),10:Q(1,4)},"W":{6:Q(1,2),8:Q(1,2)},"X1":{v:Q(1,5) for v in C5["X1"]},"X2":{v:Q(1,5) for v in C5["X2"]}}
@@ -40,7 +40,7 @@ def stat(q,m,e):
         for u,v in m:
             for x,y in ((u,v),(v,u)):
                 a,b=F(q[i-1],x),F(q[(i+1)%n],y); good+=int(a and b); bad+=int(not a and not b)
-    D=2*good; beta=Q(1,4*n*A); K=max(Q(0,Q(len(m))-Q(r,n)))/A; W=D*beta
+    D=2*good; beta=Q(1,4*n*A); K=max(Q(0),Q(len(m))-Q(r,n))/A; W=D*beta
     assert D==4*(len(m)*n-r)+2*bad
     return D,K,W,beta,beta/W if W else None
 def slots(t):
