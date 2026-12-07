@@ -173,9 +173,22 @@ R50_T_ROOT_WEIGHTS={9:Q(1,2),10:Q(1,2)}
 # not the two old I source directions whose output sets happen to agree.
 # Each new R25 direction allocates 1/2 to root 10; both directions map to
 # the same complete physical pool key (root + all cycles + matching).
-NEW_R25_DIRECTIONS=("forward","reverse")
-def new_r25_pool_demand(root):
-    return sum((R50_T_ROOT_WEIGHTS[root] for _direction in NEW_R25_DIRECTIONS),Q(0))
+R25_SUPPORT_CYCLE=(0,8,7,9,10)
+def root_oriented_cycle(cycle,root):
+    cycle=tuple(cycle);i=cycle.index(root)
+    return cycle[i:]+cycle[:i]
+def new_r25_direction_sources(root,target_key):
+    assert set(R25_SUPPORT_CYCLE)==set([root]+[v for p in target_key[3] for v in p])
+    forward=root_oriented_cycle(R25_SUPPORT_CYCLE,root)
+    reverse=root_oriented_cycle(tuple(reversed(R25_SUPPORT_CYCLE)),root)
+    assert forward!=reverse and reverse==(root,)+tuple(reversed(forward[1:]))
+    weight=R50_T_ROOT_WEIGHTS[root]
+    return [
+        {"directed_cycle":serial(forward),"root":root,"root_weight":str(weight),
+         "physical_target_key":serial(target_key)},
+        {"directed_cycle":serial(reverse),"root":root,"root_weight":str(weight),
+         "physical_target_key":serial(target_key)}
+    ]
 pool_ledgers=[];pool_h={}
 for key in sorted(pool_plus,key=repr):
     root,odds,evens,matching=key
@@ -187,15 +200,17 @@ for key in sorted(pool_plus,key=repr):
     led=ledger_for_target(root,odds,(ev4,ev14),matching)
     assert led["H"]==Q(2501,6622)
     assert led["S0"]==Q(12,47) and led["SK"]==Q(3,47) and led["SW"]==Q(94357,311234)
-    new_direction_weights=[R50_T_ROOT_WEIGHTS[root] for _ in NEW_R25_DIRECTIONS]
-    h=new_r25_pool_demand(root)
-    assert new_direction_weights==[Q(1,2),Q(1,2)] and h==Q(1)
+    direction_sources=new_r25_direction_sources(root,key)
+    assert len(direction_sources)==2
+    assert all(x["physical_target_key"]==serial(key) for x in direction_sources)
+    h=sum((Q(x["root_weight"]) for x in direction_sources),Q(0))
+    assert [Q(x["root_weight"]) for x in direction_sources]==[Q(1,2),Q(1,2)] and h==Q(1)
     H=led["H"];rho=max(Q(0),H+h-1)/H if H else Q(0);assert rho==1
     pool_h[key]=h
     pool_ledgers.append({"physical_target_key":serial(key),"selector_support_metadata":list(core_support),
         "H_t":str(H),"S0":str(led["S0"]),"SK":str(led["SK"]),"SW":str(led["SW"]),
-        "new_R25_directed_source_rows":[{"direction":d,"root_weight":str(w)} for d,w in zip(NEW_R25_DIRECTIONS,new_direction_weights)],
-        "new_demand_h_t":str(h),"rho_t":str(rho),
+        "new_R25_directed_source_rows":direction_sources,
+        "new_demand_from_two_directions":str(h),"new_demand_h_t":str(h),"rho_t":str(rho),
         "post_withdrawal_load":str((1-rho)*H+h)})
 assert len(pool_h)==4 and set(pool_h.values())=={Q(1)}
 
