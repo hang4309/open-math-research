@@ -1011,3 +1011,112 @@ logs. The earlier 1,440-pool fixed-point run is not rerun.
 The push automatically queued unrelated historical workflows. None was
 manually rerun or edited. Main, CRIM, Draft PR #5, R63, and Claude issues remain
 untouched. No Lean 4.36.0 execution occurred.
+
+
+## 11. Exhaustive row-local route obstruction for source 3240 — 2026-12-07
+
+### 11.1 Exact branch and previous acceptance
+
+Before this continuation the branch was compared against the supplied tip
+`b8a39bec212c24a32de10bb882e33b10b179e051`; they were identical.
+The previous zero-root candidate workflow was independently reread:
+- Run 47853953773, job 146749739833;
+- exact checkout/trigger SHA
+  3d7f78fdbdab2028628f0c197dc1903a6eb62140;
+- SUCCESS, with projection/input SHA checks, independent positive verifier,
+  three same-entrypoint mutations, exact checkout post-check, and artifact
+  upload all completed.
+- Artifact 16076566247, 226,530 B, ZIP SHA-256
+  e515e7e374b6e25e621a4b48da2bad27d66905c49f6a251a32220348b032b826.
+
+No previous fixed-point closure or historical workflow was rerun.
+
+### 11.2 Exhaustive R25 root/deletion scan on source 3240
+
+The audit producer was strengthened to enumerate every pair
+(Q-position i, matching edge M_j) in the actual source row, rotate Q to that
+root, delete M_j, independently normalize the residual matching, and look it
+up in the 19 support-deletion signatures derived from the original six R25
+C5 supports and positive R50 per-direction weights. It does not just trust
+the stored selected_positive_roots list.
+
+The independent verifier repeats this scan from the raw source key and
+recomputes every authorized forward output. Result:
+- 13 Q positions x 3 matching deletions = 39 possible root/deletion choices;
+- exactly one has a positive R25 signature;
+- it is Q position 0, root 10, deleting (o8,o9), residual matching
+  {(0,8),(7,9)}, support T;
+- per-direction weight is 1/2; the two opposite directions sum to exactly 1;
+- the original forward operation has four outputs, and all four are in the
+  source's complete four-key P_s;
+- authorized positive R25 outputs outside P_s: zero.
+
+Thus no positive-R25-selected-root route from source 3240 reaches any of the
+eight non-pool candidate receiver columns. The other two borrowed pairs do
+produce algebraically valid outputs, but their residual matchings are not
+positive R25 root/deletion signatures. They remain unauthorized candidates.
+
+### 11.3 R50 row conservation and R52 exit obstruction
+
+The exact R50 row update is
+`f'_{st}=f_{st}-1_{t in P_s} rho_t f_{st}+ell_s pi_{st}`,
+where `ell_s=sum_{t in P_s}rho_t f_{st}`, `pi_s` is a probability
+distribution of total mass one, and its support A_s must consist of actual
+legal exits disjoint from all active pools.
+
+For source 3240, the four P_s pools each have rho=1 and f_s=1/86, hence
+`ell_s=4/86=2/43`. The row's only positive R25-selected root/deletion
+route has all four outputs inside P_s, so it cannot serve as the disjoint
+exit set A_s. The original R52 long-source construction instead uses
+ordinary roots with two ordinary cyclic neighbours, with 12 actual exits
+per such root. Source 3240 has no ordinary root, so g_s=0 and the R52 exit
+set has cardinality 12*g_s=0.
+
+For positive ell_s, R50 requires a nonempty A_s and sum pi_s=1. Here the
+permitted R52 A_s is empty. With no new exit, the row sum after withdrawing
+the pool loss is exactly
+`1-ell_s=41/43`, not one. A different source row's pi cannot fill this
+row's missing mass: the identity is imposed separately for each physical
+source row. Adding 2/43 to another row changes that other row, not source
+3240. A genuine cross-source exchange would still need an actual legal
+outgoing edge from source 3240 and a complete coupled row/column operation;
+no such exchange is among the established R21/R25/R50/R52 operations
+examined here.
+
+This is a complete obstruction witness for the explicitly defined family:
+(a) all positive R25 support-deletion routes from this source, and
+(b) the R52 ordinary-root exit distribution used by the existing R50
+row-conservation repair. It is NOT a theorem that no imaginable extension
+or new exchange operation could ever work. A new operation would need its
+own source-row conservation proof, nonnegative weights, full physical
+receiver columns, and global capacity proof.
+
+### 11.4 Capacity is not the obstruction; no local spare is permission
+
+The eight algebraic non-pool targets remain separately recorded with their
+exact H/S0/SK/SW and current component Delta. Their local margins are
+positive, but this does not create an authorized source-to-target edge.
+Current Delta is only the sum over the 46,080 edges in the generated
+fixed-point component, not an upper bound on external competition.
+No candidate allocation was made.
+
+### 11.5 New exact-SHA verification in progress
+
+The exhaustive producer and independent verifier are committed in:
+- producer commit c2f135ad4f3fb764826adab8fde151c58fe9745f, subsequently
+  corrected for preserving the signature table in 46dbde34fea935720e01556fce7a691efece74a6;
+- independent verifier commit
+  4f4fd6d1c04034a8ef88386307f4ed8962cf168e.
+
+The targeted workflow was automatically triggered at exact source SHA
+4f4fd6d1c04034a8ef88386307f4ed8962cf168e:
+Run 47859423492, job 146769173393. At this handoff update the job remains
+QUEUED. Do not claim the exhaustive scan passed CI until the run logs and
+artifact are inspected. The previous Run 47853953773 validates the prior
+candidate verifier, not these new exhaustive route-scan additions.
+
+The targeted workflow will rerun the fixed-point projection and the positive
+candidate audit, but will not rerun the old fixed-point generator or any
+historical round. Push fanout also queued unrelated old workflows; none was
+manually rerun or edited. Main, CRIM, Draft PR #5, R63, and Claude issues
+remain untouched. Lean 4.36.0 was not run.
