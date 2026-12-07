@@ -89,6 +89,12 @@ theorem empty_pool_row_withdrawal_zero (f : ℚ) :
     f * (0 : ℚ) = 0 := by
   ring
 
+/-- The short-slot budget leaves nonnegative residual slack. -/
+theorem short_component_slack_nonnegative (Cp : ℚ)
+    (hCp : Cp ≤ 26 / 47) :
+    0 ≤ 26 / 47 - Cp := by
+  linarith
+
 /-- The exact R62 receiver decomposition turns nonnegative slack into H <= 1. -/
 theorem receiver_base_load_le_one (H S0 SK SW : ℚ)
     (hdecomp : S0 + SK + SW = 1 - H)
@@ -104,11 +110,12 @@ theorem receiver_base_load_le_one (H S0 SK SW : ℚ)
 #print axioms uniform_row_restoration
 #print axioms two_directed_rows_share_column
 
-end NarayananR62OneReceiver
-
 #print axioms short_slot_weight_capacity
 #print axioms long_qualified_slot_slack_nonnegative
 #print axioms long_missing_block_slack_nonnegative
 #print axioms long_slot_weight_slack_nonnegative
 #print axioms empty_pool_row_withdrawal_zero
+#print axioms short_component_slack_nonnegative
 #print axioms receiver_base_load_le_one
+
+end NarayananR62OneReceiver
