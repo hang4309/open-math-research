@@ -2926,3 +2926,253 @@ columns. It does not close the remaining 719 long sources or the original
 arbitrary-(n) theorem. No other 719 sources were expanded. Lean 4.36.0
 was not run. No old closure/fixed-point generator was rerun. Main, CRIM,
 Draft PR #5, R63 and Claude issues remain untouched.
+
+
+## 25. First real cross-source collision and shared-column aggregation sample — 2026-12-08
+
+### 25.1 Exact starting tip, sealed inputs and §24 text repair
+
+Before this work, branch `narayanan-01-20261201` was compared with
+`069f5a7e9912a1e6a235dbdeea90f3286580712f`; it was identical.
+HANDOFF §24 was reread.
+
+The sealed fixed-point artifact was downloaded read-only:
+- artifact 16073620534, ZIP 5,675,657 bytes;
+- ZIP SHA-256
+  `936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`;
+- member `r62-t10-independent-fixed-point.json`, 326,372,621 bytes;
+- member SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+
+The accepted source-3240 R21 artifact was also reused read-only:
+- artifact 16100516177, ZIP 601,674 bytes;
+- ZIP SHA-256
+  `2dedad447d4e31c604fcea17fe4d368a5e562ba5789a4e96e91e2165bb5374a7`;
+- member `r62-zero-root-r21-repair.json`, 12,889,858 bytes;
+- member SHA-256
+  `73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02`.
+
+No fixed-point generator, source-3240 producer, C5 task or old closure was rerun.
+
+A byte-level scan of HANDOFF §24 found 12 nonprinting control characters caused by escaped LaTeX backslash sequences (backspace/form-feed). These were repaired to literal `\beta`, `\boxed`, `\frac`, and the same-key `\Delta` equation was restored to proper display-math delimiters. A subsequent full-file scan found zero nonprinting control characters. No mathematical content was changed.
+
+### 25.2 First cross-source collision found by the original forward R21 operation
+
+The sealed fixed point has exactly 720 `zero_ordinary_root_long_rows`,
+including source 3240. The other 719 are the next scope. I scanned only the
+ordered prefix 3241 through 3264, not all 719.
+
+For each source in this prefix, the original R21 forward operation was
+replayed over all five odd cycles, every root position and all three matching
+pairs, preserving endpoint order and the two directed outputs separately.
+For source IDs 3241–3263:
+- each had 86 distinct forward outputs;
+- 4 outputs hit its own active (P_s) pools;
+- 82 outputs were external exits, all physically distinct;
+- (K_k=51/47), (W_s=129/94), (f_s=1/86);
+- none hit the accepted 82 receiver physical keys from source 3240.
+
+The first nontrivial collision is source **3264**. This is a real source row
+from the sealed `zero_ordinary_root_long_rows`, not a synthetic mutation.
+
+Its complete source key is:
+```text
+Q = (10,o5,o10,1,2,3,4,5,6,o4,11,o7,o8)
+M = {(o6,o9),(0,8),(7,9)}
+retained even = (o0,o1,o2,o3)
+four retained satellite C5s = (1000..1004), (1005..1009),
+                              (1010..1014), (1015..1019)
+```
+Its original R21 metrics independently recompute to
+[
+K_k=51/47,qquad W_s=129/94,qquad f_s=1/86.
+]
+The complete forward operation produces 86 distinct directed physical
+targets: four own-pool hits and 82 distinct external exits. The four pool
+IDs are `[5,19,183,185]`, each with (h_t=\rho_t=1). Source 3240's
+four pool IDs are `[17,23,153,155]`; the two source rows' (P_s) sets
+are disjoint.
+
+### 25.3 Exact two-column overlap and operation witnesses
+
+Source 3264's 82 external exits intersect the accepted source-3240 receiver
+set in exactly two full physical keys: receiver indices 76 and 77.
+
+Both have root (o_7), four unchanged satellite C5s, retained C4
+((o_0,o_1,o_2,o_3)), and matching ({(0,8),(7,9)}). Their directed
+C14s are distinct physical orientations:
+
+**Receiver index 76**
+```text
+root = o7
+C14 = (o10,1,2,3,4,5,6,o4,11,o6,o9,o8,10,o5)
+R21 operation:
+  odd cycle index = 0
+  root position = 11
+  root = o7
+  matching index = 0
+  borrowed pair = (o6,o9)
+  endpoint order = 0
+  directed output = 0
+  directed output cycle =
+    (o8,10,o5,o10,1,2,3,4,5,6,o4,11,o6,o9)
+```
+
+**Receiver index 77**
+```text
+root = o7
+C14 = (o10,o5,10,o8,o9,o6,11,o4,6,5,4,3,2,1)
+R21 operation:
+  odd cycle index = 0
+  root position = 11
+  root = o7
+  matching index = 0
+  borrowed pair = (o6,o9)
+  endpoint order = 0
+  directed output = 1
+  directed output cycle =
+    (o9,o6,11,o4,6,5,4,3,2,1,o10,o5,10,o8)
+```
+The target-key C14 is the corresponding directed output modulo cyclic
+rotation only. The two directed outputs remain separate.
+
+### 25.4 R21 inverse uniqueness and source-row conservation
+
+For each of source 3264's 82 distinct external exits, all 36 formal inverse
+slots were independently reconstructed from the target. In every column:
+- exactly 36 slots were present;
+- the complete source key of 3264 matched exactly one inverse slot;
+- that slot was endpoint-legal and passed the original (K,W\ge1) gate;
+- its normalized weight was exactly (1/86).
+
+Thus this source has 82 distinct forward external targets and a unique
+selected inverse witness in every target. This is the finite sample needed
+to justify assigning one source-row increment to each exit, rather than
+independently reusing a column budget.
+
+Its four fully occupied (P_s) pools withdraw:
+[
+\ell_{3264}=4\cdot\frac1{86}=\frac2{43}.
+]
+Uniform distribution over its 82 distinct legal external exits gives:
+[
+\delta_{3264}=\frac{\ell_{3264}}{82}=\frac1{1763},
+\qquad
+82\delta_{3264}=\frac2{43}.
+]
+The source-3240 row has the same per-exit increment (1/1763), but its
+(P_s) pool set is disjoint. The shared receiver keys therefore receive
+two distinct source-row contributions, not one duplicated representation
+of the same operation.
+
+### 25.5 Reusable cross-source column aggregation rule
+
+For each source (s), let (E_s) be its set of distinct, legal,
+externally allocated full physical receiver keys, and let
+(ell_s) be the actual withdrawn (P_s) mass. Its per-exit contribution
+is (delta_s=ell_s/|E_s|).
+
+For a physical receiver key (t), the cross-source R50 load is:
+[
+A_{R50}(t)=\sum_{s: t\in E_s}\delta_s.
+]
+This is aggregated by the full directed physical target key, not by
+component labels, root alone, or a local copy of (S_W). The edge ledger's
+deduplication identity is
+[
+(\text{complete directed source key},
+ \text{operation witness including direction},
+ \text{complete physical receiver key}).
+]
+Two genuinely different sources reaching the same receiver are both
+counted. The same source-operation edge appearing in two ledgers is counted
+once. Reverse directed outputs are not merged.
+
+The proof obligation has two distinct checks:
+[
+A_{R50}(t)+\Delta_{R52}^{\rm upper}(t)
+  +\Delta_{\rm other,selected}^{\rm upper}(t)<S_W(t),
+]
+and the full-column check
+[
+H_t+\Delta_{\rm old}(t)+A_{R50}(t)
+  +\Delta_{\rm other}^{\rm upper}(t)\le1.
+]
+The first protects the original selected-slot slack; the second protects
+the complete column load. They are not interchangeable. Unknown operation
+families remain explicit upper-bound obligations, not silently zero.
+
+### 25.6 Exact same-key capacity at the first collision
+
+At both receiver indices 76 and 77 the accepted source-3240 artifact records:
+[
+H=4963/17028,\quad S_0=0,\quad S_K=33/94,\quad
+S_W=286093/800316.
+]
+At both keys:
+- old component (Delta=0);
+- old incoming recovery-edge count (=0);
+- source-3240 increment (=1/1763);
+- R52-long external upper (=0).
+
+Adding the real source-3264 contribution gives:
+[
+A_{R50}(t)=\frac1{1763}+\frac1{1763}=\frac2{1763}.
+]
+The remaining selected-slot slack is exactly:
+[
+\frac{286093}{800316}-\frac2{1763}
+=\boxed{\frac{11692589}{32812956}}>0.
+]
+The full component remainder is separately:
+[
+1-\frac{4963}{17028}-\frac2{1763}
+=\frac{493873}{698148}>0.
+]
+There is no old-(Delta) or R52 increment to add at these two keys, and
+the two new contributions are from distinct source keys. This is a concrete
+shared-column collision and a direct witness that independent per-source
+testing of the same (S_W) would be invalid: the two increments must be
+summed before checking the column.
+
+### 25.7 Executable checkpoint and exact-SHA CI
+
+New files:
+- `research/round62_cross_source_sample/produce_r62_cross_source_sample.py`
+  reuses the original R21 forward operation implementation and scans only
+  the 24-row prefix ending at the first collision;
+- `research/round62_cross_source_sample/verify_r62_cross_source_sample.py`
+  independently reconstructs source keys, forward targets, inverse slots
+  and the two shared-column capacity ledgers;
+- `research/round62_cross_source_sample/test_r62_cross_source_sample.py`
+  sends missing-exit, wrong-shared-target, undercounted-flow and wrong-
+  direction mutations through the same independent verifier;
+- `.github/workflows/narayanan-r62-cross-source-sample.yml`
+  downloads the two already sealed artifacts read-only and verifies their
+  exact member hashes before executing the new sample.
+
+The local prototype run against the downloaded, hash-verified artifacts
+found the first collision at source 3264, checked all 82 inverse
+uniqueness witnesses, and computed the exact shared-column loads above.
+The committed producer/verifier pair is awaiting its exact-SHA GitHub run.
+
+The initial exact workflow run is Run 47914965461 / job 146962237508,
+trigger SHA `a741fe2c03814d4012da5efafa84f4202f554bc1`, branch
+`narayanan-01-20261201`. At this handoff update the job is QUEUED. Do not
+claim committed-script CI, mutation receipts or artifact upload passed until
+the run completes and the exact logs/artifact are inspected. The later
+HANDOFF-only LaTeX cleanup does not alter the workflow's code checkout.
+
+### 25.8 Scope
+
+Only sources 3241–3264 were scanned. The first collision is source 3264;
+the remaining 695 zero-ordinary-root long rows have not been expanded.
+This sample establishes a reusable per-source increment and per-receiver
+aggregation rule and a real two-source shared-column witness, not a global
+719-source capacity theorem. The other 5,760-source positive-root fixed
+point and historical 103,680/92,160 aggregates are not re-run or treated as
+the new sample's truth.
+
+C5 §19 and source-3240 R21 §24 remain accepted and were not rerun. No old
+closure/fixed-point generation was rerun. Lean 4.36.0 was not run. Main,
+CRIM, Draft PR #5, R63 and Claude issues remain untouched.
