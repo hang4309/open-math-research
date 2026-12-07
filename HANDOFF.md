@@ -6337,3 +6337,8 @@ The new manual workflow .github/workflows/narayanan-round62-root10-candidate-aud
 ### CI hardening note — 2026-12-07
 
 The per-declaration Lean source scanner now rejects modified `axiom`/`opaque` declarations (including `private`, `protected`, `noncomputable`, `partial`, and `unsafe` prefixes), `implemented_by`, `extern`, and any `debug.skipKernelTC` use. Self-tests include each escape hatch. The old one-column artifact upload list also no longer names the deleted duplicate output or duplicates the Lean audit file. The root-10 workflow is manual-dispatch only so this checkpoint does not automatically rerun historical R61 or the sealed 43-point/Run-74 jobs. These new workflow steps have not yet been executed in GitHub Actions; only the local Python audit and the prior Run-49 Lean 4.36.0 receipt are currently verified.
+
+
+### Exact repository state after #47 audit
+
+Current code HEAD: `b76c5be8599095ebcdaf0792cd83a45349edb41e` (branch ref independently re-read). The preceding commits are `4e5e8e7d65df64d15187f84bda5a793733f84d28` (root-10 classification and R25-direction weight correction) and `408b6892025604620fad506bb3a4526767baae37` (Lean source-scan hardening). All three writes used `[skip ci]` so the repository-wide push fanout did not rerun R61, Run 74, or the sealed 43-point calculation. The manual root-10 workflow has not yet been dispatched. The Python candidate audit was independently run against the downloaded Run-49 artifact in the working container; output SHA-256 is `3b45a968158a845d4752fc8ebc4d7dbba64b61a348c3c575c22e6d13f5fd043c`. Lean 4.36.0 evidence remains the prior real Run-49 success; no new Lean CI claim is made for the post-#47 source scanner.

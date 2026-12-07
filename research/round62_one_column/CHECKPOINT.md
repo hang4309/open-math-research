@@ -288,3 +288,8 @@ The manual workflow .github/workflows/narayanan-round62-root10-candidate-audit.y
 ## CI hardening follow-up
 
 `check_lean_axioms.py` now has source-level negative controls for `private axiom`, `protected axiom`, `noncomputable opaque`, `extern`, `implemented_by`, `unsafe`, and `set_option debug.skipKernelTC true`. The source scan rejects these independently of the 14-declaration `#print axioms` allowlist. The existing one-column artifact upload list was also cleaned of the deleted duplicate output and repeated Lean receipt. No new CI was triggered because the repository-wide push fanout would rerun historical R61 and sealed workflows; the new root-10 workflow is manual-dispatch only and has not yet run.
+
+
+### Exact repository state after #47 audit
+
+Current research branch HEAD is `b76c5be8599095ebcdaf0792cd83a45349edb41e`. The root-10 Python audit output was locally executed from the sealed Run-49 input and has SHA-256 `3b45a968158a845d4752fc8ebc4d7dbba64b61a348c3c575c22e6d13f5fd043c`. The new workflow is manual-dispatch only and has not run. No new Lean 4.36.0 run is claimed; the prior Run-49 exact-SHA CI remains the real Lean receipt. The source scanner's new negative controls were tested directly with Python regex fixtures; they await the manual workflow's end-to-end run.
