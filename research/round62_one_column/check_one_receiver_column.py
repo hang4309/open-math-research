@@ -48,7 +48,8 @@ def pair_key(p):
     return tuple(sorted(tuple(p), key=atom_key))
 
 def matching_key(m):
-    return tuple(sorted(pair_key(p) for p in m))
+    return tuple(sorted((pair_key(p) for p in m),
+                        key=lambda p: tuple(atom_key(x) for x in p)))
 
 def canon_directed(cycle):
     cycle = tuple(cycle)
