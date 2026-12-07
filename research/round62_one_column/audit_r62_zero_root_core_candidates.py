@@ -241,7 +241,7 @@ def build(fixed):
         "R52_available_exit_distribution_size":ordinary_exit_count,
         "cross_source_exchange_allowed":False,
         "cross_source_exchange_reason":"R50 conservation is source-row local; another row's pi cannot fill this row's missing ell_s without a legal edge in this row's A_s",
-        "conclusion":"NO_AUTHORIZED_ROW_ROUTE_WITHIN_R25_POSITIVE_SIGNATURES_AND_R52_ORDINARY_ROOT_EXITS"})
+        "conclusion":"NO_AUTHORIZED_ROW_ROUTE_WITHIN_R25_POSITIVE_SIGNATURES_AND_R52_ORDINARY_ROOT_EXITS"},
       "allocation":{"authorized_edges":0,"candidate_edge_weights_allocated":"0",
         "reason":"root 10 with either core borrowed pair leaves a residual matching that is not any of the 19 derived positive R25 root/deletion signatures; root 10 is not an ordinary R52 root for this long source"},
       "negative_control_expectations":{"missing_candidate_edge":"reject","wrong_receiver_root":"reject","capacity_available_mutation":"reject"},
