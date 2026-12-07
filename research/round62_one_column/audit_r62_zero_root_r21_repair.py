@@ -204,7 +204,9 @@ def main(projection_path,out_path):
             "existing_Delta_component":str(delta),"existing_incoming_edges_component":incoming,
             "R50_new_Delta":str(increment),"final_load_component":str(H+delta+increment),
             "remaining_component_margin":str(margin),
-            "external_competition_condition":"additional external Delta at this physical column must be <= remaining_component_margin"}})
+            "external_competition_delta_assumption":"0",
+            "external_capacity_headroom_after_this_source":str(margin),
+            "external_competition_condition":"actual external Delta is unknown; conditional capacity requires it <= remaining_component_margin"}})
     if len(exit_rows)!=82:raise AssertionError("wrong exit ledger length")
     # Row conservation: 4 pool edges are withdrawn; 82 exits are reweighted to 1/82.
     before=86*f
