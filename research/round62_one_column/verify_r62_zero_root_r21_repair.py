@@ -166,7 +166,10 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
             else:known+=rho*f
             pool_rows.append({"pool_key":key_json(kk),"active_in_verified_component":pdata is not None,
                 "rho_t":str(rho),"source_edge_weight":str(f),
-                "known_loss_contribution":str(rho*f),"R25_route":info["route"],
+                "known_loss_contribution":str(rho*f),
+                # JSON boundary only: preserve the exact two integer indices
+                # while matching producer's list representation.
+                "R25_route":[info["route"][0],info["route"][1]],
                 "support":info["support"],"per_direction_weight":str(info["per_direction_weight"])})
         exits=[]
         for qi in G:
