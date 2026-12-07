@@ -111,7 +111,8 @@ def main(fixed_path,r21_path,audit_path):
     if first is None or not isinstance(first,tuple) or len(first)!=11:reject("source 3264 first collision missing")
     row,odd,M,E,K,W,ch,outs,pools,exits,hits=first
     if audit["first_collision"]["source_id"]!=3264:reject("recorded first collision source ID")
-    if set(audit["first_collision"]["all_external_exit_keys"])!={_json_target(x[0]) for x in exits}:reject("full external exit physical-key set")
+    saved_exit_ids={target_id(x) for x in audit["first_collision"]["all_external_exit_keys"]}
+    if saved_exit_ids!={x[0] for x in exits}:reject("full external exit physical-key set")
     wanted=source_id(odd,M,E)
     for _,target,_ in exits:
         count,selected=inverse_candidates(target)
