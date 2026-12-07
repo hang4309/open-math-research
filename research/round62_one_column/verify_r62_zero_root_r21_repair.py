@@ -11,6 +11,11 @@ SAT=tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
 OWN={v:j for j,c in enumerate(SAT) for v in c}
 SF={tuple(sorted((c[i],c[(i+1)%5]))) for c in SAT for i in range(5)}
 BR={(0,c[0]) for c in SAT}
+SUP={"T":(0,8,7,9,10),"U":(4,5,6,10,9),"V":(5,6,10,9,7),
+     "W":(6,8,7,9,10),"X1":(4,5,11,10,9),"X2":(5,7,9,10,11)}
+WT={"T":{9:Q(1,2),10:Q(1,2)},"U":{9:Q(1,2),10:Q(1,2)},
+ "V":{7:Q(3,8),9:Q(3,8),10:Q(1,4)},"W":{6:Q(1,2),8:Q(1,2)},
+ "X1":{v:Q(1,5) for v in SUP["X1"]},"X2":{v:Q(1,5) for v in SUP["X2"]}}
 def fr(x):return tuple(fr(y) for y in x) if isinstance(x,list) else x
 def at(x):return (isinstance(x,str),str(x))
 def comp(x,y):
@@ -32,6 +37,25 @@ def rot(c):
 def fam(cs):return tuple(sorted((rot(c) for c in cs),key=repr))
 def pk(t):return (fr(t["root"]),fam(t["odd_cycles"]),fam(t["even_cycles"]),mm(t["matching"]))
 def sk(odd,m,e):return (fam(odd),mm(m),fam(e))
+def derive_signatures():
+    table={}
+    for name,C in SUP.items():
+        for root,weight in WT[name].items():
+            rem=set(C)-{root}
+            edges={tuple(sorted((u,v))) for u in rem for v in rem if u<v and comp(u,v)}
+            def pm(L):
+                if not L:return [()]
+                u=min(L);out=[]
+                for v in sorted(L-{u}):
+                    if (u,v) in edges:out.extend([((u,v),)+tail for tail in pm(L-{u,v})])
+                return out
+            found=pm(rem)
+            if len(found)!=1:reject("R25 deletion matching nonunique")
+            k=(root,mm(found[0]))
+            if k in table:reject("R25 signature collision")
+            table[k]=(name,weight)
+    if len(table)!=19:reject("R25 positive signature count")
+    return table
 def ph(E):return sum((Q(len(c),2*(len(c)-1)) for c in E),Q(0))
 def emit(odd,i,pos,M,E,p):
     C=tuple(odd[i]);q=C[pos:]+C[:pos];path=q[1:];out=[]
@@ -98,6 +122,9 @@ def verify(proj,a):
     if len(hits)!=4 or {x[0] for x in hits}!=P:reject("R21 active pool hit set")
     exits={x[0]:x for x in expected if x[0] not in active}
     if len(exits)!=82:reject("R21 legal exit count")
+    signatures=derive_signatures()
+    if any((k[0],k[3]) in signatures for k in exits):
+        reject("R21 exit intersects a positive R25 pool signature")
     if ch[0][4]!=86 or ch[0][5]!=Q(3,188) or any(c[4] for c in ch[1:]):reject("R21 channel edge weights")
     f=ch[0][5]/W
     if f!=Q(1,86):reject("normalized old source edge weight")
@@ -149,6 +176,8 @@ def verify(proj,a):
                 reject("column field mismatch "+field)
         margins.append(margin)
     if Q(a["source"]["K_k"])!=K or Q(a["source"]["W_s"])!=W:reject("source K/W claim")
+    if a["R25_positive_signature_universe"]!={"derived_count":19,
+        "all_82_R21_exits_disjoint_from_every_positive_R25_signature":True}:reject("R25 signature disjointness")
     if a["R21_edge_partition"]!={"all_actual_R21_edges":86,"active_pool_edges":4,
         "legal_disjoint_R21_exits":82,"unique_physical_targets":86,
         "all_exits_disjoint_from_all_1440_active_pools":True}:reject("R21 edge partition")
