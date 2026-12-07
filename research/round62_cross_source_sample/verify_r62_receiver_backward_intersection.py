@@ -93,7 +93,20 @@ def main(fixed_path,r21_path,audit_path):
               "matching_index":"matching_index","borrowed_pair":"borrowed_pair","endpoint_order":"endpoint_order",
               "directed_output":"directed_output","directed_even":"directed_even"}
             for vf,pf in mapping.items():
-                if thaw(aw[pf])!=thaw(bw[vf]):reject(("forward operation witness mismatch",a["source_id"],vf))
+                # aw is the independently reconstructed verifier witness
+                # (odd_cycle_index, directed_even); bw is the producer's
+                # stored witness (cycle_index, directed_even). Compare in
+                # verifier->producer direction, not with the keys reversed.
+                left=thaw(aw[vf])
+                right=thaw(bw[pf])
+                if vf=="directed_even" and left!=right:
+                    # Directed cycles may choose different starting vertices.
+                    # Canonicalize cyclic rotations only; m.rot never reverses.
+                    left=thaw(m.rot(tuple(map(m.fr,left))))
+                    right=thaw(m.rot(tuple(map(m.fr,right))))
+                if left!=right:
+                    reject(("forward operation witness mismatch",a["source_id"],vf,
+                            {"verifier":left,"producer":right}))
     # Every source row has 82 unique external exits and 4 fully occupied P_s pools.
     source_pool_sets={}
     for hit in expected_receivers[0]["sealed_zero_root_source_intersection"]:
