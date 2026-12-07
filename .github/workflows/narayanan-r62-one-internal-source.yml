@@ -1,0 +1,78 @@
+name: Narayanan R62 one internal source reconciliation
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_one_column/audit_r62_one_internal_source.py"
+      - ".github/workflows/narayanan-r62-one-internal-source.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  exact-sha-one-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          sha256sum research/round62_one_column/audit_r62_one_internal_source.py
+      - name: Download sealed Run-49 artifact read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-sealed
+          gh run download 47759848167 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-one-column-inverse-audit \
+            --dir /tmp/r62-sealed
+          printf '%s  %s\n' \
+            f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3 \
+            /tmp/r62-sealed/all_pool_source_rows.json | sha256sum -c -
+      - name: Rebuild one internal inverse incidence and all original recovery edges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_one_column/audit_r62_one_internal_source.py \
+            /tmp/r62-sealed/all_pool_source_rows.json \
+            /tmp/r62-one-internal-source.json
+          python - <<'PY'
+          import json
+          x=json.load(open("/tmp/r62-one-internal-source.json"))
+          assert x["pool_inverse_reconstruction"]["matching_source_incidences"] == 1
+          assert x["recovery_reconstruction"]["generated_edges"] == 12
+          assert x["recovery_reconstruction"]["generated_equals_stored_full_physical_key_set"]
+          assert x["source"]["stored_ell_s"] == "1/88"
+          assert x["recovery_reconstruction"]["total_restoration"] == "1/88"
+          assert all(x["negative_controls"].values())
+          print("one_internal_source_reconciliation=PASS")
+          print("inverse_incidence=1")
+          print("original_recovery_edges=12")
+          print("source_mass=1/88")
+          print("scope=" + x["scope"])
+          PY
+      - name: Verify exact checkout after execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-one-internal-source-${{ github.sha }}
+          path: /tmp/r62-one-internal-source.json
