@@ -386,9 +386,32 @@ def verify(proj,a):
             reject("R52 inverse source/slot identity-set mismatch: "+
                 json.dumps({"producer_only":[repr(x) for x in sorted(producer_only,key=repr)],
                   "verifier_only":[repr(x) for x in sorted(verifier_only,key=repr)]},default=str))
+        rotation_witness_count=0
+        first_rotation_witness=None
         for ident in sorted(claimed_row_map,key=repr):
             left=dict(claimed_row_map[ident]);right=dict(independent_row_map[ident])
             left_slot=dict(left["inverse_slot"]);right_slot=dict(right["inverse_slot"])
+            producer_raw_cycle=fr(left_slot["even_cycle"])
+            verifier_raw_cycle=fr(right_slot["even_cycle"])
+            producer_canonical_cycle=rot(producer_raw_cycle)
+            verifier_canonical_cycle=rot(verifier_raw_cycle)
+            if producer_canonical_cycle!=verifier_canonical_cycle:
+                reject("R52 inverse cycle differs beyond cyclic rotation: "+
+                       json.dumps({"identity":repr(ident),
+                         "producer_raw_cycle":repr(producer_raw_cycle),
+                         "verifier_raw_cycle":repr(verifier_raw_cycle),
+                         "producer_canonical":repr(producer_canonical_cycle),
+                         "verifier_canonical":repr(verifier_canonical_cycle)}))
+            if producer_raw_cycle!=verifier_raw_cycle:
+                rotation_witness_count+=1
+                if first_rotation_witness is None:
+                    first_rotation_witness={
+                      "complete_source_key":left["full_source_key"],
+                      "producer_raw_directed_cycle":[json_vertex(v) for v in producer_raw_cycle],
+                      "verifier_raw_directed_cycle":[json_vertex(v) for v in verifier_raw_cycle],
+                      "common_rotation_only_canonical_cycle":[json_vertex(v) for v in producer_canonical_cycle],
+                      "physical_block":left_slot["block"],
+                      "inverse_direction":left_slot["direction"]}
             # Normalize precisely this JSON-boundary field, after identity
             # matching has independently established same oriented cycle,
             # physical block and inverse direction.
