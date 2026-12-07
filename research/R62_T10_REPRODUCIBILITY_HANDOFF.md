@@ -2072,3 +2072,51 @@ or artifact success is claimed yet.
 Push fanout queued unrelated historical workflows; none was manually
 rerun. No old closure or fixed-point generation was restarted. Main, CRIM,
 Draft PR #5, R63 and Claude issues remain untouched.
+
+
+### 18.6 Latest C5 run: deterministic bytes proven; one sealed-schema field mismatch fixed
+
+Run 47891603588 / job 146883027645 checked out the workflow revision that
+separates sealed and rebuilt hashes. It completed:
+- sealed C5 member SHA check;
+- original producer/consumer/test compilation;
+- two executions of the original deterministic producer;
+- byte-for-byte `cmp` of the two rebuilt outputs.
+
+Both rebuilt outputs had SHA-256
+`c7348ad0a79b9b40dacfbbd5748eee22192042a1625243166afacbb91c93c73f`.
+This is deliberately different from the sealed C5 member SHA
+`5df4bd4585ebcaccbb4246dc666f338b9350f8b3bc7b1e473279fdb6c3cb6184`,
+because the rebuilt output carries direction operation witnesses absent
+from the sealed input. The two rebuilt outputs are byte-identical, so the
+fixed producer/source/input combination is deterministic in this run.
+
+The semantic consumer then failed at
+`check_r62_all_pool_source_rows.py:247` with
+`KeyError: 'new_demand_h_t'`. This field is an alias present in the rebuilt
+provenance schema but absent from the sealed C5 schema. The sealed field is
+`new_demand_from_two_directions`. The consumer now compares:
+- the independently summed two direction root weights against the sealed
+  `new_demand_from_two_directions`;
+- the same sum against the rebuilt provenance's `new_demand_h_t`.
+
+This is a schema-specific field mapping, not a relaxation of the rational
+value equality. The sealed artifact remains unchanged.
+
+The correction is commit
+`7481562afc051f731716b09601cb1fb8dd1442b2`. Its exact-SHA C5 workflow:
+Run 47892087285 / job 146884759593, currently QUEUED.
+The semantic source-row checker, three same-entrypoint mutations, output
+hash checks and upload have not yet run for this corrected schema mapping.
+
+### 18.7 Latest R21 exact-SHA run remains queued
+
+The verifier's explicit JSON-boundary serializers for R25 route indices and
+ordinary-root vertices are committed in
+`8528d08b26368ec4a1968f873a811bab9db736c6`. Exact-SHA run
+47891836777 / job 146883864196 remains QUEUED at this handoff update.
+It must still produce and independently verify all 82 columns, execute all
+three negative controls, hash outputs and upload an artifact.
+
+No R21 positive verifier result is claimed. No 82-column minimum S_W or
+same-key R52/old-Delta capacity result is accepted yet.
