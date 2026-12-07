@@ -3250,9 +3250,9 @@ source I replayed the original forward operation and required exactly one
 hit of the receiver's complete physical key.
 
 At EACH receiver the intersection is exactly:
-[
-oxed{{3240,3264,4302,4806}}.
-]
+\[
+\boxed{\{3240,3264,4302,4806\}}.
+\]
 There are no other selected legal inverse slots at either receiver whose
 complete source key belongs to the sealed 720-row zero-ordinary-root-long
 family. This is a finite exact negative result for that sealed source
@@ -3355,15 +3355,15 @@ S_W=286093/800316,
 old (Delta=0), old incoming recovery-edge count (=0), and the
 accepted source-3240 R52-long external upper is 0. The selected-slot
 remainder after all four known source rows is:
-[
-rac{286093}{800316}-rac4{1763}
-=oxed{rac{271055}{763092}}>0.
-]
+\[
+\frac{286093}{800316}-\frac4{1763}
+=\boxed{\frac{271055}{763092}}>0.
+\]
 The full component remainder is separately
-[
-1-rac{4963}{17028}-rac4{1763}
-=rac{11467}{16236}>0.
-]
+\[
+1-\frac{4963}{17028}-\frac4{1763}
+=\frac{11467}{16236}>0.
+\]
 No (S_0) or (S_K) is spent. Other unclassified external families remain
 an explicit obligation.
 
@@ -3383,10 +3383,10 @@ For the 80 new source-3264/source-4806-only keys:
 - the minimum raw (S_W) is (3271/20210), attained by 8 of these 80;
 - after the two known source increments, the minimum remaining selected
   slack is
-  [
-  rac{3271}{20210}-rac2{1763}
-  =oxed{rac{3097}{19270}}>0.
-  ]
+  \[
+  \frac{3271}{20210}-\frac2{1763}
+  =\boxed{\frac{3097}{19270}}>0.
+  \]
 - the minimum occurs at roots 2 or 3; the retained C4 has zero core
   endpoints, so the R52 short-receiver geometry requiring exactly two
   core endpoints is false; the long even cycle has length 14 and the
