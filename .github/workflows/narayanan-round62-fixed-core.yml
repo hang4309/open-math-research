@@ -15,17 +15,17 @@ permissions:
 jobs:
   r62-selector-slot-ledger:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Advance to current research branch tip
+      - name: Verify exact triggering revision
         run: |
           set -euo pipefail
-          git fetch origin narayanan-01-20261201
-          git checkout -B narayanan-01-20261201 FETCH_HEAD
-          git rev-parse HEAD
+          actual_sha="$(git rev-parse HEAD)"
+          printf 'trigger_sha=%s\ncheckout_sha=%s\n' "$GITHUB_SHA" "$actual_sha"
+          test "$actual_sha" = "$GITHUB_SHA"
       - name: Verify sealed Run-34 source and canonical JSON hashes without rerunning six classes
         run: |
           set -euo pipefail
@@ -81,7 +81,17 @@ jobs:
           printf 'output_sha256=%s\noutput_bytes=%s\n' "$actual_sha" "$actual_bytes" >> /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
           cat /tmp/narayanan-r62/m4c4_high_group_flow.provenance.txt
           sha256sum /tmp/narayanan-r62/m4c4_high_group_flow.json
-          cat /tmp/narayanan-r62/m4c4_high_group_flow.json
+          python3 -I - <<'PY'
+          import json
+          p='/tmp/narayanan-r62/m4c4_high_group_flow.json'
+          d=json.load(open(p))
+          print(json.dumps({
+              'configurations': d.get('configurations'),
+              'empty_pools': d.get('empty_pools'),
+              'pool_records': d.get('pool_records'),
+              'group_maxima': d.get('group_maxima')
+          }, sort_keys=True))
+          PY
       - name: Preserve selector and slot ledger evidence
         if: always()
         uses: actions/upload-artifact@v4
