@@ -1,0 +1,133 @@
+{
+  "scope": "finite 43-vertex R62 T10 closure only; arbitrary-n theorem remains OPEN",
+  "branch": {
+    "name": "narayanan-01-20261201",
+    "base_before_this_replay": "aa7ea8d84c3a44574c569a8b90a8fd9ecaa6e797",
+    "canonicalization_commit": "4caed8bd2575454a5408a8e99227fb2f1f018478",
+    "readme_commit": "bec933430f8aa3c9c9ef492cd8206aca462f2125"
+  },
+  "sealed_input": {
+    "run_id": 47759848167,
+    "artifact_id": 16033692170,
+    "artifact_zip_bytes": 40604,
+    "artifact_zip_sha256": "2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0",
+    "json_bytes": 1572427,
+    "json_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "source_identity": {
+    "original_python_run_source": {
+      "bytes": 24493,
+      "sha256": "7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328"
+    },
+    "normalized_python_run_source": {
+      "bytes": 24527,
+      "sha256": "12f7f66736881d3959fa441966b27350cdfd19246c69ab57a402cd8e747c7867",
+      "git_blob_sha1": "71976441bccb1d4dfdc9e30d4acf34732d86e224"
+    },
+    "actual_cpp_run_source": {
+      "bytes": 6817,
+      "sha256": "0d6b350fc89ce7a279e6881cd852d0492cbfb0bfbfcfc92329dfd6992e967f93",
+      "git_blob_sha1": "2a1cc32164de5164b3b3d16afbaf4acf7f9a21dc"
+    },
+    "independent_verifier": {
+      "bytes": 5888,
+      "sha256": "e718e6ffa4cf004fc9d8da2b34206b40083685288b6136f3bdde96cf847d88f7",
+      "git_blob_sha1": "92e5576aa8103d4d1115182e23a6345962d3abc6"
+    },
+    "branch_files_at_commit_bec933": {
+      "python": {
+        "bytes": 20347,
+        "sha256": "8d15b1d97bef378175e29042adea0ff9da2cefa4e9bbed9c3949f24c76b6fcbe",
+        "git_blob_sha1": "46fe363dbb82f9f6eeca1fba69e0a64a80b9da00"
+      },
+      "cpp": {
+        "bytes": 6822,
+        "sha256": "b53a3f2a914e8d34d07d9ba2f28761f75ca432c02743060fa98601c70912ede3",
+        "git_blob_sha1": "0ed25f0196662e82696423e40b476a25006740a6"
+      },
+      "verifier": {
+        "bytes": 5888,
+        "sha256": "e718e6ffa4cf004fc9d8da2b34206b40083685288b6136f3bdde96cf847d88f7",
+        "git_blob_sha1": "92e5576aa8103d4d1115182e23a6345962d3abc6"
+      }
+    },
+    "conclusion": "The actual local Python and C++ replay bytes are not identical to the branch Python/C++ blobs. The verifier is byte-identical. The branch Python has now been patched to canonicalize matching endpoints, but the branch Python source was not itself run in this replay."
+  },
+  "determinism": {
+    "python": "3.13.5",
+    "hash_seeds": [
+      1,
+      777
+    ],
+    "matching_rule": "Sort endpoints within each undirected pair; preserve the order of matching pairs.",
+    "directed_even_cycles": "orientation retained; reversal is not merged.",
+    "gzip": {
+      "mtime": 0,
+      "filename": "",
+      "compresslevel": 1
+    },
+    "pool_records_identical_to_previous_artifact": true,
+    "source_records_changed_only_by_matching_endpoint_order": 2422,
+    "source_records_total": 5760,
+    "nonmatching_source_fields_changed": 0,
+    "outputs_byte_identical_across_hash_seeds": true
+  },
+  "outputs": {
+    "pool_source_closure_json_gz": {
+      "bytes": 2149292,
+      "sha256": "7b598b3c2ccad669f648b6d7b94d81eebc61e80ac5b69213416e3bf4f05b32cb"
+    },
+    "source_receiver_edges_jsonl_gz": {
+      "bytes": 1358823,
+      "sha256": "b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f"
+    },
+    "receiver_targets_tsv": {
+      "bytes": 2979360,
+      "sha256": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503"
+    },
+    "pool_closure_summary_json": {
+      "bytes": 3609,
+      "sha256": "5bfba6f9b6e392b2756edeb32d0e300e406b725687162f1055fd1d37c6d812eb"
+    },
+    "capacity_audit_txt": {
+      "bytes": 786,
+      "sha256": "a717ad28b67311e6f72e00d4cb3cf382738fd46af3a5bd4bdff0602c3571e4ae"
+    },
+    "certificate_verification_json": {
+      "bytes": 442,
+      "sha256": "9edd470ceb4d2c2ae669340137d0b2eac78069d309d2ff64a7ec83d233643002"
+    }
+  },
+  "execution": {
+    "python_seed_1": "PASS",
+    "python_seed_777": "PASS",
+    "cxx_compiler": "g++ Debian 14.2.0, -O3 -std=c++20",
+    "cxx_compile": "PASS",
+    "cxx_exact_rational_receiver_replay": "PASS",
+    "independent_verifier": "PASS",
+    "counts": {
+      "pools": 1440,
+      "sources": 5760,
+      "pool_source_incidences": 23040,
+      "receivers": 44640,
+      "source_receiver_incidences": 92160,
+      "formal_inverse_slots": 1607040,
+      "qualified_inverse_slots": 809280
+    },
+    "conservation": "5760/5760 source rows and 44640/44640 receiver aggregations",
+    "total_withdrawal_and_restoration": "1800720/3311",
+    "negative_controls": [
+      "missing second R25 direction rejected",
+      "over-restoration by 1/2 rejected"
+    ]
+  },
+  "lean_4_36_0": {
+    "status": "NOT RUN",
+    "reason": "lean/lake/elan unavailable locally; connected GitHub toolset has no workflow_dispatch operation"
+  },
+  "archive": {
+    "path": "r62-t10-normalized-replay-evidence.zip",
+    "bytes": 5363070,
+    "sha256": "43059645a117ef65c309de08a746e01298056037a5743d2e4db7462d79f44a30"
+  }
+}
