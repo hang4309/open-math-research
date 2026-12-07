@@ -5,13 +5,12 @@ This is a blocker checkpoint, NOT a certificate verifier. Exit 0 means the
 known blockers were reproduced exactly; it does not mean the T10 closure passed.
 """
 from __future__ import annotations
-import gzip
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 AUDIT = ROOT / "audit/narayanan01/r62_full_t10"
 CLOSURE = AUDIT / "audit_r62_full_t10_pool_closure.py"
 
