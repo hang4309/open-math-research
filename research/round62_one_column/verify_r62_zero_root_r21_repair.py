@@ -225,6 +225,23 @@ def verify(proj,a):
         if len(match)!=1 or not match[0]["legal"] or not match[0]["selected"] or match[0]["f"]!=f:
             reject("source 3240 is not a unique selected inverse")
         c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
+        target_root=fr(r["target_key"]["root"])
+        c4=next(tuple(map(fr,cc)) for cc in r["target_key"]["even_cycles"] if len(cc)==4)
+        c4_all_ordinary=all(isinstance(v,tuple) and v and v[0]=="o" for v in c4)
+        root_ordinary=isinstance(target_root,tuple) and target_root and target_root[0]=="o"
+        if not c4_all_ordinary or root_ordinary:reject("R52 short/long target geometry not excluded")
+        positive_pool=(target_root,mm(r["target_key"]["matching"])) in signatures
+        if positive_pool:reject("receiver is a positive R25 pool signature")
+        ext=r.get("external_source_intersection",{})
+        expected_ext={"R21_I_inverse_slots":36,"all_36_R21_inverse_sources_explicitly_listed":True,
+          "positive_R25_pool_signature":False,"R52_short_receiver_C4_all_ordinary":True,
+          "R52_short_requires_two_core_C4_endpoints":True,"R52_short_intersection":False,
+          "R52_long_receiver_root_ordinary":False,"R52_long_intersection":False,
+          "old_one_odd_and_modern_output_odd_cycle_count_at_most_two":True,
+          "target_retained_odd_cycle_count":4,"F_connected_component_extension_excluded":True,
+          "known_external_R50_delta_upper_bound":"0",
+          "scope":"R21 I inverses are included in H/S0/SK/SW; R25/R52/legacy classes excluded by exact target geometry/signature"}
+        if ext!=expected_ext:reject("external source intersection classification mismatch")
         if S0+SK+SW!=1-H:reject("column slack identity")
         if margin<0:reject("R21 reroute exceeds component column capacity")
         external=Q(c.get("external_competition_delta_assumption","0"))
