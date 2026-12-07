@@ -243,8 +243,11 @@ def main():
         support={pk[0]}|{v for pair in pk[3] for v in pair if isinstance(v,int) and 0<=v<12}
         assert set(directed[0])==set(directed[1])==support
         h=sum((Q(x["root_weight"]) for x in r25_rows),Q(0))
+        # The sealed schema names this scalar new_demand_from_two_directions;
+        # the rebuilt provenance schema additionally aliases it as new_demand_h_t.
+        # Compare the same semantic demand, without requiring absent sealed fields.
         assert h==Q(item["new_demand_from_two_directions"])
-        assert h==Q(item["new_demand_h_t"])
+        assert h==Q(provenance_item["new_demand_h_t"])
         per_pool.append({"pool_target":key_json(pk),"formal_slots":formal,"qualified_slots":qualified,
                          "short_H":str(by_type["short"]),"long_H":str(by_type["long"]),
                          "H_t":str(H),"S0":item["S0"],"SK":item["SK"],"SW":item["SW"],
