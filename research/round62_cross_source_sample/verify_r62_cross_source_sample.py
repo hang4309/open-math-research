@@ -73,7 +73,15 @@ def inverse_candidates(t):
                 slot_count+=1
                 if selected:found.append((sid,legal,Q(ch[0][1])/W,block,direction,K,W))
     return slot_count,found
-def reject(msg):raise SystemExit("CROSS_SOURCE_REJECT: "+msg)
+def reject(msg):
+    # Stable exact-reason diagnostics for mutation tests. Several strict
+    # checks pass (reason, physical index) tuples; format them without
+    # raising a secondary TypeError.
+    if isinstance(msg,tuple) and msg and isinstance(msg[0],str):
+        detail=msg[0]+(": "+repr(msg[1:]) if len(msg)>1 else "")
+    else:
+        detail=str(msg)
+    raise SystemExit("CROSS_SOURCE_REJECT: "+detail)
 def main(fixed_path,r21_path,audit_path):
     fb=Path(fixed_path).read_bytes();rb=Path(r21_path).read_bytes()
     if hashlib.sha256(fb).hexdigest()!=FIXED_SHA:reject("fixed-point member SHA")
