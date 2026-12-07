@@ -408,13 +408,15 @@ def main(projection_path,out_path):
         r25_positive_pool_signature=(target_root,matching_key(target["matching"])) in signatures
         if r25_positive_pool_signature:raise AssertionError("receiver is an original positive R25 pool")
         margin=1-H-delta-increment
+        # Both ordinary-root and core-root receiver branches require the
+        # complete R52 inverse audit before any R52 upper bound is read.
+        r52_audit=r52_long_operation_audit(k,slots,active,signatures,metric_cache)
         r52_upper=Q(r52_audit["rigorous_R52_Delta_upper_using_rho_le_1"])
         if SW<=increment+r52_upper:raise AssertionError(("SW alone does not cover R21 plus R52 long upper",str(SW),str(increment),str(r52_upper)))
         if sw_min is None or SW<sw_min:sw_min=SW
         if r52_upper>r52_upper_max:r52_upper_max=r52_upper
         if margin<0:raise AssertionError(("R21 exit allocation exceeds component capacity",str(margin)))
         if column_min is None or margin<column_min:column_min=margin
-        r52_audit=r52_long_operation_audit(k,slots,active,signatures,metric_cache)
         exit_rows.append({"target_key":key_json(k),"source_id":SOURCE_ID,
           "R52_long_operation_audit":r52_audit,
           "R21_operation":{"odd_cycle_index":edge["cycle_index"],"root_position":edge["root_position"],
