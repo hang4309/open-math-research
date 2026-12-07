@@ -1,5 +1,5 @@
 {
-  "capacity": "44640/44640",
+  "capacity": "NOT_CERTIFIED",
   "negative_controls": {
     "missing_second_R25_direction_rho_zero": true,
     "overrestore_half_unit_rejected": true
@@ -11,6 +11,7 @@
   "source_receiver_incidences": 92160,
   "source_row_conservation": "5760/5760",
   "sources": 5760,
-  "status": "PASS",
-  "total_loss_and_restore": "1800720/3311"
+  "status": "WITHDRAWN_NOT_REPRODUCED_ON_BRANCH_HEAD",
+  "total_loss_and_restore": "1800720/3311",
+  "note": "Historical local-candidate figures only. The committed closure generator fails at import on the current branch; this file is not an accepted verification certificate. See R62_T10_REPRODUCIBILITY_HANDOFF.md."
 }
