@@ -1,0 +1,1218 @@
+{
+  "schema": "r62-first-tight-receiver-column-v1",
+  "inputs": {
+    "fixed_point_member_sha256": "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78",
+    "r21_projection_member_sha256": "774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6",
+    "r21_repair_member_sha256": "73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02",
+    "sealed_zero_root_sources": 720
+  },
+  "candidate_scan": {
+    "source_pair": [
+      3264,
+      4806
+    ],
+    "identical_exit_sets": true,
+    "exit_count_each": 82,
+    "other_pair": [
+      3240,
+      4302
+    ],
+    "shared_receivers": [
+      76,
+      77
+    ],
+    "unique_columns": 80,
+    "min_SW": "3271/20210",
+    "min_count": 8,
+    "tie_break": "lexicographically first canonical JSON physical target key",
+    "selected_slot_count_distribution": {
+      "10": 20,
+      "12": 4,
+      "14": 26,
+      "16": 8,
+      "18": 8,
+      "28": 10,
+      "32": 4
+    },
+    "sealed_source_intersection_distribution": {
+      "3264,4806": 74,
+      "3264,3300,4446,4806": 2,
+      "3264,3288,4806,5310": 2,
+      "3264,3276,3942,4806": 2
+    }
+  },
+  "receiver": {
+    "physical_key_sha256": "843dfc43a091f375527b7207a17bab3d4c3c71dc7f11dd8b58e077caa1a1f3aa",
+    "target": {
+      "root": 2,
+      "odd_cycles": [
+        [
+          1000,
+          1001,
+          1002,
+          1003,
+          1004
+        ],
+        [
+          1005,
+          1006,
+          1007,
+          1008,
+          1009
+        ],
+        [
+          1010,
+          1011,
+          1012,
+          1013,
+          1014
+        ],
+        [
+          1015,
+          1016,
+          1017,
+          1018,
+          1019
+        ]
+      ],
+      "even_cycles": [
+        [
+          [
+            "o",
+            0
+          ],
+          [
+            "o",
+            1
+          ],
+          [
+            "o",
+            2
+          ],
+          [
+            "o",
+            3
+          ]
+        ],
+        [
+          3,
+          4,
+          5,
+          6,
+          [
+            "o",
+            4
+          ],
+          11,
+          [
+            "o",
+            7
+          ],
+          [
+            "o",
+            8
+          ],
+          10,
+          [
+            "o",
+            5
+          ],
+          [
+            "o",
+            10
+          ],
+          1,
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ]
+      ],
+      "matching": [
+        [
+          0,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    "formal_inverse_slots": 36,
+    "endpoint_legal_slots": 20,
+    "selected_legal_slots": 10,
+    "exact_sealed_720_intersection": [
+      3264,
+      4806
+    ],
+    "inverse_slots": [
+      {
+        "c": 0,
+        "l": 4,
+        "j": 0,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            0
+          ],
+          [
+            "o",
+            1
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 0,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            0
+          ],
+          [
+            "o",
+            1
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 1,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            1
+          ],
+          [
+            "o",
+            2
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 1,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            1
+          ],
+          [
+            "o",
+            2
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 2,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            2
+          ],
+          [
+            "o",
+            3
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 2,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            2
+          ],
+          [
+            "o",
+            3
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 3,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            3
+          ],
+          [
+            "o",
+            0
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 0,
+        "l": 4,
+        "j": 3,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            3
+          ],
+          [
+            "o",
+            0
+          ]
+        ],
+        "legal": true,
+        "K": "65/47",
+        "W": "65/47",
+        "beta": "13/188",
+        "sel": true,
+        "f": "1/20",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 0,
+        "d": 0,
+        "b": [
+          3,
+          4
+        ],
+        "legal": false,
+        "K": "39/47",
+        "W": "99/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 0,
+        "d": 1,
+        "b": [
+          3,
+          4
+        ],
+        "legal": false,
+        "K": "39/47",
+        "W": "99/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 1,
+        "d": 0,
+        "b": [
+          4,
+          5
+        ],
+        "legal": false,
+        "K": "36/47",
+        "W": "87/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 1,
+        "d": 1,
+        "b": [
+          4,
+          5
+        ],
+        "legal": false,
+        "K": "36/47",
+        "W": "87/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 2,
+        "d": 0,
+        "b": [
+          5,
+          6
+        ],
+        "legal": false,
+        "K": "36/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 2,
+        "d": 1,
+        "b": [
+          5,
+          6
+        ],
+        "legal": false,
+        "K": "36/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 3,
+        "d": 0,
+        "b": [
+          6,
+          [
+            "o",
+            4
+          ]
+        ],
+        "legal": false,
+        "K": "42/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 3,
+        "d": 1,
+        "b": [
+          6,
+          [
+            "o",
+            4
+          ]
+        ],
+        "legal": false,
+        "K": "42/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 4,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            4
+          ],
+          11
+        ],
+        "legal": false,
+        "K": "45/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 4,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            4
+          ],
+          11
+        ],
+        "legal": false,
+        "K": "45/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 5,
+        "d": 0,
+        "b": [
+          11,
+          [
+            "o",
+            7
+          ]
+        ],
+        "legal": true,
+        "K": "45/47",
+        "W": "54/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 5,
+        "d": 1,
+        "b": [
+          11,
+          [
+            "o",
+            7
+          ]
+        ],
+        "legal": true,
+        "K": "45/47",
+        "W": "54/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 6,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            7
+          ],
+          [
+            "o",
+            8
+          ]
+        ],
+        "legal": false,
+        "K": "51/47",
+        "W": "117/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 6,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            7
+          ],
+          [
+            "o",
+            8
+          ]
+        ],
+        "legal": false,
+        "K": "51/47",
+        "W": "117/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 7,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            8
+          ],
+          10
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "105/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 7,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            8
+          ],
+          10
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "105/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 8,
+        "d": 0,
+        "b": [
+          10,
+          [
+            "o",
+            5
+          ]
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "105/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 8,
+        "d": 1,
+        "b": [
+          10,
+          [
+            "o",
+            5
+          ]
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "105/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 9,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            5
+          ],
+          [
+            "o",
+            10
+          ]
+        ],
+        "legal": false,
+        "K": "51/47",
+        "W": "117/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 9,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            5
+          ],
+          [
+            "o",
+            10
+          ]
+        ],
+        "legal": false,
+        "K": "51/47",
+        "W": "117/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 10,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            10
+          ],
+          1
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 10,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            10
+          ],
+          1
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "51/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 11,
+        "d": 0,
+        "b": [
+          1,
+          [
+            "o",
+            6
+          ]
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "54/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 11,
+        "d": 1,
+        "b": [
+          1,
+          [
+            "o",
+            6
+          ]
+        ],
+        "legal": true,
+        "K": "42/47",
+        "W": "54/47",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 12,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ],
+        "legal": true,
+        "K": "51/47",
+        "W": "129/94",
+        "beta": "3/188",
+        "sel": true,
+        "f": "1/86",
+        "sid": 3264
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 12,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ],
+        "legal": true,
+        "K": "51/47",
+        "W": "129/94",
+        "beta": "3/188",
+        "sel": true,
+        "f": "1/86",
+        "sid": 4806
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 13,
+        "d": 0,
+        "b": [
+          [
+            "o",
+            9
+          ],
+          3
+        ],
+        "legal": false,
+        "K": "48/47",
+        "W": "117/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      },
+      {
+        "c": 1,
+        "l": 14,
+        "j": 13,
+        "d": 1,
+        "b": [
+          [
+            "o",
+            9
+          ],
+          3
+        ],
+        "legal": false,
+        "K": "48/47",
+        "W": "117/94",
+        "beta": "3/188",
+        "sel": false,
+        "f": "0/1",
+        "sid": null
+      }
+    ],
+    "H": "91/215",
+    "S0": "12/47",
+    "SK": "15/94",
+    "SW": "3271/20210",
+    "old_Delta": "0",
+    "old_incoming_edges": 0,
+    "known_R50_increment": "2/1763",
+    "remaining_SW_after_known_increment": "3097/19270",
+    "component_remaining_after_known_increment": "118/205",
+    "R52_short": {
+      "required_core_C4_endpoints": 2,
+      "actual_core_C4_endpoints": 0,
+      "applicable": false
+    },
+    "R52_long": {
+      "requires_ordinary_root": true,
+      "requires_e_at_least": 30,
+      "actual_root_is_ordinary": false,
+      "actual_e": 14,
+      "applicable": false,
+      "certified_upper": "NOT_ESTABLISHED"
+    }
+  },
+  "sources": [
+    {
+      "source_id": 3264,
+      "Q": [
+        10,
+        [
+          "o",
+          5
+        ],
+        [
+          "o",
+          10
+        ],
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        [
+          "o",
+          4
+        ],
+        11,
+        [
+          "o",
+          7
+        ],
+        [
+          "o",
+          8
+        ]
+      ],
+      "matching": [
+        [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "retained_even": [
+        [
+          [
+            "o",
+            0
+          ],
+          [
+            "o",
+            1
+          ],
+          [
+            "o",
+            2
+          ],
+          [
+            "o",
+            3
+          ]
+        ]
+      ],
+      "K": "51/47",
+      "W": "129/94",
+      "f_s": "1/86",
+      "loss": "2/43",
+      "P_s_pool_ids": [
+        5,
+        19,
+        183,
+        185
+      ],
+      "rho_each": "1",
+      "forward_outputs": 86,
+      "distinct_outputs": 86,
+      "pool_hits": 4,
+      "external_exits": 82,
+      "target_hits": 1,
+      "operation": {
+        "root_position": 4,
+        "cycle_index": 0,
+        "matching_index": 0,
+        "borrowed_pair": [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ],
+        "endpoint_order": 0,
+        "directed_output": 0,
+        "directed_even": [
+          3,
+          4,
+          5,
+          6,
+          [
+            "o",
+            4
+          ],
+          11,
+          [
+            "o",
+            7
+          ],
+          [
+            "o",
+            8
+          ],
+          10,
+          [
+            "o",
+            5
+          ],
+          [
+            "o",
+            10
+          ],
+          1,
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ]
+      },
+      "per_exit_increment": "1/1763"
+    },
+    {
+      "source_id": 4806,
+      "Q": [
+        10,
+        [
+          "o",
+          8
+        ],
+        [
+          "o",
+          7
+        ],
+        11,
+        [
+          "o",
+          4
+        ],
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        [
+          "o",
+          10
+        ],
+        [
+          "o",
+          5
+        ]
+      ],
+      "matching": [
+        [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "retained_even": [
+        [
+          [
+            "o",
+            0
+          ],
+          [
+            "o",
+            1
+          ],
+          [
+            "o",
+            2
+          ],
+          [
+            "o",
+            3
+          ]
+        ]
+      ],
+      "K": "51/47",
+      "W": "129/94",
+      "f_s": "1/86",
+      "loss": "2/43",
+      "P_s_pool_ids": [
+        5,
+        19,
+        183,
+        185
+      ],
+      "rho_each": "1",
+      "forward_outputs": 86,
+      "distinct_outputs": 86,
+      "pool_hits": 4,
+      "external_exits": 82,
+      "target_hits": 1,
+      "operation": {
+        "root_position": 9,
+        "cycle_index": 0,
+        "matching_index": 0,
+        "borrowed_pair": [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ]
+        ],
+        "endpoint_order": 1,
+        "directed_output": 1,
+        "directed_even": [
+          [
+            "o",
+            6
+          ],
+          [
+            "o",
+            9
+          ],
+          3,
+          4,
+          5,
+          6,
+          [
+            "o",
+            4
+          ],
+          11,
+          [
+            "o",
+            7
+          ],
+          [
+            "o",
+            8
+          ],
+          10,
+          [
+            "o",
+            5
+          ],
+          [
+            "o",
+            10
+          ],
+          1
+        ]
+      },
+      "per_exit_increment": "1/1763"
+    }
+  ],
+  "limitations": {
+    "capacity_scope": "conditional on these two known source rows only",
+    "unknown_external_families_remain_open": true,
+    "lean_4_36_0_run": false,
+    "arbitrary_n_conjecture": "OPEN"
+  }
+}
