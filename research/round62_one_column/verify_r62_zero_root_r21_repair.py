@@ -108,7 +108,7 @@ def inverses(t,cache):
                 if sid not in cache:cache[sid]=metrics(O0,M0,E)
                 K,W,channels=cache[sid];beta=channels[0][5]
                 selected=legal and K>=1 and W>=1
-                result.append({"slot":(i,L,j,d,block),"source":sid,"legal":legal,
+                result.append({"slot":(i,L,j,d,block),"even_cycle":R,"source":sid,"legal":legal,
                     "K":K,"W":W,"beta":beta,"f":beta/W if selected else Q(0),
                     "selected":selected})
     return result
@@ -188,11 +188,10 @@ def verify(proj,a):
         if not isinstance(claimed_slots,list) or len(claimed_slots)!=36:
             reject("missing complete 36-slot inverse-source intersection ledger")
         def slot_id(z):
-            return (z["component_index"],z["even_length"],z["block_index"],z["direction"],
-                    ep(z["block"]))
+            return (rot(z["even_cycle"]),ep(z["block"]),z["direction"])
         expected_slot_map={}
         for z in slots:
-            ident=(z["slot"][0],z["slot"][1],z["slot"][2],z["slot"][3],ep(z["slot"][4]))
+            ident=(rot(z["even_cycle"]),ep(z["slot"][4]),z["slot"][3])
             if ident in expected_slot_map:reject("duplicate inverse slot identity")
             expected_slot_map[ident]=z
         if len(expected_slot_map)!=36:reject("independent inverse enumeration is not 36 slots")
@@ -247,9 +246,9 @@ def verify(proj,a):
                     isinstance(nxt,tuple) and nxt and nxt[0]=="o"):
                     ordinary_roots.append(v)
             if qlen==target_long-1 and zordinary and len(core_matching)>=4 and ordinary_roots:
-                r52_candidates.append({"slot":{"component_index":z["component_index"],
-                    "even_length":z["even_length"],"block_index":z["block_index"],
-                    "direction":z["direction"],"block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
+                r52_candidates.append({"slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
+                    "even_length":z["even_length"],"direction":z["slot"][3],
+                    "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]]},
                     "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
                     "Q_length":qlen,"root":zroot,
                     "core_vertices_in_matching":sorted(core_matching),
