@@ -1,0 +1,35 @@
+{
+  "scope": "external inverse-source scan over the 44,640 finite T10-component receiver columns; detects pool-affected R21 sources outside the 1,440-pool component; does not compute their complete P_s/restore flows",
+  "receiver_columns": 44640,
+  "formal_inverse_slots": 1607040,
+  "qualified_inverse_incidences": 809280,
+  "unique_qualified_inverse_sources": 249660,
+  "unique_pool_affected_sources": 17280,
+  "seed_T10_component_sources": 5760,
+  "external_pool_affected_sources": 11520,
+  "pool_affected_inverse_incidences": 129600,
+  "external_pool_affected_inverse_incidences": 25920,
+  "all_hits_root_distribution": {
+    "10": 518400
+  },
+  "selected_support_hit_incidences": {
+    "T": 472320,
+    "V": 46080
+  },
+  "per_receiver_pool_affected_inverse_distribution": {
+    "2": 31680,
+    "4": 7200,
+    "6": 4320,
+    "8": 1440
+  },
+  "missing_seed_component_sources": 0,
+  "status": "OPEN",
+  "interpretation": "The 1,440-pool T10 component is closed internally, but it is not the full pool-affected inverse family of its 44,640 receiver columns. A further 11,520 qualified old source rows outside that component hit selected R25 pools (T and V root-10 supports). Their complete physical pool sets, row losses, recovery exits, and shared receiver increments are not yet assembled.",
+  "consequence": "The previous 44,640-column capacity PASS only includes the 5,760 T10-component sources and must not be described as global receiver closure. External pool-affected rows may add restoration increments; recompute complete capacities after their flows are included.",
+  "elapsed_seconds": 410.15,
+  "negative_claims_not_made": [
+    "No claim that the external source rows all have exactly four pools.",
+    "No claim that all external pool keys belong to one connected component.",
+    "No claim that the previous receiver capacities remain valid after adding external flows."
+  ]
+}
