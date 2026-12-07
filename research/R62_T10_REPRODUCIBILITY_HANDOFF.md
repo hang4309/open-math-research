@@ -1687,3 +1687,135 @@ syntax-repaired code SHA `533391e953ecde78d7d577fb757a327646f77dee`.
 Do not claim compile, R52 candidate replay, independent verification,
 mutations, or artifact acceptance until this run completes and its logs and
 artifact are inspected.
+
+
+## 16. R21/R52 producer dependency-order repair and separate one-column schema failure — 2026-12-08
+
+### 16.1 Exact starting state
+
+Before edits the research branch was compared with the user-specified tip
+`183b0391a7f2aabcad580e35116381a8f818b964`; it was identical.
+
+### 16.2 First R21/R52 failure: unbound R52 audit on both receiver-root branches
+
+Run 47878762036 / job 146837463387 checked out
+`533391e953ecde78d7d577fb757a327646f77dee`. It passed:
+- exact checkout;
+- fixed-point artifact download and SHA;
+- all four specialized Python compilations;
+- deterministic projection generation.
+
+The producer reached the receiver loop and failed because it read
+`r52_audit["rigorous_R52_Delta_upper_using_rho_le_1"]` before assigning
+`r52_audit`. The assignment was below the read. This dependency-order bug
+was shared by ordinary-root and core-root receivers: both branches entered
+the same loop and could hit the read before the common audit call.
+
+No verifier, negative control or upload ran in that attempt.
+
+The assignment was moved above the R52 upper-bound read, so each receiver
+first executes `r52_long_operation_audit(...)` and only then reads its
+exact R52 upper. No root branch bypasses the audit.
+
+### 16.3 Second producer failure: inverse slot record schema
+
+The next exact-SHA run:
+- Run 47883618066 / job 146854661588;
+- source SHA `8b145c427301b664503f49f184591ece40c35fac`;
+- exact checkout, artifact SHA, compile and projection all passed;
+- producer failed with `NameError: target_key is not defined` during the
+  R52 inverse-root forward replay.
+
+The replay comparison now binds the current physical receiver key directly
+from `edge["target"]` before enumerating inverse candidates, then compares
+the independently generated operation output to that key.
+
+That correction exposed the actual inverse-slot record schema: producer
+`inverse_slots()` returns the native fields `block` and `direction`, not a
+nested `slot` tuple. The R52 audit serializer incorrectly read
+`z["slot"][4]` and `z["slot"][3]`, causing a subsequent
+`KeyError: 'slot'`.
+
+The producer now serializes the exact same native `block` and
+`direction` fields that its inverse enumerator generated. No slot is
+removed, no inverse identity is merged, and no orientation equivalence is
+broadened.
+
+### 16.4 Latest exact-SHA producer attempt
+
+The slot-schema correction is commit
+`55d69a651afec742eda342250ef5d45e480b198a`. The latest targeted run is
+Run 47884149988 / job 146856556663. At this handoff update it is QUEUED.
+It must still complete producer, independent verifier, three same-entrypoint
+mutations, exact checkout/output hash verification, and artifact upload.
+No success is claimed yet.
+
+The immediately preceding run 47883821333 / job 146855380273 passed
+compile and projection, but failed in the producer with the slot-schema
+`KeyError`; independent verification, mutations and upload were skipped.
+
+### 16.5 Separate one-column inverse audit: actual first key mismatch and next missing witness field
+
+This is a DIFFERENT workflow from the source-3240 R21/R52 reroute:
+- Run 47878762110 / job 146837461016 was the independent
+  `Narayanan R62 one-column inverse audit`;
+- it passed Run-74 raw-flow rebuild, all-class inverse/selector audit,
+  empty-pool checks, sealed 43-point artifact SHA/JSON checks;
+- it failed at `check_r62_all_pool_source_rows.py:190` before its later
+  direction replay and Lean steps.
+
+The first comparison was between two unlike JSON schemas:
+- actual sealed `physical_target_key` is a positional four-element array
+  `[root, odd_cycles, even_cycles, matching]`;
+- consumer `key_json(pk)` is a named object with keys
+  `root`, `odd_cycles`, `even_cycles`, `matching`.
+
+For the first pool the actual array decodes to root 10, the four satellite
+C5s, the C4/C14 pair and matching `{(0,8),(7,9)}`. The consumer's
+canonical named object represents the same decoded physical tuple. The
+failure was container-shape mismatch, not a demonstrated different
+physical key. The consumer was changed to compare
+`from_json(item["physical_target_key"]) == pk`, and the same normalization
+was applied to any present per-direction target key. The sealed input was
+not modified.
+
+That rerun then reached the next independent schema gap:
+`KeyError: 'new_R25_directed_source_rows'`. The actual sealed target item
+contains `H_t,S0,SK,SW,new_demand_from_two_directions,
+physical_target_key,post_withdrawal_load,rho_t,selector_support_metadata`;
+it does NOT contain `new_R25_directed_source_rows`, `directed_cycle`,
+or `operation_witness`. Those fields are not present anywhere in the
+sealed `short_long_c5_target.json`. Thus the old consumer script expects
+operation provenance that this sealed C5 artifact never supplied. It is
+incorrect to treat this as another physical-key mismatch or to invent the
+missing two directed source records.
+
+The schema-normalization checker commit is
+`19755abe697bb894791400d7511c7fcb025fa1ac`; its separate workflow
+Run 47883655218 / job 146854791867 passed all preceding steps and then
+failed on the missing `new_R25_directed_source_rows` field. Its preserved
+evidence artifact is 16087010427 (11,936 B), ZIP SHA-256
+`2bf5c6b20c44b94b1a1f4968cfcc16e85eff0752ab9d5c696d8ba4508e3aa430`.
+The artifact contains the sealed input and diagnostics, but not a successful
+full source-row reconstruction. Lean was skipped in this failed workflow.
+
+This one-column job is not the exact-SHA R21/R52 source-3240 workflow.
+Its failure must not be used to claim the R21 producer failed at the same
+stage, and its early green steps must not be called a complete inverse audit.
+
+### 16.6 Current evidence boundary
+
+- Source 3240's R21 producer has not yet passed after the two dependency /
+  slot-schema fixes.
+- Its independent verifier, three mutation exit codes and final artifact
+  are not yet available for the latest SHA.
+- The 82 physical receiver keys and per-column 36-slot ledgers remain the
+  intended acceptance scope; no expansion to the other 719 sources occurs.
+- The separate one-column sealed C5 artifact lacks explicit per-direction
+  operation witnesses. No such witnesses are fabricated and no sealed input
+  is rewritten.
+- No Lean 4.36.0 success is claimed; the separate one-column Lean steps were
+  skipped after its source-row checker failed.
+
+No old fixed-point closure was rerun. Main, CRIM, Draft PR #5, R63 and Claude
+issues remain untouched.
