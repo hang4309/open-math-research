@@ -296,3 +296,104 @@ QUEUED; do not claim success until its logs and uploaded artifact are inspected.
 The previous run's expected failure is preserved as a negative integration
 finding; it was not rerun. The push automatically queued unrelated historical
 workflows again. No cancellation/rerun of historical work was attempted.
+
+## 7. C5 physical-key schema failure: exact diagnosis and repair — 2026-12-07
+
+The previous queued run was read from its actual job log:
+- Run 47826974975, job 146655707022, exact checkout
+  964f159ef88f354371d55d91bf457a4883f8f6be.
+- Checkout SHA and Run-49 input SHA both passed.
+- Producer failed at check_short_long_c5_target.py:211:
+  all(x["physical_target_key"]==physical_target_json(key) for x in direction_sources).
+- Consumer and one-source inverse step were skipped.
+
+Root cause: new_r25_direction_sources serialized the forward direction's
+physical_target_key with physical_target_json(target_key), a named object,
+but serialized the reverse direction with serial(target_key), a legacy
+four-element array. The two values represented the same tuple but were
+different JSON schemas. The assertion correctly detected a producer defect.
+It was not removed or weakened.
+
+The producer now has an explicit normalizer and fieldwise comparison for
+root, directed odd_cycles, directed even_cycles, and matching. Only these
+equivalences are normalized:
+- cyclic rotation of a directed cycle;
+- permutation of matching pairs;
+- endpoint order within each undirected matching pair.
+
+Reversal of either directed cycle family remains distinct. Self-tests include
+a passing old-array/new-object equivalence, accepted cycle rotation and
+matching reorder, and rejected mutations of root, odd-cycle orientation,
+even-cycle orientation, and matching. These are actual data mutations.
+
+First exact-SHA run after this repair:
+- Run 47831779795, job 146672258161, exact checkout
+  459007b93c1b276a1d4b5a0659d9277d2d8f19b5: SUCCESS.
+- Producer, consumer, and actual Run-49 one-source replay all completed.
+- Artifact 16064923843, 33,692 B, ZIP SHA-256
+  8bb1308f4537277bcee13f0c9eed67e695eedfde3404f4a2542b82889c1b36db.
+- Downloaded and parsed artifact output hashes:
+  - C5 producer JSON, 87,974 B:
+    d8f6f54b7ac1534c6e24ff9b2bb2fa61e89b9f928e6c700047792acd1d3d7da2;
+  - consumer JSON, 1,572,427 B:
+    f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3;
+  - actual one-source replay JSON, 27,787 B:
+    52425c3c8276fcc7f27e822a711ce2bb8e6189359c62cd55d29ed8c149c9ca17.
+- Actual Run-49 source row: D_I=86, K=51/47, W=129/94,
+  f_s=1/86; four distinct selected physical pools; 144 formal inverse
+  slots, 80 endpoint-legal, 64 K/W-qualified; actual withdrawal over those
+  four pools 2/43. Each pool has h_t=1, rho_t=1, 36 formal, 20 legal,
+  16 qualified slots, and 20 exact forward roundtrips.
+- Per-pool missing-direction negative control: h_t=1/2, rho_t=0;
+  mismatched full-target and duplicate-orientation controls rejected.
+
+The key-field test coverage was then expanded to test each of the four fields
+and both directed-cycle reversal rules. A subsequent exact-SHA run:
+- Run 47832168071, job 146673598851, exact checkout
+  4b0eb1076e3a95a798a862459cb687a10b66df88: SUCCESS.
+- Artifact 16063674905, 33,730 B, ZIP SHA-256
+  015106c3d9b14597408edab22e52e948579d882d042b300b2f6314fb2210fc01.
+- Downloaded and parsed output confirmed the physical-key schema regression
+  passes all four field mutations, both directed reversals are rejected,
+  and legal rotations/matching permutations are accepted. The 4-pool /
+  144-slot / 80-legal / 64-qualified / 2/43 one-source result remained
+  unchanged.
+
+### Direction-specific target provenance hardening
+
+A further audit caught that simply serializing both direction records as named
+objects was not enough to establish independent target provenance if each
+record copied the expected key. The current producer no longer copies the
+expected key into either direction record. For each of the two opposite R25
+directions it:
+1. takes the corresponding opposite old source row;
+2. runs the original forward operation with its actual matching and borrowed
+   pair;
+3. obtains the complete physical target key from that operation's output;
+4. compares the generated key to the expected pool key using the
+   fieldwise legal-equivalence normalizer;
+5. records the source row, matching, retained odd/even components, and
+   borrowed pair as an operation witness.
+
+The consumer independently replays both operation witnesses and requires
+exactly one generated target to equal the recorded full physical key. This
+prevents a direction record from passing merely by copying the expected key.
+
+These final provenance changes are committed in:
+- 44e3e8a6b8e5171dc1f8df8549ecb59cb14f6358 (producer derives each target);
+- 5fe44ed27f68f6cae91dfda75b0794b967b4f838 (consumer independently replays
+  each direction witness);
+- 5abf43f12bf9945683379278693fbfd27119489b (actual Run-49 one-source
+  replay emits independently generated direction targets and witnesses).
+
+The exact-SHA workflow for this final provenance-hardening code is
+Run 47832808251, job 146675820884, triggered at
+5abf43f12bf9945683379278693fbfd27119489b. At this handoff update it is
+still QUEUED. Do not claim these final provenance changes passed CI until
+that exact run and its artifact are inspected. The preceding success at
+4b0eb107... does not validate the three later commits.
+
+The actual Run-49 one-source result remains a finite named slice only. It
+does not prove restoration for the zero-ordinary-root source, does not close
+the global T10 component, and does not reconcile the 103,680/92,160 global
+counts. No Lean 4.36.0 execution occurred in these runs.
