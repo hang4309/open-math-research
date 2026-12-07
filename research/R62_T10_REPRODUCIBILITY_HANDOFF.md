@@ -3202,3 +3202,267 @@ The push also automatically queued unrelated historical workflows due
 their existing repository path filters; none was manually rerun. Do not
 treat their queue state as evidence for this sample. No committed-script
 CI success, negative-control receipt or artifact upload is claimed yet.
+
+
+## 26. Reverse all 720 zero-root source keys at receivers 76/77; four-source collision families — 2026-12-08
+
+### 26.1 Exact starting tip and forward-sample artifact receipt
+
+Before this continuation, branch `narayanan-01-20261201` was compared with
+requested tip `5cae555d13e2341fff0df4d581b819a53a06c215`; it was identical.
+HANDOFF §25 was reread.
+
+The earlier forward sample Run 47914965461 / job 146962237508 was re-read:
+- exact trigger/checkout SHA
+  `a741fe2c03814d4012da5efafa84f4202f554bc1`;
+- fixed-point and accepted R21 member SHA checks passed;
+- prefix 3241–3264 and source-3264 sample producer passed;
+- independent verifier passed;
+- positive exit 0 and four mutation exits 1;
+- final SHA checks and artifact upload passed.
+
+Artifact 16103941902 was downloaded and inspected:
+- 4,156 bytes;
+- ZIP SHA-256
+  `75576e485b82c6b6a96e698db16710f3507271017013c424975cbe6f07dc1b62`;
+- members: `cross-source-sample.json` (72,177 bytes),
+  `independent-verifier.txt` (368 bytes),
+  `negative-controls.json` (210 bytes).
+The ZIP digest was independently recomputed and matches. The sample JSON
+SHA-256 is `e75286fe106c02ed0d1c7a21fbbbce376b55df9391f19a3c28a3bfc37fe38a26`.
+The independent verifier receipt records 24 source rows, first collision
+3264, 86 forward outputs, 4 pool hits, 82 external exits, and 2,952 inverse
+slots. The original four negative controls each exited 1.
+
+### 26.2 Direct receiver-backward intersection over the complete sealed 720-source set
+
+The sealed fixed-point artifact 16073620534 and accepted R21 artifact
+16100516177 were downloaded read-only again; their member SHA-256 values
+remain the §25 values:
+- fixed point: `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- accepted R21 repair: `73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02`.
+
+I independently enumerated all 36 formal inverse slots at each accepted
+receiver 76 and 77, retained the 14 endpoint-legal, (K,W)-selected slots,
+and intersected their complete directed source keys with the entire sealed
+`zero_ordinary_root_long_rows` set of 720 source keys. For every matching
+source I replayed the original forward operation and required exactly one
+hit of the receiver's complete physical key.
+
+At EACH receiver the intersection is exactly:
+[
+oxed{{3240,3264,4302,4806}}.
+]
+There are no other selected legal inverse slots at either receiver whose
+complete source key belongs to the sealed 720-row zero-ordinary-root-long
+family. This is a finite exact negative result for that sealed source
+universe, not a claim about other operation families outside it.
+
+The four distinct complete source keys are:
+
+**Source 3240**
+```text
+Q=(10,o5,o10,1,2,3,4,5,6,o4,11,o6,o7)
+M={(o8,o9),(0,8),(7,9)}
+retained C4=(o0,o1,o2,o3)
+```
+
+**Source 3264**
+```text
+Q=(10,o5,o10,1,2,3,4,5,6,o4,11,o7,o8)
+M={(o6,o9),(0,8),(7,9)}
+retained C4=(o0,o1,o2,o3)
+```
+
+**Source 4302** — the third distinct true source:
+```text
+Q=(10,o7,o6,11,o4,6,5,4,3,2,1,o10,o5)
+M={(o8,o9),(0,8),(7,9)}
+retained C4=(o0,o1,o2,o3)
+```
+
+**Source 4806** — the fourth distinct true source:
+```text
+Q=(10,o8,o7,11,o4,6,5,4,3,2,1,o10,o5)
+M={(o6,o9),(0,8),(7,9)}
+retained C4=(o0,o1,o2,o3)
+```
+
+All four rows independently recompute:
+[
+K_k=51/47,quad W_s=129/94,quad f_s=1/86,
+quad ell_s=2/43,quad |E_s|=82,
+quad delta_s=ell_s/82=1/1763.
+]
+Each has 86 distinct forward outputs, 4 active (P_s) pool hits and 82
+distinct external exits. For each of its 82 exits, the source has exactly
+one endpoint-legal, selected inverse slot with the same complete source
+key and weight (1/86). Thus all four rows have 82/82 inverse uniqueness
+witnesses, 328 source-target inverse checks total.
+
+### 26.3 The four rows form two identical-exit pairs, not four independent target sets
+
+Full forward target-set comparison gives:
+- source 3240 and source 4302 have exactly the same 82 external physical
+  receiver keys;
+- source 3264 and source 4806 have exactly the same 82 external physical
+  receiver keys;
+- these two 82-key sets intersect in exactly receivers 76 and 77;
+- each set has 80 keys outside the other.
+
+Equivalently, across the 162 distinct receiver keys:
+- 80 are hit by sources 3240 and 4302, two distinct source rows;
+- 80 are hit by sources 3264 and 4806, two distinct source rows;
+- 2 (indices 76 and 77) are hit by all four source rows.
+
+The exact source-row (P_s) pool sets are:
+- sources 3240 and 4302 both use ([17,23,153,155]);
+- sources 3264 and 4806 both use ([5,19,183,185]);
+- the two four-pool families are disjoint.
+
+Thus (P_s) overlap between source rows is real and must not be silently
+called disjoint. The sealed `pool_inverse_incidences` table resolves the
+pool-side accounting for these eight pools: each pool has 16 distinct
+endpoint-legal, (K/W)-qualified inverse source incidences, and the exact
+sum of all 16 (f_s) values equals that pool's (H_t). For each of the
+eight pools:
+[
+H_t=2501/6622,quad S_0=12/47,quad S_K=3/47,quad
+S_W=94357/311234,quad h_t=\rho_t=1,
+]
+and (H_t+S_0+S_K+S_W=1). The two members of the corresponding source
+pair each contribute (1/86) to this already aggregated (H_t); the
+other 14 incidence weights sum to (2347/6622). Therefore these two
+source incidences are not added a second time to (S_W): they are already
+included in the pool's exact 16-incidence (H_t) ledger. This verifies
+pool-level incidence accounting for these eight pools, not a universal
+pool-capacity theorem for all other sources.
+
+### 26.4 Corrected same-key receiver loads at 76 and 77
+
+Each of the four source rows contributes (1/1763) to both receivers.
+Therefore the correct total at each shared key is:
+[
+A_{R50}(t)=4/1763,
+]
+not the earlier two-source sample value (2/1763).
+
+For both accepted receiver columns 76 and 77:
+[
+H=4963/17028,quad S_0=0,quad S_K=33/94,quad
+S_W=286093/800316,
+]
+old (Delta=0), old incoming recovery-edge count (=0), and the
+accepted source-3240 R52-long external upper is 0. The selected-slot
+remainder after all four known source rows is:
+[
+rac{286093}{800316}-rac4{1763}
+=oxed{rac{271055}{763092}}>0.
+]
+The full component remainder is separately
+[
+1-rac{4963}{17028}-rac4{1763}
+=rac{11467}{16236}>0.
+]
+No (S_0) or (S_K) is spent. Other unclassified external families remain
+an explicit obligation.
+
+### 26.5 Next 80+80 receiver families: local exact arithmetic, not yet CI accepted
+
+The 80 keys in the source-3264/source-4806 exit set outside receivers 76/77
+were independently enumerated from the original inverse-slot formulas.
+Each has 36 formal slots; source 3264 and source 4806 each have exactly one
+selected legal inverse slot in every such target. The source-3240/source-
+4302 pair's other 80 targets are already among the accepted source-3240
+82-column certificate and are hit by both rows.
+
+For the 80 new source-3264/source-4806-only keys:
+- old fixed-point recovery-edge count is 0 and old (Delta=0) at all 80;
+- each source contributes (1/1763), so the known same-key R50 total is
+  (2/1763);
+- the minimum raw (S_W) is (3271/20210), attained by 8 of these 80;
+- after the two known source increments, the minimum remaining selected
+  slack is
+  [
+  rac{3271}{20210}-rac2{1763}
+  =oxed{rac{3097}{19270}}>0.
+  ]
+- the minimum occurs at roots 2 or 3; the retained C4 has zero core
+  endpoints, so the R52 short-receiver geometry requiring exactly two
+  core endpoints is false; the long even cycle has length 14 and the
+  target root is core, so the R52 long theorem domain (ordinary target
+  root and (e\ge30)) is false.
+
+For the source-3240/source-4302 pair's other 80 accepted keys, the source-
+3240 artifact already supplies their exact (H,S_0,S_K,S_W), old
+(Delta=0), and R52 upper 0. Adding source 4302's distinct
+(1/1763) contribution gives the same minimum remaining (S_W),
+(3097/19270), on 8 of those 80.
+
+Across the 162 known receiver keys, the minimum remaining (S_W) after
+these four source rows' known increments is therefore (3097/19270),
+attained by 16 columns (8 from each disjoint 80-key family). Receivers
+76/77 have larger remaining slack (271055/763092).
+
+These 80+80 capacity figures are exact local calculations from the sealed
+inputs and original inverse formulas, but the newly committed backward
+intersection CI has not yet certified this expanded 162-column ledger.
+The R52 short/long domain exclusions above are not a bound for every
+unclassified external operation family. Unknown-family upper bounds remain
+OPEN; no universal zero-competition claim is made.
+
+### 26.6 Stronger exact-reason negative controls and new CI
+
+The original forward-sample verifier now checks both the list length and
+the set cardinality of `all_external_exit_keys`; duplicate physical keys
+cannot disappear inside a set comparison.
+
+Its mutation harness now requires not only exit code exactly 1, but the
+specific `CROSS_SOURCE_REJECT: <reason>` diagnostic and absence of
+`Traceback`. It adds a fifth mutation that duplicates a real external exit
+key. The four prior mutations remain.
+
+New reverse-intersection files:
+- `produce_r62_receiver_backward_intersection.py`: receiver-backward
+  enumeration and exact pool/receiver ledger;
+- `verify_r62_receiver_backward_intersection.py`: independent inverse
+  enumeration, full 720-key intersection, forward replay, and pool H_t
+  aggregation;
+- `test_r62_receiver_backward_intersection.py`: missing-source,
+  wrong-slot-direction and wrong-pool-mass mutations, each requiring an
+  exact `BACKWARD_INTERSECTION_REJECT` reason and no traceback;
+- `.github/workflows/narayanan-r62-receiver-backward-intersection.yml`:
+  downloads fixed point, accepted R21 and prior forward-sample artifacts
+  read-only, verifies all three member hashes, runs both backward and
+  strengthened forward verifiers/controls, and uploads the new receipts.
+
+Relevant commits:
+- reverse producer `eef34c3075fb82dfe7341f5f827dc39770e38d80`;
+- forward duplicate-key guard `2ebf9cff34baf611504707a2a845d299e3018e91`;
+- missing-vs-duplicate exit diagnostic `3897c9a3b76e241994a2a0a7c37af4da79511fda`;
+- forward exact-reason/fifth mutation harness
+  `1cb9a1eaec83720f51517076d9fce8744b83e7af`;
+- backward verifier `848f24f824300af3079083b307b9a665792b2a84`;
+- receiver capacity fields `6c56716284b52ba86e031b10c6d5d51c087af473`;
+- backward verifier fieldwise pool/column checks
+  `d96b6d25334fc2b7be52e39889ada79fb130fa0e`;
+- backward exact-reason negative controls
+  `8a8ce96b6b67154137191afc589d46009f5fa725`;
+- focused exact-SHA workflow
+  `c8941770897162537f827d4f2e58239b98e4edba`.
+
+Run 47921576486 / job 146985709573 is the exact-SHA backward-intersection
+workflow for trigger/checkout SHA
+`c8941770897162537f827d4f2e58239b98e4edba`. It was QUEUED at this
+handoff update. No committed-script backward verifier, strengthened
+forward negative-control, final output SHA or artifact success is claimed
+until this run completes and its logs/artifact are inspected.
+
+C5 §19 and source-3240 R21 §24 remain accepted and were not rerun. The
+original 24-row forward sample's already accepted part was not recomputed;
+only its artifact was downloaded and inspected, and its verifier/harness
+were added to the new exact-SHA workflow solely for the requested stronger
+duplicate-key/reason-specific acceptance. No old closure or fixed-point
+generation was rerun. No other 695 zero-root sources were expanded. Lean
+4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues remain
+untouched.
