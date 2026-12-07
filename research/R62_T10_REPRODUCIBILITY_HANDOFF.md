@@ -3176,3 +3176,29 @@ the new sample's truth.
 C5 §19 and source-3240 R21 §24 remain accepted and were not rerun. No old
 closure/fixed-point generation was rerun. Lean 4.36.0 was not run. Main,
 CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+### 25.9 Commit and workflow status update
+
+The cross-source sample implementation is persisted in these sequential commits:
+- original-operation producer: `d2f737794e31b71559edd892eff8c68f0428a2dd`;
+- independent verifier initial version: `32b1faff863663bb822de09d148b1650255c9e9b`;
+- verifier physical-key set correction: `0d9e1599de12ed33cdc8336d32e5a07d9ac31dde`;
+- verifier complete source/operation witness comparison:
+  `e4f88c33326ff692ab95b5383b67e8693db7b06c`;
+- verifier exact aggregate and residual checks:
+  `589df82762028784a4287deb3c3ae68bfd3f395a`;
+- four same-entrypoint mutation harness:
+  `8271e6aa00a28f5dcc12feaa3e4181906b3d29d8`;
+- focused workflow:
+  `a741fe2c03814d4012da5efafa84f4202f554bc1`;
+- HANDOFF §25 and §24 nonprinting-LaTeX cleanup:
+  `98cfa0c5f661e54441ac16dbf11bf6c4834cdfac`, with final display-math repair in
+  `73dce8e31ae5ecf1fc48dc51b2b513cc44407009`.
+
+The focused workflow run is Run 47914965461 / job 146962237508,
+trigger SHA `a741fe2c03814d4012da5efafa84f4202f554bc1`, currently QUEUED.
+The push also automatically queued unrelated historical workflows due
+their existing repository path filters; none was manually rerun. Do not
+treat their queue state as evidence for this sample. No committed-script
+CI success, negative-control receipt or artifact upload is claimed yet.
