@@ -48,6 +48,13 @@ jobs:
           test -s /tmp/narayanan-r62-one-column/empty_pool_balance.json
           python3 -I -m json.tool /tmp/narayanan-r62-one-column/empty_pool_balance.json >/dev/null
           cat /tmp/narayanan-r62-one-column/empty_pool_balance.json
+      - name: Assert sealed high-group flow capacities and negative control
+        run: |
+          set -euo pipefail
+          python3 -I research/round62_one_column/verify_sealed_high_group_flow.py > /tmp/narayanan-r62-one-column/high_group_flow_guard.json
+          test -s /tmp/narayanan-r62-one-column/high_group_flow_guard.json
+          python3 -I -m json.tool /tmp/narayanan-r62-one-column/high_group_flow_guard.json >/dev/null
+          cat /tmp/narayanan-r62-one-column/high_group_flow_guard.json
       - name: Install pinned Lean and retrieve Mathlib cache
         uses: leanprover/lean-action@v1.7.1
         with:
@@ -79,4 +86,5 @@ jobs:
             /tmp/narayanan-r62-one-column/orientation_summary.json
             /tmp/narayanan-r62-one-column/lean-axioms.txt
             /tmp/narayanan-r62-one-column/empty_pool_balance.json
+            /tmp/narayanan-r62-one-column/high_group_flow_guard.json
           if-no-files-found: warn
