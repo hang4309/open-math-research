@@ -2120,3 +2120,109 @@ three negative controls, hash outputs and upload an artifact.
 
 No R21 positive verifier result is claimed. No 82-column minimum S_W or
 same-key R52/old-Delta capacity result is accepted yet.
+
+
+## 19. C5 provenance fully accepted; R52 candidate mismatch narrowed to typed root serialization — 2026-12-08
+
+### 19.1 Exact starting tip
+
+Before this continuation, branch `narayanan-01-20261201` was compared with
+requested tip `dac9db84baaf986619d41d20eaa3b5ab69ffb663`; it was identical.
+HANDOFF §18 was reread.
+
+### 19.2 C5 provenance reconstruction is now complete and accepted
+
+The corrected C5 exact-SHA workflow is:
+- Run 47892087285;
+- job 146884759593;
+- exact trigger and checkout SHA
+  `7481562afc051f731716b09601cb1fb8dd1442b2`;
+- conclusion SUCCESS.
+
+Actual completed steps:
+1. sealed C5 artifact download and exact member SHA check;
+2. compile original producer, consumer and mutation harness;
+3. run original deterministic C5 producer twice;
+4. `cmp` of both rebuilt outputs;
+5. semantic sealed/rebuilt source-row comparison;
+6. independent replay of both directed R25 witnesses for every pool;
+7. missing-direction, reversed-directed-cycle and wrong-borrowed-pair negative controls through the same checker entry point;
+8. exact checkout/output SHA verification;
+9. artifact upload.
+
+Subprocess receipts:
+- positive checker exit code 0;
+- missing direction exit code 1;
+- reversed directed cycle exit code 1;
+- wrong borrowed pair exit code 1;
+- all mutations rejected = true.
+
+Hashes:
+- sealed C5 member:
+  `5df4bd4585ebcaccbb4246dc666f338b9350f8b3bc7b1e473279fdb6c3cb6184`;
+- rebuilt provenance output and repeat:
+  `c7348ad0a79b9b40dacfbbd5748eee22192042a1625243166afacbb91c93c73f`;
+- semantic all-pool source-row JSON:
+  `f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`;
+- artifact 16093585184, 42,040 bytes;
+- ZIP SHA-256:
+  `3a79b3048890bb603868cd6a04c98066f4890857a90bc2ccdf53be79793b2221`.
+
+The artifact was downloaded and its ZIP SHA-256 independently recomputed; it matches the recorded digest. Its eight members include the sealed C5 JSON, both byte-identical rebuilt provenance JSONs, producer source hashes, semantic all-pool source-row JSON (1,572,427 bytes), and negative-control receipt. This closes the one-column C5 two-direction provenance gap for the sealed 43-point target. It does NOT imply Lean passed; Lean was not part of this workflow.
+
+### 19.3 R21/R52 exact first difference after prior narrow JSON fixes
+
+The previous R21 run:
+- Run 47895423438;
+- job 146896552327;
+- code SHA `8528d08b26368ec4a1968f873a811bab9db736c6`;
+- compile, projection and 82-column producer all passed;
+- independent verifier failed before mutations, output hashes and upload.
+
+The diagnostic's exact first mismatch was:
+```
+$.R52_long_inverse_candidates[0].ordinary_roots[0]
+producer: ['o', 9] (list)
+verifier: ('o', 9) (tuple)
+```
+The root vertex is identical; the producer JSON boundary emits a list while the verifier held a tuple. The verifier now emits each `ordinary_roots` vertex through the explicit `json_vertex` serializer. It does not alter the set of ordinary roots or the (g_s) count.
+
+### 19.4 Candidate source family comparison now uses complete inverse-slot identity
+
+The prior comparison of candidate arrays by list position was not sufficient to distinguish:
+- a true candidate-set mismatch;
+- two equal sets emitted in different enumeration orders;
+- a duplicate inverse source or duplicate slot.
+
+The verifier now independently constructs a map for each candidate row keyed by:
+1. the complete reconstructed physical source identity (all directed odd cycles, matching, retained even skeleton; cycle rotation only, no reversal);
+2. the complete inverse-slot identity: oriented target even cycle modulo rotation, adjacent physical block, and inverse direction.
+
+It rejects duplicate identities independently in producer and verifier lists. It compares producer-only and verifier-only identity sets explicitly. Only if those sets agree does it compare every field of each corresponding candidate row using the strict first-field diagnostic. Thus list order is not used as identity, but neither are duplicates hidden or direction erased. All K/W, ordinary-root, full source-key and forward replay fields remain in the exact per-identity comparison.
+
+The current code commits are:
+- route-index boundary correction: `c88369a839a9def438d724069ec9f9084341b1f5`;
+- ordinary-root vertex boundary correction: `8528d08b26368ec4a1968f873a811bab9db736c6`;
+- candidate identity-set / first-field diagnostic: `bc5a030b7a0edcc80a631e4667a1322595f0d47a`;
+- ordinary-roots JSON vertex correction:
+  `ef293ff6c578b139a8780cdde9e46e5ef5f27a9b`.
+
+The exact-SHA workflow for the latest verifier is:
+- Run 47895702387;
+- job 146897540490;
+- trigger/checkout SHA `ef293ff6c578b139a8780cdde9e46e5ef5f27a9b`;
+- QUEUED at this handoff update.
+
+Do not claim R21 acceptance until the candidate identity sets match, all 82 complete physical columns verify, the three same-entrypoint mutations have exit code 1, output hashes are checked, and the artifact is uploaded and inspected.
+
+### 19.5 Current mathematical evidence boundary
+
+- C5 sealed/rebuilt provenance: accepted for the exact 43-point artifact and two directed R25 witnesses, with three real negative controls.
+- R21 source-3240 producer: still generates all 82 columns, but the latest independent R52 candidate family comparison has not yet passed.
+- The 36 inverse slots and full directed source keys remain in the output and are checked independently.
+- No certified minimum (S_W) over all 82 columns is available until the R21 verifier succeeds and the artifact is inspected.
+- No same-key aggregate of old (Delta), source-3240 increment and every admitted R52 external upper has been accepted yet.
+- No expansion to the other 719 long sources.
+- Lean 4.36.0 has not been run.
+
+No old fixed-point closure or historical workflow was manually rerun. Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
