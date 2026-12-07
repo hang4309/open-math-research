@@ -1670,3 +1670,20 @@ Earlier green runs do not validate this R52 source-family audit.
 
 No old fixed-point generator or historical round was rerun. Lean 4.36.0
 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+### 15.7 Syntax-only repair and latest run
+
+The first exact-SHA run containing the full R52 operation audit,
+Run 47878463325 / job 146836419745, stopped at the local compile step.
+The producer's `target_hit_operation.directed_even` list comprehension was
+missing its closing square bracket. This was a syntax-only error; no
+mathematical condition or assertion was changed. It was fixed in commit
+`533391e953ecde78d7d577fb757a327646f77dee`.
+
+The new exact-SHA workflow is Run 47878762036, job 146837463387. At this
+handoff update it remains QUEUED. Its checkout is expected to be the exact
+syntax-repaired code SHA `533391e953ecde78d7d577fb757a327646f77dee`.
+Do not claim compile, R52 candidate replay, independent verification,
+mutations, or artifact acceptance until this run completes and its logs and
+artifact are inspected.
