@@ -6371,3 +6371,6 @@ Final evidence readback: the branch ref was re-read at ae48e9ed7049a1d12abf51e6c
 
 
 Local C++ candidate with the corrected max/min decomposition assertions and physical-key printing was recompiled and rerun against the 44,640-row TSV. Its exact local source SHA-256 is 0d6b350fc89ce7a279e6881cd852d0492cbfb0bfbfcfc92329dfd6992e967f93; output SHA-256 is a717ad28b67311e6f72e00d4cb3cf382738fd46af3a5bd4bdff0602c3571e4ae. The independent verifier with the corrected capacity/key checks passed locally; output SHA-256 is 9edd470ceb4d2c2ae669340137d0b2eac78069d309d2ff64a7ec83d233643002. These remain local-candidate receipts, not an exact GitHub Actions run of the final committed blobs.
+
+
+Repository evidence readback update: the full generated pool_closure_summary.json (3,609 bytes, SHA-256 626d6429c6bbc93d9e719dc2d61e0dcfaa8e7d61550809f3b18a2939ac005bd2) is preserved in the local evidence bundle. The compact repository summary is a separate 3,045-byte file (Git blob 2f8bd3cd5f662a6f75df5ef236d6d7be2421e1b7). The independent certificate_verification.json is now also committed (442 bytes, Git blob cf3472f69d5a6573ac58a9b7f71c9540df29e3f3; SHA-256 9edd470ceb4d2c2ae669340137d0b2eac78069d309d2ff64a7ec83d233643002). This distinction avoids treating the compact repository summary as byte-identical to the local generator output.
