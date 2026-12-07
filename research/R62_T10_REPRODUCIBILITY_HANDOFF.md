@@ -2565,3 +2565,158 @@ minimum S_W and same-key aggregation of old Delta, source-3240 increment
 and R52 upper remain unaccepted until the exact-SHA verifier and artifact
 pass. Lean 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude
 issues remain untouched.
+
+
+## 23. R21 verifier column-count fix and real nonempty-row reversal control — 2026-12-08
+
+### 23.1 Exact starting state
+
+Before edits, branch `narayanan-01-20261201` was compared with requested
+tip `2a213ef27b823e2d5eff5411da7484cdb0944e56`; it was identical.
+HANDOFF §22 was reread.
+
+### 23.2 Two completed historical receipts rechecked
+
+**Run 47904645147 / job 146925990348**, exact SHA
+`79471f159bf46e740ddd34e04373f27d6c5b7d33`:
+- full fixed-point input, projection, 82-column producer and independent
+  verifier passed;
+- the original three mutations exited 1;
+- exact checkout/output SHA checks and upload passed;
+- artifact 16097182645, 601,316 bytes, ZIP SHA-256
+  `df83b5b7998f2c85b116e0f045303c112ac988e1e7421e27540b5ad319d3d75d`.
+
+The artifact was downloaded and its ZIP digest independently recomputed.
+The JSON contains exactly 82 receiver columns and exactly 36 inverse slots
+per receiver (2,952 total). However, the verifier's success summary said
+`columns=2`. The reason is a variable-shadowing bug described below. The
+outer loop did iterate the original receiver list; the final `len(rows)`
+reported the last inner R52 source-row list length instead of the receiver
+count. Do not use the printed value 2 as the number of columns processed.
+
+**Run 47904985593 / job 146927100243**, exact SHA
+`0dcfb8b10ddf4d197416272f6ac23cf65d46238a`:
+- producer and independent positive verifier passed;
+- negative-control step failed before running the inverse-cycle mutation:
+  `positive artifact has no R52 inverse source rows`;
+- final SHA and upload were skipped.
+
+This was caused by the harness examining only
+`receiver_columns[0]`, whose R52 `all_source_rows` is empty. It was not
+evidence that all 82 columns lack R52 inverse sources.
+
+### 23.3 Actual artifact proves a nonempty R52 source row exists
+
+The successful Run 479046 artifact was downloaded to the working container.
+Its ZIP SHA-256 is exactly the recorded
+`df83b5b7998f2c85b116e0f045303c112ac988e1e7421e27540b5ad319d3d75d`.
+Independent JSON inspection found:
+- receiver columns: 82;
+- columns with nonempty R52 `all_source_rows`: 26;
+- total R52 inverse source rows: 52;
+- first nonempty column, zero-based index 8;
+- that column has two actual R52 inverse source rows.
+
+The first such row is a real reconstructed source, not a fabricated
+negative-control fixture. Its complete source key and inverse slot are
+stored in the artifact. The updated harness scans all 82 receiver columns,
+selects the first real nonempty R52 row, records its full source key and
+slot, reverses that row's actual directed even cycle, and sends the mutated
+audit through the same verifier CLI. If every column is empty, it fails
+explicitly and does not invent a row.
+
+All four mutations now require exact subprocess exit code 1:
+1. remove one real R21 exit;
+2. change a full receiver root;
+3. reverse a real R52 inverse even cycle (not a rotation);
+4. inject external Delta above the remaining column capacity.
+The positive verifier must exit 0. The reverse-cycle test is applied to an
+actual source row selected from the complete positive artifact, not a
+synthetic row.
+
+### 23.4 Verifier's outer-row shadowing fix and explicit 82 x 36 coverage
+
+The independent verifier previously used:
+```python
+rows = audit["receiver_columns"]
+for label, rows, dst in ...:
+    ...
+return {"columns": len(rows)}
+```
+The inner R52 source-row variable shadowed the outer receiver list. Although
+the outer iterator still traversed the original list, the summary reported
+the length of the last inner source-row list, which happened to be 2.
+
+The verifier now:
+- names the outer list `receiver_rows`;
+- names inner R52 records `audit_rows`;
+- increments `processed_columns` once for each receiver after its inverse
+  slots are independently regenerated;
+- asserts each receiver has exactly 36 formal inverse slots;
+- asserts exactly 82 receivers were processed;
+- asserts 82 per-column slot counts are present and all equal 36;
+- returns `columns=82`, `inverse_slots_per_column=[36]`, and
+  `total_inverse_slots=2952`.
+
+A scan of the verifier confirms the remaining local variable `rows`
+inside `r52_long_audit` is function-local and no longer shadows the
+outer `receiver_rows` variable.
+
+### 23.5 Latest exact-SHA run
+
+The code changes are committed:
+- verifier count/slot coverage fix:
+  `b8c8695b5155dbc6dca2b62999753eed334ff4db`;
+- real-row four-negative-control harness:
+  `c68cf1d60d4ff5164b611c67b78b0fb0c3b680a1`;
+- workflow step label updated to four mutations:
+  `4503cc5a5ff5cd634135f91c47328cf1c97b3b6a`.
+
+The exact R21 push workflow has been triggered:
+- Run 47908719685;
+- job 146940083449;
+- trigger SHA `4503cc5a5ff5cd634135f91c47328cf1c97b3b6a`;
+- exact branch `narayanan-01-20261201`;
+- at this handoff update, job status QUEUED.
+
+Do not claim the new 82-column counter, reversal negative control, four exact exit codes, final hashes or artifact upload passed until this exact run completes and its logs and artifact are read. The prior artifact is evidence for choosing a real mutation row, not a substitute for the new SHA's acceptance.
+
+### 23.6 Preliminary capacity inspection (not yet re-certified by the new verifier)
+
+The downloaded prior success artifact has 82 receiver records and 36 inverse slots
+per record. Direct rational inspection of those records gives:
+- minimum recorded (S_W) before the source-3240 increment:
+  (3271/20210), attained at eight receiver columns (zero-based indices
+  26 through 33);
+- source-3240 increment at every receiver:
+  (1/1763);
+- minimum (S_W) after that increment:
+  (133641/828610);
+- old component (Delta) at all 82 receivers: 0;
+- R52 long external upper at all 82 receivers: 0;
+- actual R52 source rows: 52 across 26 columns, but none of those admitted
+  R52 rows has a forward exit hitting one of these 82 receiver columns;
+- same-key combined known increment is therefore (0+1/1763+0), with
+  no old-(Delta)/R52 double count in this artifact.
+
+The eight tied minimum-S_W receiver keys have roots 2 or 3, the same retained
+ordinary C4, the same residual matching ({(0,8),(7,9)}), and distinct
+directed C14 physical keys recorded in the artifact. The exact first key
+(index 26) has root 2 and directed C14
+((o10,1,o8,o9,3,4,5,6,o4,11,o6,o7,10,o5)).
+Its column values are (H=91/215), (S_0=12/47),
+(S_K=15/94), (S_W=3271/20210), old component
+(Delta=0), new R21 increment (1/1763), and R52 upper 0.
+Its 36 inverse slots are present in the artifact: 8 from C4 and 28 from
+C14, with each adjacent block represented in both directions.
+
+These figures are preliminary artifact calculations from the earlier
+`79471...` run. They become the accepted current certificate only after
+Run 47908719685 confirms the explicit 82-column/2,952-slot verifier checks,
+the four negative controls, final output hashes and artifact upload.
+Unknown operation families remain bounded only by the residual per-column
+capacity; no global external-zero claim is made.
+
+C5 §19 remains accepted and was not rerun. No old closure or fixed-point
+generator was rerun. No other 719 sources were expanded. Lean 4.36.0 was
+not run. Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
