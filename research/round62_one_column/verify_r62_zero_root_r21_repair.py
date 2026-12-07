@@ -113,6 +113,98 @@ def inverses(t,cache):
                     "K":K,"W":W,"beta":beta,"f":beta/W if selected else Q(0),
                     "selected":selected})
     return result
+def r52_long_audit(target_key,slot_rows,active,signatures):
+    target_root=fr(target_key["root"])
+    even=tuple(tuple(map(fr,c)) for c in target_key["even_cycles"])
+    long_lengths=[len(c) for c in even if len(c)>4]
+    e=max(long_lengths) if long_lengths else 0
+    canonical=pk(target_key);seen=set();rows=[]
+    for z in slot_rows:
+        q=z["Q"];M0=z["M"];E=z["E"];odd=z["odd_cycles"]
+        root=q[0];root_ordinary=isinstance(root,tuple) and root and root[0]=="o"
+        coreM={v for p0 in M0 for v in p0 if isinstance(v,int) and 0<=v<12}
+        G=[]
+        for qi,v in enumerate(q):
+            prev=q[qi-1];nxt=q[(qi+1)%len(q)]
+            if (isinstance(v,tuple) and v and v[0]=="o" and
+                isinstance(prev,tuple) and prev and prev[0]=="o" and
+                isinstance(nxt,tuple) and nxt and nxt[0]=="o"):G.append(qi)
+        if len(q)!=e-1 or not root_ordinary or len(coreM)<4 or not G or not z["selected"]:
+            continue
+        sid=z["source"]
+        if sid in seen:continue
+        seen.add(sid)
+        ps={};routes=[]
+        for qi,v in enumerate(q):
+            for mi,p0 in enumerate(M0):
+                residual=mm(p for p in M0 if ep(p)!=ep(p0))
+                signature=signatures.get((v,residual))
+                if signature is None:continue
+                name,weight=signature
+                outs=emit(odd,0,qi,M0,E,p0)
+                if len(outs)!=4 or len({o[0] for o in outs})!=4:
+                    reject("R52 reconstructed positive R25 pool multiplicity")
+                keys=[]
+                for out in outs:
+                    kk=out[0]
+                    if kk in ps and ps[kk]["route"]!=(qi,mi):
+                        reject("R52 duplicate P_s target from distinct route")
+                    ps[kk]={"route":(qi,mi),"support":name,"per_direction_weight":weight}
+                    keys.append(key_json(kk))
+                routes.append({"root_position":qi,"root":v,"matching_index":mi,
+                    "borrowed_pair":[list(vv) if isinstance(vv,tuple) else vv for vv in p0],
+                    "support":name,"per_direction_weight":str(weight),"outputs":keys})
+        f=z["f"];known=Q(0);unknown=[];pool_rows=[]
+        for kk,info in ps.items():
+            pdata=active.get(kk)
+            rho=Q(pdata["rho_t"]) if pdata is not None else Q(0)
+            if pdata is None:unknown.append(key_json(kk))
+            else:known+=rho*f
+            pool_rows.append({"pool_key":key_json(kk),"active_in_verified_component":pdata is not None,
+                "rho_t":str(rho),"source_edge_weight":str(f),
+                "known_loss_contribution":str(rho*f),"R25_route":info["route"],
+                "support":info["support"],"per_direction_weight":str(info["per_direction_weight"])})
+        exits=[]
+        for qi in G:
+            for mi,p0 in enumerate(M0):
+                outs=emit(odd,0,qi,M0,E,p0)
+                if len(outs)!=4:reject("R52 ordinary-root exits not four per pair")
+                for out in outs:
+                    if out[0] in active:reject("R52 ordinary-root exit hits active R25 pool")
+                    exits.append({"target":out[0],"op":out[2]})
+        if len(exits)!=12*len(G) or len({x["target"] for x in exits})!=len(exits):
+            reject("R52 ordinary-root exit count/uniqueness")
+        hits=[x for x in exits if x["target"]==canonical]
+        if len(hits)>1:reject("R52 source has duplicate edges to receiver")
+        ell_upper=len(ps)*f;inc_upper=ell_upper/len(exits)
+        inc_known=known/len(exits)
+        rows.append({"full_source_key":source_json(odd,M0,E),
+            "inverse_slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
+                "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
+                "direction":z["slot"][3]},
+            "Q_length":len(q),"root":root,"core_vertices_in_matching":sorted(coreM),
+            "ordinary_root_positions":G,"g_s":len(G),"K_k":str(z["K"]),
+            "W_s":str(z["W"]),"beta":str(z["beta"]),"old_normalized_edge_weight":str(f),
+            "selected_original_R21":z["selected"],"R25_routes":routes,
+            "complete_P_s":[key_json(kk) for kk in ps],"P_s_count":len(ps),
+            "P_s_pool_rows":pool_rows,"active_component_known_loss":str(known),
+            "unknown_pool_keys":unknown,"R50_loss_upper_using_rho_le_1":str(ell_upper),
+            "R52_exit_count":len(exits),"R52_exit_weight_upper":str(inc_upper),
+            "R52_exit_weight_known_component":str(inc_known),"target_hit_count":len(hits),
+            "target_hit_operation":None if not hits else hits[0]["op"]})
+    total_upper=sum((Q(x["R52_exit_weight_upper"]) for x in rows if x["target_hit_count"]),Q(0))
+    total_known=sum((Q(x["R52_exit_weight_known_component"]) for x in rows if x["target_hit_count"]),Q(0))
+    return {"receiver_key":key_json(target_key),"receiver_root":target_root,
+        "receiver_long_even_length":e,
+        "receiver_C4_core_endpoint_count":sum(isinstance(v,int) and 0<=v<12
+            for c in even if len(c)==4 for v in c),
+        "R52_long_theorem_e_ge_30":e>=30,
+        "formal_R52_long_inverse_source_count":len(rows),
+        "sources_actually_reaching_this_receiver":sum(x["target_hit_count"] for x in rows),
+        "exact_known_component_R52_Delta":str(total_known),
+        "rigorous_R52_Delta_upper_using_rho_le_1":str(total_upper),
+        "all_source_rows":rows}
+
 def reject(msg):raise SystemExit("INDEPENDENT_REJECT: "+msg)
 def verify(proj,a):
     src=proj["source"];zero=proj["zero_root_row"]
@@ -224,6 +316,10 @@ def verify(proj,a):
         wanted=sk(odd,M,E);match=[s for s in slots if s["source"]==wanted]
         if len(match)!=1 or not match[0]["legal"] or not match[0]["selected"] or match[0]["f"]!=f:
             reject("source 3240 is not a unique selected inverse")
+        independently_r52=r52_long_audit(r["target_key"],slots,active,signatures)
+        if r.get("R52_long_operation_audit")!=independently_r52:
+            reject("R52 long source family/operation/weight ledger mismatch")
+        r52_upper=Q(independently_r52["rigorous_R52_Delta_upper_using_rho_le_1"])
         c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
         target_root=fr(r["target_key"]["root"])
         c4=next(tuple(map(fr,cc)) for cc in r["target_key"]["even_cycles"] if len(cc)==4)
@@ -281,7 +377,7 @@ def verify(proj,a):
             reject("R52 long inverse candidate source family mismatch")
         if S0+SK+SW!=1-H:reject("column slack identity")
         if margin<0:reject("R21 reroute exceeds component column capacity")
-        if SW<=inc:reject("R21 new increment is not covered by SW alone")
+        if SW<=inc+r52_upper:reject("SW does not cover R21 plus R52 long upper")
         external=Q(c.get("external_competition_delta_assumption","0"))
         if external<0 or external>margin:reject("EXTERNAL_CAPACITY_OVERLOAD")
         checks={"H":H,"S0":S0,"SK":SK,"SW":SW,"existing_Delta_component":delta,
