@@ -1120,3 +1120,199 @@ candidate audit, but will not rerun the old fixed-point generator or any
 historical round. Push fanout also queued unrelated old workflows; none was
 manually rerun or edited. Main, CRIM, Draft PR #5, R63, and Claude issues
 remain untouched. Lean 4.36.0 was not run.
+
+
+## 12. Source 3240 restored by the original R21 k-odd I-layer — 2026-12-07
+
+### 12.1 Exact branch and repaired prior route-scan receipt
+
+Before this continuation the research branch was compared against
+`390acbe6814108153a9fbf6c02dc1f4f9d80b94e`; the branch was identical.
+
+The previous 39-choice R25/R52 route scan had failed at compile time because
+the producer's return dictionary closed one brace too early. The minimal
+syntax repair did not remove or weaken the 13-root x 3-borrowed-pair scan.
+After repair, the exact-SHA run:
+- Run 47863029668, job 146781906878;
+- trigger and checkout SHA
+  `c70dc52c3e34977ce1cb3fa87e856f308fe0cf2a`;
+- all specialized producer/verifier compilation, producer, independent
+  verifier, three same-entrypoint mutations and artifact upload: SUCCESS;
+- positive verifier exit code 0; missing edge, wrong root and reduced-capacity
+  mutations each exit code 1;
+- artifact 16078774359, 227,350 bytes, ZIP SHA-256
+  `235cbdad9c4627d92bb533145ddb9d776c3703f429e17e2a6249b88091da475b`.
+
+This closes only the old R25/R52 route-scan implementation defect and its
+specified local operation-family obstruction. It does not establish that all
+possible R21 exits are unavailable.
+
+### 12.2 New operation: use the already existing R21 I relation, not a new R25 pool
+
+The earlier obstruction only ruled out:
+(a) positive R25 root/deletion routes for source 3240, and
+(b) the R52 long-source ordinary-root exit family. It did not rule out the
+original R21 I-layer exits. R50 permits `A_s` to be any actual legal old
+exit disjoint from every active pool; it does not require the exit to be a
+R25 positive-root route or an R52 ordinary-root route.
+
+Source 3240 has five actual directed odd cycles:
+- the 13-cycle
+  `(10,o5,o10,1,2,3,4,5,6,o4,11,o6,o7)`;
+- the four retained satellite C5 cycles.
+
+It has matching
+`{(o8,o9),(0,8),(7,9)}`, retained even skeleton C4
+`(o0,o1,o2,o3)`, and no ordinary R52 root.
+
+For each odd-cycle channel i use the original ROUND21 definitions
+`Phi(E)=sum_R |R|/[2(|R|-1)]`,
+`A_i=Phi(E)+(L_i+1)/(2L_i)`,
+`K_i=max(0,m-r_i/L_i)/A_i`, and per actual I edge
+`beta_i=1/(4 L_i A_i)`. The five channel values, independently recomputed
+from the graph, are:
+
+| channel | L_i | r_i | A_i | K_i | actual I degree | beta_i |
+|---|---:|---:|---:|---:|---:|---:|
+| core Q | 13 | 22 | 47/39 | 51/47 | 86 | 3/188 |
+| satellite 1 | 5 | 29 | 19/15 | 0 | 0 | 3/76 |
+| satellite 2 | 5 | 29 | 19/15 | 0 | 0 | 3/76 |
+| satellite 3 | 5 | 29 | 19/15 | 0 | 0 | 3/76 |
+| satellite 4 | 5 | 29 | 19/15 | 0 | 0 | 3/76 |
+
+Consequently
+`K_k(s)=sum_i K_i=51/47>1`, so this source is in the original R21 selected
+row domain. Its actual total old row weight is
+`W_s=86*(3/188)=129/94`, and each of its 86 actual R21 I edges has normalized
+weight
+`f_st=beta_i/W_s=(3/188)/(129/94)=1/86`.
+
+The complete R21 forward operation was enumerated over all five odd-cycle
+channels, every root, every one of the three matching pairs, both endpoint
+orders, and both directed even-cycle orientations. Actual result:
+- 86 distinct R21 source-to-target edges and 86 distinct physical targets;
+- all 86 arise from the 13-cycle channel; each satellite channel has degree 0;
+- exactly four targets are the source's four full P_s pools;
+- the other 82 targets are distinct non-pool exits.
+
+The 82 exits are disjoint from all 1,440 active physical pools in the verified
+T10 fixed point. A second, graph-wide R25 exclusion check derives all 19
+positive root/deletion signatures from the six original R25 C5 supports and
+their positive R50 weights; none of the 82 exits has any of those
+(root,residual-matching) signatures. Thus they are not merely outside the
+currently reached 1,440-pool component: they cannot be a positive R25 pool
+under the derived R25 signature universe.
+
+The F graph on the 44 relevant vertices (12 core, 20 satellite, 12 ordinary)
+is connected. This verifies the ROUND21 connectivity hypothesis used to
+exclude the independent-component extension. The R21 target has exactly four
+retained odd cycles, so the old one-odd S/C/P and modern rows (whose outputs
+have at most two odd cycles) cannot enter this target layer. The full R21
+inverse enumeration below includes every possible k-odd I inverse, not only
+the 5,760 rows in the T10 fixed point.
+
+### 12.3 Exact R50 row redistribution: no new source row and no double count
+
+Each of the four P_s pools has h_t=1 and rho_t=1 in the verified fixed point.
+Therefore
+`ell_s=sum_{t in P_s}rho_t f_st=4/86=2/43`.
+
+Choose the 82 actual R21 exits as A_s, with the uniform distribution
+`pi_st=1/82`. Every exit is disjoint from every active R25 pool signature.
+The added amount per exit is
+`ell_s*pi_st=(2/43)/82=1/1763`.
+
+The final weight on each of the 82 original physical R21 edges is
+`1/86+1/1763=1/82`. The four pool edges are reduced to zero. Hence the
+source row is exactly conserved:
+[
+86(1/86)-4(1/86)+82(1/1763)=82(1/82)=1.
+]
+The increment is added to the existing 82 distinct source-target edges; no
+edge is duplicated, no R25 direction is counted twice, and no mass is
+borrowed from another source row. This is precisely the R50 row update with
+`A_s` chosen from the original R21 I relation.
+
+### 12.4 All 82 R21 receiver columns and conditional external headroom
+
+For each of the 82 complete physical receiver keys, the verifier enumerates
+all inverse identities from both actual even cycles. There are 36 formal
+slots per target: 2|C4| + 2|C14| = 8+28. Each inverse source includes the
+reconstructed odd cycle plus all four retained satellite cycles. The
+verifier recomputes the full five-channel K_k and W_s, rather than reusing
+the earlier single-cycle R52 K/W values.
+
+For each receiver column:
+- `B=sum_formal beta=1`, matching the ROUND21 inverse identity;
+- `H=sum beta/W_s` over endpoint-legal selected inverse sources
+  (K_k>=1);
+- `S0=(1-B)+sum beta` over endpoint-illegal formal slots;
+- `SK=sum beta` over endpoint-legal but K_k-unselected slots;
+- `SW=sum beta*(1-1/W_s)` over endpoint-legal selected slots;
+- exact conservation: `H+S0+SK+SW=1`.
+
+The original source 3240 is found as exactly one endpoint-legal selected
+inverse of each of its 82 receiver targets, with the expected edge weight
+1/86. The existing R52 restoration-edge table from the fixed-point component
+has zero incoming edges and Delta=0 at these 82 targets. This is a statement
+about the 46,080-edge component table only, not a claim that global external
+competition is zero.
+
+Across all 82 columns:
+- H ranges from 4963/17028 to 1297622239/2669053860;
+- S0 ranges from 0 to 33/94;
+- SK ranges from 0 to 33/94;
+- SW ranges from 3271/20210 to 8415171769/18683376920;
+- the new R50 increment is 1/1763 in every column;
+- minimum remaining component margin after this source is
+  `56166625441/109431208260` (approximately 0.5132596664).
+
+Thus source 3240 is restored by original R21 exits with positive receiver
+headroom inside the verified component. The global capacity conclusion is
+conditional: for every one of these physical columns, any additional external
+Delta must not exceed that column's recorded remaining component margin.
+External Delta is not available in the present projection, so no unconditional
+global capacity claim is made.
+
+### 12.5 New implementation and exact-SHA CI status
+
+New files:
+- `research/round62_one_column/make_r62_zero_root_r21_projection.py`;
+- `research/round62_one_column/audit_r62_zero_root_r21_repair.py`;
+- `research/round62_one_column/verify_r62_zero_root_r21_repair.py`;
+- `research/round62_one_column/test_r62_zero_root_r21_repair.py`;
+- workflow `.github/workflows/narayanan-r62-zero-root-r21-repair.yml`.
+
+The deterministic projection contains source 3240, all 1,440 active pool keys,
+and all 46,080 existing component recovery receiver/weight records. It is
+built read-only from the already verified fixed-point artifact, whose member
+SHA remains
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+Projection: 15,583,620 bytes, SHA-256
+`774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6`.
+
+The workflow compiles all four specialized Python files, builds and verifies
+the pinned projection, runs the R21 producer, runs a separate read-only
+verifier that independently recomputes the full five-cycle R21 inverse
+columns, then sends missing-exit, wrong-root, and external-capacity-overload
+mutations through the same verifier CLI and records actual subprocess exit
+codes.
+
+The first workflow attempt, Run 47865868441, job 146791900947, compiled and
+built the projection but failed in the producer with a KeyError: it read
+`channels[0]["beta"]` while the channel record's actual field is
+`beta_i`. This was corrected; no mathematical assertion was removed.
+
+The latest exact-SHA run after adding full R25-signature disjointness and
+independent F-connectivity verification is:
+- trigger/checkout SHA
+  `71b6db128e8e954d11d8f11181dd6f865fa33dac`;
+- Run 47866854728, job 146795389698;
+- at the time this handoff was written, the job was still QUEUED.
+Do not claim exact-SHA CI acceptance until its compile, producer, independent
+verifier, mutation exit codes, and artifact upload are read from the completed
+run. Earlier fixed-point and 39-choice route-scan green runs do not validate
+this new R21 reroute.
+
+No historical workflow was manually rerun or edited. Main, CRIM, Draft PR #5,
+R63 and Claude issues remain untouched. Lean 4.36.0 was not run.
