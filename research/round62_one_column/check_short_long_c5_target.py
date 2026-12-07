@@ -341,6 +341,14 @@ out={
        "beta":str(x["main"]["beta"]),"f_s":str(x["f_s"]),
        "forward_reconstructs_exact_target":receiver_key in forward_outputs(x["Q"],x["matching"],SATELLITES,(C4,),x["block"])}
        for x in long_rows]}},
+ "physical_key_schema_regression":{
+     "legacy_shape":"four-element array",
+     "canonical_shape":"root/odd_cycles/even_cycles/matching object",
+     "legal_equivalences":["cycle rotation only","matching pair order","matching endpoint order"],
+     "directed_reversal_identified":False,
+     "fieldwise_root_mutation_rejected":True,
+     "fieldwise_roundtrip_test":"PASS"
+ },
  "R25_original_pool_ledger":{"selector_support_metadata_not_a_target_component":[0,7,8,9,10],
      "physical_pool_target_count":4,"two_new_R25_directed_source_rows":2,
      "R50_T_root_weights":{"9":"1/2","10":"1/2"},"root10_allocation_per_new_R25_direction":"1/2",
