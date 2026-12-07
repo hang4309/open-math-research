@@ -33,10 +33,14 @@ jobs:
           python3 -I research/round62_one_column/check_one_receiver_column.py > /tmp/narayanan-r62-one-column/receiver_column.json
           test -s /tmp/narayanan-r62-one-column/receiver_column.json
           python3 -I -m json.tool /tmp/narayanan-r62-one-column/receiver_column.json >/dev/null
-          printf '%s  %s\n' "188edf6bdd6aebb8973c73e00f78f21c369868bc7919bd8bdd6ef03611402b40" /tmp/narayanan-r62-one-column/receiver_column.json | sha256sum -c -
-          base64 -d research/round62_one_column/certificates/receiver_column.directed.json.gz.b64 | gzip -dc > /tmp/narayanan-r62-one-column/expected_receiver_column.json
+          printf '%s  %s\n' "96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6" /tmp/narayanan-r62-one-column/receiver_column.json | sha256sum -c -
+          base64 -d research/round62_one_column/certificates/receiver_column.json.gz.b64 | gzip -dc > /tmp/narayanan-r62-one-column/expected_receiver_column.json
           cmp /tmp/narayanan-r62-one-column/receiver_column.json /tmp/narayanan-r62-one-column/expected_receiver_column.json
           echo "deterministic receiver JSON cmp: PASS"
+          python3 -I research/round62_one_column/verify_receiver_orientation.py /tmp/narayanan-r62-one-column/receiver_column.json /tmp/narayanan-r62-one-column/receiver_orientation.json > /tmp/narayanan-r62-one-column/orientation_summary.json
+          test -s /tmp/narayanan-r62-one-column/receiver_orientation.json
+          python3 -I -m json.tool /tmp/narayanan-r62-one-column/receiver_orientation.json >/dev/null
+          cat /tmp/narayanan-r62-one-column/orientation_summary.json
       - name: Verify sealed 80 empty-pool source rows and overload negative control
         run: |
           set -euo pipefail
@@ -71,6 +75,8 @@ jobs:
           path: |
             /tmp/narayanan-r62-one-column/checkout.sha
             /tmp/narayanan-r62-one-column/receiver_column.json
+            /tmp/narayanan-r62-one-column/receiver_orientation.json
+            /tmp/narayanan-r62-one-column/orientation_summary.json
             /tmp/narayanan-r62-one-column/lean-axioms.txt
             /tmp/narayanan-r62-one-column/empty_pool_balance.json
           if-no-files-found: warn
