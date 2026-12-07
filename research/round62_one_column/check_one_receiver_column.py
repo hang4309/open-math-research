@@ -213,7 +213,7 @@ def make_pool_targets(source, matching, candidates):
             if not (F(prev,left) and F(left,right) and F(right,nxt)):
                 continue
             path = source[i+1:]+source[:i]
-            residual = tuple(p for p in matching if pair_key(p)!=pair_key(c["borrowed_pair"]))
+            residual = tuple(p for p in matching if pair_key(p)!=pair_key(borrowed_pair))
             for direction in (0,1):
                 C14 = tuple(reversed(path+(left,right))) if direction else path+(left,right)
                 k = target_key(root,C14,residual)
@@ -282,7 +282,7 @@ def global_target_supports(root,C14,residual):
                         if not (F(prev,left) and F(left,right) and F(right,nxt)):
                             continue
                         rebuilt = target_key(root,source[1:]+(left,right),
-                            tuple(p for p in matching if pair_key(p)!=pair_key(c["borrowed_pair"])))
+                            tuple(p for p in matching if pair_key(p)!=pair_key(B)))
                         if rebuilt != target_key(root,C14,residual):
                             continue
                         sid = (root,tuple(sorted(c["D"])))
