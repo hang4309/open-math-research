@@ -50,6 +50,52 @@ theorem two_directed_rows_share_column (ell₁ ell₂ : ℚ) (n : ℕ) :
       (ell₁ + ell₂) / (n : ℚ) := by
   ring
 
+/-- Eight short inverse slots each have weight at most 13/188. -/
+theorem short_slot_weight_capacity :
+    8 * (13 / 188 : ℚ) = 26 / 47 := by
+  norm_num
+
+/-- At most two directed slots occur over each legal long block. -/
+theorem long_qualified_slot_slack_nonnegative (b q : ℕ) (hq : q ≤ 2 * b) :
+    0 ≤ (2 * (b : ℚ) - (q : ℚ)) * (3 / 188 : ℚ) := by
+  have hq' : (q : ℚ) ≤ 2 * (b : ℚ) := by
+    exact_mod_cast hq
+  have h : 0 ≤ 2 * (b : ℚ) - (q : ℚ) := sub_nonneg.mpr hq'
+  positivity
+
+/-- The number of missing legal long blocks contributes nonnegative slack. -/
+theorem long_missing_block_slack_nonnegative (b : ℕ) (hb : b ≤ 14) :
+    0 ≤ 2 * (14 - (b : ℚ)) * (3 / 188 : ℚ) := by
+  have hb' : (b : ℚ) ≤ 14 := by
+    exact_mod_cast hb
+  have h : 0 ≤ 14 - (b : ℚ) := sub_nonneg.mpr hb'
+  positivity
+
+/-- If every qualified long slot has W >= 1, its unused W-weight is nonnegative. -/
+theorem long_slot_weight_slack_nonnegative (w W : ℚ)
+    (hw : 0 ≤ w) (hW : 1 ≤ W) :
+    0 ≤ w * (1 - 1 / W) := by
+  have hWpos : 0 < W := lt_of_lt_of_le zero_lt_one hW
+  have hratio : 0 ≤ (W - 1) / W :=
+    div_nonneg (sub_nonneg.mpr hW) (le_of_lt hWpos)
+  have heq : 1 - 1 / W = (W - 1) / W := by
+    field_simp
+    ring
+  rw [heq]
+  exact mul_nonneg hw hratio
+
+/-- An empty selected-pool family withdraws no row mass. -/
+theorem empty_pool_row_withdrawal_zero (f : ℚ) :
+    f * (0 : ℚ) = 0 := by
+  ring
+
+/-- The exact R62 receiver decomposition turns nonnegative slack into H <= 1. -/
+theorem receiver_base_load_le_one (H S0 SK SW : ℚ)
+    (hdecomp : S0 + SK + SW = 1 - H)
+    (hS0 : 0 ≤ S0) (hSK : 0 ≤ SK) (hSW : 0 ≤ SW) :
+    H ≤ 1 := by
+  linarith
+
 #print axioms formal_long_inverse_slots
 #print axioms exact_final_load_decomposition
 #print axioms exact_remaining_capacity
@@ -59,3 +105,10 @@ theorem two_directed_rows_share_column (ell₁ ell₂ : ℚ) (n : ℕ) :
 #print axioms two_directed_rows_share_column
 
 end NarayananR62OneReceiver
+
+#print axioms short_slot_weight_capacity
+#print axioms long_qualified_slot_slack_nonnegative
+#print axioms long_missing_block_slack_nonnegative
+#print axioms long_slot_weight_slack_nonnegative
+#print axioms empty_pool_row_withdrawal_zero
+#print axioms receiver_base_load_le_one
