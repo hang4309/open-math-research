@@ -121,10 +121,10 @@ def main(fixed_path,r21_path,audit_path):
         reject("complete first-collision source key mismatch")
     saved_exit_list=audit["first_collision"]["all_external_exit_keys"]
     saved_exit_ids={target_id(x) for x in saved_exit_list}
+    if len(saved_exit_ids)!=len(saved_exit_list):
+        reject("duplicate external exit physical key")
     if len(saved_exit_list)!=82:
         reject("external exit key list length mismatch")
-    if len(saved_exit_ids)!=82:
-        reject("duplicate external exit physical key")
     if saved_exit_ids!={x[0] for x in exits}:reject("full external exit physical-key set")
     wanted=source_id(odd,M,E)
     for _,target,_ in exits:
