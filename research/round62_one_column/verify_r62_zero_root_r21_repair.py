@@ -36,6 +36,10 @@ def rot(c):
     return min((c[i:]+c[:i] for i in range(len(c))),key=lambda z:tuple(map(at,z)))
 def fam(cs):return tuple(sorted((rot(c) for c in cs),key=repr))
 def pk(t):return (fr(t["root"]),fam(t["odd_cycles"]),fam(t["even_cycles"]),mm(t["matching"]))
+def key_json(k):
+    def ser(x):return [ser(y) for y in x] if isinstance(x,tuple) else x
+    return {"root":ser(k[0]),"odd_cycles":[ser(c) for c in k[1]],
+            "even_cycles":[ser(c) for c in k[2]],"matching":[ser(p) for p in k[3]]}
 def sk(odd,m,e):return (fam(odd),mm(m),fam(e))
 def source_json(odd,m,e):
     def ser(x):return [ser(y) for y in x] if isinstance(x,tuple) else x
@@ -350,13 +354,24 @@ def verify(proj,a):
                     isinstance(nxt,tuple) and nxt and nxt[0]=="o"):
                     ordinary_roots.append(v)
             if qlen==target_long-1 and zordinary and len(core_matching)>=4 and ordinary_roots:
+                receiver_root_in_G=(z["Q"][0] in ordinary_roots)
+                receiver_root_replay=[]
+                if receiver_root_in_G:
+                    raw=emit(z["odd_cycles"],0,0,z["M"],z["E"],z["slot"][4])
+                    receiver_root_replay=[{"target":key_json(o[0]),
+                        "endpoint_order":o[2]["endpoint_order"],"directed_output":o[2]["directed_output"],
+                        "directed_even":[list(v) if isinstance(v,tuple) else v for v in o[2]["directed_even"]]}
+                        for o in raw if o[0]==k]
                 r52_candidates.append({"slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
-                    "even_length":z["even_length"],"direction":z["slot"][3],
+                    "even_length":z["slot"][1],"direction":z["slot"][3],
                     "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]]},
                     "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
                     "Q_length":qlen,"root":zroot,
                     "core_vertices_in_matching":sorted(core_matching),
                     "ordinary_roots":ordinary_roots,"g_s":len(ordinary_roots),
+                    "receiver_root_in_G":receiver_root_in_G,
+                    "receiver_root_R52_forward_replay_count":len(receiver_root_replay),
+                    "receiver_root_R52_forward_replay":receiver_root_replay,
                     "K_k":str(z["K"]),"W_s":str(z["W"]),
                     "beta":str(z["beta"]),"f_st":str(z["f"]),
                     "selected_R21_source":z["selected"],"R52_long_e":target_long,
