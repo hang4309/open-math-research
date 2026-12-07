@@ -381,6 +381,14 @@ def main(projection_path,out_path):
                     isinstance(nxt,tuple) and nxt and nxt[0]=="o"):
                     ordinary_roots.append(v)
             if qlen==target_long_length-1 and zordinary and len(core_matching_vertices)>=4 and ordinary_roots:
+                receiver_root_in_G=(z["Q"][0] in ordinary_roots)
+                receiver_root_replay=[]
+                if receiver_root_in_G:
+                    raw=forward_channel(z["odd_cycles"],0,0,z["M"],z["E"],z["block"])
+                    receiver_root_replay=[{"target":key_json(o["target"]),
+                        "endpoint_order":o["endpoint_order"],"directed_output":o["directed_output"],
+                        "directed_even":[list(v) if isinstance(v,tuple) else v for v in o["directed_even"]]}
+                        for o in raw if o["target"]==target_key]
                 r52_long_inverse_candidates.append({
                     "slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
                       "even_length":z["even_length"],"direction":z["direction"],
@@ -389,6 +397,9 @@ def main(projection_path,out_path):
                     "Q_length":qlen,"root":zroot,
                     "core_vertices_in_matching":sorted(core_matching_vertices),
                     "ordinary_roots":ordinary_roots,"g_s":len(ordinary_roots),
+                    "receiver_root_in_G":receiver_root_in_G,
+                    "receiver_root_R52_forward_replay_count":len(receiver_root_replay),
+                    "receiver_root_R52_forward_replay":receiver_root_replay,
                     "K_k":str(z["K_k"]),"W_s":str(z["W_s"]),
                     "beta":str(z["beta"]),"f_st":str(z["f_st"]),
                     "selected_R21_source":z["selected"],
