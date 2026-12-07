@@ -48,6 +48,13 @@ jobs:
           test -s /tmp/narayanan-r62-one-column/empty_pool_balance.json
           python3 -I -m json.tool /tmp/narayanan-r62-one-column/empty_pool_balance.json >/dev/null
           cat /tmp/narayanan-r62-one-column/empty_pool_balance.json
+      - name: Audit R52 short-C4 versus long-C14 full slot keys and shared capacity
+        run: |
+          set -euo pipefail
+          python3 -I research/round62_one_column/check_short_long_c5_target.py > /tmp/narayanan-r62-one-column/short_long_c5_target.json
+          test -s /tmp/narayanan-r62-one-column/short_long_c5_target.json
+          python3 -I -m json.tool /tmp/narayanan-r62-one-column/short_long_c5_target.json >/dev/null
+          cat /tmp/narayanan-r62-one-column/short_long_c5_target.json
       - name: Assert sealed high-group flow capacities and negative control
         run: |
           set -euo pipefail
@@ -84,4 +91,5 @@ jobs:
             /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
             /tmp/narayanan-r62-one-column/empty_pool_balance.json
             /tmp/narayanan-r62-one-column/high_group_flow_guard.json
+            /tmp/narayanan-r62-one-column/short_long_c5_target.json
           if-no-files-found: warn
