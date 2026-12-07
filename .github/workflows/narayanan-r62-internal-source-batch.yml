@@ -1,0 +1,86 @@
+name: Narayanan R62 sealed 44-source inverse and recovery reconciliation
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_one_column/audit_r62_internal_source_batch.py"
+      - ".github/workflows/narayanan-r62-internal-source-batch.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  exact-sha-batch-reconciliation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          sha256sum research/round62_one_column/audit_r62_internal_source_batch.py
+      - name: Download sealed Run-49 input read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-sealed
+          gh run download 47759848167 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-one-column-inverse-audit \
+            --dir /tmp/r62-sealed
+          printf '%s  %s\n' \
+            f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3 \
+            /tmp/r62-sealed/all_pool_source_rows.json | sha256sum -c -
+      - name: Rebuild every inverse incidence and original recovery map in the 44-row profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_one_column/audit_r62_internal_source_batch.py \
+            /tmp/r62-sealed/all_pool_source_rows.json \
+            /tmp/r62-internal-source-batch.json
+          python - <<'PY'
+          import json
+          x=json.load(open("/tmp/r62-internal-source-batch.json"))
+          assert x["source_rows"] == 44
+          assert x["pool_targets"] == 4
+          assert x["pool_inverse_scan"]["formal_slots"] == 144
+          assert x["pool_inverse_scan"]["qualified_incidences"] == 64
+          assert x["pool_inverse_scan"]["distinct_source_rows"] == 44
+          assert len(x["pool_inverse_scan"]["unowned_qualified_slots"]) == 0
+          assert x["recovery_map_scan"]["generated_edges"] == 432
+          assert x["recovery_map_scan"]["stored_edges"] == 432
+          assert x["recovery_map_scan"]["exact_match_rows"] == 44
+          assert len(x["recovery_map_scan"]["mismatched_rows"]) == 0
+          assert x["mass_reconciliation"]["total_source_loss"] == "5002/3311"
+          assert x["mass_reconciliation"]["actual_recovery_mass"] == "4694/3311"
+          assert x["mass_reconciliation"]["unrestored_mass"] == "4/43"
+          assert all(x["negative_controls"].values())
+          print("sealed_44_source_reconciliation=PASS")
+          print("qualified_pool_incidences=64 unique_sources=44")
+          print("original_recovery_edges=432 exact_rows=44")
+          print("unrestored_mass=4/43")
+          print("scope=" + x["scope"])
+          PY
+      - name: Verify exact checkout after execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-internal-source-batch-${{ github.sha }}
+          path: /tmp/r62-internal-source-batch.json
