@@ -22,7 +22,7 @@ def remainingCapacity : ℚ := 1 - finalLoad
 
 theorem fourteen_blocks_two_orientations :
     Fintype.card (Fin 14 × Bool) = 28 := by
-  norm_num
+  simp
 
 theorem row_restore_is_uniform :
     rowWithdrawal / 106 = oneRowRestore := by
