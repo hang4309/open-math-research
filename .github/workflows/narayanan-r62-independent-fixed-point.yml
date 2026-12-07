@@ -1,0 +1,88 @@
+name: Narayanan R62 independent T10 fixed-point closure
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_one_column/r62_t10_independent_fixed_point.py"
+      - "research/round62_one_column/r62_t10_independent_closure_seed.json"
+      - ".github/workflows/narayanan-r62-independent-fixed-point.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  independent-fixed-point:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact checkout before work
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - name: Download verified four-pool seed artifact read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-seed
+          gh run download 47837962029 \
+            --repo hang4309/open-math-research \
+            --name r62-internal-source-batch \
+            --dir /tmp/r62-seed
+          printf '%s  %s\n' \
+            4bf5f6ddfd463889bcf497c59c954aefd2dc8cf710accd77b93b20a1ba684f40 \
+            /tmp/r62-seed/r62-internal-source-batch.json | sha256sum -c -
+      - name: Compile independent generator
+        run: python -I -m py_compile research/round62_one_column/r62_t10_independent_fixed_point.py
+      - name: Generate least fixed point from original operations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_one_column/r62_t10_independent_fixed_point.py \
+            research/round62_one_column/r62_t10_independent_closure_seed.json \
+            /tmp/r62-seed/r62-internal-source-batch.json \
+            /tmp/r62-t10-independent-fixed-point.json
+      - name: Verify exact checkout after computation and report artifact hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          test -s /tmp/r62-t10-independent-fixed-point.json
+          sha256sum /tmp/r62-t10-independent-fixed-point.json
+          python - <<'PY'
+          import json
+          p="/tmp/r62-t10-independent-fixed-point.json"
+          x=json.load(open(p))
+          assert x["first_nonseed_pool_sample"]["first_nonseed_pool_key"]
+          assert x["fixed_point"]["all_source_P_s_equal_inverse_pool_union"]
+          assert x["negative_controls"]["missing_recovery_edge_rejected"]
+          assert x["negative_controls"]["wrong_root_rejected"]
+          assert x["negative_controls"]["duplicate_R25_direction_rejected"]
+          assert x["negative_controls"]["missing_R25_direction_rejected"]
+          print("independent_fixed_point_acceptance=PASS")
+          print("pools=",x["fixed_point"]["reachable_physical_pool_count"])
+          print("sources=",x["fixed_point"]["unique_qualified_source_rows"])
+          print("inverse_incidences=",x["fixed_point"]["pool_inverse_incidence_count"])
+          print("recovery_edges=",len(x["actual_recovery_edges"]))
+          print("receiver_columns=",len(x["receiver_columns"]))
+          print("zero_ordinary_long_rows=",x["zero_ordinary_root_long_rows"]["count"])
+          print("all_receiver_columns_pass=",x["mass_reconciliation"]["all_receiver_columns_pass"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-independent-fixed-point-${{ github.sha }}
+          path: /tmp/r62-t10-independent-fixed-point.json
