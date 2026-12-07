@@ -156,11 +156,27 @@ def verify(proj,a):
     for r in rows:
         k=pk(r["target_key"]);_,_,op=exits[k]
         got=r["R21_operation"]
-        if (got["odd_cycle_index"],got["root_position"],got["root"],got["matching_index"],
-            ep(got["borrowed_pair"]),got["endpoint_order"],got["directed_output"]) != (
-            op["odd_cycle_index"],op["root_position"],op["root"],op["matching_index"],
-            ep(op["borrowed_pair"]),op["endpoint_order"],op["directed_output"]):
-            reject("R21 operation witness mismatch")
+        witness_fields={
+          "odd_cycle_index":(got["odd_cycle_index"],op["odd_cycle_index"]),
+          "root_position":(got["root_position"],op["root_position"]),
+          "root":(fr(got["root"]),fr(op["root"])),
+          "matching_index":(got["matching_index"],op["matching_index"]),
+          "borrowed_pair":(ep(got["borrowed_pair"]),ep(op["borrowed_pair"])),
+          "endpoint_order":(got["endpoint_order"],op["endpoint_order"]),
+          "directed_output":(got["directed_output"],op["directed_output"])}
+        bad={name:{"recorded":repr(actual),"independently_replayed":repr(expected)}
+             for name,(actual,expected) in witness_fields.items() if actual!=expected}
+        # The complete directed target is checked separately: cycle rotation
+        # is legal, but reversal is not. Compare canonical physical keys and
+        # also preserve the raw directed cycle for orientation diagnostics.
+        recorded_target=pk(r["target_key"])
+        replayed_target=op[0]
+        if recorded_target!=replayed_target:
+            bad["complete_physical_target"]={"recorded":repr(recorded_target),
+              "independently_replayed":repr(replayed_target)}
+        if bad:
+            reject("R21 operation witness mismatch at target="+repr(r["target_key"])+
+                   " differences="+json.dumps(bad,default=str,sort_keys=True))
         slots=inverses(r["target_key"],cache)
         B=sum((s["beta"] for s in slots),Q(0))
         if B>1:reject("R21 inverse beta bound")
