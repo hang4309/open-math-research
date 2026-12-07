@@ -425,8 +425,12 @@ def verify(proj,a):
           "known_external_R50_delta_upper_bound":"0" if not short_geometry and not long_domain else "NOT_ESTABLISHED",
           "scope":"R21 I inverses are included in H/S0/SK/SW; R52 applicability classified by actual target geometry and e>=30 theorem domain"}
         if ext!=expected_ext:reject("external source intersection classification mismatch")
-        if r.get("R52_long_inverse_candidates")!=r52_candidates:
-            reject("R52 long inverse candidate source family mismatch")
+        claimed_candidates=r.get("R52_long_inverse_candidates")
+        if claimed_candidates!=r52_candidates:
+            difference=first_json_difference(claimed_candidates,r52_candidates,
+                                              "$.R52_long_inverse_candidates")
+            reject("R52 long inverse candidate source family mismatch: "+
+                   json.dumps(difference,default=str,sort_keys=True))
         if S0+SK+SW!=1-H:reject("column slack identity")
         if margin<0:reject("R21 reroute exceeds component column capacity")
         if SW<=inc+r52_upper:reject("SW does not cover R21 plus R52 long upper")
