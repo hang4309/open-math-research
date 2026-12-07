@@ -14,24 +14,38 @@ permissions:
 jobs:
   one-column:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Run exact one-column Python audit
+      - name: Record exact source checkout
         run: |
           set -euo pipefail
           mkdir -p /tmp/narayanan-r62-one-column
           git rev-parse HEAD | tee /tmp/narayanan-r62-one-column/checkout.sha
+          test "$(git branch --show-current)" = "narayanan-01-20261201"
+      - name: Run exact all-class inverse and selector audit
+        run: |
+          set -euo pipefail
           python3 -I research/round62_one_column/check_one_receiver_column.py > /tmp/narayanan-r62-one-column/receiver_column.json
           test -s /tmp/narayanan-r62-one-column/receiver_column.json
           python3 -I -m json.tool /tmp/narayanan-r62-one-column/receiver_column.json >/dev/null
           sha256sum /tmp/narayanan-r62-one-column/receiver_column.json
           cat /tmp/narayanan-r62-one-column/receiver_column.json
+      - name: Install pinned Lean and retrieve Mathlib cache
+        uses: leanprover/lean-action@v1.7.1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: true
       - name: Compile exact rational Lean certificate
         run: |
           set -euo pipefail
+          lean --version
           lake env lean research/round62_one_column/ReceiverColumn.lean
       - name: Preserve one-column evidence
         if: always()
