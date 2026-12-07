@@ -149,8 +149,17 @@ def receiver_table(restore,source_map,kind):
 
 
 def main():
+    if len(sys.argv) not in (2,3):
+        raise SystemExit("usage: check_r62_all_pool_source_rows.py sealed_c5.json [reproduced_c5_provenance.json]")
     data=json.loads(Path(sys.argv[1]).read_text())
+    # The sealed artifact intentionally remains immutable. If its schema does
+    # not carry operation witnesses, reconstruct them by rerunning the exact
+    # original deterministic R25 producer and pass that separate output here.
+    provenance=(json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv)==3 else data)
     pool_items=data["R25_original_pool_ledger"]["targets"]
+    provenance_items=provenance["R25_original_pool_ledger"]["targets"]
+    if len(provenance_items)!=len(pool_items):
+        raise AssertionError(("sealed/reproduced pool count mismatch",len(pool_items),len(provenance_items)))
     pools=[from_json(x["physical_target_key"]) for x in pool_items]
     pool_set=set(pools)
     assert len(pools)==4 and len(pool_set)==4
@@ -198,8 +207,18 @@ def main():
                 "consumer_serialized_key":key_json(pk),
                 "actual_normalized_key":repr(item_key),
                 "expected_normalized_key":repr(pk)})
-        r25_rows=item["new_R25_directed_source_rows"]
-        assert len(r25_rows)==2
+        provenance_item=provenance_items[index]
+        provenance_key=from_json(provenance_item["physical_target_key"])
+        if provenance_key!=pk:
+            raise AssertionError({"pool_index":index,"sealed_key":repr(pk),
+                "reproduced_provenance_key":repr(provenance_key)})
+        for field in ("H_t","S0","SK","SW","rho_t","post_withdrawal_load"):
+            if Q(str(provenance_item[field]))!=Q(str(item[field])):
+                raise AssertionError(("sealed/reproduced pool ledger field mismatch",index,field,
+                    item[field],provenance_item[field]))
+        r25_rows=provenance_item.get("new_R25_directed_source_rows")
+        if not isinstance(r25_rows,list) or len(r25_rows)!=2:
+            raise AssertionError(("original producer did not reconstruct two R25 direction witnesses",index))
         directed=[tuple(x["directed_cycle"]) for x in r25_rows]
         assert directed[0]!=directed[1]
         assert directed[1]==(pk[0],)+tuple(reversed(directed[0][1:]))
