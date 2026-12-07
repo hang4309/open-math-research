@@ -205,7 +205,10 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
                 "directed_even":[list(v) if isinstance(v,tuple) else v for v in hits[0]["op"]["directed_even"]]}})
     total_upper=sum((Q(x["R52_exit_weight_upper"]) for x in rows if x["target_hit_count"]),Q(0))
     total_known=sum((Q(x["R52_exit_weight_known_component"]) for x in rows if x["target_hit_count"]),Q(0))
-    return {"receiver_key":key_json(target_key),"receiver_root":target_root,
+    # target_key is the producer's named JSON object; key_json consumes
+    # the verifier's independently normalized physical tuple. Re-normalize
+    # from the object without importing any producer output fields.
+    return {"receiver_key":key_json(pk(target_key)),"receiver_root":target_root,
         "receiver_long_even_length":e,
         "receiver_C4_core_endpoint_count":sum(isinstance(v,int) and 0<=v<12
             for c in even if len(c)==4 for v in c),
