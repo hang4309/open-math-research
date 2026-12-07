@@ -1,0 +1,127 @@
+name: Narayanan R62 receiver-backward source intersection
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_cross_source_sample/**"
+      - ".github/workflows/narayanan-r62-receiver-backward-intersection.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  backward-intersection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - name: Download three sealed artifacts read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-back/fixed /tmp/r62-back/r21 /tmp/r62-back/cross
+          gh run download 47847555674 --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-back/fixed
+          gh run download 47908719685 --repo hang4309/open-math-research \
+            --name narayanan-r62-zero-root-r21-repair-4503cc5a5ff5cd634135f91c47328cf1c97b3b6a \
+            --dir /tmp/r62-back/r21
+          gh run download 47914965461 --repo hang4309/open-math-research \
+            --name narayanan-r62-cross-source-sample-a741fe2c03814d4012da5efafa84f4202f554bc1 \
+            --dir /tmp/r62-back/cross
+          printf '%s  %s\n' \
+            21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78 \
+            /tmp/r62-back/fixed/r62-t10-independent-fixed-point.json | sha256sum -c -
+          printf '%s  %s\n' \
+            73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02 \
+            /tmp/r62-back/r21/r62-zero-root-r21-repair.json | sha256sum -c -
+          printf '%s  %s\n' \
+            75576e485b82c6b6a96e698db16710f3507271017013c424975cbe6f07dc1b62 \
+            /tmp/r62-back/cross/cross-source-sample.json | sha256sum -c -
+      - name: Compile original operation and both independent verifiers
+        run: |
+          set -euo pipefail
+          python -I -m py_compile \
+            research/round62_one_column/audit_r62_zero_root_r21_repair.py \
+            research/round62_one_column/verify_r62_zero_root_r21_repair.py \
+            research/round62_cross_source_sample/verify_r62_cross_source_sample.py \
+            research/round62_cross_source_sample/test_r62_cross_source_sample.py \
+            research/round62_cross_source_sample/produce_r62_receiver_backward_intersection.py \
+            research/round62_cross_source_sample/verify_r62_receiver_backward_intersection.py \
+            research/round62_cross_source_sample/test_r62_receiver_backward_intersection.py
+      - name: Rebuild receiver-backward intersection from all 720 sealed source keys
+        run: |
+          set -euo pipefail
+          python -I research/round62_cross_source_sample/produce_r62_receiver_backward_intersection.py \
+            /tmp/r62-back/fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-back/r21/r62-zero-root-r21-repair.json \
+            /tmp/r62-back/receiver-backward-intersection.json \
+            | tee /tmp/r62-back/producer.txt
+      - name: Independently verify all inverse slots, source intersections, forward replays and pool totals
+        run: |
+          set -euo pipefail
+          python -I research/round62_cross_source_sample/verify_r62_receiver_backward_intersection.py \
+            /tmp/r62-back/fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-back/r21/r62-zero-root-r21-repair.json \
+            /tmp/r62-back/receiver-backward-intersection.json \
+            | tee /tmp/r62-back/backward-verifier.txt
+      - name: Backward intersection exact-reason negative controls
+        run: |
+          set -euo pipefail
+          python -I research/round62_cross_source_sample/test_r62_receiver_backward_intersection.py \
+            /tmp/r62-back/fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-back/r21/r62-zero-root-r21-repair.json \
+            /tmp/r62-back/receiver-backward-intersection.json \
+            research/round62_cross_source_sample/verify_r62_receiver_backward_intersection.py \
+            | tee /tmp/r62-back/backward-negative-controls.json
+      - name: Recheck the accepted forward sample and strengthened exact-reason controls
+        run: |
+          set -euo pipefail
+          python -I research/round62_cross_source_sample/verify_r62_cross_source_sample.py \
+            /tmp/r62-back/fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-back/r21/r62-zero-root-r21-repair.json \
+            /tmp/r62-back/cross/cross-source-sample.json \
+            | tee /tmp/r62-back/forward-verifier.txt
+          python -I research/round62_cross_source_sample/test_r62_cross_source_sample.py \
+            /tmp/r62-back/fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-back/r21/r62-zero-root-r21-repair.json \
+            /tmp/r62-back/cross/cross-source-sample.json \
+            research/round62_cross_source_sample/verify_r62_cross_source_sample.py \
+            | tee /tmp/r62-back/forward-negative-controls.json
+      - name: Verify exact checkout and all output hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          sha256sum /tmp/r62-back/receiver-backward-intersection.json \
+            /tmp/r62-back/producer.txt /tmp/r62-back/backward-verifier.txt \
+            /tmp/r62-back/backward-negative-controls.json \
+            /tmp/r62-back/forward-verifier.txt /tmp/r62-back/forward-negative-controls.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-receiver-backward-intersection-${{ github.sha }}
+          path: |
+            /tmp/r62-back/receiver-backward-intersection.json
+            /tmp/r62-back/producer.txt
+            /tmp/r62-back/backward-verifier.txt
+            /tmp/r62-back/backward-negative-controls.json
+            /tmp/r62-back/forward-verifier.txt
+            /tmp/r62-back/forward-negative-controls.json
