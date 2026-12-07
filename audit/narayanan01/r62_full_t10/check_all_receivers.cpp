@@ -85,7 +85,7 @@ int main(int argc,char**argv){
   Rat maxFinal(-1),minMargin(2),maxDelta(0);
   Rat maxFinalH(0),maxFinalS0(0),maxFinalSK(0),maxFinalDelta(0);
   Rat minMarginH(0),minMarginS0(0),minMarginSK(0),minMarginDelta(0);
-  int maxFinalRow=0,minMarginRow=0,formal=0,qualified=0,maxIn=0;
+  int maxFinalRow=0,minMarginRow=0,formal=0,qualified=0,maxIn=0; std::string maxFinalKey,minMarginKey;
   Rat totalDelta(0);bool anyFail=false;
 
   while(std::getline(in,line)){
@@ -98,8 +98,8 @@ int main(int argc,char**argv){
     Rat delta{cpp_int(v[23]),cpp_int(v[24])};int incoming=v[25];
     auto z=ledger(root,R4,R14,M);formal+=z.formal;qualified+=z.qualified;qdist[z.qualified]++;
     Rat final=z.H+delta,margin=Rat(1)-z.S0-z.SK-final;
-    if(final>maxFinal){maxFinal=final;maxFinalRow=(int)count+1;maxFinalH=z.H;maxFinalS0=z.S0;maxFinalSK=z.SK;maxFinalDelta=delta;}
-    if(margin<minMargin){minMargin=margin;minMarginRow=(int)count+1;minMarginH=z.H;minMarginS0=z.S0;minMarginSK=z.SK;minMarginDelta=delta;}
+    if(final>maxFinal){maxFinal=final;maxFinalRow=(int)count+1;maxFinalH=z.H;maxFinalS0=z.S0;maxFinalSK=z.SK;maxFinalDelta=delta;maxFinalKey=line;}
+    if(margin<minMargin){minMargin=margin;minMarginRow=(int)count+1;minMarginH=z.H;minMarginS0=z.S0;minMarginSK=z.SK;minMarginDelta=delta;minMarginKey=line;}
     if(delta>maxDelta)maxDelta=delta;
     totalDelta+=delta;incomingDist[incoming]++;if(incoming>maxIn)maxIn=incoming;
     if(margin<Rat(0))anyFail=true;
