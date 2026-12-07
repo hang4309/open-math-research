@@ -115,7 +115,7 @@ The Run-12 Lean file at that time proved only generic uniform-restoration arithm
 
 ## Remaining mathematical limits
 
-- The R52 §11 short-pool target is (C5+M4+C14+) satellites; it does not retain a C4. Therefore the earlier "8 short slots disjoint from 28 C14 slots because C4 is retained" reason is invalid for this target. A separate 8/28 nonintersection proof has not been established. Mark it OPEN.
+- The R52 §11 short-pool target does not retain a separate C4 component. The earlier claim that its 8 short slots are disjoint from 28 C14 slots because C4 is retained was invalid. This has now been replaced by a source-side inverse-key proof: the C5 pool cycle absorbs the four short-C4 vertices, which are recovered by deleting the root and closing its two C5 neighbours; the long inverse uses a separate actual C14. For every source profile with one actual C4 and one actual C14, those components are disjoint by the source partition, so the short borrowed block and long borrowed block cannot coincide. A named exact 43-vertex instance and its shared capacity ledger are recorded below.
 - R21's inverse map proves the analytic injectivity. A finite no-duplicate check on ((target,borrowed block,orientation)) is reversible by construction and is not an independent injectivity proof.
 - The 80 empty-pool source arrangements are RESOLVED only for the sealed four high groups and fixed 12-core ordinary {C4,C14} receiver construction. Their original f_s>0 remains in each actual receiver's baseline long inverse load by the R21 inverse identity; the finite slack inequality and all 80 exact receiver loads are recorded below. This does not establish arbitrary-n or the R52 §11 short C5 pool case.
 - The one-column result is not the global 86-group or arbitrary-n receiver theorem. R52 §11 core-root short receiver type and all remaining source rows must be reconciled globally.
@@ -167,7 +167,7 @@ The sealed 80-row summary records:
 
 A companion guard over the complete sealed Run-74 summary checks 5,280 arrangements and 31,400 pool records: maximum rho is (76927/721597<1), maximum post-withdrawal pool load is exactly 1, pool overload count is zero, and all arrangement/receiver overload counts are zero. Its negative control feeds (5/4) to the same overload predicate and asserts rejection. This is a validator of the sealed artifact, not a rerun of the flow generator. The generator itself still records overload flags rather than asserting them; the guard provides the hard assertions for this frozen evidence.
 
-This finite inequality resolves the 80 empty-pool row balance only for the sealed four high groups and their 12-core ordinary {C4,C14} target type. It does not settle the R52 §11 C5 short-pool 8/28 nonintersection or arbitrary-n selector completeness.
+This finite inequality resolves the 80 empty-pool row balance only for the sealed four high groups and their 12-core ordinary {C4,C14} target type. The separate R52 §11 C5 short-pool 8/28 slot-separation issue is resolved by the named source-side inverse-key proof below; neither result establishes arbitrary-n selector completeness.
 
 
 ## Latest Lean repair — 2026-12-07
@@ -175,3 +175,57 @@ This finite inequality resolves the 80 empty-pool row balance only for the seale
 The failing Run 47740622617 was triggered by `64d7ae49828d9119d81d89501365617d67d61854`; its log confirms that exact checkout. Python, receiver JSON SHA+cmp, the sealed 80-empty-pool validator and the full sealed high-group guard all passed. Lean failed at line 83 because `field_simp` had already closed the equality goal and a redundant `ring` followed. The subsequent six unknown-constant diagnostics were caused by six duplicate `#print axioms` commands after `end NarayananR62OneReceiver`.
 
 The current Lean source removes the redundant tactic and keeps all fourteen `#print axioms` declarations inside the namespace. The workflow no longer uses a whole-file grep count. It invokes `check_lean_axioms.py`, which requires the exact fourteen fully-qualified theorem names once each, permits a theorem to have no axioms, and checks each theorem's axiom set is a subset of {propext, Classical.choice, Quot.sound}. Any missing, duplicate, unexpected declaration or non-allowlisted axiom fails the run. This correction is awaiting a new exact-SHA CI result.
+
+
+## R52 §11 short-C4 / long-C14 slots in the C5 pool — exact shared ledger
+
+The earlier `C4 is retained` explanation was wrong: the R25 pool target does not list a separate C4. The correct distinction is source-side, not a claim about two separate target components. For a source profile with one actual short C4 and one actual long C14, those are distinct disjoint cycles in the source partition. The short inverse key retains the consumed short component C4 and an adjacent block of it; the long inverse key retains the actual C14 component and an adjacent block of it. Therefore their borrowed endpoint pairs cannot coincide. In the C5 pool description, the four short-C4 vertices are absorbed into the displayed C5 together with its distinguished root; deleting that root and closing its two C5 neighbours uniquely recovers the source-side C4. The C14 remains a separate target component. This does not require a separate C4 to remain in the pool target.
+
+### Named exact 43-vertex instance
+
+Use root (v=10), selected core support (U=(0,8,7,9,10)), and deletion matching (D=\{(0,8),(7,9)\}\). The pool C5 is
+[
+C_5=(10,o_6,o_7,o_8,o_9,10),
+]
+so its recovered short circle is (C_4=(o_6,o_7,o_8,o_9,o_6)). The directed long component is
+[
+C_{14}=(o_1,o_2,o_3,o_4,o_5,2,3,4,5,6,o_0,11,1,p_0).
+]
+The target component sizes are C5=5, residual matching D=4 vertices, C14=14, and four satellites=20, for order 43. The short vertices \(\{o_6,o_7,o_8,o_9\}\) and long vertices \(V(C_{14})\) are disjoint. The selector support U is metadata for the R50 pool allocation; it is not counted as an extra disjoint target component.
+
+For each (i\in\mathbb Z/4\), let (p_i=(c_i,c_{i+1})) in C4 and let (P_i=(c_{i+2},c_{i+3})). The two short inverse records are
+[
+Q^{s}_{i,\epsilon}=(10,P_i^{\epsilon}),\qquad M^{s}_{i}=D\cup\{p_i\},\qquad \epsilon\in\{+,-\}.
+]
+All eight are legal because the root-to-path-endpoint F edges exist (all four C4 vertices are ordinary), and their complete original gates are (K=W=91/47>1). Each normalized slot weight is (1/28).
+
+For each (j\in\mathbb Z/14), let (B_j=(y_j,y_{j+1})) and (P_j=(y_{j+2},\ldots,y_{j+13})) in C14. The long inverse records are
+[
+Q^{\ell}_{j,\epsilon}=(10,P_j^{\epsilon}),\qquad M^{\ell}_{j}=D\cup\{B_j\},\qquad \epsilon\in\{+,-\}.
+]
+There are 28 formal slots. The exact root-endpoint test makes blocks j=0,1,2,11,12 legal (10 directions). The original K/W gate then retains only j=0,1,2 (six directions); j=11,12 fail K=42/47. The six retained per-direction normalized weights are respectively (1/82,1/80,1/84), each twice.
+
+The full keys include the common pool key `(root,U,D,directed C14)` plus the source component tag, borrowed block, direction, reconstructed Q and matching. The short borrowed endpoint set is \(\{o_6,o_7,o_8,o_9\}\); the long endpoint set is \(V(C_{14})\). They are disjoint, and source Q lengths are 3 and 13. Hence the eight short and 28 long slot identities do not collide. They nevertheless enter the SAME physical pool column and are summed together; no private short/long capacities are assigned.
+
+With (A=47/39), \(\beta_4=13/188\), and \(\beta_{14}=3/188\), the complete old load is
+[
+H_s=8(1/28)=2/7,\qquad H_\ell=2(1/82+1/80+1/84)=2521/34440,
+\]
+[
+H=H_s+H_\ell=12361/34440.
+]
+The 18 illegal long directions give (S_0=27/94); the four legal but K-rejected directions give (S_K=3/47); the unused qualified weight is (S_W=469453/1618680). Exact check:
+[
+H+S_0+S_K+S_W=1.
+]
+For this R50 support U, the two new-direction root weights are 1/2 each, so the aggregate physical-pool demand is (h_t=1). Therefore
+[
+\rho_t=\frac{H+h_t-1}{H}=1,\qquad (1-\rho_t)H+h_t=1.
+]
+This is the shared pool ledger: both short and long traffic are counted once in the same H, and the final pool load is exactly one. It is not two independently available capacities.
+
+The executable certificate is `check_short_long_c5_target.py`; the one-column workflow runs it and preserves the JSON output. It asserts all 8/28 slots, legality, K/W, the disjoint full-key sets, and the exact shared ledger. This named target validates the structural argument and the exact accounting; the general noncollision follows from disjointness of the actual C4 and C14 source components. It does not prove arbitrary-n selector completeness.
+
+## Latest exact-SHA CI failures and repairs
+
+Run `47745362909` checked out the exact trigger revision for its run, passed Python, receiver JSON SHA/cmp, the 80-empty-pool guard and the sealed high-group overload guard. Lean compilation succeeded and printed all fourteen theorem closures. The per-declaration checker then failed because Lean wraps some axiom lists across multiple output lines; the first parser assumed one line per declaration. The parser now uses bounded multiline bracket matching, still requires the exact fourteen fully-qualified theorem names exactly once each, permits empty axiom sets, and enforces the per-theorem allowlist `{propext, Classical.choice, Quot.sound}`. New run `47746637937` is queued to validate the repaired parser and the new R52 slot certificate on one exact checkout.
