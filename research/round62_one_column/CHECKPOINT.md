@@ -229,3 +229,17 @@ The executable certificate is `check_short_long_c5_target.py`; the one-column wo
 ## Latest exact-SHA CI failures and repairs
 
 Run `47745362909` checked out the exact trigger revision for its run, passed Python, receiver JSON SHA/cmp, the 80-empty-pool guard and the sealed high-group overload guard. Lean compilation succeeded and printed all fourteen theorem closures. The per-declaration checker then failed because Lean wraps some axiom lists across multiple output lines; the first parser assumed one line per declaration. The parser now uses bounded multiline bracket matching, still requires the exact fourteen fully-qualified theorem names exactly once each, permits empty axiom sets, and enforces the per-theorem allowlist `{propext, Classical.choice, Quot.sound}`. New run `47746637937` is queued to validate the repaired parser and the new R52 slot certificate on one exact checkout.
+
+
+## 2026-12-07 audit correction: named short-source withdrawal remains OPEN
+
+The current exact 43-vertex script proves only the two displayed directed short-source rows and four sample recovery columns. Its four distinct original R25 pool targets each have old base load
+`H_t=2501/6622`, and each has `h_t=1`, `rho_t=1`, and post-withdrawal load exactly one. Therefore the total old mass withdrawn from those four pool columns is
+`4*(2501/6622)=5002/3311`.
+
+Each of the two displayed directed short-source rows has `f_s=1/28` and four pool incidences, so its complete pool withdrawal is `ell_s=1/7`. Together the two displayed rows account for only `2/7`. The four sample recovery columns each receive `Delta_t=1/14`, again totaling `2/7`. The remaining old pool mass is exactly
+`5002/3311-2/7=4056/3311`.
+
+This difference is not rounding and is not accounted for by the two short rows. It belongs to other originally qualified source directions in the pool baselines. They may be long-source rows, but their complete source-row withdrawals, all actual ordinary-root exits, deduplicated physical target keys, and full receiver-column loads have not yet been reconstructed in this certificate. Status: **OPEN**. Do not infer global capacity from the sample `1/14` increment or from pool post-load exactly one.
+
+The sealed Run-74 artifact is a separate finite high-group dataset. Its raw JSON is now deterministically audited by `audit_run74_raw_flow.py`, including 31,400 pool identities, 5,280 source-row withdrawal identities, 80 empty-pool rows, and end-to-end pool/receiver negative controls. It does not replace the missing long-source reconstruction for the named R52 short-source pools.

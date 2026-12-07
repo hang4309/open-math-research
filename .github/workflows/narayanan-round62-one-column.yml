@@ -27,6 +27,20 @@ jobs:
           test "$(git branch --show-current)" = "narayanan-01-20261201"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           printf 'trigger_sha=%s\ncheckout_sha=%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD)"
+      - name: Download original Run-74 flow artifact (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: narayanan-r62-selector-slot-ledger
+          repository: ${{ github.repository }}
+          run-id: 47708902141
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/narayanan-r62-one-column/run74
+      - name: Rebuild and audit Run-74 source and pool ledgers from raw JSON
+        run: |
+          set -euo pipefail
+          python3 -I research/round62_one_column/audit_run74_raw_flow.py /tmp/narayanan-r62-one-column/run74 > /tmp/narayanan-r62-one-column/run74_raw_flow_audit.json
+          python3 -I -m json.tool /tmp/narayanan-r62-one-column/run74_raw_flow_audit.json >/dev/null
+          echo "4d92d419a1b1f17754c03359c110e899ce36a0d3af6d3784cb476e7654ffd160  /tmp/narayanan-r62-one-column/run74_raw_flow_audit.json" | sha256sum -c -
       - name: Run exact all-class inverse and selector audit
         run: |
           set -euo pipefail
@@ -93,5 +107,5 @@ jobs:
             /tmp/narayanan-r62-one-column/high_group_flow_guard.json
             /tmp/narayanan-r62-one-column/short_long_physical_targets.json
             /tmp/narayanan-r62-one-column/lean-axiom-audit.txt
-            /tmp/narayanan-r62-one-column/short_long_c5_target.json
+            /tmp/narayanan-r62-one-column/short_long_c5_target.json\n            /tmp/narayanan-r62-one-column/run74_raw_flow_audit.json
           if-no-files-found: warn
