@@ -38,6 +38,17 @@
       "sha256": "a717ad28b67311e6f72e00d4cb3cf382738fd46af3a5bd4bdff0602c3571e4ae"
     }
   },
+  "repository_readback_files": {
+    "pool_closure_summary_json": {
+      "bytes": 3045,
+      "git_blob_sha": "2f8bd3cd5f662a6f75df5ef236d6d7be2421e1b7"
+    },
+    "certificate_verification_json": {
+      "bytes": 442,
+      "git_blob_sha": "cf3472f69d5a6573ac58a9b7f71c9540df29e3f3",
+      "sha256": "9edd470ceb4d2c2ae669340137d0b2eac78069d309d2ff64a7ec83d233643002"
+    }
+  },
   "local_verification": {
     "python_candidate": "PASS",
     "exact_rational_cpp_candidate": "PASS",
