@@ -63,9 +63,47 @@ All assertions remain. Run #31 executed the all-gap checker successfully and gen
 
 ## R21 long-slot identity and R52 short-slot separation
 
-For a fixed positive target with singleton root and generated C14, R21's inverse reconstruction chooses one actual adjacent 2-vertex block of C14 (the borrowed matching pair) and one of two directed orientations. The inverse is determined by that block and orientation, so the C14 supplies 14×2=28 long inverse slots. The updated fixed-core checker now constructs each selected-pool target cycle, canonicalizes its directed orientation up to rotation, records the residual matching, and checks uniqueness of (target, borrowed block, orientation) across the enumerated rows. Run #34 passed same-SHA execution and byte comparison. Across the six classes, the checker accepted 4,543,536 selected-pool `(target, borrowed block, direction)` assignments with no duplicate. R21's analytic inverse identity says the actual target, even component, adjacent block and orientation uniquely reconstruct one old source direction. The finite table uses inherited R50/R54 selector/allocation data; it does not independently regenerate the global selector.
+For a fixed positive target with singleton root and generated directed C14, R21's inverse reconstruction chooses one actual adjacent 2-vertex block of C14 (the borrowed matching pair) and one of two directed orientations. Thus C14 has 14×2=28 formal long inverse slots. The finite checker records the directed C14 modulo rotation, residual matching, borrowed block and orientation. Its global `(target,block,orientation)` no-duplicate check is **not an independent physical-slot injectivity test**: by construction these fields reconstruct the source Q and matching M. The proof of injectivity is R21's analytic inverse identity, not the 4,543,536-row no-duplicate count. The finite table uses inherited R50/R54 selector/allocation data; it does not independently regenerate the global selector.
 
-The eight R52 short slots are instead the four adjacent blocks × two orientations of the retained actual C4. They are disjoint from the 28 C14 slots because the positive target retains C4 and the I move creates a separate C14; R21's inverse identity records which actual even-cycle component is newly created. Thus an R62 C14 repair cannot reuse a C4 short slot. This proves structural non-reuse of the two slot families, not a claim that they have independent capacity.
+For an ordinary-root receiver whose positive target retains the actual C4 and separately creates C14, the component tag in R21 distinguishes the eight C4 slots (four adjacent blocks × two orientations) from the 28 C14 slots. This is the ordinary-target argument only. It does **not** apply to the R52 §11 core-root short-pool target: that target is C5 + residual M4 + generated C14 + satellites, and the C4 has been merged into the C5. A separate proof that its eight short-source slots cannot collide with the 28 C14 slots has not been established here. Therefore the 8/28 nonintersection claim for the short-pool target is **OPEN**; no short-slot disjointness or independent-capacity conclusion is claimed for that type.
+
+## Exact all-class one-column receiver audit — Run 47734694279
+
+The downloaded and independently inspected Run-12 artifact is tied to the actual checkout SHA `d8c1e3d3bde6a2939b1a9d2f9612b34a65803c33`. Its `receiver_column.json` is 172,097 bytes, SHA-256 `96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6`. The artifact archive is ID `16023551895`, 5,496 bytes, archive SHA-256 `1f2b7ef3868810e5566ac2d97207e1ce5dc88e390d8a79ee0902e2116665025c`.
+
+For the fixed receiver key specified above, the all-class inverse audit reports:
+- 28/28 formal inverse slots pass the original K and complete W gates;
+- 24 of the 28 slots have an actual directed exit into this receiver;
+- 18 actual selected directed old source rows enter it: m4/c4 = 2, m4/c5 = 4, m4/c6 = 12;
+- 40 distinct full pool-target keys occur across the 80 row-target incidences (the per-row target sets are deduplicated before calculating each row's withdrawal);
+- the row restoration denominators are the complete actual exit counts: c4 rows 106 each, c5 rows 96 or 94, c6 rows 86.
+
+Exact old-row withdrawal and this-column contribution:
+- two c4 rows: each ell = `13069258205502412/4930712716763394855`, each contribution = `6534629102751206/261327773988459927315`;
+- two c5 rows at block 1: each ell = `727760323/600330174507`, 96 exits, contribution = `727760323/57631696752672`;
+- two c5 rows at block 6: each ell = `217065354122/158035160834367`, 94 exits, contribution = `108532677061/7427652559215249`;
+- twelve c6 rows: each ell = `4717/4277664`, 86 exits, contribution = `4717/367879104`.
+
+The receiver baseline is (C_p=1/6), (L_t=154030007/700348320), (H_t=270754727/700348320). All 14 long blocks are legal and all 28 directed long slots pass the original K/W gates. The combined restoration is
+[
+\frac{31545500083852666498689307769478809410102855441}
+{122100779418518558210810883413064813622458807796620}.
+]
+The exact final receiver load is
+[
+\frac{377885747319967835969525410167689235289099359011009}
+{976806235348148465686487067304518508979670462372960}
+\approx 0.38685845119045914<1,
+]
+with remaining capacity
+[
+\frac{598920488028180629716961657136829273690571103361951}
+{976806235348148465686487067304518508979670462372960}.
+]
+
+This is a finite, exact result for this one fixed receiver and the pinned R50/R51 12-core selector classes. It is not a global receiver-family theorem, and the finite selector table does not itself prove arbitrary-n selector completeness.
+
+The one-column checker preserves directed C14 modulo rotation but not reversal. This is mathematically intentional: a directed Hamilton cycle is a vertex permutation in the permanent expansion; reversing a 14-cycle changes the successor map and gives a distinct permutation term. The two directions therefore have separate directed pool-capacity terms. The checker now also computes an undirected equivalence class for diagnostic comparison and asserts that a cycle and its reversal have distinct directed keys but the same undirected class. The directed key, not the undirected class, is the physical capacity key.
 
 ## Conditional shared-column ledger, not a theorem
 
