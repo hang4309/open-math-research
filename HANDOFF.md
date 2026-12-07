@@ -6374,3 +6374,32 @@ Local C++ candidate with the corrected max/min decomposition assertions and phys
 
 
 Repository evidence readback update: the full generated pool_closure_summary.json (3,609 bytes, SHA-256 626d6429c6bbc93d9e719dc2d61e0dcfaa8e7d61550809f3b18a2939ac005bd2) is preserved in the local evidence bundle. The compact repository summary is a separate 3,045-byte file (Git blob 2f8bd3cd5f662a6f75df5ef236d6d7be2421e1b7). The independent certificate_verification.json is now also committed (442 bytes, Git blob cf3472f69d5a6573ac58a9b7f71c9540df29e3f3; SHA-256 9edd470ceb4d2c2ae669340137d0b2eac78069d309d2ff64a7ec83d233643002). This distinction avoids treating the compact repository summary as byte-identical to the local generator output.
+
+
+## R62 normalized T10 replay — 2026-12-07
+
+The branch was re-read before this work at `aa7ea8d84c3a44574c569a8b90a8fd9ecaa6e797`. Commit `f69505c8642d11739a3dcb22551a078dfbe6f066` was verified reachable: GitHub compare reports `status=behind`, `ahead_by=0`, `behind_by=4`, merge base `f69505c...`. It was an ancestor, not the branch tip.
+
+The original Run-49 artifact 16033692170 was downloaded read-only (ZIP 40,604 bytes, SHA-256 `2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0`). Its `all_pool_source_rows.json` is 1,572,427 bytes with SHA-256 `f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
+
+### Source-byte identity
+
+The actual local Python run source (24,493 bytes, SHA-256 `7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328`) and actual C++ run source (6,817 bytes, SHA-256 `0d6b350fc89ce7a279e6881cd852d0492cbfb0bfbfcfc92329dfd6992e967f93`) were recovered from the prior evidence ZIP. They were compared with the actual branch files by fetching authorized GitHub file contents and computing raw SHA-256 as well as Git blob SHA-1. The branch Python and C++ files were not byte-identical to the local run sources. The independent verifier was byte-identical: local and remote raw SHA-256 `e718e6ffa4cf004fc9d8da2b34206b40083685288b6136f3bdde96cf847d88f7`, Git blob `92e5576aa8103d4d1115182e23a6345962d3abc6`.
+
+A normalized local replay source (24,527 bytes, SHA-256 `12f7f66736881d3959fa441966b27350cdfd19246c69ab57a402cd8e747c7867`) sorts endpoints within each undirected matching pair while preserving the matching-pair list order. Directed even-cycle orientation remains distinct. The branch Python received the same endpoint-canonicalization rule in commit `4caed8bd2575454a5408a8e99227fb2f1f018478`; README artifact retrieval/replay instructions were corrected in `bec933430f8aa3c9c9ef492cd8206aca462f2125`. The branch Python source was not itself executed in this local replay; do not claim exact-branch-source execution. The exact local run sources and outputs are preserved in the attached replay evidence ZIP and manifest.
+
+### Deterministic replay
+
+The normalized local Python source was run against the sealed input with `PYTHONHASHSEED=1` and `777`. All four outputs were byte-identical across seeds. Gzip uses `mtime=0`, empty filename and compression level 1. The full decompressed pool JSON is byte-identical across seeds. Compared with the previous pool closure artifact, all pool records are unchanged; 2,422 of 5,760 source records differ only in endpoint order inside undirected matching pairs. No Q, retained-even, weight, qualification, pool-key, or other source field changed. The earlier 1,356 figure was incorrect and is superseded.
+
+Final deterministic outputs:
+- pool closure gzip: 2,149,292 bytes, SHA-256 `7b598b3c2ccad669f648b6d7b94d81eebc61e80ac5b69213416e3bf4f05b32cb`;
+- source/receiver edges gzip: 1,358,823 bytes, SHA-256 `b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f`;
+- receiver TSV: 2,979,360 bytes, SHA-256 `d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503`;
+- summary JSON: 3,609 bytes, SHA-256 `5bfba6f9b6e392b2756edeb32d0e300e406b725687162f1055fd1d37c6d812eb`.
+
+The actual recovered C++ source compiled with g++ Debian 14.2.0 and rechecked all 44,640 exact-rational receiver columns. The byte-identical independent verifier passed 5,760/5,760 source conservation and 44,640/44,640 receiver aggregation. Total withdrawal and restoration both equal `1800720/3311`. Both negative controls passed.
+
+### Scope and remaining limitation
+
+The finite replay reproduces the 1,440-pool, 5,760-source, 44,640-receiver T10 closure. It is not an arbitrary-n proof. Lean 4.36.0 remains NOT RUN: no local Lean/Lake/Elan and no connected workflow_dispatch action. No main/CRIM/Draft PR #5 changes, no R61/old43/Run74 reruns, no R63, and no Claude issue reply/close.
