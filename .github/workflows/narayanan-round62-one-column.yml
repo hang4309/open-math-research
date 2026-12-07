@@ -69,7 +69,7 @@ jobs:
           set -euo pipefail
           lean --version
           lake env lean research/round62_one_column/ReceiverColumn.lean | tee /tmp/narayanan-r62-one-column/lean-axioms.txt
-          test "$(grep -c 'depends on axioms' /tmp/narayanan-r62-one-column/lean-axioms.txt)" -eq 13
+          test "$(grep -c 'depends on axioms' /tmp/narayanan-r62-one-column/lean-axioms.txt)" -eq 14
           grep -F 'propext' /tmp/narayanan-r62-one-column/lean-axioms.txt >/dev/null
           grep -F 'Classical.choice' /tmp/narayanan-r62-one-column/lean-axioms.txt >/dev/null
           grep -F 'Quot.sound' /tmp/narayanan-r62-one-column/lean-axioms.txt >/dev/null
