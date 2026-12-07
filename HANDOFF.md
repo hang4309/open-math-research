@@ -6172,3 +6172,25 @@ Do not treat the trigger SHA as the runtime checkout SHA: the workflow explicitl
 Re-reading the committed Run-34 candidate-group JSON across all 86 m4/c4 groups found 92 physical-root/deletion entries but only 19 distinct partial keys `(root,D)`. Multiplicity: six partial keys appear in 4 groups, ten in 5 groups, and three in 6 groups. The support-entry totals are C7_5x 35, C7_9t 18, C7_78 15, C7_58 12, C7_56 12. These are repeated **partial** keys, not proven full physical-target collisions: the full key also contains the directed C14 and residual matching. Never sum h_t by `(root,D)`; that would conflate distinct matching/target contexts. The 19-key index and exact boundary are in the Slot Ledger.
 
 Next: join all 92 entries across valid Q13 arrangements using the full physical key, merge every original directed source row, and only then calculate target H_t/h_t/rho_t, row withdrawals, and complete receiver-column restoration. The four high-group run is not a substitute for this all-group join. No R63.
+
+
+## R62 one-column inverse-source checkpoint — 2026-12-07
+
+This checkpoint resumes from the verified R62 line at commit
+`485018df9363cd66827abf4be88553611fe331e9`. It does not rerun R61, the six Run-34 fixed-core classes, or the four-high-group Run-71 flow. Claude issue #41 remains read-only; no reply or closure.
+
+New isolated files:
+- `research/round62_one_column/check_one_receiver_column.py`
+- `research/round62_one_column/ReceiverColumn.lean`
+- `research/round62_one_column/CHECKPOINT.md`
+- `.github/workflows/narayanan-round62-one-column.yml`
+
+The checker pins the existing 86-group candidate JSON by its SHA-256 and searches all 28 formal inverse slots of one complete ordinary-root C14 receiver against all 86 `(S,M)` group keys. Six formal reconstructions pass the original K/W gate (two each from groups 46, 30, 29), but only two satisfy the actual source-to-receiver endpoint incidences; both are opposite directed rows from group 29. Formal K/W-qualified inverse reconstruction is not itself an actual exit.
+
+For those two actual rows, the checker reconstructs eight distinct full pool targets per row, de-duplicates each target by (root, directed C14 modulo rotation, residual matching), and de-duplicates support allocation by (root,D). Each row has K=90/47, W=201/94, f=1/134, sum rho=26138516411004824/73592727115871565, and actual complete withdrawal ell=13069258205502412/4930712716763394855. Each has 106 actual exits. Both restore to the selected receiver, contributing 6534629102751206/261327773988459927315 apiece.
+
+The receiver base is C_p=1/6, L=154030007/700348320, H=270754727/700348320; all 28 long slots are legal and qualified. The two-row combined restoration is 13069258205502412/261327773988459927315, giving final load 28176398175903610638131/72873116403639111159840 and positive remaining capacity 44696718227735500521709/72873116403639111159840. Lean formalizes these exact rational identities and the 14×2 formal-slot count; it does not formalize the graph enumeration or actual-exit filtering.
+
+A separate exact cross-group pool-key witness joins groups 0 and 3 at the same full target key. The borrowed pairs differ ((10,9) versus (10,6)), but both entries have the same support allocation (root,D)=(0,{1,2,3,4,5,11}), so h=2/7 is counted once, not 4/7. This is a genuine full-key collision, not one of the 19 partial-key collisions.
+
+Dedicated workflow run 47729175926 (job 146334328517) was observed queued after the checker commit; its Python and Lean result must be inspected before claiming CI success. The new workflow is isolated from the existing R62 four-high-group flow. The one-column result is a local exact checkpoint, not the global 86-group source-union/receiver-capacity theorem. Remaining work: extend the same full-key/support-id reduction across every arrangement in all 86 groups, aggregate every directed old row and every actual receiving column, and reconcile the distinct R52 §11 core-root short-source receiver type. Arbitrary-n conjecture remains OPEN.
