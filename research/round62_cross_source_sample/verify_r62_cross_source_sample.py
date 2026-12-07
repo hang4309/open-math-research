@@ -150,6 +150,9 @@ def main(fixed_path,r21_path,audit_path):
         expected_json={k:thaw(v) for k,v in expected.items()}
         if op!=expected_json:reject(("shared R21 operation witness mismatch",i))
         r52=r21["receiver_columns"][i]["R52_long_operation_audit"]
+        old=Q(col["existing_Delta_component"])
+        if old!=0 or col["existing_incoming_edges_component"]!=0:
+            reject(("shared receiver has pre-existing incoming edge",i))
         expected_sw=Q(col["SW"]);residual=expected_sw-Q(col["R50_new_Delta"])-inc-Q(r52["rigorous_R52_Delta_upper_using_rho_le_1"])
         if Q(entry["SW"])!=expected_sw or Q(entry["source3240_increment"])!=Q(1,1763) or Q(entry["source3264_increment"])!=inc:reject(("shared column ledger fields",i))
         aggregate=old+Q(col["R50_new_Delta"])+inc+Q(r52["rigorous_R52_Delta_upper_using_rho_le_1"])
