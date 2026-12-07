@@ -56,6 +56,14 @@ def derive_signatures():
             table[k]=(name,weight)
     if len(table)!=19:reject("R25 positive signature count")
     return table
+def f_connected():
+    vertices=set(range(12))|{v for c in SAT for v in c}|{("o",i) for i in range(12)}
+    seen={next(iter(vertices))};todo=list(seen)
+    while todo:
+        u=todo.pop()
+        for v in vertices-seen:
+            if comp(u,v):seen.add(v);todo.append(v)
+    return len(seen)==len(vertices)
 def ph(E):return sum((Q(len(c),2*(len(c)-1)) for c in E),Q(0))
 def emit(odd,i,pos,M,E,p):
     C=tuple(odd[i]);q=C[pos:]+C[:pos];path=q[1:];out=[]
@@ -107,6 +115,7 @@ def verify(proj,a):
     E=tuple(tuple(map(fr,c)) for c in src["source_key"]["retained_even"]);odd=(q,)+SAT
     K,W,ch=metrics(odd,M,E)
     if K!=Q(51,47) or W!=Q(129,94):reject("R21 source K_k/W_s")
+    if not f_connected():reject("F disconnected; R21 component exclusion unavailable")
     if zero["ordinary_roots"] or Q(zero["source_loss"])!=Q(2,43):reject("source is not zero-root with 2/43 loss")
     active={pk(p["pool_key"]):p for p in proj["pool_keys"]}
     if len(active)!=1440:reject("active pool set incomplete")
@@ -181,6 +190,9 @@ def verify(proj,a):
     if a["R21_edge_partition"]!={"all_actual_R21_edges":86,"active_pool_edges":4,
         "legal_disjoint_R21_exits":82,"unique_physical_targets":86,
         "all_exits_disjoint_from_all_1440_active_pools":True}:reject("R21 edge partition")
+    auth=a["authorization"]
+    if auth.get("F_connected_for_R21_component_exclusion") is not True or auth.get("odd_cycle_count")!=5:
+        reject("R21 target-layer structural exclusion hypotheses")
     rr=a["R50_row_update"]
     if Q(rr["pi_uniform"])!=pi or Q(rr["withdrawn_pool_mass"])!=ell or Q(rr["increment_per_R21_exit"])!=inc or Q(rr["final_weight_per_exit"])!=Q(1,82):reject("R50 row update")
     if Q(rr["row_sum_before"])!=1 or Q(rr["row_sum_after"])!=1 or Q(rr["row_sum_after_withdrawal_plus_reroute"])!=1:reject("row conservation")
