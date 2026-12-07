@@ -104,6 +104,11 @@ def main(fixed_path,r21_path,audit_path):
         hits=[x for x in exits if x[0] in receivers]
         saved=scan[sid-3241]
         if saved["K_k"]!="51/47" or saved["W_s"]!="129/94" or saved["f_s"]!="1/86" or saved["receiver_hits"]!=len(hits):reject(("scan summary mismatch",sid))
+        if source_id(saved["source_key"]["odd_cycles"],saved["source_key"]["matching"],saved["source_key"]["retained_even"])!=source_id(odd,M,E):
+            reject(("scan full source key mismatch",sid))
+        poolids=sorted(next(p["pool_id"] for p in fixed["pool_keys"] if target_id(p["pool_key"])==x[0]) for x in pools)
+        if saved["P_s_pool_ids"]!=poolids or saved["forward_edges"]!=86 or saved["external_exits"]!=82:
+            reject(("scan P_s/edge counts mismatch",sid))
         if sid<3264 and hits:reject(("earlier source already hits accepted 82",sid))
         if sid==3264:
             if len(hits)!=2:first=("expected 2 receiver collisions",len(hits))
@@ -111,6 +116,9 @@ def main(fixed_path,r21_path,audit_path):
     if first is None or not isinstance(first,tuple) or len(first)!=11:reject("source 3264 first collision missing")
     row,odd,M,E,K,W,ch,outs,pools,exits,hits=first
     if audit["first_collision"]["source_id"]!=3264:reject("recorded first collision source ID")
+    saved_source=audit["first_collision"]["source_key"]
+    if source_id(saved_source["odd_cycles"],saved_source["matching"],saved_source["retained_even"])!=source_id(odd,M,E):
+        reject("complete first-collision source key mismatch")
     saved_exit_ids={target_id(x) for x in audit["first_collision"]["all_external_exit_keys"]}
     if saved_exit_ids!={x[0] for x in exits}:reject("full external exit physical-key set")
     wanted=source_id(odd,M,E)
@@ -128,8 +136,19 @@ def main(fixed_path,r21_path,audit_path):
     if loss!=Q(2,43) or inc!=Q(1,1763):reject("source 3264 R50 row loss/increment")
     shared=audit["first_collision"]["shared_receivers"]
     if len(shared)!=2 or sorted(x["receiver_index"] for x in shared)!=[76,77]:reject("shared receiver identities")
+    hit_by_index={receivers[x[0]]:x for x in hits}
     for entry in shared:
         i=entry["receiver_index"];col=r21["receiver_columns"][i]["column"]
+        if i not in hit_by_index or target_id(entry["target_key"])!=hit_by_index[i][0]:
+            reject(("shared target physical key mismatch",i))
+        edge=hit_by_index[i];op=entry["operation"];actual=edge[2]
+        expected={"cycle_index":actual["cycle_index"],"root_position":actual["root_position"],
+            "root":actual["root"],"matching_index":actual["matching_index"],
+            "borrowed_pair":actual["borrowed_pair"],"endpoint_order":actual["endpoint_order"],
+            "directed_output":actual["directed_output"],"directed_even":actual["directed_even"]}
+        def thaw(x):return [thaw(y) for y in x] if isinstance(x,tuple) else x
+        expected_json={k:thaw(v) for k,v in expected.items()}
+        if op!=expected_json:reject(("shared R21 operation witness mismatch",i))
         r52=r21["receiver_columns"][i]["R52_long_operation_audit"]
         expected_sw=Q(col["SW"]);residual=expected_sw-Q(col["R50_new_Delta"])-inc-Q(r52["rigorous_R52_Delta_upper_using_rho_le_1"])
         if Q(entry["SW"])!=expected_sw or Q(entry["source3240_increment"])!=Q(1,1763) or Q(entry["source3264_increment"])!=inc:reject(("shared column ledger fields",i))
