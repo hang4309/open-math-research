@@ -243,3 +243,23 @@ Each of the two displayed directed short-source rows has `f_s=1/28` and four poo
 This difference is not rounding and is not accounted for by the two short rows. It belongs to other originally qualified source directions in the pool baselines. They may be long-source rows, but their complete source-row withdrawals, all actual ordinary-root exits, deduplicated physical target keys, and full receiver-column loads have not yet been reconstructed in this certificate. Status: **OPEN**. Do not infer global capacity from the sample `1/14` increment or from pool post-load exactly one.
 
 The sealed Run-74 artifact is a separate finite high-group dataset. Its raw JSON is now deterministically audited by `audit_run74_raw_flow.py`, including 31,400 pool identities, 5,280 source-row withdrawal identities, 80 empty-pool rows, and end-to-end pool/receiver negative controls. It does not replace the missing long-source reconstruction for the named R52 short-source pools.
+
+
+## 2026-12-07 full four-pool source-row reconstruction
+
+A second checker, `check_r62_all_pool_source_rows.py`, consumes the already generated `short_long_c5_target.json`; it does not rerun the sealed Run-74 computation. It reconstructs every inverse slot of the four full physical pool keys, deduplicates by the complete directed source key, recomputes every source's full pool set `P_s`, and enumerates actual recovery target keys and complete receiver ledgers.
+
+Exact source accounting:
+
+- 4 physical pools; each has `H_t=2501/6622`, `S0=12/47`, `SK=3/47`, `SW=94357/311234`, `rho_t=1`, `h_t=1`, and post-withdrawal load 1.
+- Each pool has 36 formal inverse slots and 16 qualified incidences: 8 short and 8 long. Across the four pools this is 144 formal incidences and 64 qualified incidences.
+- Deduplication by complete source key leaves 44 actual directed rows: 12 short and 32 long. Their `|P_s|) distribution is 4 rows with four pool targets, 8 rows with two pool targets, and 32 long rows with one pool target. Every row satisfies `D_I f_s=1`, and its complete loss is `ell_s=f_s sum_{t in P_s} rho_t`.
+- Per pool, `H_short=2/7`, `H_long=87/946`, and `H_t=2/7+87/946=2501/6622`. Across all four pools, total withdrawn old mass is `5002/3311=8/7+174/473`.
+
+Complete restoration ledger:
+
+- The two short rows shown by the earlier sample account for `2/7). The other ten short rows account for `6/7). All 12 short rows use the canonical core deletion pair and four legal directed exits each. After full-key deduplication, they occupy 24 short receiver columns, each with exactly two incoming rows. All 24 complete ledgers pass; maximum final load `300722/885885`, minimum remaining margin `5355536/41636595`. Total short restoration is `8/7).
+- The 32 long rows have ordinary-root counts `g_s=0,1,2) with multiplicities 8,16,8. The 24 rows with nonempty ordinary-root exit sets restore `130/473) over 192 distinct ordinary-root receiver columns, each with two incoming rows. All 192 complete ledgers pass; maximum final load `74530243/153393900`, minimum remaining margin `26551/74448`.
+- The remaining eight long rows have no ordinary-root exit at this C14 profile. Each has `f_s=ell_s=1/86`; their total `4/43) is **OPEN**. This is outside the stated R52 §12 long-repair domain `e>=30); here `e=14).
+
+An exploratory core-root-10 alternative for those eight rows has 11 algebraically legal outputs outside the four enumerated pool keys per row. It gives 44 candidate columns, two arrivals per column, maximum local final load `2515/6622), and minimum local margin `93699/311234). This is not accepted restoration: positive-layer membership and exclusion from every other R25 pool have not been proved. The exact unresolved part of the previously reported `4056/3311) is therefore `4/43), after the other `6/7+130/473) is accounted for. The checker records every full source key, pool key, recovery target key, receiver load and margin in its JSON artifact.
