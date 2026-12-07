@@ -1,0 +1,55 @@
+{
+  "branch_base": "9f2677bf99e982e45b0baa22a787fd270004edd0",
+  "source_checkpoint_commit": "6edfb5c6f9bfdd409521b94b30010e0b8f38764f",
+  "capacity_checker_commit": "8e2ce293a625426d98205e82fe34e8a9e1cbdce1",
+  "branch_head_at_manifest_creation": "8e2ce293a625426d98205e82fe34e8a9e1cbdce1",
+  "input": {
+    "workflow_run": 47759848167,
+    "artifact_id": 16033692170,
+    "all_pool_source_rows_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "committed_sources": {
+    "python_blob_sha": "5b42944226c41a8ea36c18ac6d4ce14643943ebe",
+    "cpp_blob_sha": "0ed25f0196662e82696423e40b476a25006740a6"
+  },
+  "local_replay_sources": {
+    "python_sha256": "7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328",
+    "cpp_sha256": "016a51ac921f2bc7a125a473be4a579ebaca43829e18f41b825c714052232b8c"
+  },
+  "generated_artifacts": {
+    "receiver_targets_tsv": {
+      "bytes": 2979360,
+      "sha256": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503"
+    },
+    "pool_source_closure_gz": {
+      "bytes": 2150856,
+      "sha256": "149df56b7fb99d4309a27b8b50043f68e59b720c17bfea0ff4db2add399a98ac"
+    },
+    "source_receiver_edges_gz": {
+      "bytes": 1358823,
+      "sha256": "b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f"
+    },
+    "pool_closure_summary_json": {
+      "bytes": 3609,
+      "sha256": "626d6429c6bbc93d9e719dc2d61e0dcfaa8e7d61550809f3b18a2939ac005bd2"
+    },
+    "capacity_audit_txt": {
+      "bytes": 786,
+      "sha256": "e60ac90b2f449dac22595732cd394071ca8240755acb2f87a93baa786e4a12ab"
+    }
+  },
+  "local_verification": {
+    "python_candidate": "PASS",
+    "exact_rational_cpp_candidate": "PASS",
+    "independent_python_certificate": "PASS",
+    "source_rows": 5760,
+    "pools": 1440,
+    "receiver_columns": 44640,
+    "total_loss_and_restoration": "1800720/3311"
+  },
+  "lean_4_36_0": {
+    "local": "NOT RUN: lean/lake/elan unavailable",
+    "github_actions": "NOT DISPATCHED: no workflow_dispatch action exposed in connected GitHub tools"
+  },
+  "scope": "finite 43-vertex T10 closure only; arbitrary-n conjecture remains OPEN"
+}

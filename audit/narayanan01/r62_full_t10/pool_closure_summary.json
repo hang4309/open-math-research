@@ -1,0 +1,104 @@
+{
+  "scope": "finite 43-vertex R62 T10 pool/source/receiver closure; not arbitrary-n",
+  "input": {
+    "run_id": 47759848167,
+    "artifact_id": 16033692170,
+    "sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "closure": {
+    "seed_pools": 16,
+    "pools": 1440,
+    "sources": 5760,
+    "pool_source_incidences": 23040,
+    "pool_support_distribution": {
+      "T": 1440
+    },
+    "pool_h_distribution": {
+      "1": 1440
+    },
+    "pool_rho_distribution": {
+      "1": 1440
+    },
+    "pool_H_distribution": {
+      "2501/6622": 1440
+    },
+    "pool_S0_distribution": {
+      "12/47": 1440
+    },
+    "pool_SK_distribution": {
+      "3/47": 1440
+    },
+    "pool_SW_distribution": {
+      "94357/311234": 1440
+    },
+    "source_P_size_distribution": {
+      "4": 5760
+    }
+  },
+  "source_rows": {
+    "f_distribution": {
+      "1/28": 2880,
+      "1/88": 1440,
+      "1/86": 1440
+    },
+    "ell_distribution": {
+      "1/7": 2880,
+      "1/22": 1440,
+      "2/43": 1440
+    },
+    "exit_count_distribution": {
+      "8": 2880,
+      "12": 1440,
+      "24": 720,
+      "48": 720
+    },
+    "total_loss": "1800720/3311",
+    "total_restoration": "1800720/3311"
+  },
+  "receivers": {
+    "columns": 44640,
+    "incoming_distribution": {
+      "2": 43200,
+      "4": 1440
+    },
+    "formal_inverse_slots": 1607040,
+    "qualified_inverse_slots": 809280,
+    "total_increment": "1800720/3311"
+  },
+  "capacity": {
+    "definition_load": "L=H+Delta",
+    "definition_remaining": "R=1-S0-SK-L",
+    "per_column_identity": "H+S0+SK+SW=1",
+    "max_final_load": "301607197/613575600",
+    "max_final_parts": [
+      "98986299/204525200",
+      "0",
+      "3/47",
+      "1/132"
+    ],
+    "max_final_receiver_key_tsv": "17 12 13 14 15 22 1 2 3 4 5 6 16 11 18 10 19 9 7 20 21 0 8 1 132 2",
+    "max_row_remaining": "272804003/613575600",
+    "min_remaining_margin": "19391/121260",
+    "min_margin_parts": [
+      "91/215",
+      "12/47",
+      "15/94",
+      "1/516"
+    ],
+    "min_margin_receiver_key_tsv": "2 12 13 14 15 22 17 10 18 19 11 16 6 5 4 3 20 21 1 0 8 7 9 1 516 2",
+    "all_columns_pass": true,
+    "negative_control_margin": "-41239/121260"
+  },
+  "artifact_hashes": {
+    "receiver_targets_tsv": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503",
+    "pool_source_closure_gz": "149df56b7fb99d4309a27b8b50043f68e59b720c17bfea0ff4db2add399a98ac",
+    "source_receiver_edges_gz": "b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f",
+    "capacity_audit_txt": "e60ac90b2f449dac22595732cd394071ca8240755acb2f87a93baa786e4a12ab"
+  },
+  "verification": {
+    "source_row_conservation": "5760/5760",
+    "receiver_aggregation": "44640/44640",
+    "capacity": "44640/44640",
+    "negative_controls": "PASS"
+  }
+}

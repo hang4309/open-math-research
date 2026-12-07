@@ -6342,3 +6342,26 @@ The per-declaration Lean source scanner now rejects modified `axiom`/`opaque` de
 ### Exact repository state after #47 audit
 
 Current code HEAD: `b76c5be8599095ebcdaf0792cd83a45349edb41e` (branch ref independently re-read). The preceding commits are `4e5e8e7d65df64d15187f84bda5a793733f84d28` (root-10 classification and R25-direction weight correction) and `408b6892025604620fad506bb3a4526767baae37` (Lean source-scan hardening). All three writes used `[skip ci]` so the repository-wide push fanout did not rerun R61, Run 74, or the sealed 43-point calculation. The manual root-10 workflow has not yet been dispatched. The Python candidate audit was independently run against the downloaded Run-49 artifact in the working container; output SHA-256 is `3b45a968158a845d4752fc8ebc4d7dbba64b61a348c3c575c22e6d13f5fd043c`. Lean 4.36.0 evidence remains the prior real Run-49 success; no new Lean CI claim is made for the post-#47 source scanner.
+
+
+## R62 finite T10 closure: capacity correction and evidence checkpoint (2026-12-07)
+
+The recovered source was preserved in two small research-branch commits. Commit 6edfb5c6f9bfdd409521b94b30010e0b8f38764f added the Python closure source, C++ receiver checker, and minimal reproduction commands. The branch was read back immediately at that exact SHA; both files were present with blob IDs 5b42944226c41a8ea36c18ac6d4ce14643943ebe (Python) and e7e22c2f6a997a8069779ea2ed1489ab8fef2cb4 (initial C++). A subsequent C++ correction added explicit decomposition assertions and physical-key output; current branch commit at this checkpoint is 8e2ce293a625426d98205e82fe34e8a9e1cbdce1, C++ blob 0ed25f0196662e82696423e40b476a25006740a6.
+
+### Capacity metric clarification
+
+For each physical receiver column, let H,S0,SK,SW be its original inverse-slot decomposition, so H+S0+SK+SW=1. Let Delta be the total restoration arriving at that column. The reported post-restoration qualified load is L=H+Delta; the actual remaining receiver capacity is R=1-S0-SK-L=SW-Delta. Thus maximum L and minimum R are independent extrema and need not sum to one. They must nevertheless satisfy their own exact per-column identities.
+
+The corrected local exact-rational replay gives:
+- maximum L=301607197/613575600, at TSV row 135, with H=98986299/204525200, S0=0, SK=3/47, Delta=1/132. Its allowed capacity is 1-S0-SK=44/47, and its remaining capacity is 272804003/613575600.
+- minimum R=19391/121260, at TSV row 36001, with H=91/215, S0=12/47, SK=15/94, Delta=1/516. Its allowed capacity is 1-S0-SK=55/94, and its post-restoration load is 1097/2580.
+
+The earlier copied max/min component tuples were wrong. They are corrected above. The corrected C++ checker now asserts both decompositions and prints the complete physical TSV keys. The correct capacity output is recorded in audit/narayanan01/r62_full_t10/capacity_audit.txt.
+
+### Local replay and exactness boundary
+
+The sealed Run-49 input SHA remains f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3. A local Python candidate replay, exact-rational C++ candidate, and independent certificate verifier passed: 1,440 pools, 5,760 qualified source rows, 23,040 pool/source incidences, 44,640 receiver columns, 92,160 source/receiver incidences, source-row conservation 5,760/5,760, receiver aggregation 44,640/44,640, and total loss equals total restoration 1800720/3311. The over-restoration negative control adds 1/2 to the tightest receiver and produces -41239/121260, correctly rejecting it.
+
+**Important exact-SHA limitation:** the local Python replay source SHA-256 was 7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328, whereas the recovered Python blob committed in the first checkpoint is 5b42944226c41a8ea36c18ac6d4ce14643943ebe. Likewise, the local C++ replay source SHA-256 was 016a51ac921f2bc7a125a473be4a579ebaca43829e18f41b825c714052232b8c; the committed C++ was subsequently patched and read back as blob 0ed25f0196662e82696423e40b476a25006740a6. Therefore the local run proves the corresponding candidate implementations and exact receiver ledger, but is not claimed as a run of the exact final Git blob SHA. The exact committed sources still need an Actions/manual exact-checkout execution.
+
+Lean 4.36.0 was not run locally because Lean, Lake and Elan are unavailable. The connected GitHub tools available in this session expose workflow/run reads and reruns, but no workflow_dispatch action; no dispatch was attempted and main was not touched. Lean remains pending. Main, CRIM, Draft PR #5, R61 and R63 remain untouched; Claude issues were not replied to or closed.

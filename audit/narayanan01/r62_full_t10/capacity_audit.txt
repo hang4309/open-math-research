@@ -1,0 +1,20 @@
+columns=44640
+formal_slots=1607040
+qualified_slots=809280
+incoming_2=43200
+incoming_4=1440
+max_incoming=4
+qualified_slot_distribution: 10:7200 12:1440 14:5760 16:15840 18:2880 26:2880 28:2880 30:2880 32:2880
+total_delta=1800720/3311
+max_final_load=301607197/613575600
+max_final_row=135
+max_final_parts=98986299/204525200,0/1,3/47,1/132
+min_remaining_margin=19391/121260
+min_margin_row=36001
+min_margin_parts=91/215,12/47,15/94,1/516
+negative_control_margin=-41239/121260
+max_final_receiver_key_tsv=17 12 13 14 15 22 1 2 3 4 5 6 16 11 18 10 19 9 7 20 21 0 8 1 132 2
+min_margin_receiver_key_tsv=2 12 13 14 15 22 17 10 18 19 11 16 6 5 4 3 20 21 1 0 8 7 9 1 516 2
+definitions: L=H+Delta; R=1-S0-SK-L; per-column identity H+S0+SK+SW=1
+all_columns_pass=1
+negative_overload_control_rejected=1
