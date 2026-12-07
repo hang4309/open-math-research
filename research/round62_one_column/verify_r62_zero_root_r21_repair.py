@@ -219,6 +219,25 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
         "rigorous_R52_Delta_upper_using_rho_le_1":str(total_upper),
         "all_source_rows":rows}
 
+def first_json_difference(a,b,path="$"):
+    if type(a)!=type(b):
+        return {"path":path,"producer_type":type(a).__name__,"verifier_type":type(b).__name__,
+                "producer":repr(a),"verifier":repr(b)}
+    if isinstance(a,dict):
+        if set(a)!=set(b):
+            return {"path":path,"producer_keys":sorted(a),"verifier_keys":sorted(b)}
+        for key in sorted(a):
+            d=first_json_difference(a[key],b[key],path+"."+str(key))
+            if d:return d
+    elif isinstance(a,list):
+        if len(a)!=len(b):
+            return {"path":path,"producer_length":len(a),"verifier_length":len(b)}
+        for i,(x,y) in enumerate(zip(a,b)):
+            d=first_json_difference(x,y,path+f"[{i}]")
+            if d:return d
+    elif a!=b:
+        return {"path":path,"producer":repr(a),"verifier":repr(b)}
+    return None
 def reject(msg):raise SystemExit("INDEPENDENT_REJECT: "+msg)
 def verify(proj,a):
     src=proj["source"];zero=proj["zero_root_row"]
@@ -331,8 +350,11 @@ def verify(proj,a):
         if len(match)!=1 or not match[0]["legal"] or not match[0]["selected"] or match[0]["f"]!=f:
             reject("source 3240 is not a unique selected inverse")
         independently_r52=r52_long_audit(r["target_key"],slots,active,signatures)
-        if r.get("R52_long_operation_audit")!=independently_r52:
-            reject("R52 long source family/operation/weight ledger mismatch")
+        claimed_r52=r.get("R52_long_operation_audit")
+        if claimed_r52!=independently_r52:
+            difference=first_json_difference(claimed_r52,independently_r52)
+            reject("R52 long source family/operation/weight ledger mismatch: "+
+                   json.dumps(difference,default=str,sort_keys=True))
         r52_upper=Q(independently_r52["rigorous_R52_Delta_upper_using_rho_le_1"])
         c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
         target_root=fr(r["target_key"]["root"])
