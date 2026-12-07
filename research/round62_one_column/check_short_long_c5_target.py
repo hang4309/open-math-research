@@ -67,8 +67,6 @@ Q13 = (2,3,4,5,6,"o0",11,10,"o1","o2","o3","o4","o5")
 B0 = (1,"p0")
 assert len(Q13)==13 and ROOT in Q13 and set(Q13).isdisjoint(C4)
 assert set(C4).issubset(set(POOL_C5))
-assert set(C4).isdisjoint(set(C14)) if "C14" in globals() else True
-assert set(POOL_C5).isdisjoint(set(C14)) if "C14" in globals() else True
 assert set(D[0]+D[1]).isdisjoint(set(Q13))
 assert set(B0).isdisjoint(set(Q13))
 i = Q13.index(ROOT)
@@ -77,6 +75,7 @@ C14 = path+B0
 assert len(C14)==14 and len(set(C14))==14
 assert set(C4).isdisjoint(C14)
 assert set(POOL_C5).isdisjoint(C14)
+assert set(POOL_C5).isdisjoint(set(D[0]+D[1]))
 assert set(D[0]+D[1]).isdisjoint(C14)
 assert set(C4).isdisjoint(set(D[0]+D[1]))
 assert set(C4).isdisjoint(set(B0))
