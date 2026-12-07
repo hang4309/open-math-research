@@ -119,3 +119,52 @@ The Run-12 Lean file at that time proved only generic uniform-restoration arithm
 - R21's inverse map proves the analytic injectivity. A finite no-duplicate check on ((target,borrowed block,orientation)) is reversible by construction and is not an independent injectivity proof.
 - The 80 empty-pool source arrangements have (ell_s=0) from the empty target sum, but this alone does not prove the original (f_s>0) source-row contribution is correctly retained in the complete source-union account. The required inequality/bookkeeping is OPEN.
 - The one-column result is not the global 86-group or arbitrary-n receiver theorem. R52 §11 core-root short receiver type and all remaining source rows must be reconciled globally.
+
+
+## Sealed 80 empty-pool source rows: finite balance inequality
+
+The 80 no-pool arrangements were extracted read-only from Run 74 artifact 16012973172 (flow JSON SHA-256 `cb7021913dd6c9eead717ba6067aac0102d52aac099e135cfdf8062d946ad917`); no four-group computation was rerun. Their deterministic summary is sealed in `certificates/empty_pool_arrangements.json.gz.b64`. The validator `verify_empty_pool_balance.py` checks all 80 rows, their positive f_s and K/W gates, nonempty forward/reverse actual exits, empty target sums, zero withdrawals, all receiver loads below capacity, and a negative control.
+
+For each of the 80 rows, (P_s=\varnothing), hence
+[
+\ell_s=f_s\sum_{t\in P_s}\rho_t=f_s\cdot0=0.
+]
+This does not discard its original coefficient: every actual ordinary-root exit determines a receiver key, and R21's inverse reconstruction recovers this source as one of that receiver's qualified long inverse slots. Its original coefficient (f_s=\beta/W_s=(3/188)/W_s=w_{14}/W_s) is therefore already one of the terms in the receiver's baseline (L_t). No pool withdrawal or extra restoration is needed for this unchanged row.
+
+The base receiver inequality is the slack identity used by the original pool ledger:
+[
+S_0+S_K+S_W=1-H_t,
+]
+where
+[
+S_0=2(14-b)w_{14},qquad
+S_K=(2b-q)w_{14},
+]
+[
+S_W=(26/47-C_p)+
+\sum_{i\in Q_{14}}w_{14}(1-1/W_i).
+]
+Here (ble14) is the number of legal long blocks, (qle2b) is the number of K/W-qualified directed long slots, and (Q_{14}) is that qualified-slot set. The eight short slots each have weight at most (w_4=13/188), so
+[
+C_p\le8w_4=26/47.
+]
+Every qualified long slot has (W_i\ge1). Thus (S_0,S_K,S_W\ge0), giving (H_t\le1). Together with (ell_s=0), this supplies the finite fixed-core balance for an empty-pool row: its original contribution stays in the baseline inverse column and no mass is withdrawn.
+
+The sealed 80-row summary records:
+- 40 empty rows in group 0 and 40 in group 3;
+- all 80 have K>=1, W>=1, f_s>0, and actual forward/reverse exits;
+- all have sum rho = ell_s = 0;
+- no overloaded receiver columns;
+- maximum, over all receiver columns of all 80 arrangements, is
+  [
+  2236705531/5124919800<1,
+  ]
+  leaving at least
+  [
+  2888214269/5124919800
+  ]
+  slack.
+
+A companion guard over the complete sealed Run-74 summary checks 5,280 arrangements and 31,400 pool records: maximum rho is (76927/721597<1), maximum post-withdrawal pool load is exactly 1, pool overload count is zero, and all arrangement/receiver overload counts are zero. Its negative control feeds (5/4) to the same overload predicate and asserts rejection. This is a validator of the sealed artifact, not a rerun of the flow generator. The generator itself still records overload flags rather than asserting them; the guard provides the hard assertions for this frozen evidence.
+
+This finite inequality resolves the 80 empty-pool row balance only for the sealed four high groups and their 12-core ordinary {C4,C14} target type. It does not settle the R52 §11 C5 short-pool 8/28 nonintersection or arbitrary-n selector completeness.
