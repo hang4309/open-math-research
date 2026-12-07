@@ -264,18 +264,46 @@ R25_SUPPORT_CYCLE=(0,8,7,9,10)
 def root_oriented_cycle(cycle,root):
     cycle=tuple(cycle);i=cycle.index(root)
     return cycle[i:]+cycle[:i]
-def new_r25_direction_sources(root,target_key):
-    assert set(R25_SUPPORT_CYCLE)==set([root]+[v for p in target_key[3] for v in p])
-    forward=root_oriented_cycle(R25_SUPPORT_CYCLE,root)
-    reverse=root_oriented_cycle(tuple(reversed(R25_SUPPORT_CYCLE)),root)
+def new_r25_direction_sources(root,support_name,expected_key,operation_sources):
+    """Generate each direction's complete target from an actual old-source
+    forward operation. expected_key is comparison-only and never serialized
+    into a direction record.
+    """
+    support=C5[support_name]
+    assert root in PER_DIRECTION[support_name]
+    forward=root_oriented_cycle(support,root)
+    reverse=root_oriented_cycle(tuple(reversed(support)),root)
     assert forward!=reverse and reverse==(root,)+tuple(reversed(forward[1:]))
-    weight=R50_T_ROOT_WEIGHTS[root]
-    return [
-        {"directed_cycle":serial(forward),"root":root,"root_weight":str(weight),
-         "physical_target_key":physical_target_json(target_key)},
-        {"directed_cycle":serial(reverse),"root":root,"root_weight":str(weight),
-         "physical_target_key":physical_target_json(target_key)}
-    ]
+    assert len(operation_sources)==2
+    records=[]
+    for index,(directed_cycle,operation) in enumerate(zip((forward,reverse),operation_sources)):
+        source_Q,source_matching,retained_odd,retained_even,borrowed_pair=operation
+        # The target is independently reconstructed by applying the original
+        # R49/R50 forward operation to this direction's paired old source row.
+        generated=forward_outputs(source_Q,source_matching,retained_odd,retained_even,borrowed_pair)
+        matching_outputs=[candidate for candidate in generated
+            if not physical_target_field_diff(physical_target_json(candidate),
+                                              physical_target_json(expected_key))]
+        assert len(matching_outputs)==1, (index,len(matching_outputs))
+        derived_key=matching_outputs[0]
+        differences=physical_target_field_diff(physical_target_json(derived_key),
+                                               physical_target_json(expected_key))
+        assert not differences, ("R25 direction physical-target mismatch",index,differences)
+        records.append({
+            "direction_index":index,
+            "directed_cycle":serial(directed_cycle),
+            "root":root,
+            "root_weight":str(R50_T_ROOT_WEIGHTS[root]),
+            "operation_witness":{
+                "source_Q":serial(source_Q),
+                "source_matching":serial(source_matching),
+                "retained_odd_cycles":serial(retained_odd),
+                "retained_even_cycles":serial(retained_even),
+                "borrowed_pair":serial(borrowed_pair)
+            },
+            "physical_target_key":physical_target_json(derived_key)
+        })
+    return records
 pool_ledgers=[];pool_h={}
 for key in sorted(pool_plus,key=repr):
     root,odds,evens,matching=key
@@ -287,7 +315,10 @@ for key in sorted(pool_plus,key=repr):
     led=ledger_for_target(root,odds,(ev4,ev14),matching)
     assert led["H"]==Q(2501,6622)
     assert led["S0"]==Q(12,47) and led["SK"]==Q(3,47) and led["SW"]==Q(94357,311234)
-    direction_sources=new_r25_direction_sources(root,key)
+    direction_sources=new_r25_direction_sources(root,"T",key,(
+        (Qshort,M6,SATELLITES,(C14,),(c,d)),
+        ((ROOT,b,a),M6,SATELLITES,(C14,),(c,d))
+    ))
     assert len(direction_sources)==2
     self_test_physical_target_normalizer(key)
     for direction_record in direction_sources:
