@@ -397,3 +397,59 @@ The actual Run-49 one-source result remains a finite named slice only. It
 does not prove restoration for the zero-ordinary-root source, does not close
 the global T10 component, and does not reconcile the 103,680/92,160 global
 counts. No Lean 4.36.0 execution occurred in these runs.
+
+
+### Final provenance-hardening exact-SHA acceptance — 2026-12-07
+
+The first run of the provenance-hardening commits exposed a real implementation
+error, not a mathematical counterexample:
+- Run 47832808251, job 146675820884, checked out
+  5abf43f12bf9945683379278693fbfd27119489b and verified the Run-49 input.
+- The producer failed with NameError because the new helper referred to
+  C5/PER_DIRECTION names that do not exist in this standalone one-column
+  producer. The actual local names are R25_SUPPORT_CYCLE and
+  R50_T_ROOT_WEIGHTS.
+- Corrected in commit
+  a59e180f628bc4991a218ee1afcfad5d5e470e02. No assertion was removed.
+
+The final exact-SHA run:
+- Run 47833360163, job 146677748279: SUCCESS.
+- Trigger SHA and checkout SHA both equal
+  a59e180f628bc4991a218ee1afcfad5d5e470e02.
+- Run-49 input SHA check passed.
+- Current producer, consumer, and actual one-source four-pool inverse replay
+  all completed. The minimal-pair acceptance step printed PASS.
+- Artifact 16063739707, 34,584 B, ZIP SHA-256
+  07727f9132be566f297bb50afed4ad128f3c72b986c9cb76d5e5fe3b1f28f9fa.
+- Artifact downloaded and parsed:
+  - C5 producer JSON, 107,951 B, SHA-256
+    c7348ad0a79b9b40dacfbbd5748eee22192042a1625243166afacbb91c93c73f;
+  - consumer JSON, 1,572,427 B, SHA-256
+    f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3;
+  - actual one-source replay JSON, 45,443 B, SHA-256
+    d32933081b3bcd93fa0cc2ad87b82727a8108b9667ba2fec512c5707392cd1ea.
+
+The final artifact confirms:
+- Producer's physical-key schema tests pass: root mutation, odd-cycle
+  reversal, even-cycle reversal, and matching mutation are rejected;
+  cycle rotations and matching pair/endpoint order are accepted.
+- Consumer independently replays both operation witnesses for every pool.
+- The actual Run-49 source has four distinct physical T10 pools.
+- Each of the two opposite R25 direction records carries its own old-source
+  forward-operation witness and a target key generated from that operation,
+  not copied from the expected key.
+- Per pool: h_t=1 and rho_t=1; 36 formal inverse slots, 20 endpoint-legal,
+  16 K/W-qualified, and 20 exact forward roundtrips.
+- Across the four pools: 144 formal, 80 endpoint-legal, 64 K/W-qualified
+  inverse incidences; source withdrawal over these pools is 2/43.
+- Per-pool negative controls: omitting the second direction gives h_t=1/2
+  and rho_t=0; mismatched full target and duplicate orientation are rejected.
+
+This is now a verified finite one-source/four-pool slice with independent
+direction target provenance and consumer replay. It is not a global source
+closure, does not establish restoration for the zero-ordinary-root row, and
+does not reconcile the global 103,680 inverse incidences against 92,160
+recovery edges. Do not infer the 11,520 external source rows from that
+aggregate difference. The next mathematical task may now start with unique
+physical inverse-source reconstruction for this selected component, then
+the row-level global count reconciliation. Lean 4.36.0 was not run.
