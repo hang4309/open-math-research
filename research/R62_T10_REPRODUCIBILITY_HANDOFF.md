@@ -453,3 +453,59 @@ recovery edges. Do not infer the 11,520 external source rows from that
 aggregate difference. The next mathematical task may now start with unique
 physical inverse-source reconstruction for this selected component, then
 the row-level global count reconciliation. Lean 4.36.0 was not run.
+
+
+## 8. Unique inverse-source union for the four exact physical pools — 2026-12-07
+
+The successful final artifact 16063739707 was independently downloaded and
+parsed. Its C5 consumer output is the named 43-vertex R52 four-pool profile,
+not the arbitrary-n theorem. The consumer enumerates every inverse slot of
+the four complete physical pool keys and deduplicates by the complete source
+key.
+
+Exact result:
+- 4 distinct physical T10 pool targets;
+- 36 formal inverse slots and 16 K/W-qualified inverse incidences per pool;
+- 64 qualified source/pool incidences total;
+- 44 distinct qualified physical source rows after deduplication;
+- 32 long rows and 12 short rows;
+- each of the four pools has exactly 16 distinct incoming source rows;
+- source-to-pool multiplicity: 32 source rows hit one pool, 8 hit two pools,
+  and 4 hit all four pools; 32 + 16 + 16 = 64 incidences;
+- the total deduplicated source loss across this four-pool named component is
+  5002/3311, matching the consumer's all_four_pool_old_mass and mass_identity.
+
+This is a real finite unique-source union for these four physical targets. It
+does not identify 64 incidences with 64 unique sources. The one selected
+Run-49 OPEN source row previously audited is one of these rows: it has
+P_s size four and its own selected four-pool withdrawal is 2/43. The 44-row
+consumer union is a broader named profile and must not be conflated with the
+single OPEN input row.
+
+The consumer also marks long-source restoration incomplete:
+- long source loss total 174/473;
+- long rows with ordinary exits: 130/473;
+- long rows without ordinary exits: 4/43, still OPEN;
+- short source loss total: 8/7.
+
+Thus the pool-side unique reverse union is now counted, but the full row
+restoration ledger is not closed even on this named profile. In particular,
+the 4/43 zero-ordinary-exit long-source mass is not assigned a proven
+recovery exit by this computation.
+
+The global 103,680 inverse-incidence versus 92,160 recovery-edge reconciliation
+remains a separate, larger obligation. The 64/44 figures above concern only
+the four named pool targets and cannot be subtracted from or used to explain
+the global 11,520 difference. No claim is made that the 11,520 external
+source rows equal the 11,520 internal aggregate discrepancy.
+
+The final exact-SHA run 47833360163 / job 146677748279 succeeded on source
+SHA a59e180f628bc4991a218ee1afcfad5d5e470e02. Artifact 16063739707
+(34,584 B) has ZIP SHA-256
+07727f9132be566f297bb50afed4ad128f3c72b986c9cb76d5e5fe3b1f28f9fa.
+The three artifact members and hashes are recorded in §7 above.
+
+The push automatically queued 14 unrelated historical workflows in addition
+to the targeted minimal-pair workflow. No historical workflow was manually
+rerun, and no historical workflow/source files were edited. No Lean 4.36.0
+execution occurred.
