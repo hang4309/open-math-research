@@ -23,17 +23,16 @@ EXPECTED = {
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 text = open(sys.argv[1], encoding="utf-8").read()
 found = {}
-for line in text.splitlines():
-    m = re.fullmatch(r"'([^']+)' depends on axioms: \[(.*)\]", line.strip())
-    if m:
-        name, body = m.groups()
-        axioms = {x.strip() for x in body.split(",") if x.strip()}
-    else:
-        m = re.fullmatch(r"'([^']+)' does not depend on any axioms", line.strip())
-        if not m:
-            continue
-        name, axioms = m.group(1), set()
+# Lean pretty-prints long axiom lists over multiple lines. Parse the whole
+# output with a non-greedy bracket match instead of assuming one line per
+# theorem. The closing bracket bounds each record.
+for m in re.finditer(r"'([^']+)'\\s+depends on axioms:\\s*\\[(.*?)\\]", text, re.S):
+    name, body = m.groups()
+    axioms = {x.strip() for x in body.split(",") if x.strip()}
     found.setdefault(name, []).append(axioms)
+for m in re.finditer(r"'([^']+)'\\s+does not depend on any axioms", text):
+    name = m.group(1)
+    found.setdefault(name, []).append(set())
 
 counts = Counter({name: len(values) for name, values in found.items()})
 assert set(found) == EXPECTED, {
