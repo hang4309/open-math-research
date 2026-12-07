@@ -3815,7 +3815,7 @@ Its inverse ledger has 36 formal slots, 22 endpoint-legal slots and 10 selected 
 `H=91/215`, `S0=21/94`, `SK=9/47`, `SW=3271/20210`, with exact identity
 `H+S0+SK+SW=1`. The old fixed-point recovery ledger has `Delta=0` and zero old incoming recovery edges.
 
-Both matching sources have `K=51/47`, `W=129/94`, `f_s=1/86`, four fully occupied `P_s) pools `{5,19,183,185}`, and `h_t=rho_t=1` on each of those four pool keys. Each source's actual withdrawal is `ell_s=2/43`, distributed over 82 distinct external exits, so its contribution to this receiver is exactly `1/1763`. The aggregate known increment is `2/1763`.
+Both matching sources have `K=51/47`, `W=129/94`, `f_s=1/86`, four fully occupied `P_s` pools `{5,19,183,185}`, and `h_t=rho_t=1` on each of those four pool keys. Each source's actual withdrawal is `ell_s=2/43`, distributed over 82 distinct external exits, so its contribution to this receiver is exactly `1/1763`. The aggregate known increment is `2/1763`.
 
 Source 3264's unique target hit uses root position 5, matching index 0, borrowed pair `(o6,o9)`, endpoint order 0 and directed output 0. Source 4806's unique target hit uses root position 8, matching index 0, the same borrowed pair, endpoint order 1 and directed output 1. Both full forward replays have 86 outputs, 86 distinct physical keys, 4 pool hits, 82 external exits and exactly one hit of this target. Their complete Q, matching, retained C4 and directed output witnesses are in the JSON receipt.
 
