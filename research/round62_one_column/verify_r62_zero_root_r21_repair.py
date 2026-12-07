@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Independent read-only verifier for the R21 source-3240 reroute."""
+import hashlib,json,sys
+from collections import defaultdict
+from fractions import Fraction as Q
+from pathlib import Path
+PROJECTION_SHA="774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6"
+SOURCE_ID=3240
+CORE_F={tuple(sorted(e)) for e in {(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(0,6),(4,7),(7,8),(0,8),(4,9),(9,10),(0,10),(5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11)}}
+SAT=tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
+OWN={v:j for j,c in enumerate(SAT) for v in c}
+SF={tuple(sorted((c[i],c[(i+1)%5]))) for c in SAT for i in range(5)}
+BR={(0,c[0]) for c in SAT}
+def fr(x):return tuple(fr(y) for y in x) if isinstance(x,list) else x
+def at(x):return (isinstance(x,str),str(x))
+def comp(x,y):
+    if x==y:return False
+    if isinstance(x,int) and isinstance(y,int):
+        if x in OWN or y in OWN:
+            if x in OWN and y in OWN:return tuple(sorted((x,y))) in SF
+            return tuple(sorted((x,y))) in BR
+        return tuple(sorted((x,y))) in CORE_F
+    if isinstance(x,tuple) and x and x[0]=="o":
+        return (isinstance(y,tuple) and y and y[0]=="o") or (isinstance(y,int) and 0<=y<12)
+    if isinstance(y,tuple) and y and y[0]=="o":return isinstance(x,int) and 0<=x<12
+    return False
+def ep(p):return tuple(sorted((fr(p[0]),fr(p[1])),key=at))
+def mm(m):return tuple(sorted((ep(p) for p in m),key=repr))
+def rot(c):
+    c=tuple(map(fr,c))
+    return min((c[i:]+c[:i] for i in range(len(c))),key=lambda z:tuple(map(at,z)))
+def fam(cs):return tuple(sorted((rot(c) for c in cs),key=repr))
+def pk(t):return (fr(t["root"]),fam(t["odd_cycles"]),fam(t["even_cycles"]),mm(t["matching"]))
+def sk(odd,m,e):return (fam(odd),mm(m),fam(e))
+def ph(E):return sum((Q(len(c),2*(len(c)-1)) for c in E),Q(0))
+def emit(odd,i,pos,M,E,p):
+    C=tuple(odd[i]);q=C[pos:]+C[:pos];path=q[1:];out=[]
+    for oi,(a,b) in enumerate((tuple(p),tuple(p)[::-1])):
+        if comp(path[-1],a) and comp(b,path[0]):
+            cyc=tuple(path)+(a,b)
+            for di,R in enumerate((cyc,tuple(reversed(cyc)))):
+                t={"root":q[0],"odd_cycles":[list(c) for j,c in enumerate(odd) if j!=i],
+                   "even_cycles":[list(c) for c in E]+[list(R)],
+                   "matching":[list(z) for z in M if ep(z)!=ep(p)]}
+                out.append((pk(t),t,{"odd_cycle_index":i,"root_position":pos,
+                    "root":q[0],"matching_index":next(j for j,z in enumerate(M) if ep(z)==ep(p)),
+                    "borrowed_pair":p,"endpoint_order":oi,"directed_output":di,"directed_even":R}))
+    return out
+def metrics(odd,M,E):
+    kval=Q(0);wval=Q(0);chs=[];m=len(M);P=ph(E)
+    for i,C in enumerate(odd):
+        L=len(C);r=sum(not comp(v,z) for v in C for p in M for z in p)
+        A=P+Q(L+1,2*L);ki=max(Q(0),Q(m)-Q(r,L))/A;degree=0
+        for pos in range(L):
+            for p in M:degree+=len(emit(odd,i,pos,M,E,p))
+        beta=Q(1,4*L*A);wi=degree*beta;kval+=ki;wval+=wi
+        chs.append((L,r,A,ki,degree,beta,wi))
+    return kval,wval,chs
+def inverses(t,cache):
+    root=fr(t["root"]);EV=tuple(tuple(map(fr,c)) for c in t["even_cycles"])
+    M=tuple(tuple(map(fr,p)) for p in t["matching"]);O=tuple(tuple(map(fr,c)) for c in t["odd_cycles"])
+    result=[]
+    for i,R in enumerate(EV):
+        E=tuple(c for j,c in enumerate(EV) if i!=j);L=len(R)
+        for j in range(L):
+            block=(R[j],R[(j+1)%L]);path=tuple(R[(j+2+k)%L] for k in range(L-2))
+            legal=comp(root,path[0]) and comp(root,path[-1])
+            for d in (0,1):
+                q=(root,)+(path if d==0 else tuple(reversed(path)))
+                M0=M+(block,);O0=(q,)+O;sid=sk(O0,M0,E)
+                if sid not in cache:cache[sid]=metrics(O0,M0,E)
+                K,W,channels=cache[sid];beta=channels[0][5]
+                selected=legal and K>=1 and W>=1
+                result.append({"slot":(i,L,j,d,block),"source":sid,"legal":legal,
+                    "K":K,"W":W,"beta":beta,"f":beta/W if selected else Q(0),
+                    "selected":selected})
+    return result
+def reject(msg):raise SystemExit("INDEPENDENT_REJECT: "+msg)
+def verify(proj,a):
+    src=proj["source"];zero=proj["zero_root_row"]
+    if src["source_id"]!=SOURCE_ID or zero["source_id"]!=SOURCE_ID:reject("wrong source")
+    q=tuple(map(fr,src["source_key"]["Q"]));M=tuple(tuple(map(fr,p)) for p in src["source_key"]["matching"])
+    E=tuple(tuple(map(fr,c)) for c in src["source_key"]["retained_even"]);odd=(q,)+SAT
+    K,W,ch=metrics(odd,M,E)
+    if K!=Q(51,47) or W!=Q(129,94):reject("R21 source K_k/W_s")
+    if zero["ordinary_roots"] or Q(zero["source_loss"])!=Q(2,43):reject("source is not zero-root with 2/43 loss")
+    active={pk(p["pool_key"]):p for p in proj["pool_keys"]}
+    if len(active)!=1440:reject("active pool set incomplete")
+    pids={p["pool_id"]:p for p in proj["pool_keys"]}
+    P={pk(pids[i]["pool_key"]) for i in src["P_s_pool_ids"]}
+    if len(P)!=4 or not P.issubset(active):reject("wrong full P_s")
+    expected=[]
+    for i,C in enumerate(odd):
+        for pos in range(len(C)):
+            for p in M:expected.extend(emit(odd,i,pos,M,E,p))
+    if len(expected)!=86 or len({x[0] for x in expected})!=86:reject("R21 full edge set")
+    hits=[x for x in expected if x[0] in active]
+    if len(hits)!=4 or {x[0] for x in hits}!=P:reject("R21 active pool hit set")
+    exits={x[0]:x for x in expected if x[0] not in active}
+    if len(exits)!=82:reject("R21 legal exit count")
+    if ch[0][4]!=86 or ch[0][5]!=Q(3,188) or any(c[4] for c in ch[1:]):reject("R21 channel edge weights")
+    f=ch[0][5]/W
+    if f!=Q(1,86):reject("normalized old source edge weight")
+    rho={}
+    for k in P:
+        if Q(active[k]["h_t"])!=1 or Q(active[k]["rho_t"])!=1:reject("pool not fully saturated")
+        rho[k]=Q(active[k]["rho_t"])
+    ell=sum((rho[k]*f for k in P),Q(0))
+    if ell!=Q(2,43):reject("source loss not 2/43")
+    pi=Q(1,82);inc=ell*pi
+    if inc!=Q(1,1763) or f+inc!=Q(1,82):reject("R50 row update weights")
+    dmap=defaultdict(Q);icount=defaultdict(int)
+    for e in proj["actual_recovery_edges"]:
+        k=pk(e["receiver_key"]);dmap[k]+=Q(e["per_exit_restore"]);icount[k]+=1
+    rows=a.get("receiver_columns")
+    if not isinstance(rows,list) or len(rows)!=82:reject("missing R21 exit rows")
+    if {pk(r["target_key"]) for r in rows}!=set(exits):reject("R21 exit target set differs")
+    if len({pk(r["target_key"]) for r in rows})!=82:reject("duplicate physical receiver column")
+    cache={};margins=[]
+    for r in rows:
+        k=pk(r["target_key"]);_,_,op=exits[k]
+        got=r["R21_operation"]
+        if (got["odd_cycle_index"],got["root_position"],got["root"],got["matching_index"],
+            ep(got["borrowed_pair"]),got["endpoint_order"],got["directed_output"]) != (
+            op["odd_cycle_index"],op["root_position"],op["root"],op["matching_index"],
+            ep(op["borrowed_pair"]),op["endpoint_order"],op["directed_output"]):
+            reject("R21 operation witness mismatch")
+        slots=inverses(r["target_key"],cache)
+        B=sum((s["beta"] for s in slots),Q(0))
+        if B>1:reject("R21 inverse beta bound")
+        S0=(1-B)+sum((s["beta"] for s in slots if not s["legal"]),Q(0))
+        SK=sum((s["beta"] for s in slots if s["legal"] and not s["selected"]),Q(0))
+        SW=sum((s["beta"]*(1-1/s["W"]) for s in slots if s["legal"] and s["selected"]),Q(0))
+        H=sum((s["f"] for s in slots if s["legal"] and s["selected"]),Q(0))
+        wanted=sk(odd,M,E);match=[s for s in slots if s["source"]==wanted]
+        if len(match)!=1 or not match[0]["legal"] or not match[0]["selected"] or match[0]["f"]!=f:
+            reject("source 3240 is not a unique selected inverse")
+        c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
+        if S0+SK+SW!=1-H:reject("column slack identity")
+        checks={"H":H,"S0":S0,"SK":SK,"SW":SW,"existing_Delta_component":delta,
+          "existing_incoming_edges_component":incoming,"R50_new_Delta":inc,
+          "final_load_component":H+delta+inc,"remaining_component_margin":margin}
+        for field,value in checks.items():
+            if Q(c[field])!=value if isinstance(value,Q) else c[field]!=value:
+                reject("column field mismatch "+field)
+        if margin<0:reject("R21 reroute exceeds component column capacity")
+        margins.append(margin)
+    if Q(a["source"]["K_k"])!=K or Q(a["source"]["W_s"])!=W:reject("source K/W claim")
+    if a["R21_edge_partition"]!={"all_actual_R21_edges":86,"active_pool_edges":4,
+        "legal_disjoint_R21_exits":82,"unique_physical_targets":86,
+        "all_exits_disjoint_from_all_1440_active_pools":True}:reject("R21 edge partition")
+    rr=a["R50_row_update"]
+    if Q(rr["pi_uniform"])!=pi or Q(rr["withdrawn_pool_mass"])!=ell or Q(rr["increment_per_R21_exit"])!=inc or Q(rr["final_weight_per_exit"])!=Q(1,82):reject("R50 row update")
+    if Q(rr["row_sum_before"])!=1 or Q(rr["row_sum_after"])!=1 or Q(rr["row_sum_after_withdrawal_plus_reroute"])!=1:reject("row conservation")
+    if Q(a["column_summary"]["minimum_remaining_margin_after_this_source"])!=min(margins):reject("minimum column margin")
+    if a["status"]!="SOURCE_3240_RESTORED_WITH_ORIGINAL_R21_I_EXITS; external capacity remains conditional":reject("status")
+    return {"columns":len(rows),"min_margin":min(margins),"source_loss":ell,"increment":inc}
+def main(projection,audit):
+    raw=Path(projection).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=PROJECTION_SHA:reject("projection SHA")
+    result=verify(json.loads(raw),json.loads(Path(audit).read_text()))
+    print("R21_R50_INDEPENDENT_VERIFICATION_ACCEPT",json.dumps({k:str(v) for k,v in result.items()}))
+if __name__=="__main__":
+    if len(sys.argv)!=3:raise SystemExit("usage: verifier projection.json audit.json")
+    main(*sys.argv[1:])
