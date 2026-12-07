@@ -3466,3 +3466,49 @@ duplicate-key/reason-specific acceptance. No old closure or fixed-point
 generation was rerun. No other 695 zero-root sources were expanded. Lean
 4.36.0 was not run. Main, CRIM, Draft PR #5, R63 and Claude issues remain
 untouched.
+
+
+### 26.7 General source-to-column feasibility criterion (proved, global inputs still OPEN)
+
+Let (S) be any finite set of source rows, (T) the set of complete
+directed physical receiver keys, (E_s\subseteq T) the distinct legal
+external exits of source (s), (ell_s\ge0) its actual withdrawn mass,
+and (c_t\ge0) the selected-slot capacity remaining at receiver (t)
+after old (Delta), the certified R52 upper and all other already
+classified loads.
+
+If source mass may be routed flexibly over its legal exits, an allocation
+(x_{s,t}\ge0), supported only on (t\in E_s), exists with
+[
+\sum_{t\in E_s}x_{s,t}=\ell_s,qquad
+\sum_{s:t\in E_s}x_{s,t}\le c_t
+]
+if and only if every subset (U\subseteq S) satisfies the max-flow/min-cut
+inequality
+[
+\boxed{\sum_{s\in U}\ell_s
+\le \sum_{t\in N(U)}c_t},
+\qquad N(U)=\bigcup_{s\in U}E_s.
+]
+This is the exact bipartite flow criterion; it is not permissible to test
+each source against the full (c_t) independently.
+
+For the fixed uniform row rule used in the current R50 sample,
+(x_{s,t}=\ell_s/|E_s|), feasibility is equivalent to the explicit
+whole-column inequalities
+[
+\boxed{\sum_{s:t\in E_s}\frac{\ell_s}{|E_s|}\le c_t
+\quad\text{for every complete physical receiver key }t.}
+]
+The four-source sample realizes this rule: two 82-key exit sets, each
+shared by two distinct source rows, intersect in two keys. The exact
+column loads are (2/1763) on each of the 160 set-only keys and (4/1763)
+on the two intersection keys. The 8+8 minimum-slack keys in the two
+set-only families both leave (3097/19270) after these known increments;
+the intersection keys leave (271055/763092).
+
+This lemma supplies the reusable aggregation/feasibility rule, but it does
+not prove the 719-source theorem: the complete (E_s), actual (ell_s),
+all same-key old/R52/other-family bounds (c_t), and every subset cut (or
+the uniform per-column loads) still have to be certified for the remaining
+sources and all their target keys.
