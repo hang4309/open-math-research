@@ -1819,3 +1819,127 @@ stage, and its early green steps must not be called a complete inverse audit.
 
 No old fixed-point closure was rerun. Main, CRIM, Draft PR #5, R63 and Claude
 issues remain untouched.
+
+
+## 17. Independent verifier JSON contract repair and original C5 provenance regeneration — 2026-12-08
+
+### 17.1 Exact starting tip
+
+Before this continuation, branch `narayanan-01-20261201` was compared with
+the requested tip `ff71802e0a1a12f14fb35a6a57b2d8a574c4c744`; status was
+identical.
+
+### 17.2 R21 verifier failure: actual argument type at key_json
+
+Run 47884149988 / job 146856556663 checked out exact SHA
+`55d69a651afec742eda342250ef5d45e480b198a`. It passed checkout, fixed-point
+input SHA, compilation, projection and producer generation of all 82
+receiver columns. The independent verifier failed at:
+- `verify_r62_zero_root_r21_repair.py:330`: call
+  `r52_long_audit(r["target_key"], slots, active, signatures)`;
+- `r52_long_audit:208`: `key_json(target_key)`;
+- `key_json:41`: attempts `k[0]`, raising `KeyError: 0`.
+
+The actual call argument is the producer's named physical-key JSON object:
+`{"root":...,"odd_cycles":...,"even_cycles":...,"matching":...}`.
+The verifier's independent `pk(target_key)` normalizer converts that object
+to the verifier's own tuple representation. `key_json` accepts only that
+tuple representation. The failure was therefore a consumer protocol error,
+not a physical-target mismatch.
+
+Minimal fix: the verifier now returns
+`key_json(pk(target_key))`. This does not read producer-computed derived
+fields, does not relax directed-cycle orientation, and does not bypass any
+inverse slot. The independently generated tuple remains the key authority.
+
+### 17.3 Next R21 exact-SHA run exposed a structural mismatch, not yet fixed
+
+The next run, Run 47887288504 / job 146867688363, checked out the verifier
+fix and passed compile, projection and producer. It then failed at the
+independent comparison:
+`INDEPENDENT_REJECT: R52 long source family/operation/weight ledger mismatch`.
+Negative controls, output SHA verification and upload were skipped.
+
+The verifier now has a recursive first-field-difference diagnostic, committed
+as `25c27e485feb6148ade508c01816acea6dbb084a`. The next exact-SHA run must
+identify the first differing path/value. Until that difference is read and
+reconciled by independent forward/inverse replay, the 82-column R21/R52
+certificate is not accepted.
+
+Latest targeted run for this diagnostic commit:
+Run 47887846388, job 146869679657, currently QUEUED at this handoff.
+Do not report success until all steps, same-entrypoint negative controls,
+output hashes and artifact upload complete.
+
+### 17.4 Separate one-column audit: rebuild operation provenance from the original producer
+
+The sealed C5 artifact from Run 47756075560 / artifact 16032635450 has
+member `short_long_c5_target.json` SHA-256
+`5df4bd4585ebcaccbb4246dc666f338b9350f8b3bc7b1e473279fdb6c3cb6184`.
+It intentionally stores the four physical target keys and scalar pool
+ledger, but not `new_R25_directed_source_rows` or `operation_witness`.
+
+The original deterministic producer
+`research/round62_one_column/check_short_long_c5_target.py` DOES construct
+those two directed rows directly from the original R25/R50 operation. Its
+source contains `new_R25_direction_sources(...)`, runs the original
+`forward_outputs(...)` for each direction, requires exactly one regenerated
+full physical target key, and stores for each direction:
+- direction index and directed cycle;
+- root and original R50 root weight;
+- full old source Q and matching;
+- retained odd and even cycles;
+- borrowed matching pair;
+- independently regenerated full physical target key.
+
+The sealed artifact remains read-only. A separate invocation of this exact
+original producer now regenerates a provenance JSON. The consumer accepts
+the sealed C5 JSON and this separately regenerated provenance JSON as two
+inputs, independently compares their complete physical keys and scalar
+pool ledger fields, then replays each of the two stored direction witnesses.
+No missing fields are added to the sealed artifact and no witness is fabricated.
+
+The consumer changes are in
+`research/round62_one_column/check_r62_all_pool_source_rows.py`;
+three same-entrypoint mutation controls are in
+`research/round62_one_column/test_r62_c5_rebuilt_provenance.py`;
+the dedicated workflow is
+`.github/workflows/narayanan-r62-c5-provenance-reconstruction.yml`.
+
+It downloads the already sealed artifact 16032635450 read-only, checks the
+member SHA, reruns only the deterministic original 43-point C5 producer
+(not the historical Run-74 fixed-point/flow closure), requires the rebuilt
+producer output to match the same exact member SHA, and passes sealed input
+plus rebuilt provenance separately to the source-row checker. It then tests
+missing-direction, reversed-directed-cycle and wrong-borrowed-pair mutations
+through the same checker entry point.
+
+The exact-SHA run is Run 47887742156 / job 146869312857, currently QUEUED.
+No producer, checker, mutation or upload success is claimed yet.
+
+The immediately preceding one-column run 47887288421 / job 146867687799
+passed Run-74 raw-flow reconstruction, all-class inverse/selector audit,
+empty-pool checks and sealed C5 SHA/JSON checks, then failed because the
+consumer expected the absent operation-witness field. Its later Lean
+steps were skipped. This run is separate from the source-3240 R21/R52 run.
+
+### 17.5 Current evidence boundary
+
+- R21 producer has generated all 82 physical columns in the latest relevant
+  runs, but no independent verifier has yet passed the full R52 source-family
+  comparison.
+- The first named-object/tuple mismatch is fixed; the current remaining
+  mismatch has a first-path diagnostic but is not yet identified.
+- The one-column provenance gap now has a reproducible route through the
+  original deterministic producer, but exact-SHA CI is still pending.
+- The exact 82-column minimum S_W and its same-key R52 upper are not accepted
+  until the R21 independent verifier passes and its complete artifact is
+  inspected. The earlier 0.5133 value remains only a component-capacity
+  calculation, not a certified S_W minimum.
+- No expansion to the remaining 719 source rows.
+- Lean 4.36.0 has not been run for the current 82-column certificate.
+  The separate one-column failed workflow skipped Lean after its source-row
+  reconstruction failed.
+
+No sealed input was edited. No historical fixed-point closure was rerun.
+Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
