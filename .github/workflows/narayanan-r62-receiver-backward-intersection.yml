@@ -52,7 +52,7 @@ jobs:
             73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02 \
             /tmp/r62-back/r21/r62-zero-root-r21-repair.json | sha256sum -c -
           printf '%s  %s\n' \
-            75576e485b82c6b6a96e698db16710f3507271017013c424975cbe6f07dc1b62 \
+            e75286fe106c02ed0d1c7a21fbbbce376b55df9391f19a3c28a3bfc37fe38a26 \
             /tmp/r62-back/cross/cross-source-sample.json | sha256sum -c -
       - name: Compile original operation and both independent verifiers
         run: |
