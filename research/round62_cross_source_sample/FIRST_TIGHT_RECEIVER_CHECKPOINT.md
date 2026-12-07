@@ -26,15 +26,29 @@ Selected receiver physical-key SHA-256 (canonical JSON): `843dfc43a091f375527b72
 - Long `C14`: `(3,4,5,6,o4,11,o7,o8,10,o5,o10,1,o6,o9)`.
 - Matching: `{(0,8),(7,9)}`.
 - Inverse slots: 36 formal; 20 endpoint-legal; 10 selected legal.
-- Intersection with the full 720-key sealed source universe: exactly source IDs `3264` and `4806`; no other sealed source key matches a selected legal slot.
+- Intersection with the full 720-key sealed source universe: exactly source IDs `3264` and `4806`; no other sealed source key matches any of the 36 slots.
 
 ## Exact column ledger
 
-`H=91/215`, `S0=12/47`, `SK=15/94`, `SW=3271/20210`; exact identity `H+S0+SK+SW=1).
+`H=91/215`, `S0=12/47`, `SK=15/94`, `SW=3271/20210`; exact identity `H+S0+SK+SW=1`.
 
 Old fixed-point recovery ledger: `Delta=0`, old incoming recovery-edge count `0`.
 
-Both matching source rows independently have `K=51/47`, `W=129/94`, `f_s=1/86`, 4 fully occupied `P_s) pools `{5,19,183,185}`, `rho_t=1) at each pool, actual source withdrawal `ell_s=2/43`, and 82 distinct external exits. Each contributes exactly `(2/43)/82=1/1763` to this receiver. The aggregate known R50 increment is therefore `2/1763`, not `4/1763`.
+Both matching source rows independently have `K=51/47`, `W=129/94`, `f_s=1/86`, four fully occupied `P_s` pools `{5,19,183,185}`, `rho_t=1` at each pool, actual source withdrawal `ell_s=2/43`, and 82 distinct external exits. Each contributes exactly `(2/43)/82=1/1763` to this receiver. The aggregate known R50 increment is therefore `2/1763`, not `4/1763`.
+
+Source 3264:
+`Q=(10,o5,o10,1,2,3,4,5,6,o4,11,o7,o8)`;
+`M={(o6,o9),(0,8),(7,9)}`;
+retained `C4=(o0,o1,o2,o3)`.
+Its unique forward hit of this receiver uses root position 4, matching index 0, borrowed pair `(o6,o9)`, endpoint order 0, directed output 0.
+
+Source 4806:
+`Q=(10,o8,o7,11,o4,6,5,4,3,2,1,o10,o5)`;
+`M={(o6,o9),(0,8),(7,9)}`;
+retained `C4=(o0,o1,o2,o3)`.
+Its unique forward hit uses root position 9, matching index 0, borrowed pair `(o6,o9)`, endpoint order 1, directed output 1.
+
+Both complete forward operations were replayed independently: 86 outputs, 86 distinct physical keys, 4 active-pool hits, 82 distinct external exits, exactly one hit of the selected target. The full 36-slot table and directed forward witnesses are to be committed as a machine-readable receipt in the next checkpoint.
 
 After these two known source rows:
 - selected-slot remainder: `3271/20210 - 2/1763 = 3097/19270 > 0`;
@@ -49,4 +63,4 @@ The source allocation is not duplicated: each source's `2/43` is spread uniforml
 - Therefore no R52 upper is certified for this column by either theorem. Do not replace this with an assumed zero. Unknown external operation families remain open.
 - `3097/19270` is only the conditional selected-slot remainder after the two explicitly reconstructed source rows, not the final all-family column capacity.
 
-The full 36-slot table, complete source keys and both forward operation witnesses are retained in the accompanying machine-readable receipt to be added in the next checkpoint. Lean 4.36.0 was not run. The arbitrary-`n` conjecture remains open.
+Lean 4.36.0 was not run. The arbitrary-`n` conjecture remains open.
