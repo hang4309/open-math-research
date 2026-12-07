@@ -1316,3 +1316,137 @@ this new R21 reroute.
 
 No historical workflow was manually rerun or edited. Main, CRIM, Draft PR #5,
 R63 and Claude issues remain untouched. Lean 4.36.0 was not run.
+
+
+## 13. R21 witness audit, 36-slot source intersection, and external-column classification — 2026-12-08
+
+### 13.1 Re-read of the prior exact-SHA failure
+
+The branch tip was rechecked against
+`d98b40353658db04ce91471edbf0b7f8876d5c5e`; it was identical before
+this continuation.
+
+Run 47866854728 / job 146795389698 checked out exact source SHA
+`71b6db128e8e954d11d8f11181dd6f865fa33dac`. Python compilation,
+projection SHA, and producer all passed. The producer generated 86 R21
+edges, 4 pool hits, 82 non-pool exits, 82 receiver columns, row increment
+1/1763, and exact row sum one. The independent verifier failed with
+`INDEPENDENT_REJECT: R21 operation witness mismatch`; all negative controls
+and artifact upload were skipped.
+
+The failure log did not print the first field's actual/expected values, so
+the precise differing operation field is not recoverable from that run.
+No mismatch is being guessed or relabelled as a harmless normalization.
+A subsequent diagnostic edit initially introduced its own verifier bug:
+it treated the independently replayed operation witness dictionary as a
+tuple and raised `KeyError: 0` after the fieldwise comparison. This was a
+debugging error, not evidence about the operation.
+
+### 13.2 Fieldwise witness diagnostic and orientation-safe comparison
+
+The verifier now reports the first mismatch by named fields:
+- odd-cycle index;
+- root position;
+- root;
+- matching index;
+- undirected borrowed pair (endpoint order normalized only);
+- endpoint-attachment order;
+- directed output index;
+- directed-even cycle modulo cyclic rotation only.
+
+It separately compares the complete physical receiver key against the
+independently generated R21 forward target. Directed-cycle reversal is not
+identified with rotation. The raw producer record now also stores the
+directed-even operation cycle so that the verifier can inspect its orientation
+rather than relying only on the normalized target key.
+
+The `KeyError: 0` was fixed by comparing the independently generated target
+key `k` (the key of the verifier's own forward-operation enumeration) rather
+than indexing the operation-witness dictionary as if it were a tuple.
+
+### 13.3 Every inverse source is now explicitly recorded for each receiver
+
+The producer output has been expanded to include all 36 inverse-source
+intersections for each of the 82 target columns. Each entry contains:
+- component index, actual even-circle length, adjacent block index,
+  inverse direction and the complete block;
+- complete reconstructed five-odd source key, including directed cycles,
+  all three matching pairs and retained even skeleton;
+- endpoint legality;
+- complete R21 (K_k), (W_s), (eta), normalized (f_{st});
+- whether the source passes the original R21 selected-row gate.
+
+The independent verifier reconstructs all 36 slots itself, matches them by
+the complete slot identity, and compares every complete source key and exact
+rational field. A 36-slot count alone is not accepted.
+
+### 13.4 External source classes and R50 column slack
+
+For each receiver target, the verified geometry is:
+- singleton root is core vertex 10, not an ordinary vertex;
+- its retained C4 is entirely ordinary (all four vertices are (o_i));
+- it retains exactly four odd cycles;
+- its ((root,matching)) pair is not any of the 19 derived positive R25
+  root/deletion signatures;
+- F is connected on the relevant 44-vertex graph.
+
+Consequently the known source classes intersect as follows:
+
+1. **R21 I-layer:** all possible inverse sources are exactly the 36 formal
+   slots recorded above. Their complete selected old load is (H); endpoint
+   invalid slots contribute (S_0); endpoint-legal but original-(K_k)
+   unselected slots contribute (S_K); selected rows' unused
+   (eta(1-1/W_s)) contributes (S_W). The exact R21 identity is
+   (H+S_0+S_K+S_W=1). These are all column slack components, not three
+   additional source loads. The 82 new legal R21 edges are charged to this
+   same physical column capacity.
+2. **R25 positive pool traffic:** excluded because the complete receiver
+   root and residual matching are not one of the 19 positive signatures.
+3. **R52 short repair:** excluded because the R52 short receiver C4 must
+   contain two core endpoints and two ordinary vertices; this receiver's
+   C4 is all ordinary.
+4. **R52 long repair:** excluded because its receiving root is ordinary;
+   this receiver's root is core vertex 10.
+5. **Old one-odd S/C/P and modern source operations:** excluded by target
+   spectrum; those operations produce at most two odd cycles, whereas this
+   receiver retains four.
+6. **Independent-component extension:** excluded by the independently
+   checked F-connectivity condition.
+
+Thus the known R21/R25/R52/legacy operation families give no external
+R50 (Delta) at these 82 physical columns beyond the R21 old load (H)
+and the new source-3240 increment. The 46,080-edge fixed-point recovery
+table independently contributes (Delta_{m component}=0) at these
+targets. This conclusion is scoped to the source-operation families above;
+it is not a claim about unspecified new operations outside that audited
+universe.
+
+The column accounting is:
+[
+H+S_0+S_K+S_W=1,qquad
+Delta_{m old}=0,qquad
+Delta_{3240}=1/1763.
+]
+The post-reroute known load is (H+1/1763), and the residual
+(S_0+S_K+S_W-1/1763) is positive in all 82 columns. The exact minimum
+remaining margin after this source remains
+`56166625441/109431208260`. The producer stores each column's exact
+(H,S_0,S_K,S_W,Delta_{m component},Delta_{3240}), and the 36 inverse
+source identities. No component-zero-to-global-zero inference is used.
+
+### 13.5 Latest exact-SHA run pending
+
+The detailed witness verifier, directed-cycle comparison, 36-source
+intersection ledger, and external-class checks are committed in the current
+producer/verifier files. Latest exact-SHA workflow:
+- trigger SHA `f5dcf119ee5871dd0c3cfdf811ae38836360f8a0`;
+- Run 47872580789, job 146815706778;
+- at this handoff update the job remains QUEUED.
+Do not claim success until the run logs show producer, independent verifier,
+all same-entrypoint mutations, exact checkout recheck and artifact upload.
+The previous green fixed-point and zero-root candidate runs do not validate
+this R21 reroute.
+
+No Lean 4.36.0 run occurred. No historical fixed-point generation or old
+round workflow was manually rerun. Main, CRIM, Draft PR #5, R63 and Claude
+issues remain untouched.
