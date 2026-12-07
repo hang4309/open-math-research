@@ -263,3 +263,36 @@ count remains incidence-times-pool, not a count of inverse incidences.
 
 The arbitrary-n conjecture remains OPEN. No R63, main, CRIM, Draft PR #5,
 issue reply, or issue closure.
+
+
+### 6.5 Producer/consumer named-key correction and second exact run
+
+The first fresh-checkout run
+[47825724821](https://github.com/hang4309/open-math-research/actions/runs/47825724821)
+checked out exact SHA
+`e32644bd2ba75c6844461021b91de810276bd1d6`, downloaded the immutable input,
+and verified its SHA. The C5 producer then ran successfully, but the consumer
+failed at line 184 because the producer serialized `physical_target_key` as a
+four-element array while the consumer's `key_json` contract was a named
+object. This was a genuine second schema defect, not a mathematical failure.
+
+Corrected in two sequential code commits:
+- `aeefc554e3f5b25566e83682e162570096a7ad2a`: producer emits named
+  `root/odd_cycles/even_cycles/matching` physical-key objects for pool and
+  directed-source records.
+- `11d6de59859625d8e1a997b023b1e3d8e6e720aa`: producer assertion updated to
+  the named key object.
+- `ebdb18e08fa4d0b49c374d3a9ed84564e55451de`: consumer's `from_json`
+  accepts and reconstructs the named physical-key object into its immutable
+  tuple key.
+- `964f159ef88f354371d55d91bf457a4883f8f6be`: workflow now verifies exact
+  checkout SHA before downloading or running any input.
+
+The current workflow run is
+[47826974975](https://github.com/hang4309/open-math-research/actions/runs/47826974975),
+job `146655707022`, on exact code SHA
+`964f159ef88f354371d55d91bf457a4883f8f6be`. At this handoff update it is
+QUEUED; do not claim success until its logs and uploaded artifact are inspected.
+The previous run's expected failure is preserved as a negative integration
+finding; it was not rerun. The push automatically queued unrelated historical
+workflows again. No cancellation/rerun of historical work was attempted.
