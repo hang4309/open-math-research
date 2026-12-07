@@ -170,7 +170,7 @@ def verify(proj,a):
         # is legal, but reversal is not. Compare canonical physical keys and
         # also preserve the raw directed cycle for orientation diagnostics.
         recorded_target=pk(r["target_key"])
-        replayed_target=op[0]
+        replayed_target=k
         if recorded_target!=replayed_target:
             bad["complete_physical_target"]={"recorded":repr(recorded_target),
               "independently_replayed":repr(replayed_target)}
