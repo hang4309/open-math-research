@@ -3651,3 +3651,40 @@ global 719-source cut or per-column bound has been proved.
 C5 §19 and source-3240 R21 §24 remain accepted and were not rerun. No old
 closure or fixed-point generation was rerun. Lean 4.36.0 was not run.
 Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+### 27.6 Exact negative-control failure and correction
+
+Run 47927849747 / job 147007913518 checked out exact SHA
+`89724ea7040a1c615da522ee9fee190f99fc00e8`. It passed sealed downloads,
+all member hashes, compilation, the full reverse producer, and the
+independent verifier including all 720 source keys, both receiver
+intersections and 128 pool-incidence records. It then failed during the
+backward mutation harness on the wrong-slot-direction mutation.
+
+The verifier correctly detected the mutation at the strict
+`source/slot field mismatch` assertion, but the shared `reject` helper
+attempted string concatenation with a tuple diagnostic:
+`"BACKWARD_INTERSECTION_REJECT: " + msg`.
+This raised a secondary `TypeError`, so the harness correctly rejected
+the run because it did not receive the required specific verifier reason.
+The underlying mutation was detected; the diagnostic wrapper was faulty.
+
+The helper now formats tuple diagnostics as a stable string beginning
+`BACKWARD_INTERSECTION_REJECT: source/slot field mismatch`, retaining the
+remaining tuple detail with `repr`. No assertion or mutation was removed.
+The fix is commit
+`c10b1899262553acaa8cdd6829e73e16bce90ceb`.
+
+The new exact-SHA run is:
+- Run 47928176737;
+- job 147009084387;
+- trigger/checkout SHA
+  `c10b1899262553acaa8cdd6829e73e16bce90ceb`;
+- status QUEUED at this update.
+
+The retry must still demonstrate all three backward mutations with their
+specific rejection reasons and no traceback, then the strengthened five
+forward mutations, final input/output hashes and artifact upload. The
+previous run's successful producer and positive verifier do not substitute
+for this retry's negative-control and artifact receipts.
