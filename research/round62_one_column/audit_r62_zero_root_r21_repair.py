@@ -123,6 +123,133 @@ def row_metrics(odd,M,E):
                          "beta_i":beta,"W_i":W_i})
     return Ktot,Wtot,channels
 
+def r52_long_operation_audit(target_key,slots,active,signatures,metric_cache):
+    """Reverse all formal inverse sources and replay the original R52 ordinary-root exits."""
+    target_json=key_json(target_key)
+    target_root=freeze(target_json["root"])
+    even=tuple(tuple(map(freeze,c)) for c in target_json["even_cycles"])
+    long_lengths=[len(c) for c in even if len(c)>4]
+    e=max(long_lengths) if long_lengths else 0
+    target_canonical=physical_key(target_json)
+    seen_sources=set();rows=[]
+    for z in slots:
+        q=z["Q"];M=z["M"];E=z["E"];odd=z["odd_cycles"]
+        qlen=len(q)
+        root=q[0]
+        root_ordinary=isinstance(root,tuple) and root and root[0]=="o"
+        core_matching={v for pp in M for v in pp if isinstance(v,int) and 0<=v<12}
+        ordinary_roots=[]
+        for qi,v in enumerate(q):
+            prev=q[qi-1];nxt=q[(qi+1)%len(q)]
+            if (isinstance(v,tuple) and v and v[0]=="o" and
+                isinstance(prev,tuple) and prev and prev[0]=="o" and
+                isinstance(nxt,tuple) and nxt and nxt[0]=="o"):
+                ordinary_roots.append(qi)
+        if qlen!=e-1 or not root_ordinary or len(core_matching)<4 or not ordinary_roots or not z["selected"]:
+            continue
+        sid=z["source_key"]
+        if sid in seen_sources:continue
+        seen_sources.add(sid)
+        # Reconstruct the complete positive-R25 pool set from the original
+        # root/deleted-matching signatures and forward operation, not from a
+        # producer-supplied P_s list.
+        ps={}
+        r25_routes=[]
+        for qi,v in enumerate(q):
+            for mi,pair in enumerate(M):
+                residual=matching_key(pp for pp in M if pair_key(pp)!=pair_key(pair))
+                signature=signatures.get((v,residual))
+                if signature is None:continue
+                support_name,weight=signature
+                outputs=forward_channel(odd,0,qi,M,E,pair)
+                if len(outputs)!=4 or len({o["target"] for o in outputs})!=4:
+                    raise AssertionError(("R52 source R25 pool output multiplicity",qi,mi,len(outputs)))
+                route_keys=[]
+                for out in outputs:
+                    k=out["target"]
+                    if k in ps and ps[k]["route"]!=(qi,mi):
+                        raise AssertionError(("duplicate R25 pool target from distinct route",key_json(k)))
+                    ps[k]={"route":(qi,mi),"support":support_name,"per_direction_weight":weight}
+                    route_keys.append(key_json(k))
+                r25_routes.append({"root_position":qi,"root":v,"matching_index":mi,
+                    "borrowed_pair":[list(v0) if isinstance(v0,tuple) else v0 for v0 in pair],
+                    "support":support_name,"per_direction_weight":str(weight),
+                    "outputs":route_keys})
+        f=z["beta"]/z["W_s"]
+        known_pool_mass=Q(0);unknown_pool_keys=[];pool_rows=[]
+        for pk0,info in ps.items():
+            pdata=active.get(pk0)
+            if pdata is None:
+                rho=Q(0);unknown_pool_keys.append(key_json(pk0))
+            else:
+                rho=Q(pdata["rho_t"])
+                known_pool_mass+=rho*f
+            pool_rows.append({"pool_key":key_json(pk0),"active_in_verified_component":pdata is not None,
+                "rho_t":str(rho),"source_edge_weight":str(f),
+                "known_loss_contribution":str(rho*f),"R25_route":info["route"],
+                "support":info["support"],"per_direction_weight":str(info["per_direction_weight"])})
+        # R52 §3: every actual ordinary root, every matching pair, both
+        # attachment orders and both directed outputs. No inferred 12g count.
+        exits=[]
+        for qi in ordinary_roots:
+            for mi,pair in enumerate(M):
+                outs=forward_channel(odd,0,qi,M,E,pair)
+                if len(outs)!=4:raise AssertionError(("R52 ordinary-root edge multiplicity",qi,mi,len(outs)))
+                for out in outs:
+                    if out["target"] in active:
+                        raise AssertionError(("R52 ordinary-root exit hits active R25 pool",key_json(out["target"])))
+                    exits.append({"target":out["target"],"target_json":out["target_json"],
+                        "root_position":qi,"root":q[qi],"matching_index":mi,
+                        "borrowed_pair":pair,"endpoint_order":out["endpoint_order"],
+                        "directed_output":out["directed_output"],"directed_even":out["directed_even"]})
+        exit_keys=[x["target"] for x in exits]
+        if len(exits)!=12*len(ordinary_roots) or len(set(exit_keys))!=len(exits):
+            raise AssertionError(("R52 ordinary-root exit set not 12g distinct",len(exits),len(ordinary_roots)))
+        if any(x["target"][0] not in {q[i] for i in ordinary_roots} for x in exits):
+            raise AssertionError("R52 exit root outside G_s")
+        target_hits=[x for x in exits if x["target"]==target_canonical]
+        if len(target_hits)>1:raise AssertionError("R52 source has duplicate edges to same physical target")
+        # Since rho<=h<=1, every positive R25 pool can contribute at most f.
+        ell_upper=len(ps)*f
+        ell_known=known_pool_mass
+        increment_upper=ell_upper/len(exits)
+        increment_known=ell_known/len(exits)
+        rows.append({"full_source_key":source_json(odd,M,E),
+            "inverse_slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
+                "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
+                "direction":z["slot"][3]},
+            "Q_length":qlen,"root":root,"core_vertices_in_matching":sorted(core_matching),
+            "ordinary_root_positions":ordinary_roots,"g_s":len(ordinary_roots),
+            "K_k":str(z["K_k"]),"W_s":str(z["W_s"]),"beta":str(z["beta"]),
+            "old_normalized_edge_weight":str(f),"selected_original_R21":z["selected"],
+            "R25_routes":r25_routes,"complete_P_s":[key_json(k) for k in ps],
+            "P_s_count":len(ps),"P_s_pool_rows":pool_rows,
+            "active_component_known_loss":str(ell_known),
+            "unknown_pool_keys":unknown_pool_keys,
+            "R50_loss_upper_using_rho_le_1":str(ell_upper),
+            "R52_exit_count":len(exits),
+            "R52_exit_weight_upper":str(increment_upper),
+            "R52_exit_weight_known_component":str(increment_known),
+            "target_hit_count":len(target_hits),
+            "target_hit_operation":None if not target_hits else {
+                "root_position":target_hits[0]["root_position"],"root":target_hits[0]["root"],
+                "matching_index":target_hits[0]["matching_index"],
+                "borrowed_pair":[list(v) if isinstance(v,tuple) else v for v in target_hits[0]["borrowed_pair"]],
+                "endpoint_order":target_hits[0]["endpoint_order"],
+                "directed_output":target_hits[0]["directed_output"],
+                "directed_even":[list(v) if isinstance(v,tuple) else v for v in target_hits[0]["directed_even"]}})
+    total_upper=sum((Q(x["R52_exit_weight_upper"]) for x in rows if x["target_hit_count"]),Q(0))
+    total_known=sum((Q(x["R52_exit_weight_known_component"]) for x in rows if x["target_hit_count"]),Q(0))
+    return {"receiver_key":key_json(target_key),"receiver_root":target_root,
+        "receiver_long_even_length":e,"receiver_C4_core_endpoint_count":
+            sum(isinstance(v,int) and 0<=v<12 for c in even if len(c)==4 for v in c),
+        "R52_long_theorem_e_ge_30":e>=30,
+        "formal_R52_long_inverse_source_count":len(rows),
+        "sources_actually_reaching_this_receiver":sum(x["target_hit_count"] for x in rows),
+        "exact_known_component_R52_Delta":str(total_known),
+        "rigorous_R52_Delta_upper_using_rho_le_1":str(total_upper),
+        "all_source_rows":rows}
+
 def inverse_slots(target,metric_cache):
     root=freeze(target["root"]);even=tuple(tuple(map(freeze,c)) for c in target["even_cycles"])
     M=tuple(tuple(map(freeze,p)) for p in target["matching"])
@@ -209,7 +336,7 @@ def main(projection_path,out_path):
     if increment!=Q(1,1763):raise AssertionError(("exit increment",increment))
     final_edge_weight=f+increment
     if final_edge_weight!=Q(1,82):raise AssertionError(("final row edge weight",final_edge_weight))
-    metric_cache={};exit_rows=[];column_min=None;sw_min=None
+    metric_cache={};exit_rows=[];column_min=None;sw_min=None;r52_upper_max=Q(0)
     for edge in exits:
         target=edge["target_json"];slots=inverse_slots(target,metric_cache)
         B=sum((s["beta"] for s in slots),Q(0))
@@ -270,11 +397,15 @@ def main(projection_path,out_path):
         r25_positive_pool_signature=(target_root,matching_key(target["matching"])) in signatures
         if r25_positive_pool_signature:raise AssertionError("receiver is an original positive R25 pool")
         margin=1-H-delta-increment
-        if SW<=increment:raise AssertionError(("R21 increment is not covered by SW alone",str(SW),str(increment)))
+        r52_upper=Q(r52_audit["rigorous_R52_Delta_upper_using_rho_le_1"])
+        if SW<=increment+r52_upper:raise AssertionError(("SW alone does not cover R21 plus R52 long upper",str(SW),str(increment),str(r52_upper)))
         if sw_min is None or SW<sw_min:sw_min=SW
+        if r52_upper>r52_upper_max:r52_upper_max=r52_upper
         if margin<0:raise AssertionError(("R21 exit allocation exceeds component capacity",str(margin)))
         if column_min is None or margin<column_min:column_min=margin
+        r52_audit=r52_long_operation_audit(k,slots,active,signatures,metric_cache)
         exit_rows.append({"target_key":key_json(k),"source_id":SOURCE_ID,
+          "R52_long_operation_audit":r52_audit,
           "R21_operation":{"odd_cycle_index":edge["cycle_index"],"root_position":edge["root_position"],
             "root":edge["root"],"matching_index":edge["matching_index"],
             "borrowed_pair":[list(z) if isinstance(z,tuple) else z for z in edge["borrowed_pair"]],
@@ -347,6 +478,8 @@ def main(projection_path,out_path):
       "column_summary":{"count":len(exit_rows),
         "minimum_SW_before_new_increment":str(sw_min),
         "minimum_SW_after_new_increment":str(sw_min-increment),
+        "maximum_R52_long_external_Delta_upper":str(r52_upper_max),
+        "minimum_SW_after_R21_and_R52_upper":str(sw_min-increment-r52_upper_max),
         "minimum_remaining_margin_after_this_source":str(column_min),
         "maximum_H":str(max(Q(c["column"]["H"]) for c in exit_rows)),
         "minimum_H":str(min(Q(c["column"]["H"]) for c in exit_rows)),
