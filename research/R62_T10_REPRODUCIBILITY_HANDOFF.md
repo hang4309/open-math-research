@@ -2226,3 +2226,84 @@ Do not claim R21 acceptance until the candidate identity sets match, all 82 comp
 - Lean 4.36.0 has not been run.
 
 No old fixed-point closure or historical workflow was manually rerun. Main, CRIM, Draft PR #5, R63 and Claude issues remain untouched.
+
+
+## 20. R52 ordinary-root vertex/index type repair — 2026-12-08
+
+### 20.1 Exact starting point
+
+Before edits the branch was compared against requested tip
+`d20d542f68577b4848b41a89e5debc4f1cb2527e`; it was identical.
+HANDOFF §19 was reread.
+
+### 20.2 Actual type of ordinary_roots in the failing candidate loop
+
+Run 47895702387 / job 146897540490 checked out exact SHA
+`ef293ff6c578b139a8780cdde9e46e5ef5f27a9b`. It passed exact checkout,
+input artifact SHA, compilation, projection build and 82-column producer.
+The verifier then failed at line 401:
+`TypeError: tuple indices must be integers or slices, not tuple`.
+
+The producer and verifier source were read side by side. In the
+`R52_long_inverse_candidates` loop, both construct
+`ordinary_roots` by appending `v`:
+```python
+for qi, v in enumerate(Q):
+    ...
+    ordinary_roots.append(v)
+```
+Thus this list contains vertex values such as `("o",9)`, not positions.
+The separate helper `r52_long_audit` uses a different variable `G` and
+appends `qi` positions. The candidate-loop serializer incorrectly reused
+the position-index convention:
+`json_vertex(q[i]) for i in ordinary_roots`.
+Indexing Q by the tuple vertex caused the TypeError.
+
+Minimal correction:
+`"ordinary_roots": [json_vertex(v) for v in ordinary_roots]`.
+This changes only the JSON boundary. It preserves the exact root set and
+g_s count. No inverse slot, source key, direction or assertion is removed.
+
+### 20.3 Local reproduction boundary
+
+A local Python reproducer using the exact typed vertex convention was run:
+- old expression `json_vertex(q[i])` raised the same TypeError;
+- direct `json_vertex(v)` emitted the expected JSON arrays;
+- local typed reproducer passed.
+
+The full 326 MB fixed-point projection and both repository scripts are not
+available together in the local container: network access to GitHub is
+unavailable, and the prior failing R21 run did not upload its generated
+projection because verification failed before the upload step. Therefore a
+full local producer-plus-verifier execution on the complete projection was
+NOT performed. This limitation is explicit; the next exact-SHA workflow
+performs the full pinned-projection run. Do not describe the small typed
+reproducer as a full projection test.
+
+### 20.4 Minimal commit and exact-SHA workflow
+
+Verifier fix commit:
+`c424bb0837067534eb3dc1afcc1a5a88aedfd56b`.
+
+Latest exact-SHA workflow:
+- Run 47899319468;
+- job 146910273736;
+- trigger/checkout SHA
+  `c424bb0837067534eb3dc1afcc1a5a88aedfd56b`.
+
+Observed at handoff update:
+- checkout: success;
+- fixed-point input download and SHA: success;
+- four-file Python compilation: success;
+- deterministic projection build: success;
+- full 82-column producer: success;
+- independent verifier: IN_PROGRESS;
+- three same-entrypoint mutations, final output hashes and upload: not yet run.
+
+Do not claim the full verifier passed until its completed job log shows exit
+code zero, all three mutation subprocesses exit one, exact SHA recheck and
+artifact upload.
+
+C5 §19 is already accepted and is not rerun. No Lean 4.36.0 run occurred.
+No old closure was rerun, no other 719 sources were expanded, and main,
+CRIM, Draft PR #5, R63 and Claude issues remain untouched.
