@@ -263,3 +263,8 @@ Complete restoration ledger:
 - The remaining eight long rows have no ordinary-root exit at this C14 profile. Each has `f_s=ell_s=1/86`; their total `4/43) is **OPEN**. This is outside the stated R52 §12 long-repair domain `e>=30); here `e=14).
 
 An exploratory core-root-10 alternative for those eight rows has 11 algebraically legal outputs outside the four enumerated pool keys per row. It gives 44 candidate columns, two arrivals per column, maximum local final load `2515/6622), and minimum local margin `93699/311234). This is not accepted restoration: positive-layer membership and exclusion from every other R25 pool have not been proved. The exact unresolved part of the previously reported `4056/3311) is therefore `4/43), after the other `6/7+130/473) is accounted for. The checker records every full source key, pool key, recovery target key, receiver load and margin in its JSON artifact.
+
+
+### Run-74 raw-artifact scope limit
+
+The raw Run-74 audit verifies the artifact's exact source hash, 31,400 pool records, 5,280 arrangement-row withdrawal identities, 80 empty-pool arrangements, and the recorded arrangement-level receiver maxima. Its artifact does not preserve the complete 122 receiver target keys and individual loads for each of the 80 empty-pool rows; the maximum-load field is a recorded summary, not independently recomputed from 80 complete receiver ledgers. Therefore the full 80-by-122 target-key and same-column reconstruction remains OPEN. Do not describe the raw-artifact audit as a full receiver-column proof.
