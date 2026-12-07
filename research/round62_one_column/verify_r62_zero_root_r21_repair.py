@@ -453,7 +453,21 @@ def verify(proj,a):
                 json.dumps({"producer_only":[repr(x) for x in sorted(producer_only,key=repr)],
                   "verifier_only":[repr(x) for x in sorted(verifier_only,key=repr)]},default=str))
         for ident in sorted(claimed_map,key=repr):
-            difference=first_json_difference(claimed_map[ident],independent_map[ident],
+            # The inverse slot stores an oriented cycle with an arbitrary
+            # starting vertex. Compare this one field modulo cyclic rotation
+            # only. rot() never reverses orientation; block and direction
+            # remain exact, as do the full directed source keys.
+            claimed_row=dict(claimed_map[ident])
+            independent_row=dict(independent_map[ident])
+            claimed_slot=dict(claimed_row["slot"])
+            independent_slot=dict(independent_row["slot"])
+            claimed_slot["even_cycle"]=[list(v) if isinstance(v,tuple) else v
+                for v in rot(fr(claimed_slot["even_cycle"]))]
+            independent_slot["even_cycle"]=[list(v) if isinstance(v,tuple) else v
+                for v in rot(fr(independent_slot["even_cycle"]))]
+            claimed_row["slot"]=claimed_slot
+            independent_row["slot"]=independent_slot
+            difference=first_json_difference(claimed_row,independent_row,
                 "$.R52_long_inverse_candidates[identity="+repr(ident)+"]")
             if difference:
                 reject("R52 inverse candidate field mismatch: "+
