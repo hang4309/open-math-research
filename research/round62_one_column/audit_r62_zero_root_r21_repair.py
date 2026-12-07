@@ -78,6 +78,15 @@ def derive_r25_signatures():
     if len(signatures)!=19:raise AssertionError(("derived positive R25 signature count",len(signatures)))
     return signatures
 
+def F_connected():
+    vertices=set(range(12))|{v for c in SAT for v in c}|{("o",i) for i in range(12)}
+    start=next(iter(vertices));seen={start};stack=[start]
+    while stack:
+        u=stack.pop()
+        for v in vertices-seen:
+            if F(u,v):seen.add(v);stack.append(v)
+    return len(seen)==len(vertices)
+
 def phi(E):return sum((Q(len(c),2*(len(c)-1)) for c in E),Q(0))
 def forward_channel(odd,ci,root_pos,M,E,pair):
     C=tuple(odd[ci]); rooted=C[root_pos:]+C[:root_pos]; path=rooted[1:]
@@ -164,6 +173,8 @@ def main(projection_path,out_path):
         existing_delta[k]+=Q(er["per_exit_restore"]);existing_incoming[k]+=1
 
     signatures=derive_r25_signatures()
+    connected=F_connected()
+    if not connected:raise AssertionError("F is not connected; R21 component-exclusion hypothesis unavailable")
     all_edges=[]
     for ci,C in enumerate(odd):
         for pos in range(len(C)):
@@ -272,6 +283,8 @@ def main(projection_path,out_path):
         "all_component_capacity_checks_pass":True,
         "external_competition":"UNKNOWN; per-column upper allowance is the recorded remaining_component_margin"},
       "authorization":{"operation":"R21 I-layer, all odd-cycle channels, actual root and matching choices",
+        "F_connected_for_R21_component_exclusion":connected,
+        "odd_cycle_count":len(odd),
         "R25_positive_signature_not_required_for_R21_I_exit":True,
         "R52_ordinary_root_not_required_for_R21_I_exit":True,
         "all_82_edges_are_original_R21_I_edges":True},
