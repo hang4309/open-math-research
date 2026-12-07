@@ -187,13 +187,23 @@ def main():
         assert H==Q(2501,6622)
         assert by_type["short"]==Q(2,7) and by_type["long"]==Q(87,946)
         item=pool_items[index]
-        assert item["physical_target_key"]==key_json(pk)
+        # The sealed C5 producer stores physical_target_key as a positional
+        # JSON array [root, odd, even, matching], while key_json(pk) is the
+        # consumer's named-object serialization. Compare normalized typed
+        # physical keys, not unlike JSON container shapes.
+        item_key=from_json(item["physical_target_key"])
+        if item_key!=pk:
+            raise AssertionError({"pool_index":index,
+                "actual_serialized_key":item["physical_target_key"],
+                "consumer_serialized_key":key_json(pk),
+                "actual_normalized_key":repr(item_key),
+                "expected_normalized_key":repr(pk)})
         r25_rows=item["new_R25_directed_source_rows"]
         assert len(r25_rows)==2
         directed=[tuple(x["directed_cycle"]) for x in r25_rows]
         assert directed[0]!=directed[1]
         assert directed[1]==(pk[0],)+tuple(reversed(directed[0][1:]))
-        assert all(x["root"]==pk[0] and x["physical_target_key"]==key_json(pk) for x in r25_rows)
+        assert all(x["root"]==pk[0] and from_json(x["physical_target_key"])==pk for x in r25_rows)
         # Independently replay each attached old-source forward operation.
         # The serialized target is accepted only if the operation itself
         # regenerates exactly one matching full physical key.
