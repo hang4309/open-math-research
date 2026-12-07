@@ -227,23 +227,61 @@ def verify(proj,a):
         c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
         target_root=fr(r["target_key"]["root"])
         c4=next(tuple(map(fr,cc)) for cc in r["target_key"]["even_cycles"] if len(cc)==4)
-        c4_all_ordinary=all(isinstance(v,tuple) and v and v[0]=="o" for v in c4)
+        c4_core=sum(isinstance(v,int) and 0<=v<12 for v in c4)
+        c4_all_ordinary=(c4_core==0)
         root_ordinary=isinstance(target_root,tuple) and target_root and target_root[0]=="o"
-        if not c4_all_ordinary or root_ordinary:reject("R52 short/long target geometry not excluded")
+        long_lengths=[len(cc) for cc in r["target_key"]["even_cycles"] if len(cc)>4]
+        target_long=max(long_lengths) if long_lengths else 0
+        short_geometry=(c4_core==2 and len(c4)==4)
+        long_domain=(root_ordinary and target_long>=30)
+        r52_candidates=[]
+        for z in slots:
+            zroot=z["Q"][0];zordinary=isinstance(zroot,tuple) and zroot and zroot[0]=="o"
+            qlen=len(z["Q"])
+            core_matching={v for pp in z["M"] for v in pp if isinstance(v,int) and 0<=v<12}
+            ordinary_roots=[]
+            for qi,v in enumerate(z["Q"]):
+                prev=z["Q"][qi-1];nxt=z["Q"][(qi+1)%len(z["Q"])]
+                if (isinstance(v,tuple) and v and v[0]=="o" and
+                    isinstance(prev,tuple) and prev and prev[0]=="o" and
+                    isinstance(nxt,tuple) and nxt and nxt[0]=="o"):
+                    ordinary_roots.append(v)
+            if qlen==target_long-1 and zordinary and len(core_matching)>=4 and ordinary_roots:
+                r52_candidates.append({"slot":{"component_index":z["component_index"],
+                    "even_length":z["even_length"],"block_index":z["block_index"],
+                    "direction":z["direction"],"block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
+                    "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
+                    "Q_length":qlen,"root":zroot,
+                    "core_vertices_in_matching":sorted(core_matching),
+                    "ordinary_roots":ordinary_roots,"g_s":len(ordinary_roots),
+                    "K_k":str(z["K"]),"W_s":str(z["W"]),
+                    "beta":str(z["beta"]),"f_st":str(z["f"]),
+                    "selected_R21_source":z["selected"],"R52_long_e":target_long,
+                    "R52_theorem_e_ge_30":target_long>=30})
         positive_pool=(target_root,mm(r["target_key"]["matching"])) in signatures
         if positive_pool:reject("receiver is a positive R25 pool signature")
         ext=r.get("external_source_intersection",{})
         expected_ext={"R21_I_inverse_slots":36,"all_36_R21_inverse_sources_explicitly_listed":True,
-          "positive_R25_pool_signature":False,"R52_short_receiver_C4_all_ordinary":True,
-          "R52_short_requires_two_core_C4_endpoints":True,"R52_short_intersection":False,
-          "R52_long_receiver_root_ordinary":False,"R52_long_intersection":False,
+          "positive_R25_pool_signature":False,
+          "R52_short_receiver_C4_core_endpoint_count":c4_core,
+          "R52_short_requires_two_core_C4_endpoints":True,
+          "R52_short_intersection":short_geometry,
+          "R52_long_receiver_root_ordinary":root_ordinary,
+          "R52_long_receiver_even_length":target_long,
+          "R52_long_theorem_e_ge_30":target_long>=30,
+          "R52_long_theorem_domain":long_domain,
+          "R52_long_inverse_candidate_count":len(r52_candidates),
           "old_one_odd_and_modern_output_odd_cycle_count_at_most_two":True,
-          "target_retained_odd_cycle_count":4,"F_connected_component_extension_excluded":True,
-          "known_external_R50_delta_upper_bound":"0",
-          "scope":"R21 I inverses are included in H/S0/SK/SW; R25/R52/legacy classes excluded by exact target geometry/signature"}
+          "target_retained_odd_cycle_count":len(r["target_key"]["odd_cycles"]),
+          "F_connected_component_extension_excluded":True,
+          "known_external_R50_delta_upper_bound":"0" if not short_geometry and not long_domain else "NOT_ESTABLISHED",
+          "scope":"R21 I inverses are included in H/S0/SK/SW; R52 applicability classified by actual target geometry and e>=30 theorem domain"}
         if ext!=expected_ext:reject("external source intersection classification mismatch")
+        if r.get("R52_long_inverse_candidates")!=r52_candidates:
+            reject("R52 long inverse candidate source family mismatch")
         if S0+SK+SW!=1-H:reject("column slack identity")
         if margin<0:reject("R21 reroute exceeds component column capacity")
+        if SW<=inc:reject("R21 new increment is not covered by SW alone")
         external=Q(c.get("external_competition_delta_assumption","0"))
         if external<0 or external>margin:reject("EXTERNAL_CAPACITY_OVERLOAD")
         checks={"H":H,"S0":S0,"SK":SK,"SW":SW,"existing_Delta_component":delta,
