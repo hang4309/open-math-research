@@ -22,7 +22,7 @@ CORE_F = {tuple(sorted(e)) for e in {
 }}
 SATELLITES = tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
 SAT_OWNER = {v:j for j,C in enumerate(SATELLITES) for v in C}
-SAT_F = {tuple(sorted((C[i],C[(i+1)%5])) for i in range(5)) for C in SATELLITES}
+SAT_F = {tuple(sorted((C[i],C[(i+1)%5]))) for C in SATELLITES for i in range(5)}
 SAT_BRIDGES = {(0,C[0]) for C in SATELLITES}
 C5 = {
     "T": (0,8,7,9,10), "U": (4,5,6,10,9), "V": (5,6,10,9,7),
