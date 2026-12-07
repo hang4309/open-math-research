@@ -208,7 +208,7 @@ for key in sorted(pool_plus,key=repr):
     assert led["S0"]==Q(12,47) and led["SK"]==Q(3,47) and led["SW"]==Q(94357,311234)
     direction_sources=new_r25_direction_sources(root,key)
     assert len(direction_sources)==2
-    assert all(x["physical_target_key"]==serial(key) for x in direction_sources)
+    assert all(x["physical_target_key"]==physical_target_json(key) for x in direction_sources)
     h=sum((Q(x["root_weight"]) for x in direction_sources),Q(0))
     assert [Q(x["root_weight"]) for x in direction_sources]==[Q(1,2),Q(1,2)] and h==Q(1)
     H=led["H"];rho=max(Q(0),H+h-1)/H if H else Q(0);assert rho==1
