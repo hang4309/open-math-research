@@ -129,5 +129,45 @@
     "path": "r62-t10-normalized-replay-evidence.zip",
     "bytes": 5363070,
     "sha256": "43059645a117ef65c309de08a746e01298056037a5743d2e4db7462d79f44a30"
+  },
+  "external_receiver_scan": {
+    "status": "OPEN",
+    "receiver_columns": 44640,
+    "formal_inverse_slots": 1607040,
+    "qualified_inverse_incidences": 809280,
+    "unique_qualified_inverse_sources": 249660,
+    "unique_pool_affected_sources": 17280,
+    "seed_T10_component_sources": 5760,
+    "external_pool_affected_sources": 11520,
+    "external_pool_affected_inverse_incidences": 25920,
+    "pool_affected_inverse_incidences": 129600,
+    "hit_root_distribution": {
+      "10": 518400
+    },
+    "selected_support_hit_incidences": {
+      "T": 472320,
+      "V": 46080
+    },
+    "per_receiver_pool_affected_inverse_distribution": {
+      "2": 31680,
+      "4": 7200,
+      "6": 4320,
+      "8": 1440
+    },
+    "missing_seed_component_sources": 0,
+    "interpretation": "T10 component is internally closed but does not exhaust pool-affected inverse sources at its receiver columns. External T/V rows remain to be fully reconstructed and restored."
+  },
+  "capacity_scope_correction": {
+    "prior_T10_only_capacity_result": "CONDITIONAL_ONLY",
+    "global_receiver_capacity": "OPEN",
+    "reason": "11,520 additional external pool-affected source rows were found; their losses and recovery increments are not included in the previous 44,640-column capacity run."
+  },
+  "structural_note": "research/NARAYANAN_01_R62_T10_STRUCTURAL_LEMMA.md",
+  "external_summary": "audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json",
+  "latest_branch_tip_at_update": "3d58420f2b02641711cf5d7fc3c1981f2ad8d494",
+  "local_evidence_archive": {
+    "path": "r62-t10-normalized-and-external-audit.zip",
+    "bytes": 5367602,
+    "sha256": "a9e67f60148e19ee3b3466f32d5fd1d4f79274d7c04f59cff99f4fa2763578bd"
   }
 }
