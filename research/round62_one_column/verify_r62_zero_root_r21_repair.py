@@ -163,7 +163,8 @@ def verify(proj,a):
           "matching_index":(got["matching_index"],op["matching_index"]),
           "borrowed_pair":(ep(got["borrowed_pair"]),ep(op["borrowed_pair"])),
           "endpoint_order":(got["endpoint_order"],op["endpoint_order"]),
-          "directed_output":(got["directed_output"],op["directed_output"])}
+          "directed_output":(got["directed_output"],op["directed_output"]),
+          "directed_even_rotation_key":(rot(got["directed_even"]),rot(op["directed_even"]))}
         bad={name:{"recorded":repr(actual),"independently_replayed":repr(expected)}
              for name,(actual,expected) in witness_fields.items() if actual!=expected}
         # The complete directed target is checked separately: cycle rotation
