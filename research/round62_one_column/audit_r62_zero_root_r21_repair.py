@@ -355,6 +355,7 @@ def main(projection_path,out_path):
         if not sl["endpoint_legal"] or not sl["selected"] or sl["f_st"]!=f:
             raise AssertionError("source 3240 R21 exit not a selected legal inverse")
         k=edge["target"];delta=existing_delta[k];incoming=existing_incoming[k]
+        target_physical_key=edge["target"]
         target_root=freeze(target["root"])
         c4=next(tuple(map(freeze,c)) for c in target["even_cycles"] if len(c)==4)
         c4_core_vertices=sum(isinstance(v,int) and 0<=v<12 for v in c4)
@@ -388,7 +389,7 @@ def main(projection_path,out_path):
                     receiver_root_replay=[{"target":key_json(o["target"]),
                         "endpoint_order":o["endpoint_order"],"directed_output":o["directed_output"],
                         "directed_even":[list(v) if isinstance(v,tuple) else v for v in o["directed_even"]]}
-                        for o in raw if o["target"]==target_key]
+                        for o in raw if o["target"]==target_physical_key]
                 r52_long_inverse_candidates.append({
                     "slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
                       "even_length":z["even_length"],"direction":z["direction"],
