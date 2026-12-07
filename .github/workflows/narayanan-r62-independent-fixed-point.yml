@@ -39,7 +39,7 @@ jobs:
           mkdir -p /tmp/r62-seed
           gh run download 47837962029 \
             --repo hang4309/open-math-research \
-            --name r62-internal-source-batch \
+            --name narayanan-r62-internal-source-batch-d533f247326a0a3a12955f1fafdf9e45d37897e3 \
             --dir /tmp/r62-seed
           printf '%s  %s\n' \
             4bf5f6ddfd463889bcf497c59c954aefd2dc8cf710accd77b93b20a1ba684f40 \
