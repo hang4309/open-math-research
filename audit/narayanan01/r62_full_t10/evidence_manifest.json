@@ -14,7 +14,7 @@
   },
   "local_replay_sources": {
     "python_sha256": "7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328",
-    "cpp_sha256": "016a51ac921f2bc7a125a473be4a579ebaca43829e18f41b825c714052232b8c"
+    "cpp_sha256": "0d6b350fc89ce7a279e6881cd852d0492cbfb0bfbfcfc92329dfd6992e967f93"
   },
   "generated_artifacts": {
     "receiver_targets_tsv": {
