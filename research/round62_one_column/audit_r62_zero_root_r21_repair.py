@@ -15,6 +15,12 @@ SAT=tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
 OWNER={v:j for j,c in enumerate(SAT) for v in c}
 SAT_F={tuple(sorted((c[i],c[(i+1)%5]))) for c in SAT for i in range(5)}
 BRIDGES={(0,c[0]) for c in SAT}
+R25_C5={"T":(0,8,7,9,10),"U":(4,5,6,10,9),"V":(5,6,10,9,7),
+        "W":(6,8,7,9,10),"X1":(4,5,11,10,9),"X2":(5,7,9,10,11)}
+R25_WEIGHTS={"T":{9:Q(1,2),10:Q(1,2)},"U":{9:Q(1,2),10:Q(1,2)},
+ "V":{7:Q(3,8),9:Q(3,8),10:Q(1,4)},"W":{6:Q(1,2),8:Q(1,2)},
+ "X1":{v:Q(1,5) for v in R25_C5["X1"]},
+ "X2":{v:Q(1,5) for v in R25_C5["X2"]}}
 
 def freeze(x):
     return tuple(freeze(y) for y in x) if isinstance(x,list) else x
@@ -49,6 +55,28 @@ def source_json(odd,m,e):
     return {"odd_cycles":[ser(c) for c in odd],
             "matching":[ser(p) for p in matching_key(m)],
             "retained_even":[ser(c) for c in e]}
+
+def derive_r25_signatures():
+    signatures={}
+    for name,support in R25_C5.items():
+        for root,weight in R25_WEIGHTS[name].items():
+            remaining=set(support)-{root}
+            edges={tuple(sorted((u,v))) for u in remaining for v in remaining
+                   if u<v and F(u,v)}
+            def matchings(left):
+                if not left:return [()]
+                u=min(left);out=[]
+                for v in sorted(left-{u}):
+                    if (u,v) in edges:
+                        out.extend([((u,v),)+tail for tail in matchings(left-{u,v})])
+                return out
+            found=matchings(remaining)
+            if len(found)!=1:raise AssertionError(("R25 deletion matching not unique",name,root))
+            key=(root,matching_key(found[0]))
+            if key in signatures:raise AssertionError(("R25 signature collision",key))
+            signatures[key]=(name,weight)
+    if len(signatures)!=19:raise AssertionError(("derived positive R25 signature count",len(signatures)))
+    return signatures
 
 def phi(E):return sum((Q(len(c),2*(len(c)-1)) for c in E),Q(0))
 def forward_channel(odd,ci,root_pos,M,E,pair):
@@ -135,6 +163,7 @@ def main(projection_path,out_path):
         k=physical_key(er["receiver_key"])
         existing_delta[k]+=Q(er["per_exit_restore"]);existing_incoming[k]+=1
 
+    signatures=derive_r25_signatures()
     all_edges=[]
     for ci,C in enumerate(odd):
         for pos in range(len(C)):
@@ -148,6 +177,8 @@ def main(projection_path,out_path):
     exits=[e for e in all_edges if e["target"] not in active]
     if len(exits)!=82 or len({e["target"] for e in exits})!=82:
         raise AssertionError(("R21 disjoint exit set",len(exits)))
+    if any((e["target"][0],e["target"][3]) in signatures for e in exits):
+        raise AssertionError("an R21 exit is also a positive R25 pool signature")
     # The only nonzero channel is the 13-cycle. Its 86 actual edges all have
     # beta=3/188; W=129/94, hence normalized f=1/86.
     if channels[0]["actual_I_degree"]!=86 or channels[0]["beta_i"]!=Q(3,188):
@@ -222,6 +253,8 @@ def main(projection_path,out_path):
         "old_normalized_edge_weight":str(f),"full_P_s_count":len(P_s),
         "P_s_pool_ids":source["P_s_pool_ids"],"pool_hits":len(pool_hits),
         "source_loss":str(ell),"ordinary_roots":[]},
+      "R25_positive_signature_universe":{"derived_count":len(signatures),
+        "all_82_R21_exits_disjoint_from_every_positive_R25_signature":True},
       "R21_edge_partition":{"all_actual_R21_edges":len(all_edges),
         "active_pool_edges":len(pool_hits),"legal_disjoint_R21_exits":len(exits),
         "unique_physical_targets":len({e["target"] for e in all_edges}),
