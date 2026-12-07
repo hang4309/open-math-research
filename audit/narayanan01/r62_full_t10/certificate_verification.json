@@ -1,0 +1,16 @@
+{
+  "capacity": "44640/44640",
+  "negative_controls": {
+    "missing_second_R25_direction_rho_zero": true,
+    "overrestore_half_unit_rejected": true
+  },
+  "pool_source_incidences": 23040,
+  "pools": 1440,
+  "receiver_aggregation": "44640/44640",
+  "receiver_columns": 44640,
+  "source_receiver_incidences": 92160,
+  "source_row_conservation": "5760/5760",
+  "sources": 5760,
+  "status": "PASS",
+  "total_loss_and_restore": "1800720/3311"
+}
