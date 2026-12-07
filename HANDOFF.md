@@ -6263,3 +6263,27 @@ Run 47734694279, job 146351879326, exact checkout d8c1e3d3bde6a2939b1a9d2f9612b3
 The deterministic raw JSON from that run is 172,097 bytes, SHA-256 96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6. The directed/undirected diagnostic derivative is separately sealed as receiver_column.directed.json.gz.b64, raw SHA-256 188edf6bdd6aebb8973c73e00f78f21c369868bc7919bd8bdd6ef03611402b40. The exact-fraction Lean theorem file and same-SHA cmp/axiom workflow have been updated after Run 12; their current CI is not yet claimed green.
 
 No R61, four-group flow, 43-point, or sealed Run-34 computation was rerun. No R63. Main, CRIM and Draft PR #5 remain untouched. Issues #41–#44 were not replied to or closed.
+
+
+## R62 follow-up: empty-pool inequality and flow guard — 2026-12-07
+
+The 80 empty-pool source rows are now resolved **for the sealed four high groups and the fixed 12-core ordinary {C4,C14} receiver construction**. The proof is not "f_s is positive but ell_s is zero, so ignore it." Instead:
+
+- For an empty selected-pool family P_s, ell_s = f_s sum_{t in P_s} rho_t = 0, so no old-row mass is withdrawn.
+- For every actual ordinary-root exit, the R21 inverse reconstruction identifies the source as a qualified long inverse slot in the corresponding receiver column. Its original coefficient f_s = (3/188)/W_s is included in the baseline L_t. It is retained, not discarded.
+- The receiver ledger identity is S0 + SK + SW = 1 - H_t. With b legal long blocks and q qualified directed long slots, S0=2(14-b)w14 >= 0 and SK=(2b-q)w14 >= 0 because q<=2b. Also Cp<=8w4=26/47 because there are eight short slots and each qualified W>=1; and each long unused-weight term w14(1-1/W_i)>=0. Hence SW>=0 and H_t<=1.
+- The 80 rows were extracted read-only from sealed Run-74 artifact 16012973172, not recomputed. All 80 have K>=1, W>=1, f_s>0, nonempty actual forward and reverse exits, zero pool targets, sum rho=ell_s=0, and zero overloaded receiver columns. Their maximum over all receiver columns is 2236705531/5124919800, leaving at least 2888214269/5124919800 slack.
+
+The sealed empty-pool certificate is research/round62_one_column/certificates/empty_pool_arrangements.json.gz.b64 (raw SHA-256 9c752af28580b261b17d12ee073afb614774b35b511b60869045f4ee347d3d00). The full four-high-group guard summary is research/round62_one_column/certificates/high_group_flow_guard.json.gz.b64 (raw SHA-256 54545e2e8bf8ee9e53f26fe3a54c4ded7cb039ba1609c23dec51f7dcecef7c70), pinned to source artifact JSON SHA cb7021913dd6c9eead717ba6067aac0102d52aac099e135cfdf8062d946ad917. The new validator checks 5,280 arrangements and 31,400 pool records: pool overload count 0, arrangement receiver overload count 0, worst-arrangement receiver overload count 0, max rho 76927/721597, max post-withdrawal pool load 1, and max receiver load 14590617991/32422790400. Its negative control sends 5/4 through the same overload predicate and must be rejected.
+
+The original high-group generator still records overload flags rather than asserting them in its own generation pass. The sealed-artifact guard supplies hard assertions and a negative control for the frozen Run-74 evidence; it is not a new high-group run. A future generator run should incorporate the same assertions directly.
+
+### Latest CI and automatic workflow triggers
+
+- Main notation repair was genuinely verified by run 47738508740 on checkout dbc5e9cfa661a2bf546b9759cfc8a8a1350a2716: notation, Lean build and original axiom/root-word checks all completed successfully.
+- One-column Run 12 (47734694279) remains the exact 18-row result source, checkout d8c1e3d3bde6a2939b1a9d2f9612b34a65803c33. Its raw receiver JSON SHA is 96f1eb5b2d994bfbd4e6d2d11c042a925c51c35c7415fbda18e45c7aa905b3c6.
+- Run 47739327277 passed the Python generation and receiver JSON SHA check but failed at decoding the then-corrupted directed-certificate base64; Lean was skipped. That certificate was replaced with a smaller dedicated 41-target orientation-class certificate, and orientation metadata now has its own checker.
+- Latest one-column run 47740622617 is queued after adding the empty-pool and full sealed-flow guards, per-target orientation check, exact fraction Lean theorems and axiom audit. Do not call these additions CI-green until its exact checkout SHA, all steps, and artifact are inspected.
+- The fixed-core and actual-flow workflows now use the triggering SHA and assert checkout SHA equals GITHUB_SHA; fixed-core timeout is 60 minutes and no longer cats the full flow JSON. However, the broad existing path filters automatically queued runs 47739720360 (selector/slot ledger) and 47739720488 (actual pool flow) when the Slot Ledger was updated. They were not manually dispatched, are still queued at the last check, and must not be treated as evidence. This is an unintended automatic rerun risk under the current workflow path filters; no further changes to those trigger paths are made in this continuation.
+
+The short-pool R52 §11 C5 target's eight short slots versus 28 C14 slots remain OPEN. The empty-pool inequality above is finite and does not close that separate 8/28 nonintersection or arbitrary-n selector completeness. The high-group overload validator is for the sealed four groups only. No R61, 43-point, or four-high-group computation was intentionally rerun; no R63, main/CRIM/Draft PR #5 changes, or issue replies/closures.
