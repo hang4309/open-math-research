@@ -47,6 +47,8 @@ def canon(cycle):
 # selector metadata, not a disjoint component of the pool target.
 C5_SUPPORT = (0,8,7,9,10)
 D = ((0,8),(7,9))
+SAT = tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
+SAT_VERTICES = {v for cyc in SAT for v in cyc}
 assert all(F(C5_SUPPORT[i],C5_SUPPORT[(i+1)%5]) for i in range(5))
 assert all(not F(a,b) for a,b in combinations(C5_SUPPORT,2)
            if tuple(sorted((a,b))) not in {
@@ -100,6 +102,8 @@ for i in range(4):
         assert key not in short_keys
         short_keys.add(key)
         assert legal and K>=1 and W>=1
+        short_partition = set(Q3) | set(M6[0]+M6[1]+M6[2]) | set(C14) | SAT_VERTICES
+        assert len(short_partition)==43 and short_partition==ALL_VERTICES
         short_rows.append({
             "block_index":i,"direction":direction,"block":list(block),
             "Q3":list(Q3),"matching":list(map(list,M6)),
@@ -126,6 +130,8 @@ for i in range(14):
         assert key not in long_keys
         long_keys.add(key)
         qualified = legal and K>=1 and W>=1
+        long_partition = set(Q13_inv) | set(M6[0]+M6[1]+M6[2]) | set(C4) | SAT_VERTICES
+        assert len(long_partition)==43 and long_partition==ALL_VERTICES
         long_rows.append({
             "block_index":i,"direction":direction,"block":list(block),
             "Q13":list(Q13_inv),"matching":list(map(list,M6)),
@@ -180,7 +186,8 @@ out = {
         "deletion_matching":list(map(list,D)),
         "pool_C5_cycle":list(map(str,POOL_C5)),
         "directed_C14":list(map(str,C14)),
-        "target_component_sizes":{"C5":5,"M4":4,"C14":14,"satellites":20,"total":43}
+        "target_component_sizes":{"C5":5,"M4":4,"C14":14,"satellites":20,"total":43},
+        "satellites":[list(cyc) for cyc in SAT]
     },
     "short_component":{
         "C4":list(C4),"recovered_from_pool_C5_by_deleting_root_and_closing_its_two_neighbors":True,
@@ -198,6 +205,8 @@ out = {
     },
     "separation":{
         "same_full_pool_key":True,
+        "all_short_source_partitions_exact_order_43":True,
+        "all_long_source_partitions_exact_order_43":True,
         "short_borrowed_vertices":sorted(short_borrowed),
         "long_borrowed_vertices":sorted(long_borrowed),
         "borrowed_endpoint_sets_disjoint":True,
