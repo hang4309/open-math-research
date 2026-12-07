@@ -43,7 +43,8 @@ def canon(cycle):
     return min((cycle[i:]+cycle[:i] for i in range(len(cycle))),
                key=lambda z: tuple((isinstance(x,str),str(x)) for x in z))
 
-# One actual selected core C5 support and its deletion matching.
+# One actual selected core C5 support and its deletion matching. This is
+# selector metadata, not a disjoint component of the pool target.
 C5_SUPPORT = (0,8,7,9,10)
 D = ((0,8),(7,9))
 assert all(F(C5_SUPPORT[i],C5_SUPPORT[(i+1)%5]) for i in range(5))
@@ -57,9 +58,17 @@ assert all(not F(a,b) for a,b in combinations(C5_SUPPORT,2)
 # in the C5 pool description. Its four ordinary vertices are recovered
 # from the short inverse key and are disjoint from the actual long C14.
 C4 = ("o6","o7","o8","o9")
+# The pool's displayed C5 is obtained by absorbing the short C4 at root 10.
+# Deleting root 10 and closing its two neighbors recovers the source-side C4.
+POOL_C5 = (ROOT,)+C4
+assert len(POOL_C5)==5
+assert all(F(POOL_C5[i],POOL_C5[(i+1)%5]) for i in range(5))
 Q13 = (2,3,4,5,6,"o0",11,10,"o1","o2","o3","o4","o5")
 B0 = (1,"p0")
 assert len(Q13)==13 and ROOT in Q13 and set(Q13).isdisjoint(C4)
+assert set(C4).issubset(set(POOL_C5))
+assert set(C4).isdisjoint(set(C14)) if "C14" in globals() else True
+assert set(POOL_C5).isdisjoint(set(C14)) if "C14" in globals() else True
 assert set(D[0]+D[1]).isdisjoint(set(Q13))
 assert set(B0).isdisjoint(set(Q13))
 i = Q13.index(ROOT)
@@ -67,11 +76,13 @@ path = Q13[i+1:]+Q13[:i]
 C14 = path+B0
 assert len(C14)==14 and len(set(C14))==14
 assert set(C4).isdisjoint(C14)
+assert set(POOL_C5).isdisjoint(C14)
+assert set(D[0]+D[1]).isdisjoint(C14)
 assert set(C4).isdisjoint(set(D[0]+D[1]))
 assert set(C4).isdisjoint(set(B0))
 
 # The full physical pool key is shared by the two source families.
-POOL_KEY = (ROOT, C5_SUPPORT, D, canon(C14))
+POOL_KEY = (ROOT, C5_SUPPORT, D, canon(POOL_C5), canon(C14))
 
 # Short keys: four adjacent blocks of the actual short C4, two directions.
 short_rows = []
@@ -86,7 +97,7 @@ for i in range(4):
         M6 = D+(block,)
         legal = F(ROOT,path2[0]) and F(ROOT,path2[-1])
         r,J,DI,K,W = row_stats(Q3,M6,A)
-        key = (POOL_KEY,"short-C4",canon(C4),block,direction)
+        key = (POOL_KEY,"short-C4-recovered-from-C5",canon(C4),block,direction)
         assert key not in short_keys
         short_keys.add(key)
         assert legal and K>=1 and W>=1
@@ -166,12 +177,15 @@ assert rho==1 and post_load==1
 out = {
     "scope":"one exact R50+x C5 pool target; structural R21/R52 short-C4 versus long-C14 slot audit and one shared pool ledger",
     "pool_key":{
-        "root":ROOT,"selected_core_C5":list(C5_SUPPORT),
+        "root":ROOT,"selected_core_C5_support":list(C5_SUPPORT),
         "deletion_matching":list(map(list,D)),
-        "directed_C14":list(map(str,C14))
+        "pool_C5_cycle":list(map(str,POOL_C5)),
+        "directed_C14":list(map(str,C14)),
+        "target_component_sizes":{"C5":5,"M4":4,"C14":14,"satellites":20,"total":43}
     },
     "short_component":{
-        "C4":list(C4),"source_component_not_retained_as_a_separate_pool_target_cycle":True,
+        "C4":list(C4),"recovered_from_pool_C5_by_deleting_root_and_closing_its_two_neighbors":True,
+        "source_component_not_retained_as_a_separate_pool_target_cycle":True,
         "formal_slots":8,"legal_and_original_KW_qualified":8,
         "K":"91/47","W":"91/47","per_direction_weight":"1/28",
         "source_rows":short_rows
@@ -190,7 +204,7 @@ out = {
         "borrowed_endpoint_sets_disjoint":True,
         "short_Q_length":3,"long_Q_length":13,
         "short_long_slot_keys_disjoint":True,
-        "reason":"The short inverse key retains its actual source-side C4 and adjacent block; the long inverse key retains actual C14 and its adjacent block. The source-side C4 vertices are disjoint from C14. The C4 need not remain as a separate cycle in the C5 pool description."
+        "reason":"The pool C5 is the root plus the four vertices of the short C4. Removing the root and closing its two C5 neighbors uniquely recovers the source-side C4. The C14 is a separate disjoint target component. Thus every short borrowed pair lies in V(C5)\\{root}, every long borrowed pair lies in V(C14), and the endpoint sets cannot coincide. The C4 is not assumed to remain as a separate pool-target cycle."
     },
     "shared_capacity":{
         "A":"47/39","beta4":"13/188","beta14":"3/188",
