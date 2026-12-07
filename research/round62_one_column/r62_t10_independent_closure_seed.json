@@ -9,5 +9,6 @@
     "source_member_sha256": "4bf5f6ddfd463889bcf497c59c954aefd2dc8cf710accd77b93b20a1ba684f40",
     "source_code_sha": "d533f247326a0a3a12955f1fafdf9e45d37897e3"
   },
+  "seed_pool_count": 4,
   "seed_selection": "The four complete physical pool keys in pool_inverse_scan.per_pool_ledgers of the exact verified batch artifact; no source-row or aggregate count is used as generator truth."
 }
