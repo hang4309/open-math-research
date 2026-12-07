@@ -2899,8 +2899,8 @@ that formal inverse sources do not exist; it is the result of complete
 forward target comparison.
 
 At every receiver the same-key known allocation is therefore:
-[
-Delta_{m old}+Delta_{3240}+Delta_{R52}
+\[
+\Delta_{\rm old}+\Delta_{3240}+\Delta_{R52}
 =0+\frac1{1763}+0=\frac1{1763}.
 \]
 No old edge is counted again as a new R52 edge, and no component-zero
