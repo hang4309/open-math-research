@@ -80,7 +80,6 @@ theorem long_slot_weight_slack_nonnegative (w W : ℚ)
     div_nonneg (sub_nonneg.mpr hW) (le_of_lt hWpos)
   have heq : 1 - 1 / W = (W - 1) / W := by
     field_simp
-    ring
   rw [heq]
   exact mul_nonneg hw hratio
 
@@ -109,7 +108,6 @@ theorem receiver_base_load_le_one (H S0 SK SW : ℚ)
 #print axioms receiver_remaining_capacity_positive
 #print axioms uniform_row_restoration
 #print axioms two_directed_rows_share_column
-
 #print axioms short_slot_weight_capacity
 #print axioms long_qualified_slot_slack_nonnegative
 #print axioms long_missing_block_slack_nonnegative
