@@ -55,12 +55,6 @@ jobs:
           test -s /tmp/narayanan-r62-one-column/short_long_c5_target.json
           python3 -I -m json.tool /tmp/narayanan-r62-one-column/short_long_c5_target.json >/dev/null
           cat /tmp/narayanan-r62-one-column/short_long_c5_target.json
-      - name: Reconstruct R52 physical R25 pools and R52 recovery columns
-        run: |
-          set -euo pipefail
-          python3 -I research/round62_one_column/check_short_long_c5_target.py > /tmp/narayanan-r62-one-column/short_long_physical_targets.json
-          python3 -I -m json.tool /tmp/narayanan-r62-one-column/short_long_physical_targets.json >/dev/null
-          cat /tmp/narayanan-r62-one-column/short_long_physical_targets.json
       - name: Assert sealed high-group flow capacities and negative control
         run: |
           set -euo pipefail

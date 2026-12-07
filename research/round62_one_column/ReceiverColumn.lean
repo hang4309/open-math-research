@@ -1,6 +1,6 @@
 import Mathlib
 
-/-- This file proves arithmetic contracts only. It does not formalize the graph
+/- This file proves arithmetic contracts only. It does not formalize the graph
 inverse map, selector completeness, or physical target reconstruction. Those
 remain analytical/computational obligations in the R62 certificates. -/
 
