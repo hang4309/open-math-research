@@ -81,7 +81,7 @@ assert set(C4).isdisjoint(set(D[0]+D[1]))
 assert set(C4).isdisjoint(set(B0))
 
 # The full physical pool key is shared by the two source families.
-POOL_KEY = (ROOT, C5_SUPPORT, D, canon(POOL_C5), canon(C14))
+POOL_KEY = (ROOT, C5_SUPPORT, D, canon(POOL_C5), canon(C14), "four-C5-satellites")
 
 # Short keys: four adjacent blocks of the actual short C4, two directions.
 short_rows = []
@@ -96,7 +96,7 @@ for i in range(4):
         M6 = D+(block,)
         legal = F(ROOT,path2[0]) and F(ROOT,path2[-1])
         r,J,DI,K,W = row_stats(Q3,M6,A)
-        key = (POOL_KEY,"short-C4-recovered-from-C5",canon(C4),block,direction)
+        key = (POOL_KEY,"short-C4-recovered-from-C5",canon(C4),block,direction,Q3,tuple(M6))
         assert key not in short_keys
         short_keys.add(key)
         assert legal and K>=1 and W>=1
@@ -122,7 +122,7 @@ for i in range(14):
         M6 = D+(block,)
         legal = F(ROOT,path12[0]) and F(ROOT,path12[-1])
         r,J,DI,K,W = row_stats(Q13_inv,M6,A)
-        key = (POOL_KEY,"long-C14",canon(C14),block,direction)
+        key = (POOL_KEY,"long-C14",canon(C14),block,direction,Q13_inv,tuple(M6))
         assert key not in long_keys
         long_keys.add(key)
         qualified = legal and K>=1 and W>=1
