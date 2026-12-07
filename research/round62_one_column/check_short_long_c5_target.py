@@ -128,6 +128,75 @@ def physical_target_json(key):
             "even_cycles":[serial(c) for c in even],
             "matching":[serial(p) for p in matching]}
 
+
+def normalize_physical_target_json(value):
+    """Normalize only genuine key equivalences: cycle rotation, matching order,
+    and endpoint order inside each undirected matching pair. Reversal is NOT
+    identified for any directed odd/even cycle.
+    """
+    if isinstance(value, dict):
+        required={"root","odd_cycles","even_cycles","matching"}
+        if set(value) != required:
+            raise ValueError(("physical-target fields", sorted(set(value)), sorted(required)))
+        root=freeze_json_vertex(value["root"])
+        odd=tuple(cycle_rotation_key(c) for c in value["odd_cycles"])
+        even=tuple(cycle_rotation_key(c) for c in value["even_cycles"])
+        matching=matching_key(value["matching"])
+        return (root,tuple(sorted(odd,key=repr)),tuple(sorted(even,key=repr)),matching)
+    if isinstance(value, (list,tuple)) and len(value)==4:
+        root,odd,even,matching=value
+        return (freeze_json_vertex(root),
+                tuple(sorted((cycle_rotation_key(c) for c in odd),key=repr)),
+                tuple(sorted((cycle_rotation_key(c) for c in even),key=repr)),
+                matching_key(matching))
+    raise ValueError(("invalid physical-target key", type(value).__name__))
+
+
+def freeze_json_vertex(value):
+    if isinstance(value,list):
+        return tuple(freeze_json_vertex(x) for x in value)
+    return value
+
+
+def cycle_rotation_key(cycle):
+    c=tuple(freeze_json_vertex(x) for x in cycle)
+    return min((c[i:]+c[:i] for i in range(len(c))),
+               key=lambda z:tuple(map(atom_key,z)))
+
+
+def physical_target_field_diff(actual, expected):
+    """Return field-level differences after legal physical-key normalization."""
+    fields=("root","odd_cycles","even_cycles","matching")
+    a=normalize_physical_target_json(actual)
+    e=normalize_physical_target_json(expected)
+    labels=("root","odd_cycles","even_cycles","matching")
+    return {label:{"actual":repr(x),"expected":repr(y)}
+            for label,x,y in zip(labels,a,e) if x!=y}
+
+
+def self_test_physical_target_normalizer(sample_key):
+    expected=physical_target_json(sample_key)
+    legacy_array=serial(sample_key)
+    # This is the exact old producer defect: the JSON shapes differ despite
+    # denoting the same mathematical physical key.
+    assert expected != legacy_array
+    assert normalize_physical_target_json(expected)==normalize_physical_target_json(legacy_array)
+    root,odd,even,matching=sample_key
+    assert normalize_physical_target_json(expected)==sample_key
+    # Endpoint and matching-pair order are irrelevant for an undirected matching.
+    permuted={"root":serial(root),"odd_cycles":[serial(c) for c in odd],
+              "even_cycles":[serial(c) for c in even],
+              "matching":[serial(tuple(reversed(p))) for p in reversed(matching)]}
+    assert normalize_physical_target_json(permuted)==sample_key
+    # A directed-cycle reversal is not a legal equivalence.
+    reversed_even={"root":serial(root),"odd_cycles":[serial(c) for c in odd],
+                   "even_cycles":[serial(tuple(reversed(even[0])))] + [serial(c) for c in even[1:]],
+                   "matching":[serial(p) for p in matching]}
+    assert normalize_physical_target_json(reversed_even)!=sample_key
+    # A changed root is not a legal equivalence.
+    wrong_root=dict(expected);wrong_root["root"]=root+1
+    assert "root" in physical_target_field_diff(wrong_root,expected)
+
 vertex_list=[ROOT,*C4,*C14,*[v for p in RESIDUAL_M4 for v in p],*[v for C in SATELLITES for v in C]]
 assert len(vertex_list)==43 and len(set(vertex_list))==43
 assert all(F(C4[i],C4[(i+1)%4]) for i in range(4))
@@ -193,7 +262,7 @@ def new_r25_direction_sources(root,target_key):
         {"directed_cycle":serial(forward),"root":root,"root_weight":str(weight),
          "physical_target_key":physical_target_json(target_key)},
         {"directed_cycle":serial(reverse),"root":root,"root_weight":str(weight),
-         "physical_target_key":serial(target_key)}
+         "physical_target_key":physical_target_json(target_key)}
     ]
 pool_ledgers=[];pool_h={}
 for key in sorted(pool_plus,key=repr):
@@ -208,7 +277,11 @@ for key in sorted(pool_plus,key=repr):
     assert led["S0"]==Q(12,47) and led["SK"]==Q(3,47) and led["SW"]==Q(94357,311234)
     direction_sources=new_r25_direction_sources(root,key)
     assert len(direction_sources)==2
-    assert all(x["physical_target_key"]==physical_target_json(key) for x in direction_sources)
+    self_test_physical_target_normalizer(key)
+    for direction_record in direction_sources:
+        differences=physical_target_field_diff(direction_record["physical_target_key"],
+                                               physical_target_json(key))
+        assert not differences, ("R25 direction physical-target mismatch", differences)
     h=sum((Q(x["root_weight"]) for x in direction_sources),Q(0))
     assert [Q(x["root_weight"]) for x in direction_sources]==[Q(1,2),Q(1,2)] and h==Q(1)
     H=led["H"];rho=max(Q(0),H+h-1)/H if H else Q(0);assert rho==1
