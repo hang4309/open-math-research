@@ -398,7 +398,10 @@ def verify(proj,a):
                     "full_source_key":source_json(z["odd_cycles"],z["M"],z["E"]),
                     "Q_length":qlen,"root":json_vertex(zroot),
                     "core_vertices_in_matching":sorted(core_matching),
-                    "ordinary_roots":[json_vertex(q[i]) for i in ordinary_roots],"g_s":len(ordinary_roots),
+                    # In this candidate-family loop ordinary_roots stores
+                    # vertex values v (unlike r52_long_audit's G, which stores
+                    # Q positions). Serialize each vertex directly.
+                    "ordinary_roots":[json_vertex(v) for v in ordinary_roots],"g_s":len(ordinary_roots),
                     "receiver_root_in_G":receiver_root_in_G,
                     "receiver_root_R52_forward_replay_count":len(receiver_root_replay),
                     "receiver_root_R52_forward_replay":receiver_root_replay,
