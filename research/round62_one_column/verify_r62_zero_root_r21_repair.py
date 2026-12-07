@@ -356,9 +356,56 @@ def verify(proj,a):
             reject("source 3240 is not a unique selected inverse")
         independently_r52=r52_long_audit(r["target_key"],slots,active,signatures)
         claimed_r52=r.get("R52_long_operation_audit")
-        if claimed_r52!=independently_r52:
-            difference=first_json_difference(claimed_r52,independently_r52)
-            reject("R52 long source family/operation/weight ledger mismatch: "+
+        if not isinstance(claimed_r52,dict) or not isinstance(independently_r52,dict):
+            reject("R52 long audit object missing")
+        claimed_rows=claimed_r52.get("all_source_rows")
+        independent_rows=independently_r52.get("all_source_rows")
+        if not isinstance(claimed_rows,list) or not isinstance(independent_rows,list):
+            reject("R52 all_source_rows missing")
+        def inverse_row_identity(row):
+            source=row["full_source_key"]
+            source_id=sk(source["odd_cycles"],source["matching"],source["retained_even"])
+            slot=row["inverse_slot"]
+            # Rotation only: rot() preserves orientation and never reverses.
+            cycle_id=rot(fr(slot["even_cycle"]))
+            block_id=ep(slot["block"])
+            direction_id=slot["direction"]
+            return (source_id,cycle_id,block_id,direction_id)
+        claimed_row_map={};independent_row_map={}
+        for label,rows,dst in (("producer",claimed_rows,claimed_row_map),
+                               ("verifier",independent_rows,independent_row_map)):
+            for index,row in enumerate(rows):
+                ident=inverse_row_identity(row)
+                if ident in dst:
+                    reject("duplicate R52 inverse source/slot identity in "+label+
+                           " row "+str(index)+": "+repr(ident))
+                dst[ident]=row
+        producer_only=set(claimed_row_map)-set(independent_row_map)
+        verifier_only=set(independent_row_map)-set(claimed_row_map)
+        if producer_only or verifier_only:
+            reject("R52 inverse source/slot identity-set mismatch: "+
+                json.dumps({"producer_only":[repr(x) for x in sorted(producer_only,key=repr)],
+                  "verifier_only":[repr(x) for x in sorted(verifier_only,key=repr)]},default=str))
+        for ident in sorted(claimed_row_map,key=repr):
+            left=dict(claimed_row_map[ident]);right=dict(independent_row_map[ident])
+            left_slot=dict(left["inverse_slot"]);right_slot=dict(right["inverse_slot"])
+            # Normalize precisely this JSON-boundary field, after identity
+            # matching has independently established same oriented cycle,
+            # physical block and inverse direction.
+            left_slot["even_cycle"]=[json_vertex(v) for v in rot(fr(left_slot["even_cycle"]))]
+            right_slot["even_cycle"]=[json_vertex(v) for v in rot(fr(right_slot["even_cycle"]))]
+            left["inverse_slot"]=left_slot;right["inverse_slot"]=right_slot
+            difference=first_json_difference(left,right,
+                "$.R52_long_operation_audit.all_source_rows[identity="+repr(ident)+"]")
+            if difference:
+                reject("R52 inverse source/operation/weight field mismatch: "+
+                       json.dumps(difference,default=str,sort_keys=True))
+        claimed_outer=dict(claimed_r52);independent_outer=dict(independently_r52)
+        claimed_outer.pop("all_source_rows");independent_outer.pop("all_source_rows")
+        difference=first_json_difference(claimed_outer,independent_outer,
+                                          "$.R52_long_operation_audit")
+        if difference:
+            reject("R52 long audit summary mismatch: "+
                    json.dumps(difference,default=str,sort_keys=True))
         r52_upper=Q(independently_r52["rigorous_R52_Delta_upper_using_rho_le_1"])
         c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
