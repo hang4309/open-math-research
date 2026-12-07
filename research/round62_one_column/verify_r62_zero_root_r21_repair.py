@@ -46,6 +46,8 @@ def source_json(odd,m,e):
     return {"odd_cycles":[ser(c) for c in odd],
             "matching":[ser(p) for p in mm(m)],
             "retained_even":[ser(c) for c in e]}
+def json_vertex(v):
+    return [json_vertex(x) for x in v] if isinstance(v,tuple) else v
 def derive_signatures():
     table={}
     for name,C in SUP.items():
@@ -155,7 +157,7 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
                         reject("R52 duplicate P_s target from distinct route")
                     ps[kk]={"route":(qi,mi),"support":name,"per_direction_weight":weight}
                     keys.append(key_json(kk))
-                routes.append({"root_position":qi,"root":v,"matching_index":mi,
+                routes.append({"root_position":qi,"root":json_vertex(v),"matching_index":mi,
                     "borrowed_pair":[list(vv) if isinstance(vv,tuple) else vv for vv in p0],
                     "support":name,"per_direction_weight":str(weight),"outputs":keys})
         f=z["f"];known=Q(0);unknown=[];pool_rows=[]
@@ -189,7 +191,7 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
             "inverse_slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
                 "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
                 "direction":z["slot"][3]},
-            "Q_length":len(q),"root":root,"core_vertices_in_matching":sorted(coreM),
+            "Q_length":len(q),"root":json_vertex(root),"core_vertices_in_matching":sorted(coreM),
             "ordinary_root_positions":G,"g_s":len(G),"K_k":str(z["K"]),
             "W_s":str(z["W"]),"beta":str(z["beta"]),"old_normalized_edge_weight":str(f),
             "selected_original_R21":z["selected"],"R25_routes":routes,
@@ -200,7 +202,7 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
             "R52_exit_weight_known_component":str(inc_known),"target_hit_count":len(hits),
             "target_hit_operation":None if not hits else {
                 "root_position":hits[0]["op"]["root_position"],
-                "root":hits[0]["op"]["root"],
+                "root":json_vertex(hits[0]["op"]["root"]),
                 "matching_index":hits[0]["op"]["matching_index"],
                 "borrowed_pair":[list(v) if isinstance(v,tuple) else v for v in hits[0]["op"]["borrowed_pair"]],
                 "endpoint_order":hits[0]["op"]["endpoint_order"],
@@ -211,7 +213,7 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
     # target_key is the producer's named JSON object; key_json consumes
     # the verifier's independently normalized physical tuple. Re-normalize
     # from the object without importing any producer output fields.
-    return {"receiver_key":key_json(pk(target_key)),"receiver_root":target_root,
+    return {"receiver_key":key_json(pk(target_key)),"receiver_root":json_vertex(target_root),
         "receiver_long_even_length":e,
         "receiver_C4_core_endpoint_count":sum(isinstance(v,int) and 0<=v<12
             for c in even if len(c)==4 for v in c),
