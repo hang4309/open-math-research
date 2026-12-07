@@ -183,19 +183,31 @@ def self_test_physical_target_normalizer(sample_key):
     assert normalize_physical_target_json(expected)==normalize_physical_target_json(legacy_array)
     root,odd,even,matching=sample_key
     assert normalize_physical_target_json(expected)==sample_key
-    # Endpoint and matching-pair order are irrelevant for an undirected matching.
-    permuted={"root":serial(root),"odd_cycles":[serial(c) for c in odd],
-              "even_cycles":[serial(c) for c in even],
-              "matching":[serial(tuple(reversed(p))) for p in reversed(matching)]}
-    assert normalize_physical_target_json(permuted)==sample_key
-    # A directed-cycle reversal is not a legal equivalence.
+    # Rotation of each directed cycle, plus matching endpoint/pair order,
+    # is a legal serialization change.
+    rotated={"root":serial(root),
+             "odd_cycles":[serial(c[1:]+c[:1]) for c in odd],
+             "even_cycles":[serial(c[1:]+c[:1]) for c in even],
+             "matching":[serial(tuple(reversed(p))) for p in reversed(matching)]}
+    assert normalize_physical_target_json(rotated)==sample_key
+    # Reversal is not a legal equivalence for either directed cycle family.
+    reversed_odd={"root":serial(root),
+                  "odd_cycles":[serial(tuple(reversed(odd[0])))] + [serial(c) for c in odd[1:]],
+                  "even_cycles":[serial(c) for c in even],
+                  "matching":[serial(p) for p in matching]}
+    assert "odd_cycles" in physical_target_field_diff(reversed_odd,expected)
     reversed_even={"root":serial(root),"odd_cycles":[serial(c) for c in odd],
                    "even_cycles":[serial(tuple(reversed(even[0])))] + [serial(c) for c in even[1:]],
                    "matching":[serial(p) for p in matching]}
-    assert normalize_physical_target_json(reversed_even)!=sample_key
-    # A changed root is not a legal equivalence.
+    assert "even_cycles" in physical_target_field_diff(reversed_even,expected)
+    # Every named physical-key field has an independent mutation rejection.
     wrong_root=dict(expected);wrong_root["root"]=root+1
     assert "root" in physical_target_field_diff(wrong_root,expected)
+    wrong_matching=dict(expected)
+    changed_matching=[list(p) for p in expected["matching"]]
+    changed_matching[0][0]=root+99
+    wrong_matching["matching"]=changed_matching
+    assert "matching" in physical_target_field_diff(wrong_matching,expected)
 
 vertex_list=[ROOT,*C4,*C14,*[v for p in RESIDUAL_M4 for v in p],*[v for C in SATELLITES for v in C]]
 assert len(vertex_list)==43 and len(set(vertex_list))==43
@@ -347,6 +359,10 @@ out={
      "legal_equivalences":["cycle rotation only","matching pair order","matching endpoint order"],
      "directed_reversal_identified":False,
      "fieldwise_root_mutation_rejected":True,
+     "fieldwise_odd_cycle_reversal_rejected":True,
+     "fieldwise_even_cycle_reversal_rejected":True,
+     "fieldwise_matching_mutation_rejected":True,
+     "cycle_rotation_and_matching_order_accepted":True,
      "fieldwise_roundtrip_test":"PASS"
  },
  "R25_original_pool_ledger":{"selector_support_metadata_not_a_target_component":[0,7,8,9,10],
