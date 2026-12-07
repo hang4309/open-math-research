@@ -137,13 +137,16 @@ def verify(proj,a):
             reject("source 3240 is not a unique selected inverse")
         c=r["column"];delta=dmap[k];incoming=icount[k];margin=1-H-delta-inc
         if S0+SK+SW!=1-H:reject("column slack identity")
+        if margin<0:reject("R21 reroute exceeds component column capacity")
+        external=Q(c.get("external_competition_delta_assumption","0"))
+        if external<0 or external>margin:reject("EXTERNAL_CAPACITY_OVERLOAD")
         checks={"H":H,"S0":S0,"SK":SK,"SW":SW,"existing_Delta_component":delta,
           "existing_incoming_edges_component":incoming,"R50_new_Delta":inc,
-          "final_load_component":H+delta+inc,"remaining_component_margin":margin}
+          "final_load_component":H+delta+inc,"remaining_component_margin":margin,
+          "external_capacity_headroom_after_this_source":margin}
         for field,value in checks.items():
             if Q(c[field])!=value if isinstance(value,Q) else c[field]!=value:
                 reject("column field mismatch "+field)
-        if margin<0:reject("R21 reroute exceeds component column capacity")
         margins.append(margin)
     if Q(a["source"]["K_k"])!=K or Q(a["source"]["W_s"])!=W:reject("source K/W claim")
     if a["R21_edge_partition"]!={"all_actual_R21_edges":86,"active_pool_edges":4,
