@@ -1373,7 +1373,7 @@ intersections for each of the 82 target columns. Each entry contains:
 - complete reconstructed five-odd source key, including directed cycles,
   all three matching pairs and retained even skeleton;
 - endpoint legality;
-- complete R21 (K_k), (W_s), (eta), normalized (f_{st});
+- complete R21 (K_k), (W_s), (\beta), normalized (f_{st});
 - whether the source passes the original R21 selected-row gate.
 
 The independent verifier reconstructs all 36 slots itself, matches them by
@@ -1396,7 +1396,7 @@ Consequently the known source classes intersect as follows:
    slots recorded above. Their complete selected old load is (H); endpoint
    invalid slots contribute (S_0); endpoint-legal but original-(K_k)
    unselected slots contribute (S_K); selected rows' unused
-   (eta(1-1/W_s)) contributes (S_W). The exact R21 identity is
+   (\beta(1-1/W_s)) contributes (S_W). The exact R21 identity is
    (H+S_0+S_K+S_W=1). These are all column slack components, not three
    additional source loads. The 82 new legal R21 edges are charged to this
    same physical column capacity.
@@ -2803,8 +2803,8 @@ family, inverse-slot and exact rational capacity verification.
 ### 24.4 Minimum S_W across all 82 columns
 
 The minimum (S_W) is:
-[
-oxed{min_t S_W(t)=rac{3271}{20210}}.
+\[
+\boxed{\min_t S_W(t)=\frac{3271}{20210}}.
 ]
 It is attained by eight columns, zero-based indices 26–33. Their complete
 physical keys share:
@@ -2841,9 +2841,9 @@ verified identity (H+S_0+S_K+S_W=1).
 The source-3240 increment is exactly (1/1763) at every receiver. The
 minimum S_W remaining after this increment is:
 [
-oxed{rac{3271}{20210}-rac1{1763}
-       =rac{133641}{828610}>0}.
-]
+\boxed{\frac{3271}{20210}-\frac1{1763}
+       =\frac{133641}{828610}>0}.
+\]
 No (S_0) or (S_K) is spent.
 
 ### 24.5 Complete 36-slot ledger at the first minimum key
@@ -2851,7 +2851,7 @@ No (S_0) or (S_K) is spent.
 For the index-26 representative, the C4 contributes 8 slots: each of its
 four adjacent blocks ((o0,o1),(o1,o2),(o2,o3),(o3,o0)) occurs in
 directions 0 and 1. All eight are endpoint-legal and selected, with
-(K=65/47), (W=65/47), (eta=13/188), and (f=1/20).
+(K=65/47), (W=65/47), (\beta=13/188), and (f=1/20).
 
 The oriented C14 inverse cycle is represented, up to rotation only, by
 [
@@ -2877,7 +2877,7 @@ the remaining 28 slots:
 | ((o8,o9)) | yes | 51/47 | 129/94 | yes |
 | ((o9,3)) | no | 48/47 | 117/94 | no |
 
-All 28 C14 slots have (eta=3/188). Only the two directions for
+All 28 C14 slots have (\beta=3/188). Only the two directions for
 ((o8,o9)) are selected; each has (f=1/86). All other C14 slots have
 (f=0). Together with the eight C4 slots this gives exactly 36 slots.
 The selected normalized inverse load is (H=91/215), as in the column
@@ -2901,8 +2901,8 @@ forward target comparison.
 At every receiver the same-key known allocation is therefore:
 [
 Delta_{m old}+Delta_{3240}+Delta_{R52}
-=0+rac1{1763}+0=rac1{1763}.
-]
+=0+\frac1{1763}+0=\frac1{1763}.
+\]
 No old edge is counted again as a new R52 edge, and no component-zero
 assumption is used for unclassified operation families. The exact minimum
 (S_W) remaining after these known terms is (133641/828610). Any
