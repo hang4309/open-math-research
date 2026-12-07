@@ -876,3 +876,138 @@ difference. The global reconciliation remains OPEN.
 
 No Lean 4.36.0 execution occurred. No main, CRIM, Draft PR #5, R63, issue
 reply, or issue closure occurred.
+
+
+## 10. One zero-ordinary-root long source: core-root candidate audit — 2026-12-07
+
+### 10.1 Exact input and selected source
+
+The branch was re-read before writing at
+`f377e7b2c9843379c531c629d199bc6f0133abcf`, identical to the user-specified
+HEAD. The fixed-point input is the already verified Run 47847555674 artifact
+16073620534. It was downloaded read-only; the fixed-point member is 326,372,621
+bytes, SHA-256
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+No prior workflow was rerun.
+
+Selected the actual zero-ordinary-root long source `source_id=3240` from
+the fixed-point output:
+- Q = (10,o5,o10,1,2,3,4,5,6,o4,11,o6,o7);
+- M = {(o8,o9),(0,8),(7,9)};
+- retained even component = (o0,o1,o2,o3);
+- D_I=86, K=51/47, W=129/94, beta=3/188, f_s=1/86;
+- full P_s has four distinct physical pool keys, IDs 17,23,153,155;
+- full-P_s source loss = 2/43;
+- ordinary-root set is empty.
+
+Its only positive R25 root/deletion selection is root 10, support T, deleting
+the ordinary matching pair (o8,o9), with each opposite directed cycle weight
+1/2. Those four outputs are exactly the four selected P_s pool keys.
+
+### 10.2 Original R52 forward operation on the other matching pairs
+
+The audit independently applies the original endpoint-order / directed-even
+output operation at the source's root to each of the three actual matching
+pairs. It does not inject targets into P_s or call them restored.
+
+- Borrow (o8,o9): four outputs, all four hit the already selected P_s and are
+  rejected as pool hits.
+- Borrow (0,8): four outputs, all outside P_s.
+- Borrow (7,9): four outputs, all outside P_s.
+
+The eight non-pool outputs are pairwise distinct complete physical receiver
+keys. For each, the independent inverse enumerator reconstructs exactly one
+R21 slot whose full source key equals source 3240. Every such inverse slot is
+endpoint-legal and K/W-qualified. No target is a duplicate or a selected-pool
+hit.
+
+Each candidate receiver has 36 formal inverse slots. Its matched source slot
+has D_I=86, K=51/47, W=129/94, beta=3/188. Depending on the physical
+directed target, 16 or 18 slots are K/W-qualified.
+
+### 10.3 Exact candidate receiver columns and authorization obstruction
+
+The eight candidates form four pairs with identical column ledgers (the pair
+members differ by the actual endpoint/directed output orientation). Exact
+per-column values:
+
+1. H=427663/1191960, S0=27/94, SK=0, SW=19830499/56022120,
+   available=67/94, existing Delta=0, remaining margin=19830499/56022120.
+2. H=29027/85140, S0=15/47, SK=0, SW=1360211/4001580,
+   available=32/47, existing Delta=0, remaining margin=1360211/4001580.
+3. H=60427/178020, S0=15/47, SK=0, SW=2856571/8366940,
+   available=32/47, existing Delta=0, remaining margin=2856571/8366940.
+4. H=1841393/5162580, S0=27/94, SK=0, SW=86400959/242641260,
+   available=67/94, existing Delta=0, remaining margin=86400959/242641260.
+
+Existing Delta and incoming edge count are recomputed from the 46,080 actual
+recovery edges in this fixed-point component; all eight candidate columns
+have zero incoming edges in that component. This is NOT a claim that external
+competition is zero. External source/receiver competition is not present in
+this input projection and remains unknown.
+
+**No candidate is authorized for allocation.** For both core borrowed pairs,
+the residual matching in the candidate target is respectively
+{(o8,o9),(7,9)} or {(o8,o9),(0,8)}. Neither pair is one of the 19 independently
+derived positive R25 root/deletion signatures at root 10 (the only positive
+root-10 T signature is {(0,8),(7,9)}). The root 10 of this length-13 source
+also does not satisfy the original R52 long-source ordinary-root condition.
+Therefore these are algebraically legal core-root forward candidates, not
+permitted positive-layer R52 restoration edges. The audit allocates zero
+restore weight and leaves source 3240 OPEN. The positive local receiver
+margins do not repair the missing operation authorization.
+
+### 10.4 Independent verifier and actual mutation exit codes
+
+New files:
+- `research/round62_one_column/audit_r62_zero_root_core_candidates.py`;
+- `research/round62_one_column/verify_r62_zero_root_core_candidates.py`;
+- `research/round62_one_column/test_r62_zero_root_core_candidates.py`;
+- workflow `.github/workflows/narayanan-r62-zero-root-core-candidates.yml`.
+
+To avoid reparsing the 326 MB fixed-point JSON for every mutation, the workflow
+uses jq to make a compact projection containing the exact source 3240, its
+four complete P_s pool keys, the 19 positive signatures, and all 46,080
+existing recovery-edge receiver keys/weights. The projection is 15,115,331
+bytes, SHA-256
+`3f87efce076c172e644eef00e40d7e55fc5cf37d0701ffd486d7224f7e1b5196`.
+The producer and verifier both check this exact projection SHA.
+
+The verifier independently regenerates the candidate forward set, recomputes
+the inverse slots and H/S0/SK/SW, sums existing Delta from actual recovery
+edges, checks positive-root authorization, and validates the complete
+candidate receiver key set. It does not trust the producer's boolean
+acceptance fields.
+
+Local execution of the exact committed logic against the projection gave:
+- positive verifier subprocess exit code 0;
+- deleted-candidate-edge mutation exit code 1;
+- wrong-receiver-root mutation exit code 1;
+- reduced-available-capacity mutation exit code 1.
+
+All three mutations are sent through the same verifier CLI entry point as the
+positive artifact. The capacity mutation is rejected by recomputing the
+claimed available capacity and testing H + existing Delta against it, not by
+checking a printed PASS string.
+
+Local audit JSON: 105,434 bytes, SHA-256
+`5aa53490741543d15bcd2253fcad43f538f6fbc7e680ad8ffd412fe95f9e9447`.
+The eight complete receiver keys, source key, operation endpoint/direction,
+unique inverse slot identities, and exact column ledgers are recorded in that
+JSON.
+
+### 10.5 Exact-SHA CI pending
+
+Code/workflow commit and trigger SHA:
+`3d7f78fdbdab2028628f0c197dc1903a6eb62140`.
+Exact-SHA workflow Run 47853953773, job 146749739833. At this handoff update,
+the job is still QUEUED. No CI success or uploaded artifact is claimed yet.
+Once it starts, it verifies the fixed-point artifact/member SHA, regenerates
+the compact projection and verifies its SHA, runs producer and independent
+verifier, then executes the three mutations as subprocesses and records their
+actual exit codes. It uploads projection, audit JSON, and verifier/mutation
+logs. The earlier 1,440-pool fixed-point run is not rerun.
+
+The push automatically queued unrelated historical workflows. None was
+manually rerun or edited. Main, CRIM, Draft PR #5, R63, and Claude issues remain
+untouched. No Lean 4.36.0 execution occurred.
