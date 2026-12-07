@@ -3512,3 +3512,24 @@ not prove the 719-source theorem: the complete (E_s), actual (ell_s),
 all same-key old/R52/other-family bounds (c_t), and every subset cut (or
 the uniform per-column loads) still have to be certified for the remaining
 sources and all their target keys.
+
+
+### 26.8 Exact-SHA workflow retry after a member-hash pinning mistake
+
+The first backward-intersection workflow, Run 47921576486 / job 146985709573,
+checked out exact SHA `c8941770897162537f827d4f2e58239b98e4edba` but stopped
+at the sealed-input download step. The fixed-point and R21 member SHA checks
+passed. The cross-sample check incorrectly compared the JSON member against
+the enclosing ZIP digest `75576e...` instead of the member digest
+`e75286fe106c02ed0d1c7a21fbbbce376b55df9391f19a3c28a3bfc37fe38a26`.
+No Python compile, backward producer/verifier, mutations or output artifact
+ran in that attempt. This was a workflow input-hash pinning error, not a
+mathematical or Python failure.
+
+The workflow was corrected to pin the member SHA. The new exact-SHA run is
+Run 47923459527 / job 146992442242, trigger/checkout SHA
+`c9fd9956a1eda8ea0f563b3a86b65cfb88bad199`, currently QUEUED. Its next
+steps must independently execute the full 720-key reverse intersection,
+four-source forward replay, 128 pool-incidence checks, exact-reason negative
+controls, the strengthened duplicate-exit forward control, final hashes and
+artifact upload. No success is claimed yet.
