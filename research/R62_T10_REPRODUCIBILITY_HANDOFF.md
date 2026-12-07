@@ -167,3 +167,99 @@ Only after exact source recovery and the row-level reconciliation:
 
 No issue replies/closures were made. No main, CRIM, Draft PR #5, R61, old
 43-point generator, Run 49, Run 74, or R63 work was performed.
+
+
+## 6. Minimal exact source / opposite-R25-direction slice — 2026-12-07
+
+The unavailable 24,493/24,527-byte historical run source was not pursued further.
+The downloaded Run-49 artifact `16033692170` is the sealed INPUT only:
+ZIP 40,604 bytes, SHA-256
+`2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0`.
+Its `all_pool_source_rows.json` is 1,572,427 bytes with SHA-256
+`f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
+The ZIP does not contain the old closure source or the normalized/external
+evidence ZIP. Do not confuse this input artifact with either missing source.
+
+### 6.1 C5 producer/consumer schema
+
+`research/round62_one_column/check_short_long_c5_target.py` now materializes
+two actual opposite root-oriented directed C5 cycles from the selected support
+instead of the string labels `forward` and `reverse`.
+Each direction record carries its directed cycle, root, R50 root weight, and
+complete physical target key. The aggregate demand is summed from those two
+records and emitted as `new_demand_from_two_directions` (with the existing
+`new_demand_h_t` alias retained).
+
+`check_r62_all_pool_source_rows.py` now consumes the canonical field and
+independently checks: exactly two records, opposite directed cycles, equal
+root, equal complete physical target key, support agreement with root plus
+matching endpoints, and exact rational sum of the two recorded root weights.
+The previous `KeyError: new_demand_from_two_directions` schema break is addressed.
+
+### 6.2 One actual Run-49 source row
+
+New executable:
+`research/round62_one_column/replay_r62_t10_minimal_pair.py`.
+
+It selects `open_source_rows[0]` from the sealed input (not a fabricated source):
+- Q = (10, o6, o5, 11, o4, 6, 5, 4, 3, 2, 1, o10, o9);
+- matching = {(0,8),(7,9),(o7,o8)};
+- retained even component = (o0,o1,o2,o3);
+- computed D_I=86, K=51/47, W=129/94, f_s=1/86;
+- original K/W qualification passes.
+
+The original selected-root / borrowed-matching-pair forward operation is
+replayed against all 19 positive-weight root/deletion signatures. Exactly four
+distinct full physical pool keys are produced, all T at root 10. Each key keeps
+the four retained satellite odd cycles, the actual C4 and directed C14, and
+the residual matching {(0,8),(7,9)}. C14 reversal is not identified.
+
+For each of the four full keys, the script constructs two actual opposite
+root-oriented directed T cycles, each with the R50 root-10 weight 1/2, and
+checks both map to that same complete physical key. It then enumerates every
+candidate R21 inverse slot:
+- 36 formal slots per pool;
+- 20 endpoint-legal slots per pool;
+- 16 K/W-qualified slots per pool;
+- all 20 legal slots forward-reconstruct that exact full target exactly once.
+
+Exact rational pool ledger per target:
+- H=2501/6622;
+- S0=12/47;
+- SK=3/47;
+- SW=94357/311234;
+- h_t=1 from the two actual directed source records;
+- rho_t=1.
+
+The missing-second-direction negative control gives h_t=1/2 and rho_t=0.
+Additional negative controls reject a mismatched complete target key and a
+duplicated (non-opposite) directed cycle. Across the four pools, the source's
+actual withdrawal over this selected pool set is 2/43. The source has zero
+ordinary recovery exits, so this slice does NOT claim its restoration or a
+receiver-capacity result.
+
+### 6.3 Exact-SHA workflow pending
+
+Workflow:
+`.github/workflows/narayanan-r62-minimal-pair.yml`.
+Run: [47825724821](https://github.com/hang4309/open-math-research/actions/runs/47825724821).
+The workflow checks out the trigger SHA, downloads the sealed Run-49 input,
+runs the current C5 producer and consumer, then runs the one-source slice.
+At this handoff update, its job `146651453503` is still QUEUED; no CI
+success is claimed yet. The run has not been manually restarted.
+
+The push also automatically triggered 18 unrelated historical workflows.
+Those runs were not intentionally launched; no historical source or workflow
+file was edited to influence them. No attempt was made to cancel or rerun them.
+
+### 6.4 Next unresolved obligation
+
+After the minimal workflow completes, reconcile the 103,680 internal inverse
+incidences against the 92,160 recorded recovery edges by a deterministic
+per-source/per-receiver table. Do not assume the 11,520 aggregate difference
+is two missing edges per source row. Keep the 11,520 external source ROWS and
+25,920 external inverse incidences as separate units. The 518,400 support-hit
+count remains incidence-times-pool, not a count of inverse incidences.
+
+The arbitrary-n conjecture remains OPEN. No R63, main, CRIM, Draft PR #5,
+issue reply, or issue closure.
