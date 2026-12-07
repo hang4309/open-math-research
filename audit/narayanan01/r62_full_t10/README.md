@@ -1,71 +1,61 @@
-# R62 finite T10 closure: reproducible finite audit
+# R62 finite T10 closure: historical candidate audit (WITHDRAWN)
 
-Scope: finite 43-vertex R62 T10 pool/source/receiver network only. This does not prove the arbitrary-n Narayanan inequality.
+> **Current status: NOT REPRODUCIBLE FROM THE COMMITTED BRANCH SOURCE.**
+> Do not treat the old local-candidate outputs, their hashes, or the former
+> `PASS` fields as a verified T10 closure or a global receiver-capacity result.
+> The current committed closure script fails during module import because it
+> enumerates 30 root/deletion signatures but asserts 19. See
+> `R62_T10_REPRODUCIBILITY_HANDOFF.md` and run
+> `reproduce_r62_t10_blockers.py` for the exact-SHA blocker reproduction.
+>
+> The recovered 24,493-byte source with SHA-256
+> `7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328`
+> and normalized 24,527-byte source with SHA-256
+> `12f7f66736881d3959fa441966b27350cdfd19246c69ab57a402cd8e747c7867`
+> are described in prior handoff evidence, but neither has yet been located
+> as a byte-verifiable repository file or replayed from this branch. Until the
+> exact original run source is recovered and committed, the closure outputs
+> are withdrawn as certificates.
 
-## 1. Retrieve the immutable Run-49 input
+## 1. Historical input provenance (not a current acceptance)
 
+The historical input was Run 47759848167, artifact 16033692170:
+`all_pool_source_rows.json`, 1,572,427 bytes, SHA-256
+`f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
 Do not rerun Run 49, Run 74, R61, or the old 43-point generator.
 
-```bash
-mkdir -p /tmp/r62-t10/run49 /tmp/r62-t10/replay
-gh run download 47759848167 \
-  -R hang4309/open-math-research \
-  -n narayanan-r62-one-column-inverse-audit \
-  -D /tmp/r62-t10/run49
-cp /tmp/r62-t10/run49/all_pool_source_rows.json \
-  /tmp/r62-t10/all_pool_source_rows.json
-printf '%s  %s\n' \
-  f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3 \
-  /tmp/r62-t10/all_pool_source_rows.json | sha256sum -c -
-```
-
-The expected sealed input is 1,572,427 bytes, SHA-256
-`f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
-
-## 2. Determinism test
-
-Run the finite closure twice from the same sealed input:
+## 2. Reproduce the current blocker
 
 ```bash
-for seed in 1 777; do
-  mkdir -p /tmp/r62-t10/seed-$seed
-  PYTHONHASHSEED=$seed python3 -I \
-    audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py \
-    /tmp/r62-t10/all_pool_source_rows.json \
-    --output-dir /tmp/r62-t10/seed-$seed
-done
-for f in receiver_targets.tsv pool_source_closure.json.gz \
-         source_receiver_edges.jsonl.gz pool_closure_summary.json; do
-  sha256sum /tmp/r62-t10/seed-1/$f /tmp/r62-t10/seed-777/$f
-  cmp /tmp/r62-t10/seed-1/$f /tmp/r62-t10/seed-777/$f
-done
+python3 -I audit/narayanan01/r62_full_t10/reproduce_r62_t10_blockers.py
 ```
 
-Matching endpoint order is canonicalized on source-record serialization; the order of matching pairs is preserved. Directed even-cycle orientation remains distinct. Gzip uses `mtime=0`, an empty filename, and fixed compression level.
+A successful blocker-reproduction run means only that the current failure and
+the documented count discrepancies were reproduced. It is not a mathematical
+or certificate PASS. Exact-SHA GitHub Actions run:
+[47819912500](https://github.com/hang4309/open-math-research/actions/runs/47819912500),
+which checked out
+`c39e6849277541975c77897e8462c6b244624591` and verified
+`HEAD == GITHUB_SHA`.
 
-## 3. Exact-rational receiver check and independent certificate
+## 3. Historical candidate commands (DO NOT USE AS CURRENT ACCEPTANCE)
 
-```bash
-g++ -O3 -std=c++20 \
-  audit/narayanan01/r62_full_t10/check_all_receivers.cpp \
-  -o /tmp/r62-t10/check_all_receivers
-/tmp/r62-t10/check_all_receivers \
-  /tmp/r62-t10/seed-1/receiver_targets.tsv \
-  > /tmp/r62-t10/capacity_audit.txt
-python3 -I \
-  audit/narayanan01/r62_full_t10/verify_r62_full_t10_certificate.py \
-  --closure /tmp/r62-t10/seed-1/pool_source_closure.json.gz \
-  --edges /tmp/r62-t10/seed-1/source_receiver_edges.jsonl.gz \
-  --receivers /tmp/r62-t10/seed-1/receiver_targets.tsv \
-  --summary /tmp/r62-t10/seed-1/pool_closure_summary.json \
-  --capacity /tmp/r62-t10/capacity_audit.txt \
-  --audit-module audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py
-```
+The commands below document how earlier local candidate runs were attempted.
+They are retained as provenance only. The committed Python closure script
+currently fails at import, the verifier imports that audited module and is
+therefore not independent, and the C++ checker contains non-data-driven
+negative-control/decomposition checks. No current-branch acceptance follows
+from running these commands or reading old output files.
 
-The over-restoration negative control adds (1/2) to the tightest receiver and must produce negative remaining capacity. The independent verifier checks source conservation, complete physical-key aggregation, and all 44,640 receiver columns.
+The old input download, two-seed replay, C++ compilation, and verifier command
+sequence is retained in Git history and prior evidence. It must not be cited
+as a successful current-branch replay.
 
-## 4. Source provenance
+## 4. Evidence and mathematical scope
 
-The earlier locally executed Python and C++ candidates are preserved in the accompanying replay evidence archive, with raw SHA-256 and byte lengths. They were not byte-identical to the older branch Python/C++ blobs. The independent verifier was byte-identical to the branch blob. Do not claim an exact-source execution unless the recorded source SHA-256 matches the fetched branch file.
-
-Lean 4.36.0 is a separate gate. The arithmetic-only `ReceiverColumn.lean` does not formalize the graph selector or prove the arbitrary-n conjecture.
+- The old 1,440-pool / 5,760-source / 44,640-column figures are historical
+  local-candidate outputs only.
+- The previous `certificate_verification.json` PASS has been withdrawn.
+- The 44,640-column capacity result is not a global receiver-capacity proof.
+- Lean 4.36.0 has not been run on the current T10 branch source.
+- The arbitrary-`n` Narayanan inequality remains OPEN.
