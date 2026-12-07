@@ -212,21 +212,42 @@ def root_oriented_cycle(cycle,root):
     return cycle[i:]+cycle[:i]
 
 
-def r25_direction_sources(key,support_name):
+def r25_direction_sources(key,support_name,source_Q,matching,retained_even,borrowed_pair):
     root=key[0]
     support=C5[support_name]
     assert root in PER_DIRECTION[support_name]
     forward=root_oriented_cycle(support,root)
     reverse=root_oriented_cycle(tuple(reversed(support)),root)
     assert forward!=reverse and reverse==(root,)+tuple(reversed(forward[1:]))
-    weight=PER_DIRECTION[support_name][root]
-    full_key=key_json(key)
-    return [
-        {"directed_cycle":list(forward),"root":root,"root_weight":str(weight),
-         "physical_target_key":full_key},
-        {"directed_cycle":list(reverse),"root":root,"root_weight":str(weight),
-         "physical_target_key":full_key},
-    ]
+    i=tuple(source_Q).index(root)
+    old_forward=tuple(source_Q)[i:]+tuple(source_Q)[:i]
+    old_reverse=(root,)+tuple(reversed(old_forward[1:]))
+    records=[]
+    for direction_index,(directed_cycle,old_source_Q) in enumerate(
+            ((forward,old_forward),(reverse,old_reverse))):
+        generated=forward_outputs(old_source_Q,matching,SATELLITES,retained_even,borrowed_pair)
+        matches=[candidate for candidate in generated if candidate==key]
+        assert len(matches)==1,(direction_index,len(matches))
+        derived_key=matches[0]
+        records.append({
+            "direction_index":direction_index,
+            "directed_cycle":list(directed_cycle),
+            "root":root,
+            "root_weight":str(PER_DIRECTION[support_name][root]),
+            "operation_witness":{
+                "source_Q":[list(v) if isinstance(v,tuple) else v for v in old_source_Q],
+                "source_matching":[[list(v) if isinstance(v,tuple) else v
+                                    for v in pair] for pair in matching],
+                "retained_odd_cycles":[[list(v) if isinstance(v,tuple) else v
+                                         for v in cycle] for cycle in SATELLITES],
+                "retained_even_cycles":[[list(v) if isinstance(v,tuple) else v
+                                          for v in cycle] for cycle in retained_even],
+                "borrowed_pair":[list(v) if isinstance(v,tuple) else v
+                                 for v in borrowed_pair]
+            },
+            "physical_target_key":key_json(derived_key)
+        })
+    return records
 
 
 def validate_r25_pair(key,records):
@@ -269,7 +290,13 @@ def main():
     pool_ledgers=[]
     total_formal=total_legal=total_qualified=0
     for key,support_name in sorted(hits.items(),key=lambda kv:repr(kv[0])):
-        records=r25_direction_sources(key,support_name)
+        root_index=Qcycle.index(key[0])
+        rooted_Q=Qcycle[root_index:]+Qcycle[:root_index]
+        matching_borrows=[pair for pair in matching
+            if key in forward_outputs(rooted_Q,matching,SATELLITES,retained_even,pair)]
+        assert len(matching_borrows)==1
+        records=r25_direction_sources(key,support_name,rooted_Q,matching,
+                                      retained_even,matching_borrows[0])
         assert validate_r25_pair(key,records)
         h=sum((Q(x["root_weight"]) for x in records),Q(0))
         assert h==1
