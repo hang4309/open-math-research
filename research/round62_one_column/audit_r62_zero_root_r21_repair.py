@@ -228,6 +228,14 @@ def main(projection_path,out_path):
         if not sl["endpoint_legal"] or not sl["selected"] or sl["f_st"]!=f:
             raise AssertionError("source 3240 R21 exit not a selected legal inverse")
         k=edge["target"];delta=existing_delta[k];incoming=existing_incoming[k]
+        target_root=freeze(target["root"])
+        c4=next(tuple(map(freeze,c)) for c in target["even_cycles"] if len(c)==4)
+        c4_all_ordinary=all(isinstance(v,tuple) and v and v[0]=="o" for v in c4)
+        target_root_ordinary=isinstance(target_root,tuple) and target_root and target_root[0]=="o"
+        if not c4_all_ordinary or target_root_ordinary:
+            raise AssertionError(("R52 short/long exclusion geometry failed",target_root,c4))
+        r25_positive_pool_signature=(target_root,matching_key(target["matching"])) in signatures
+        if r25_positive_pool_signature:raise AssertionError("receiver is an original positive R25 pool")
         margin=1-H-delta-increment
         if margin<0:raise AssertionError(("R21 exit allocation exceeds component capacity",str(margin)))
         if column_min is None or margin<column_min:column_min=margin
@@ -249,6 +257,19 @@ def main(projection_path,out_path):
             "W_s":str(z["W_s"]),"beta":str(z["beta"]),"f_st":str(z["f_st"]),
             "selected_R21_source":z["selected"]}
             for z in slots],
+          "external_source_intersection":{"R21_I_inverse_slots":len(slots),
+            "all_36_R21_inverse_sources_explicitly_listed":True,
+            "positive_R25_pool_signature":r25_positive_pool_signature,
+            "R52_short_receiver_C4_all_ordinary":c4_all_ordinary,
+            "R52_short_requires_two_core_C4_endpoints":True,
+            "R52_short_intersection":False,
+            "R52_long_receiver_root_ordinary":target_root_ordinary,
+            "R52_long_intersection":False,
+            "old_one_odd_and_modern_output_odd_cycle_count_at_most_two":True,
+            "target_retained_odd_cycle_count":len(target["odd_cycles"]),
+            "F_connected_component_extension_excluded":connected,
+            "known_external_R50_delta_upper_bound":"0",
+            "scope":"R21 I inverses are included in H/S0/SK/SW; R25/R52/legacy classes excluded by exact target geometry/signature"},
           "column":{"formal_inverse_slots":len(slots),"inverse_beta_sum":str(B),
             "H":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
             "existing_Delta_component":str(delta),"existing_incoming_edges_component":incoming,
