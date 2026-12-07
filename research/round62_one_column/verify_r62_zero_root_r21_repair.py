@@ -191,7 +191,14 @@ def r52_long_audit(target_key,slot_rows,active,signatures):
             "unknown_pool_keys":unknown,"R50_loss_upper_using_rho_le_1":str(ell_upper),
             "R52_exit_count":len(exits),"R52_exit_weight_upper":str(inc_upper),
             "R52_exit_weight_known_component":str(inc_known),"target_hit_count":len(hits),
-            "target_hit_operation":None if not hits else hits[0]["op"]})
+            "target_hit_operation":None if not hits else {
+                "root_position":hits[0]["op"]["root_position"],
+                "root":hits[0]["op"]["root"],
+                "matching_index":hits[0]["op"]["matching_index"],
+                "borrowed_pair":[list(v) if isinstance(v,tuple) else v for v in hits[0]["op"]["borrowed_pair"]],
+                "endpoint_order":hits[0]["op"]["endpoint_order"],
+                "directed_output":hits[0]["op"]["directed_output"],
+                "directed_even":[list(v) if isinstance(v,tuple) else v for v in hits[0]["op"]["directed_even"]]}})
     total_upper=sum((Q(x["R52_exit_weight_upper"]) for x in rows if x["target_hit_count"]),Q(0))
     total_known=sum((Q(x["R52_exit_weight_known_component"]) for x in rows if x["target_hit_count"]),Q(0))
     return {"receiver_key":key_json(target_key),"receiver_root":target_root,
