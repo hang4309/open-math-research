@@ -263,7 +263,7 @@ def main():
         "h":str(pool_ledgers[pk]["h"]),"rho":str(pool_ledgers[pk]["rho"]),"formal":pool_ledgers[pk]["formal"],
         "qualified":pool_ledgers[pk]["qualified"],"incoming_sources":len(pool_to_sources[pk])}
         for pk in sorted(all_pools,key=repr)],
-      "sources":[{"Q":thaw(sr["Q"]),"matching":thaw(sr["matching"]),"retained_even":thaw(sr["retained_even"]),
+      "sources":[{"Q":thaw(sr["Q"]),"matching":thaw(tuple(pair_key(pair) for pair in sr["matching"])),"retained_even":thaw(sr["retained_even"]),
         "f_s":str(sr["f_s"]),"D_I":sr["D_I"],"beta":str(sr["beta"]),"K":str(sr["K"]),"W":str(sr["W"]),
         "pool_keys":[key_to_json(t) for t in sorted(source_to_pools[sk],key=repr)],
         "ordinary_root_count":sum(1 for i,v in enumerate(sr["Q"]) if isinstance(v,tuple) and v[0]=="o" and
