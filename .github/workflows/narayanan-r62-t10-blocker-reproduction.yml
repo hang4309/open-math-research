@@ -1,0 +1,34 @@
+name: Narayanan R62 T10 blocker reproduction
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "audit/narayanan01/r62_full_t10/**"
+      - ".github/workflows/narayanan-r62-t10-blocker-reproduction.yml"
+  pull_request:
+    paths:
+      - "audit/narayanan01/r62_full_t10/**"
+      - ".github/workflows/narayanan-r62-t10-blocker-reproduction.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce-known-blockers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record exact checkout and run blocker reproduction
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          python -I audit/narayanan01/r62_full_t10/reproduce_r62_t10_blockers.py
