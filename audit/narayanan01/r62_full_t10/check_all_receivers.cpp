@@ -116,6 +116,8 @@ int main(int argc,char**argv){
     totalDelta==Rat(1800720,3311) && maxFinal==Rat(301607197,613575600) &&
     minMargin==Rat(19391,121260) && negativeRejected;
   if(!exactExpected){std::cerr<<"exact full-receiver expectation mismatch\n";return 6;}
+  if(maxFinalH+maxFinalDelta!=maxFinal){std::cerr<<"max-load decomposition mismatch\\n";return 7;}
+  if(Rat(1)-minMarginS0-minMarginSK-minMarginH-minMarginDelta!=minMargin){std::cerr<<"min-margin decomposition mismatch\\n";return 8;}
   if(anyFail)return 5;
 
   std::cout<<"columns="<<count<<"\nformal_slots="<<formal<<"\nqualified_slots="<<qualified<<"\n";
@@ -127,5 +129,8 @@ int main(int argc,char**argv){
   std::cout<<"min_remaining_margin="<<strRat(minMargin)<<"\nmin_margin_row="<<minMarginRow<<"\n";
   std::cout<<"min_margin_parts="<<strRat(minMarginH)<<","<<strRat(minMarginS0)<<","<<strRat(minMarginSK)<<","<<strRat(minMarginDelta)<<"\n";
   std::cout<<"negative_control_margin="<<strRat(probeMargin)<<"\nall_columns_pass=1\nnegative_overload_control_rejected=1\n";
+  std::cout<<"max_final_receiver_key_tsv="<<maxFinalKey<<"\\n";
+  std::cout<<"min_margin_receiver_key_tsv="<<minMarginKey<<"\\n";
+  std::cout<<"definitions: L=H+Delta; R=1-S0-SK-L; per-column identity H+S0+SK+SW=1\\n";
   return 0;
 }
