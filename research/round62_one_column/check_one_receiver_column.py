@@ -77,12 +77,18 @@ def canon_directed(cycle):
     return min((cycle[i:]+cycle[:i] for i in range(len(cycle))),
                key=lambda c: tuple(atom_key(x) for x in c))
 
+def canon_undirected(cycle):
+    cycle = tuple(cycle)
+    return min(canon_directed(cycle), canon_directed(tuple(reversed(cycle))),
+               key=lambda c: tuple(atom_key(x) for x in c))
+
 def target_key(root, C14, residual):
     return (root, canon_directed(C14), matching_key(residual))
 
 def key_json(key):
     root, C14, residual = key
     return {"root":repr(root), "directed_C14_mod_rotation":[repr(x) for x in C14],
+            "undirected_C14_equivalence_class":[repr(x) for x in canon_undirected(C14)],
             "residual_matching":[[repr(x) for x in p] for p in residual]}
 
 def row_stats(cycle, matching, A=Q(47,39)):
@@ -341,6 +347,8 @@ RECEIVER_C14 = (2,("o",0,0),5,6,11,10,9,
                 ("o",3,5),("o",3,6),("o",3,7))
 RECEIVER_RESIDUAL = ((0,1),(3,4),(7,8))
 RECEIVER_KEY = target_key(RECEIVER_ROOT,RECEIVER_C14,RECEIVER_RESIDUAL)
+assert canon_directed(RECEIVER_C14) != canon_directed(tuple(reversed(RECEIVER_C14)))
+assert canon_undirected(RECEIVER_C14) == canon_undirected(tuple(reversed(RECEIVER_C14)))
 
 # Exhaustively reverse all 28 C14 slots. This discovers c4, c5 and c6
 # source classes; c>=7 is excluded by the pinned fixed-core certificate.
@@ -367,11 +375,16 @@ assert slot_class_counts == Counter({"m4_c4":8,"m4_c5":8,"m4_c6":12})
 assert all(len(x["source"])==13 and len(x["matching"])==4 for x in inverse_rows)
 assert all(not selector_candidates(x["source"],x["matching"])
            for x in inverse_rows if x["source_class"]=="m4_c7")
+assert any(x["source_class"]=="m4_c5" and x["candidates"] for x in inverse_rows)
+assert any(x["source_class"]=="m4_c6" and x["candidates"] for x in inverse_rows)
 
 # Keep only rows passing the original K/W gate, having at least one selected
 # pool source, and an actual legal exit into this exact physical receiver.
 qualified_rows = [x for x in inverse_rows if x["stats"]["K"]>=1 and x["stats"]["W"]>=1]
 actual_rows = [x for x in qualified_rows if x["actual_exit"] and x["candidates"]]
+assert len(actual_rows)==18
+assert Counter(x["source_class"] for x in actual_rows)==Counter({"m4_c4":2,"m4_c5":4,"m4_c6":12})
+assert sum(x["actual_exit"] for x in inverse_rows)==24
 source_audits = []
 combined_restore = Q(0)
 for src in actual_rows:
@@ -394,6 +407,9 @@ for src in actual_rows:
 base = pool_ledger(RECEIVER_ROOT,RECEIVER_C14,RECEIVER_RESIDUAL)
 final_load = base["H"]+combined_restore
 remaining = 1-final_load
+all_row_pool_keys = {key for src in actual_rows
+                     for key in make_pool_targets(src["source"],src["matching"],src["candidates"])}
+assert len(all_row_pool_keys)==40
 
 out = {
  "scope":"one exact ordinary-root C14 receiver; all 28 inverse slots across m4/c4, m4/c5, m4/c6; all selected pool h_t values reconstructed from every inverse slot in those source classes",
@@ -401,9 +417,16 @@ out = {
    "m4c4_groups_sha256":"9e555081e5a5bb25b82f32f985b01ea1cd96d7aaa603cd902039147772d3de5d",
    "fixed_core_json_sha256":"1fab189c68f550000696a315452a544c617b25e57cc949ad326391e7770d612b"},
  "receiver_key":key_json(RECEIVER_KEY),
+ "orientation_semantics":{
+   "physical_target_key":"directed C14 modulo cyclic rotation; reversal remains a separate permanent term",
+   "undirected_equivalence_class":"recorded diagnostically and is not used to merge capacity columns",
+   "reason":"A directed Hamilton cycle is a vertex permutation in the permanent expansion. Reversing a 14-cycle changes the successor map and gives a distinct permutation term, so the two orientations have separate directed capacity."
+ },
  "inverse_search":{"formal_slots":len(inverse_rows),"source_class_slot_counts":dict(sorted(slot_class_counts.items())),
    "K_W_qualified_slots":len(qualified_rows),"actual_receiver_exit_slots":sum(x["actual_exit"] for x in inverse_rows),
    "actual_selected_source_rows":len(actual_rows),
+   "actual_selected_source_rows_by_class":dict(sorted(Counter(x["source_class"] for x in actual_rows).items())),
+   "distinct_full_pool_target_keys_across_actual_source_rows":len(all_row_pool_keys),
    "all_slots":[{"block_index":x["block_index"],"block":[repr(v) for v in x["block"]],
      "orientation":x["orientation"],"source_class":x["source_class"],
      "candidate_count":len(x["candidates"]),"K":str(x["stats"]["K"]),"W":str(x["stats"]["W"]),
