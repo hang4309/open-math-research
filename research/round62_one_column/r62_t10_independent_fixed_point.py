@@ -13,7 +13,7 @@ from collections import Counter, defaultdict, deque
 from fractions import Fraction as Q
 from pathlib import Path
 
-SEED_SHA = "f3b66707a56cf642e616bed963041a36b9f931d9f8d5fdb2dc58c8528ad3085b"
+SEED_SHA = "c3706da4c928f386652d2242234a70f19287db92b0311c3d0e3512d824c474f3"
 CORE_F = {tuple(sorted(e)) for e in {
     (0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(0,6),(4,7),(7,8),(0,8),
     (4,9),(9,10),(0,10),(5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11)
