@@ -4978,3 +4978,73 @@ Latest code/workflow HEAD before this handoff append: `4205106b7ee095affe9e5768d
 - Main Run `48068006851`, job `147483037598`, on `8204a2c8c82f521d7db9884e33299980b1e4a3a2`: IN_PROGRESS.
 
 Neither R21 run has yet reached final checkout/hash verification or artifact upload. No negative-control pass or artifact is claimed. After completion, inspect the full mutation receipts, both per-receiver 14-row logs, start/end SHA, artifact member bytes and SHA before upgrading the round. The 720-row `1440/43` unrecovered mass, #55.2–#55.4, and arbitrary-n theorem remain OPEN. No issue, main, CRIM, Draft PR #5, R63, or Gmail changes.
+
+
+## 45. Source 0 independent withdrawal / actual recovery-edge certificate — 2026-12-08
+
+### 45.1 Pinned input and exact-SHA execution
+
+The source-conservation checker reads the sealed fixed-point JSON from Run `47847555674`, artifact `16073620534`. The independently downloaded artifact ZIP was 326,372,621 bytes with SHA-256
+`936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`.
+Its JSON member is 326,372,621 bytes and SHA-256
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+
+The new independent checker is `research/round62_source_conservation_audit/audit_r62_source_conservation.py`. It reconstructs source ID 0 from the full source key and the 19 original R25 root/deletion-matching signatures, regenerates its positive pool targets and its actual short-core recovery outputs, and independently recomputes the SW of one associated actual receiver. It does not import the producer or read a producer-computed source certificate.
+
+Exact-SHA workflow:
+- Run `48075575295`, job `147509530303`;
+- checkout/trigger SHA `80e49f21a51ce9216dabccf81f011c498f3056dd);
+- SUCCESS, including fixed-point input SHA check, Python compile, source certificate, final checkout SHA equality and artifact upload.
+- Report JSON SHA-256 `1232caa3da801e1c5b9bf11f8b55a32cc7601400de4e0b6a211dafafe1312b68`.
+- Artifact `16173997130`, 1,916 bytes, ZIP SHA-256 `e76d6cd7288b87ae7be09c78b24c5e991971e01edf74194c532dd424d522e041`. The ZIP and JSON member were independently downloaded and rehashed; both matched the upload receipt / workflow log.
+
+### 45.2 One-source reconstruction: source ID 0
+
+The independently reconstructed source key is:
+- `Q=(10,o0,o1));
+- matching `{o2,o3}, {0,8}, {7,9}`;
+- retained even cycle `(o10,o5,o6,o7,o8,o9,11,o4,6,5,4,3,2,1)`;
+- `D_I=28), `K=W=91/47), `beta=13/188), `f_s=1/28).
+
+From the original 19 R25 signatures, the only selected positive operation is root 10, support T, weight 1/2, matching deletion index 0, borrowing `{o2,o3}`. Replaying the complete forward operation gives exactly four distinct physical pool targets. Their pool IDs are `0,240,720,1200`, agreeing with the source row and all four source-0 rows in `pool_inverse_incidences`.
+
+For each of these four pools, the checker independently enumerates all 36 inverse slots and verifies that source 0 is exactly one qualified inverse with `f_st=1/28). It recomputes `H=2501/6622), the inverse ledger identity `H+S0+SK+SW=1), both directed R25 cycles, their generated complete physical target keys, and the original signature weights. It obtains `h_t=1) and `rho_t=1) for each pool. Thus each pool withdraws `rho_t f_st=1/28), and
+`ell_0=4/28=1/7).
+
+### 45.3 Regenerated actual recovery edges and conservation
+
+The checker independently rebuilds the short-core recovery operation from the source Q, matching and retained even skeleton. It selects the actual core borrowed pair `{0,8}` and regenerates four distinct directed receiver targets. It matches all four stored source-0 edge records by complete receiver physical key, root, borrowed pair, endpoint order, directed-output direction and operation kind; it also checks the complete source key, directed even cycle orientation, source mass and the receiver's unique qualified inverse-slot receipt.
+
+The four regenerated edges have `pi=1/4). Each receives `ell_0*pi=1/28), so the actual stored source-0 edge weights sum to `1/7). The source-level residual is exactly zero:
+`withdrawal 1/7 - actual restore 1/7 = residual 0`.
+
+The checker also sums every actual recovery-edge row by complete receiver physical key and verifies the full receiver table's `Delta_t` and incoming-edge count for every receiver key. For one actual source-0 receiver, it independently recomputes all 36 inverse slots and its SW, obtaining `SW=16659157/83273190`; the sealed receiver's existing `Delta_t) is `1/14).
+
+### 45.4 Global totals: cross-sums, not global independent reconstruction
+
+The report checks the exact sealed-ledger cross-sums:
+- sum of the 5,760 stored source-loss rows: `1800720/3311`;
+- sum of the 1,440 stored `rho_t H_t) pool rows: `1800720/3311);
+- sum of the stored actual recovery-edge restore rows: `1689840/3311);
+- difference: `1440/43), exactly the stored source-loss mass for the 720 zero-ordinary-root long rows with no actual recovery edges.
+
+These are explicitly cross-sums of the sealed source/pool/edge ledgers, not a claim that every source operation, all 1,440 pool inverse families, or every receiver's 36 inverse slots has been independently regenerated. The 720 no-edge rows and their `1440/43) mass remain OPEN for a complete restoration theorem.
+
+### 45.5 Three real negative controls
+
+All three run through the same checker predicates as the positive certificate:
+1. Delete one of source 0's four actual recovery edges: rejected by the full directed edge-set comparison.
+2. Replace one source-0 pool-incidence ID by a non-`P_s) pool: rejected by the source-to-pool association check.
+3. Mutate the sample actual receiver's stored SW by `+1/1763): rejected by the independent 36-slot SW recomputation.
+
+All three report `true` in the uploaded certificate. The artifact was independently downloaded and its ZIP/JSON hashes verified.
+
+### 45.6 Issue status and limits
+
+- #55.2: PARTIAL. The actual edge ledger is independently re-summed into every receiver's `Delta_t) and incoming count, and one actual receiver's SW is independently rebuilt from 36 inverse slots. All 21,600 receiver inverse-slot/SW calculations remain OPEN.
+- #55.3: PARTIAL. Source 0's withdrawal, four complete directed recovery edges, restore weights and zero residual are independently reconstructed. The global totals above are sealed-ledger cross-sums, not a 5,760-source independent operation replay.
+- #55.4: PARTIAL. Source 0's four positive-R25 physical pool targets and four pool inverse incidences are independently reconstructed and matched. The full 1,440-pool / 5,760-source incidence relation remains OPEN.
+- The 720 zero-root no-edge rows and `1440/43) unrecovered mass remain OPEN; no recovery is inferred from a row-sum identity.
+- The arbitrary-n theorem remains OPEN. Issue #55 remains open and untouched. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
+
+The main research verification Run `48075575097` on the same SHA was still QUEUED at this handoff update; the dedicated source-conservation workflow is independently green and does not claim main CI success.
