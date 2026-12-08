@@ -219,7 +219,7 @@ def verify(fixed_path,projection_path,repair_path,back_path,certificate_path,out
     compare(scan.get("unique_columns"),80,"candidate unique column count mismatch")
     compare(scan.get("min_SW"),str(minSW),"minimum S_W claim mismatch")
     compare(scan.get("min_count"),len(mins),"minimum tie count mismatch")
-    compare(scan.get("tie_break"),"lexicographically first canonical JSON physical target key","minimum tie-break rule mismatch")
+    compare(scan.get("tie_break"),"lexicographically first canonical JSON serialization of the normalized physical key","minimum tie-break rule mismatch")
     slot_dist=Counter(str(sum(z["legal"] and z["selected"] for z in r["slots"])) for r in rows)
     intersection_dist=Counter(",".join(map(str,r["selected_legal_hits"])) for r in rows)
     compare(scan.get("selected_slot_count_distribution"),dict(slot_dist),"80-column selected-slot distribution mismatch")
