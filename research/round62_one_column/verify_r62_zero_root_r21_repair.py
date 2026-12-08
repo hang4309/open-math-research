@@ -582,8 +582,11 @@ def verify(proj,a):
             reject("source 3240 is not a unique selected inverse")
         independently_r52=r52_long_audit(r["target_key"],slots,active,signatures)
         shared_14=shared_o7_14_slot_audit(r["target_key"],slots,proj,signatures,active)
-        if r.get("shared_o7_14_slot_audit")!=shared_14:
-            reject("shared o7 14-slot certificate mismatch")
+        shared_diff=first_json_difference(r.get("shared_o7_14_slot_audit"),shared_14,
+                                          "$.shared_o7_14_slot_audit")
+        if shared_diff:
+            reject("shared o7 14-slot certificate mismatch: "+
+                   json.dumps(shared_diff,default=str,sort_keys=True))
         claimed_r52=r.get("R52_long_operation_audit")
         if not isinstance(claimed_r52,dict) or not isinstance(independently_r52,dict):
             reject("R52 long audit object missing")
