@@ -75,7 +75,7 @@ def main(projection,audit_path,verifier):
         shared_column,cert=shared_choice;cert["selected_slot_rows"].pop()
         missing_shared_slot=d/"missing_shared_14_slot.json";missing_shared_slot.write_text(json.dumps(x))
         r5=run(verifier,projection,missing_shared_slot)
-        require_reject(r5,"missing_shared_14_slot","shared o7 14-slot certificate mismatch")
+        require_reject(r5,"missing_shared_14_slot","shared selected-slot physical identity-set mismatch")
 
         # A theorem-domain miss with no proved finite upper must remain NOT_ESTABLISHED, never zero.
         x=copy.deepcopy(base);unknown_choice=None
