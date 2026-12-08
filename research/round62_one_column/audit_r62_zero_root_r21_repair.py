@@ -526,7 +526,7 @@ def main(projection_path,out_path):
         "R25_positive_signature_not_required_for_R21_I_exit":True,
         "R52_ordinary_root_not_required_for_R21_I_exit":True,
         "all_82_edges_are_original_R21_I_edges":True},
-      "status":"SOURCE_3240_RESTORED_WITH_ORIGINAL_R21_I_EXITS; external capacity remains conditional"}
+      "status":"CONDITIONALLY_RESTORED_PENDING_EXTERNAL_CAPACITY"}
     Path(out_path).write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"source_id":SOURCE_ID,"K_k":str(Ktot),"W_s":str(Wtot),
       "R21_edges":len(all_edges),"pool_hits":len(pool_hits),"disjoint_exits":len(exits),
