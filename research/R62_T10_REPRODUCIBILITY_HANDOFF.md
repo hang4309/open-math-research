@@ -4248,9 +4248,11 @@ for the 720-row 1440/43 gap.
 The latest Claude issues #51–54 and related #47–50 were read in full;
 all have zero GitHub comments. Current status is:
 
-- #54.1: CLOSED for the stated T10 pool/ordinary-receiver budget question
-  by the original R49/R50 definitions, complete-key disjointness and
-  exact-SHA audit above. No 15/47 overload is established.
+- #54.1: OPEN pending the #55 interval-premise gate. The formula
+  `H(1-rho)+h=min(1,H+h)` is an identity only after `0<H<=1` and
+  `0<=h<=1` are established; the earlier `post>1` rejection alone was
+  tautological and did not check those hypotheses. The first-seed T10 pool
+  has `h=rho=1`, exactly at the boundary.
 - #54.2: OPEN. The 720 zero-root long rows still have 1440/43 unrecovered.
   The old §9 “closure” wording needs a local correction and the single-seed
   reachability result above must be distinguished from full restoration.
@@ -4265,9 +4267,10 @@ all have zero GitHub comments. Current status is:
 - #54.7: OPEN pending exact run/head/status repairs for the cited historical
   entries.
 - #54.8: OPEN pending the requested equation-format cleanup.
-- #52.1: The new pool audit now has five real data mutations through its
-  same acceptance functions. This does not validate the old producer's
-  tautological negative-control booleans; those are superseded evidence.
+- #52.1: The pool audit's original five data mutations cover only its
+  original data-acceptance checks. The new sixth `h=2` mutation exercises
+  the explicit R50 interval gate, but does not validate the old producer's
+  tautological negative-control booleans.
 - #52.2: OPEN. Source loss recomputation and receiver-accepted restoration
   must be distinguished from the arithmetic identity ell/|A_s| times |A_s|.
 - #52.3: OPEN. The 39-row zero-root exhaustive table, its 19 authorized
@@ -4302,6 +4305,30 @@ No Lean 4.36.0 run was performed in this audit. The arbitrary-n conjecture
 remains OPEN. No main, CRIM, Draft PR #5, R63, or Claude issue mutation was
 performed.
 
+
+
+
+- #55.1: A narrow code checkpoint now adds explicit `0<H<=1`, `0<=h<=1`,
+  and `0<=rho<=1` gates before accepting the R50 post-withdrawal identity;
+  the same capacity helper has an `h=2` exact-reason rejection mutation.
+  Exact-SHA CI is pending. This does not close #55.2–#55.4.
+- #55.2: OPEN. The 21,600 ordinary receiver columns still need all 36 inverse
+  slots independently recomputed and their `Delta_t` rebuilt from actual
+  recovery edges, not read from stored fields.
+- #55.3: OPEN. Independently recompute every source withdrawal, every actual
+  recovery-edge weight and row sum; the 720-row `1440/43` unrecovered mass
+  remains OPEN.
+- #55.4: OPEN. The pool/source incidence relation must be checked against
+  qualified inverse slots and exact `f_st=beta/W_s` weights.
+- #56.1: OPEN. The R25 exclusion and tight16 expansion are local calculation
+  evidence only; they have no exact-SHA CI workflow at this checkpoint.
+- #56.2: The narrow root-token lint repair and its successful main CI are
+  recorded in §34.5. That result applies to its exact SHA only.
+- #56.3: OPEN. Mark §29.5 superseded in place by §30.3 and align its old
+  mutation-reason wording with the accepted verifier.
+- #56.4: OPEN. Add the structural explanation for the eight R25-excluded
+  short inverse sources to §30.4, including the root-on-Q and deleted-pair
+  route definition.
 
 ## 33. Session handoff: T10 pool-budget audit, first-tight column and remaining R62 obligations — 2026-12-08
 
@@ -4540,3 +4567,40 @@ These are successful specialized runs on the exact SHA above, not a scan of all 
 - The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from a row-sum identity.
 - The global external-source mapping, all other operation families, Lean formalization of this graph-specific exclusion, and the arbitrary-n theorem remain OPEN.
 - Issues were not replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
+
+
+## 35. #55.1: R50 pool interval hypotheses are now explicit — 2026-12-08
+
+### 35.1 Exact starting state and minimal code checkpoint
+
+The actual research branch HEAD before this checkpoint was `0c4a5584254bf13b5bc486e36c38fa1811b1755f`. The current code commit is `941c2f70704d7beb53da29c431b94f79d2dd524b`; only `research/round62_pool_budget_audit/audit_t10_pool_budget.py` was changed. The existing exact-SHA workflow `.github/workflows/narayanan-r62-pool-budget-audit.yml` is path-triggered by this directory and pins the two sealed input members by SHA.
+
+### 35.2 What changed
+
+The old checker computed `rho=max(0,H+h-1)/H`, then `post=(1-rho)H+h`, and rejected only if `post>1`. Algebraically this always gives `post=min(1,H+h)`; therefore that rejection cannot detect `h>1`. Issue #55's example `H=2501/6622,h=2` demonstrates the defect: the old formula still returns `post=1`.
+
+The new shared helper `validate_pool_capacity(H,h)`, called by the positive pool-row acceptance path, checks in order:
+1. `0<H<=1`;
+2. `0<=h<=1`;
+3. computed `0<=rho<=1`;
+4. `post=min(1,H+h)` as the derived identity;
+5. the unit-capacity inequality.
+
+The same helper has a new sixth negative control using the sealed seed pool's H and `h=2`; it must reject with the exact reason `R50 pool h out of range`. This mutation calls the same capacity helper used by the actual pool acceptance path. It is deliberately not a claim that the full audit already recomputes all receiver columns or source conservation.
+
+### 35.3 What remains unproved
+
+For the sealed T10 pool population, the actual two directed R25 witnesses still give `h=1`, and the computed `rho=1`; this is equality at the upper boundary, not positive slack. The identity `post=1` is now correctly described as a consequence of the formula after its hypotheses, not as the substantive premise check.
+
+Still OPEN under #55:
+- receiver columns: recompute all 36 inverse slots per physical receiver and derive every H/S0/SK/SW value independently;
+- withdrawals and conservation: recompute source `ell_s`, sum `rho_t H_t`, and derive `Delta_t) from the actual edge list, not stored aggregate fields;
+- incidence: prove the sealed pool/source incidence rows equal the qualified inverse-source relation with exact `f_st=beta/W_s` values.
+
+The 720 zero-ordinary-root rows and `1440/43` unrecovered mass remain OPEN. The row-sum identity is not a recovery certificate.
+
+### 35.4 CI status at checkpoint creation
+
+At the time this section was committed, the new exact-SHA pool-budget run had not yet completed. No CI success is claimed for `941c2f7` until its own run, checkout SHA, logs, and artifact are inspected. The previous pool-budget SUCCESS at `96eee482` does not certify this patch. No R25/tight16 CI is claimed; those remain local evidence pending #56.1.
+
+No main, CRIM, Draft PR #5, R63, or Claude issue mutation was performed.
