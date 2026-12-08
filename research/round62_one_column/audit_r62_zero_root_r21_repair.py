@@ -400,6 +400,7 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
         target_hits=sum(t==k for t in exits)
         sid=zero_by_key.get(z["source_key"])
         f=z["beta"]/z["W_s"]
+        target_increment=Q(0)
         if len(q)==3:
             category="C4_Ps_empty"
             if ps or G!=[0,1,2] or len(exits)!=36 or target_hits!=1:
@@ -432,6 +433,7 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
                 raise AssertionError("shared o7 sealed source actual R21 exit set")
             inc=ell/len(r21_exits)
             if inc!=Q(1,1763):raise AssertionError("shared o7 sealed source per-exit increment")
+            target_increment=inc
             zero_sources.append({"source_id":sid,"source_loss":str(ell),
                 "actual_R21_edges":len(all_edges),"actual_pool_hits":len(pool_hits),
                 "actual_external_exits":len(r21_exits),"target_hit_count":1,
@@ -451,7 +453,9 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
             "W_s":str(z["W_s"]),"beta":str(z["beta"]),"f_st":str(f),
             "positive_R25_pool_count":len(ps),"positive_R25_pool_keys":[key_json(pk) for pk in ps],
             "ordinary_root_positions":G,"R52_ordinary_exit_count":len(exits),
-            "R52_target_hit_count":target_hits,"sealed_zero_root_source_id":sid})
+            "R52_ordinary_exit_keys":[key_json(t) for t in exits],
+            "R52_target_hit_count":target_hits,"R21_increment_to_target":str(target_increment),
+            "sealed_zero_root_source_id":sid})
     if class_counts!={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}:
         raise AssertionError(("shared o7 14-slot class counts",class_counts))
     if len(zero_sources)!=class_counts["C14_zero_ordinary_root"]:
