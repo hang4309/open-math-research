@@ -4484,7 +4484,7 @@ The two disputed complete physical keys are receiver indices 76 and 77. Both hav
 
 I independently enumerated all 36 inverse slots for each complete target key, using the exact directed cycle/block/direction identity, graph F-edge relation, exact rational row metrics, R25 signature derivation, and the R52 source gate. The 14 selected legal slots split exactly into 8 C4 rows, 4 C14 zero-root rows, and 2 C14 borrowed-pair rows. The same class counts and exact metrics occur at both receivers:
 
-| Class | Count | Q length | Exact row metrics | Positive R25 pool set | R52 exits | Target hits | Increment to target |
+| Class | Count | Q length | Exact row metrics | Positive R25 pool set | Ordinary-root candidate exits | Target hits | Increment to target |
 |---|---:|---:|---|---:|---:|---:|---:|
 | C4 inverse rows | 8 | 3 | `K=W=117/47`, `f=1/36`, `G_s=[0,1,2]` | 0 | 36 per row | 1 per row | 0, since `ell_upper=|P_s|f=0` |
 | C14 zero-root rows | 4 | 13 | `K=51/47`, `W=129/94`, `f=1/86`, `G_s=[]` | 4 | 0 ordinary-root exits | 1 via the sealed R21-I row | `1/1763` per source |
@@ -4498,7 +4498,7 @@ Slot identities:
 - Receiver 77: C14 block indices 3 and 4, each in both directions, are the four zero-root rows, again the same four sealed sources and `1/1763` each.
 - Receiver 77: C14 block index 0, pair `(o10,o5)`, both directions, is the two borrowed-pair rows. Their `G_s` positions are `[3]` and `[10]`; each has 12 R52 exits but neither outputs receiver root `o7`.
 
-Thus `14 = 8 + 4 + 2`. The eight C4 rows do reach the target, but have `P_s=0`; the two borrowed-pair rows have positive pool sets but miss the target root; the four zero-root rows are exactly the four sealed R21-I sources. The complete selected-slot contribution to each shared receiver is exactly `4/1763`; the other ten selected slots contribute zero. This also resolves #54.6 for these two exact keys: its eight C4 and two borrowed-pair non-720 slots have now been individually accounted.
+Thus `14 = 8 + 4 + 2`. The eight C4 rows do reach the target and have 36 ordinary-root candidate exits each, but have `P_s=0`; the two borrowed-pair rows have positive pool sets but miss the target root; the four zero-root rows are exactly the four sealed R21-I sources. The complete selected-slot contribution to each shared receiver is exactly `4/1763`; the other ten selected slots contribute zero. This also resolves #54.6 for these two exact keys: its eight C4 and two borrowed-pair non-720 slots have now been individually accounted.
 
 ### 34.3 R52 long-source necessary-condition check
 
@@ -4526,8 +4526,8 @@ The pushes also automatically queued broad-trigger historical workflows; no manu
 
 ### 34.6 Remaining OPEN obligations
 
-- #53.1 is resolved for the exact shared receiver keys 76 and 77 by the 14-slot accounting above. Other ordinary-root `e<30` keys remain OPEN until individually enumerated or covered by a proved uniform lemma.
-- #53.2 is resolved locally for these two keys using the remaining `S_W` allowance `271055/763092`; this is not a global external-source bound.
+- #53.1's mathematics is resolved for the exact shared receiver keys 76 and 77 by the 14-slot accounting above. The producer/verifier still contain the generic theorem-domain-to-zero classification and have not yet been patched to consume this finite audit; automated classification remains OPEN. Other ordinary-root `e<30` keys remain OPEN until individually enumerated or covered by a proved uniform lemma.
+- #53.2's arithmetic is resolved locally for these two keys using the remaining `S_W` allowance `271055/763092`; the producer/verifier's external-capacity acceptance check still uses the broader `1-H-delta-inc` margin and remains OPEN for code-level repair. This is not a global external-source bound.
 - #53.3–#53.5 remain OPEN: dynamic restoration status, emitted/validated rotation witnesses, and robust R52-candidate/false-zero mutation tests are not yet fixed.
 - #53.6–#53.7 remain OPEN as verifier defects: the cross-source and backward-intersection verifiers still need to derive source intersections and counts rather than hardcode expected answers, with exact length/key-set checks.
 - #54.6 is resolved only for the 10 non-720 selected slots at receivers 76 and 77; the other #54 capacity, 720-row and historical-documentation obligations remain OPEN.
