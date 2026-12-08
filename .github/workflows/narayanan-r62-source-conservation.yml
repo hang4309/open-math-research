@@ -1,0 +1,75 @@
+name: Narayanan R62 source 0 withdrawal and actual-edge certificate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_source_conservation_audit/**"
+      - ".github/workflows/narayanan-r62-source-conservation.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  source-zero-conservation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact checkout before execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+      - name: Download pinned fixed-point artifact read-only
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.zip | cut -d' ' -f1)" = \
+            "936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4"
+          unzip -p /tmp/r62-fixed/r62-t10-independent-fixed-point.zip \
+            r62-t10-independent-fixed-point.json > /tmp/r62-t10-independent-fixed-point.json
+          test "$(sha256sum /tmp/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+      - name: Compile independent source-conservation checker
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_source_conservation_audit/audit_r62_source_conservation.py
+      - name: Rebuild source 0 withdrawal, four directed edges, receiver SW and three negative controls
+        run: |
+          set -euo pipefail
+          python -I research/round62_source_conservation_audit/audit_r62_source_conservation.py \
+            /tmp/r62-t10-independent-fixed-point.json \
+            /tmp/r62-source0-conservation.json \
+            | tee /tmp/r62-source0-conservation.log
+          sha256sum /tmp/r62-source0-conservation.json
+      - name: Verify exact checkout and output hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          sha256sum /tmp/r62-source0-conservation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-source0-conservation-\${{ github.sha }}
+          path: |
+            /tmp/r62-source0-conservation.json
+            /tmp/r62-source0-conservation.log
