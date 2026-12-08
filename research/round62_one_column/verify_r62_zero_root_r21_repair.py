@@ -269,15 +269,33 @@ def shared_o7_candidate_gate_audit(target_key,slots,signatures):
         if len(exits)!=12*len(G) or len(set(exits))!=len(exits):
             reject("shared o7 K-gate candidate exit uniqueness")
         f=z["beta"]/z["W"]
-        rows.append({"slot":{"component_index":z["slot"][0],"even_length":z["slot"][1],
-            "block_index":z["slot"][2],"direction":z["slot"][3],
-            "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]]},
+        cycle_id=rot(z["even_cycle"])
+        block_id=ep(z["slot"][4])
+        slot_identity={"even_cycle_rotation":[list(v) if isinstance(v,tuple) else v for v in cycle_id],
+            "physical_block":[list(v) if isinstance(v,tuple) else v for v in block_id],
+            "direction":z["slot"][3]}
+        ordinary_witnesses=[]
+        for qi,v in enumerate(q):
+            prev=q[qi-1];nxt=q[(qi+1)%len(q)]
+            ordinary_witnesses.append({"position":qi,
+                "vertex":list(v) if isinstance(v,tuple) else v,
+                "previous":list(prev) if isinstance(prev,tuple) else prev,
+                "next":list(nxt) if isinstance(nxt,tuple) else nxt,
+                "all_three_ordinary":all(isinstance(w,tuple) and bool(w) and w[0]=="o"
+                    for w in (v,prev,nxt))})
+        rows.append({"slot_identity":slot_identity,
+            "slot":{"component_index":z["slot"][0],"even_length":z["slot"][1],
+                "block_index":z["slot"][2],"direction":z["slot"][3],
+                "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]]},
+            "Q":[list(v) if isinstance(v,tuple) else v for v in q],
+            "ordinary_root_witnesses":ordinary_witnesses,
             "K_k":str(z["K"]),"W_s":str(z["W"]),"beta":str(z["beta"]),
             "f_st":str(f),"G_s":G,"P_s_count":len(ps),"exit_count":len(exits),
             "target_hit_count":sum(t==target for t in exits),
             "target_exit_keys":[key_json(t) for t in exits],
             "passes_original_K_gate":z["K"]>=1 and z["W"]>=1,
             "passes_widened_K_gate":z["K"]>=Q(42,47) and z["W"]>=1})
+    rows.sort(key=lambda row:json.dumps(row["slot_identity"],sort_keys=True,separators=(",",":")))
     original_hits=sum(r["target_hit_count"] for r in rows if r["passes_original_K_gate"])
     widened_hits=sum(r["target_hit_count"] for r in rows if r["passes_widened_K_gate"])
     mutated=dict(target_key);mutated["root"]=["o",999]
@@ -459,7 +477,8 @@ def first_json_difference(a,b,path="$"):
             if d:return d
     elif isinstance(a,list):
         if len(a)!=len(b):
-            return {"path":path,"producer_length":len(a),"verifier_length":len(b)}
+            return {"path":path,"producer_length":len(a),"verifier_length":len(b),
+                    "producer_values":repr(a),"verifier_values":repr(b)}
         for i,(x,y) in enumerate(zip(a,b)):
             d=first_json_difference(x,y,path+f"[{i}]")
             if d:return d
