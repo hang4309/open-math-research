@@ -5059,3 +5059,147 @@ The first workflow revisions are not counted as successful evidence:
 - The missing serializer was added, and Run `48075575295` on `80e49f21a51ce9216dabccf81f011c498f3056dd` then passed the entire dedicated workflow and produced the independently verified artifact `16173997130`.
 
 These failures remain failures; they are not overwritten by the successful run.
+
+
+### 46. Structurally distinct source 1440: independent R25 pool and R52 restoration reconstruction
+
+The starting branch tip for this continuation was verified as
+`a463bcfe856e99b3aaf9568117fb3cbfd9ff8fd2`; its HANDOFF blob matched the
+branch's current file. The prior §45 source-0 evidence was retained and not
+recomputed. The fixed-point ZIP was independently downloaded again:
+5,675,657 bytes, SHA-256
+`936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`.
+Its JSON member was 326,372,621 bytes, SHA-256
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78).
+
+A genuinely different long source was selected: source ID 1440. Its complete
+source key is:
+```text
+Q=(10,o10,1,2,3,4,5,6,o4,11,o5,o6,o7)
+M={(o8,o9),(0,8),(7,9)}
+retained_even={(o0,o1,o2,o3)}
+```
+The independent R21 recomputation gives
+`D_I=88`, `K=51/47`, `W=66/47`, `beta=3/188`,
+`f_s=1/88`, and sealed source loss `1/22`. The selected positive
+R25 signature is still root 10, support T, per-direction weight 1/2.
+This is not the long-recovery root: under the R52 §3 definition
+`G_s={v in Q: v and both cyclic neighbours are ordinary}`, the unique
+ordinary root is `o6`.
+
+#### 46.1 Forward source-to-pool reconstruction
+
+The checker independently regenerates the 19 R25 root/deletion-matching
+signatures from the six C5 profiles and their exact weights, then replays
+the complete source Q, matching and retained even skeleton. The four
+distinct full physical pool keys map to pool IDs
+`95,119,120,121`, exactly matching source 1440's P_s association.
+
+#### 46.2 Reverse pool-to-source reconstruction
+
+For each of those four pool physical keys, the checker enumerates all 36
+inverse slots and independently recomputes endpoint legality, K/W qualification,
+and exact rational weights. Each pool has 16 qualified inverse sources.
+It constructs a unique map from all 5,760 complete source keys, then matches
+every qualified slot against that map and compares the complete 16-ID set
+against both `pool_keys.inverse_source_ids` and
+`pool_inverse_incidences`, including each incidence's full source key and
+component/block/direction receipt. Each of the four pools contains source
+1440 exactly once.
+
+Each pool recomputes:
+- `H=2501/6622`, `S0=12/47`, `SK=3/47`,
+  `SW=94357/311234`;
+- the two directed R25 cycles and their full generated physical target keys;
+- `h=1`, `rho=1`, and the inverse-ledger identity
+  `H+S0+SK+SW=1`.
+
+Thus source 1440's exact pool withdrawal is
+`4*(rho*f_st)=4/88=1/22`. This is a four-pool local reconstruction, not
+the complete 1,440-pool/5,760-source incidence proof.
+
+#### 46.3 R52 long-ordinary recovery reconstruction
+
+Using the R52 §3 ordinary-root rule rather than the sealed edge rows, the
+checker derives the unique `G_s={o6}`. For each of the three source matching
+pairs it regenerates both endpoint attachment patterns and both directed
+outputs, producing 12 distinct complete receiver physical keys. The 12
+generated identities match all 12 stored source-1440 recovery records by
+root, borrowed pair, endpoint order, direction, operation kind and full
+receiver key. The directed receiver even-cycle orientation and each stored
+receiver inverse-slot receipt are independently checked against all 36
+recomputed slots of that receiver.
+
+The source's equal per-exit allocation is `pi=1/12`; each edge restores
+`(1/22)/12=1/264`. The 12 actual edge weights sum to `1/22`, so the
+source-level residual is exactly zero.
+
+#### 46.4 Negative controls
+
+The same association and edge-set predicates reject all six mutations:
+- missing forward P_s association;
+- duplicate forward P_s association;
+- missing reverse pool-to-source association;
+- duplicate reverse pool-to-source association;
+- wrong complete recovery target physical key;
+- wrong directed recovery orientation.
+
+#### 46.5 Exact-SHA CI and uploaded artifact
+
+The independent checker is
+`research/round62_source_conservation_audit/audit_r62_source1440.py`;
+the exact-SHA workflow is
+`.github/workflows/narayanan-r62-source1440-conservation.yml`.
+
+The checker and workflow were committed on the research branch in commits
+`9a6da788546e8613124be386dae55a4d1bf5157f`,
+`cf9aad80c809f9cab79fe0f575327dcae0d4be6d`, and the R52-root-definition
+correction `c1159a513d289e14157976b454b593c48ad50675`.
+
+Final dedicated run:
+- Run `48090241123`, job `147561585904`, SUCCESS;
+- trigger SHA and actual checkout SHA both
+  `c1159a513d289e14157976b454b593c48ad50675`;
+- Python 3.12 setup, `py_compile`, fixed-point SHA check, source-1440
+  reconstruction, exact checkout-SHA check, and artifact upload all SUCCESS;
+- report JSON SHA-256
+  `20484f295a00c19cc0defb504f1fbeebb68cc07500eaeeb1cfbd8940b832bec9`.
+
+Artifact `16181745147` was independently downloaded and rehashed:
+- ZIP: 2,420 bytes, SHA-256
+  `5933c123cbf7f6a405c2a4cf7604ad1641a19ab8967e9c847cfcd5eca0ee1983`;
+- JSON: 3,583 bytes, SHA-256
+  `20484f295a00c19cc0defb504f1fbeebb68cc07500eaeeb1cfbd8940b832bec9`;
+- log: 2,557 bytes, SHA-256
+  `1c137631558a92a593f3a79061b9aa66c6a2185bf7d6bd29ab61844ced2a4aed`;
+- SHA receipt: 104 bytes, SHA-256
+  `4597cad97bad0698faad099105e4e001b76bcd1a8a79003df5370223afa75a39`.
+
+For source 0's earlier artifact `16173997130`, the independently
+downloaded ZIP is 1,916 bytes with SHA-256
+`e76d6cd7288b87ae7be09c78b24c5e991971e01edf74194c532dd424d522e041`;
+its JSON member is 7,845 bytes with SHA-256
+`1232caa3da801e1c5b9bf11f8b55a32cc7601400de4e0b6a211dafafe1312b68`.
+This clarifies the ZIP size versus the JSON member size.
+
+Main CI is kept separate from this dedicated Python certificate. The earlier
+main research run `48075575097` on `80e49f21...` is now completed SUCCESS,
+including its Lean step. The main research run `48090241140` for the newer
+checker commit `c1159a5...` was still QUEUED at this handoff update. The
+source-1440 dedicated workflow does not run Lean and makes no Lean claim.
+
+#### 46.6 Scope and issue status
+
+This closes only the source-1440 finite reconstruction and its exact
+source-level conservation. It does not close the global 21,600 receiver
+inverse-slot/SW calculations, the complete pool-source incidence relation,
+the 720 zero-ordinary-root long rows and their `1440/43` open mass, or the
+arbitrary-size theorem. Issue #55.3 and #55.4 remain PARTIAL and open; no
+issue was replied to or closed. No main, CRIM, Draft PR #5, or R63 changes
+were made.
+
+For the new personal GitHub notifications, only the three failed source-0
+workflow notices corresponding to Runs `48074960504`, `48075049062`,
+and `48075307473` were read and archived, since those failures are now
+explicitly recorded in §45.7. The previously checked notification batch was
+not rescanned; no other mail was archived or deleted.
