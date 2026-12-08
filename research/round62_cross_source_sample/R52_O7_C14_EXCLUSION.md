@@ -19,7 +19,7 @@ Both target keys have root `o7`, one ordinary C4, one directed C14, and matching
 
 The recorded column values are identical:
 `H=4963/17028`, `S0=0`, `SK=33/94`, `SW=286093/800316`, old `Delta=0`.
-The four distinct sealed source rows contribute `4/1763) at each shared physical key, not `2/1763). The latter is the two-source amount for an exclusive column. Subtracting the four-source amount gives the exact remaining selected-slot budget
+The four distinct sealed source rows contribute `4/1763 at each shared physical key, not `2/1763). The latter is the two-source amount for an exclusive column. Subtracting the four-source amount gives the exact remaining selected-slot budget
 `SW - 4/1763 = 271055/763092`.
 The component remainder `11467/16236` is a different, larger quantity and is not the external-flow allowance.
 
