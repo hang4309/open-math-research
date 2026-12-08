@@ -332,7 +332,7 @@ def shared_o7_candidate_gate_audit(target,slots,signatures):
     mutated=dict(target);mutated["root"]=("o",999)
     mutated_key=physical_key(mutated)
     mutated_hits=sum(sum(1 for item in r["target_exit_keys"] if physical_key(item)==mutated_key)
-        for r in rows if r["passes_original_K_gate"])
+        for r in rows if r["passes_widened_K_gate"])
     return {"candidate_rows":rows,"candidate_count":len(rows),
         "original_K_gate_target_hits":original_hits,
         "widened_K_gate_target_hits":widened_hits,
@@ -465,8 +465,8 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
     candidate_gate=shared_o7_candidate_gate_audit(target,slots,signatures)
     if candidate_gate["candidate_count"]!=6 or candidate_gate["original_K_gate_target_hits"]!=0 or candidate_gate["widened_K_gate_target_hits"]!=6:
         raise AssertionError(("shared o7 K-gate sensitivity mismatch",candidate_gate))
-    if candidate_gate["mutated_target_root_hits"]==candidate_gate["original_K_gate_target_hits"]:
-        raise AssertionError("shared o7 target-root mutation did not change hit count")
+    if candidate_gate["mutated_target_root_hits"]==candidate_gate["widened_K_gate_target_hits"]:
+        raise AssertionError("shared o7 target-root mutation did not change widened-gate hit count")
     B=sum((z["beta"] for z in slots),Q(0))
     H=sum((z["f_st"] for z in slots if z["endpoint_legal"] and z["selected"]),Q(0))
     S0=(1-B)+sum((z["beta"] for z in slots if not z["endpoint_legal"]),Q(0))
