@@ -1,4 +1,5 @@
 name: Narayanan R62 full finite source-pool reconstruction
+# Exact-SHA workflow activation checkpoint; the checker is read-only against sealed input.
 
 on:
   push:
