@@ -182,7 +182,9 @@ def r52_long_operation_audit(target_key,slots,active,signatures,metric_cache):
             if pdata is None:
                 rho=Q(0);unknown_pool_keys.append(key_json(pk0))
             else:
-                rho=Q(pdata["rho_t"])
+                h_pool=Q(pdata["h_t"]);rho=Q(pdata["rho_t"])
+                if h_pool<0 or h_pool>1:raise AssertionError(("R52 active pool h outside R50 interval",str(h_pool)))
+                if rho<0 or rho>1:raise AssertionError(("R52 active pool rho outside R50 interval",str(rho)))
                 known_pool_mass+=rho*f
             pool_rows.append({"pool_key":key_json(pk0),"active_in_verified_component":pdata is not None,
                 "rho_t":str(rho),"source_edge_weight":str(f),
@@ -240,14 +242,20 @@ def r52_long_operation_audit(target_key,slots,active,signatures,metric_cache):
                 "directed_even":[list(v) if isinstance(v,tuple) else v for v in target_hits[0]["directed_even"]]}})
     total_upper=sum((Q(x["R52_exit_weight_upper"]) for x in rows if x["target_hit_count"]),Q(0))
     total_known=sum((Q(x["R52_exit_weight_known_component"]) for x in rows if x["target_hit_count"]),Q(0))
+    c4_core_count=sum(isinstance(v,int) and 0<=v<12 for c in even if len(c)==4 for v in c)
+    unknown_pool_count=sum(len(x["unknown_pool_keys"]) for x in rows)
+    upper_proved=(c4_core_count!=2 and unknown_pool_count==0)
     return {"receiver_key":key_json(target_key),"receiver_root":target_root,
-        "receiver_long_even_length":e,"receiver_C4_core_endpoint_count":
-            sum(isinstance(v,int) and 0<=v<12 for c in even if len(c)==4 for v in c),
+        "receiver_long_even_length":e,"receiver_C4_core_endpoint_count":c4_core_count,
+        "R52_short_geometry_applicable":c4_core_count==2,
         "R52_long_theorem_e_ge_30":e>=30,
         "formal_R52_long_inverse_source_count":len(rows),
         "sources_actually_reaching_this_receiver":sum(x["target_hit_count"] for x in rows),
         "exact_known_component_R52_Delta":str(total_known),
         "rigorous_R52_Delta_upper_using_rho_le_1":str(total_upper),
+        "R52_long_upper_status":"PROVED_BY_COMPLETE_SELECTED_INVERSE_ENUMERATION" if upper_proved else "NOT_ESTABLISHED",
+        "R52_long_Delta_upper":str(total_upper) if upper_proved else "NOT_ESTABLISHED",
+        "unknown_R25_pool_key_count":unknown_pool_count,
         "all_source_rows":rows}
 
 def inverse_slots(target,metric_cache):
@@ -336,7 +344,7 @@ def main(projection_path,out_path):
     if increment!=Q(1,1763):raise AssertionError(("exit increment",increment))
     final_edge_weight=f+increment
     if final_edge_weight!=Q(1,82):raise AssertionError(("final row edge weight",final_edge_weight))
-    metric_cache={};exit_rows=[];column_min=None;sw_min=None;r52_upper_max=Q(0)
+    metric_cache={};exit_rows=[];column_min=None;sw_min=None;r52_upper_max=Q(0);sw_remaining_rows=[];all_r52_upper_proved=True
     for edge in exits:
         target=edge["target_json"];slots=inverse_slots(target,metric_cache)
         B=sum((s["beta"] for s in slots),Q(0))
@@ -412,11 +420,18 @@ def main(projection_path,out_path):
         # Both ordinary-root and core-root receiver branches require the
         # complete R52 inverse audit before any R52 upper bound is read.
         r52_audit=r52_long_operation_audit(k,slots,active,signatures,metric_cache)
-        r52_upper=Q(r52_audit["rigorous_R52_Delta_upper_using_rho_le_1"])
-        if SW<=increment+r52_upper:raise AssertionError(("SW alone does not cover R21 plus R52 long upper",str(SW),str(increment),str(r52_upper)))
+        r52_upper_status=r52_audit["R52_long_upper_status"]
+        if r52_upper_status=="PROVED_BY_COMPLETE_SELECTED_INVERSE_ENUMERATION":
+            r52_upper=Q(r52_audit["R52_long_Delta_upper"])
+            remaining_sw=SW-increment-r52_upper
+            if remaining_sw<0:raise AssertionError(("SW does not cover known R21 plus R52 upper",str(SW),str(increment),str(r52_upper)))
+            if r52_upper>r52_upper_max:r52_upper_max=r52_upper
+            sw_remaining_rows.append(remaining_sw)
+        else:
+            r52_upper=None;remaining_sw="NOT_ESTABLISHED"
+            all_r52_upper_proved=False
         if sw_min is None or SW<sw_min:sw_min=SW
-        if r52_upper>r52_upper_max:r52_upper_max=r52_upper
-        if margin<0:raise AssertionError(("R21 exit allocation exceeds component capacity",str(margin)))
+        if margin<0:raise AssertionError(("R21 reroute exceeds component column capacity",str(margin)))
         if column_min is None or margin<column_min:column_min=margin
         exit_rows.append({"target_key":key_json(k),"source_id":SOURCE_ID,
           "R52_long_operation_audit":r52_audit,
@@ -451,17 +466,22 @@ def main(projection_path,out_path):
             "old_one_odd_and_modern_output_odd_cycle_count_at_most_two":True,
             "target_retained_odd_cycle_count":len(target["odd_cycles"]),
             "F_connected_component_extension_excluded":connected,
-            "known_external_R50_delta_upper_bound":"0" if not r52_short_receiver_geometry and not r52_long_theorem_domain else "NOT_ESTABLISHED",
-            "scope":"R21 I inverses are included in H/S0/SK/SW; R52 applicability classified by actual target geometry and e>=30 theorem domain"},
+            "R52_long_upper_status":r52_upper_status,
+            "R52_long_Delta_upper":str(r52_upper) if r52_upper is not None else "NOT_ESTABLISHED",
+            "R52_short_geometry_applicable":r52_short_receiver_geometry,
+            "scope":"finite selected R52-long inverse enumeration; short-family upper is established only when the two-core-endpoint geometry is absent"},
           "R52_long_inverse_candidates":r52_long_inverse_candidates,
           "column":{"formal_inverse_slots":len(slots),"inverse_beta_sum":str(B),
             "H":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
             "existing_Delta_component":str(delta),"existing_incoming_edges_component":incoming,
             "R50_new_Delta":str(increment),"final_load_component":str(H+delta+increment),
             "remaining_component_margin":str(margin),
-            "external_competition_delta_assumption":"0",
-            "external_capacity_headroom_after_this_source":str(margin),
-            "external_competition_condition":"actual external Delta is unknown; conditional capacity requires it <= remaining_component_margin"}})
+            "R52_long_upper_status":r52_upper_status,
+            "R52_long_Delta_upper":str(r52_upper) if r52_upper is not None else "NOT_ESTABLISHED",
+            "remaining_SW_after_R21_and_R52_upper":str(remaining_sw),
+            "external_competition_delta_claim":"NOT_ESTABLISHED",
+            "external_capacity_headroom_after_this_source":str(remaining_sw),
+            "external_competition_condition":"actual other-family external Delta remains NOT_ESTABLISHED; any future numeric claim must be <= remaining_SW_after_R21_and_R52_upper"}})
     if len(exit_rows)!=82:raise AssertionError("wrong exit ledger length")
     # Row conservation: 4 pool edges are withdrawn; 82 exits are reweighted to 1/82.
     before=86*f
@@ -493,12 +513,13 @@ def main(projection_path,out_path):
         "minimum_SW_before_new_increment":str(sw_min),
         "minimum_SW_after_new_increment":str(sw_min-increment),
         "maximum_R52_long_external_Delta_upper":str(r52_upper_max),
-        "minimum_SW_after_R21_and_R52_upper":str(sw_min-increment-r52_upper_max),
+        "all_82_R52_long_upper_proved":all_r52_upper_proved,
+        "minimum_SW_after_R21_and_R52_upper":str(min(sw_remaining_rows)) if all_r52_upper_proved and sw_remaining_rows else "NOT_ESTABLISHED",
         "minimum_remaining_margin_after_this_source":str(column_min),
         "maximum_H":str(max(Q(c["column"]["H"]) for c in exit_rows)),
         "minimum_H":str(min(Q(c["column"]["H"]) for c in exit_rows)),
         "all_component_capacity_checks_pass":True,
-        "external_competition":"UNKNOWN; per-column upper allowance is the recorded remaining_component_margin"},
+        "external_competition":"NOT_ESTABLISHED; bounded R52-long upper and remaining SW are recorded per column; other families are not set to zero"},
       "authorization":{"operation":"R21 I-layer, all odd-cycle channels, actual root and matching choices",
         "F_connected_for_R21_component_exclusion":connected,
         "odd_cycle_count":len(odd),
