@@ -64,6 +64,19 @@ def main(projection,audit_path,verifier):
         r4=run(verifier,projection,missing_candidate)
         require_reject(r4,"missing_R52_candidate","R52 inverse candidate identity-set mismatch")
 
+        # Delete one selected-slot row from the two shared o7/C14 local certificates.
+        x=copy.deepcopy(base);shared_choice=None
+        for column_index,column in enumerate(x["receiver_columns"]):
+            cert=column.get("shared_o7_14_slot_audit")
+            if isinstance(cert,dict):
+                shared_choice=(column_index,cert)
+                break
+        if shared_choice is None:raise SystemExit("shared o7 14-slot certificate was not emitted")
+        shared_column,cert=shared_choice;cert["selected_slot_rows"].pop()
+        missing_shared_slot=d/"missing_shared_14_slot.json";missing_shared_slot.write_text(json.dumps(x))
+        r5=run(verifier,projection,missing_shared_slot)
+        require_reject(r5,"missing_shared_14_slot","shared o7 14-slot certificate mismatch")
+
         # A theorem-domain miss with no proved finite upper must remain NOT_ESTABLISHED, never zero.
         x=copy.deepcopy(base);unknown_choice=None
         for column_index,column in enumerate(x["receiver_columns"]):
@@ -74,8 +87,8 @@ def main(projection,audit_path,verifier):
         if unknown_choice is None:raise SystemExit("no NOT_ESTABLISHED R52 column available for false-zero mutation")
         unknown_column,ext=unknown_choice;ext["R52_long_Delta_upper"]="0"
         false_zero=d/"false_zero_r52_upper.json";false_zero.write_text(json.dumps(x))
-        r5=run(verifier,projection,false_zero)
-        require_reject(r5,"false_zero_R52_upper","external source intersection classification mismatch")
+        r6=run(verifier,projection,false_zero)
+        require_reject(r6,"false_zero_R52_upper","external source intersection classification mismatch")
 
         # Find a shared o7/C14 column where a proved finite R52 upper leaves
         # an SW allowance strictly below the old component margin.
@@ -93,15 +106,16 @@ def main(projection,audit_path,verifier):
         capacity_column,c,remaining,component=capacity_choice
         c["external_competition_delta_claim"]=str(remaining+Q(1,1000))
         overload=d/"external_SW_overload.json";overload.write_text(json.dumps(x))
-        r6=run(verifier,projection,overload)
-        require_reject(r6,"external_SW_overload","EXTERNAL_SW_CAPACITY_OVERLOAD")
+        r7=run(verifier,projection,overload)
+        require_reject(r7,"external_SW_overload","EXTERNAL_SW_CAPACITY_OVERLOAD")
         print(json.dumps({"positive_exit_code":ok.returncode,
           "missing_R21_exit_reason":r1.stderr.strip(),
           "wrong_root_reason":r2.stderr.strip(),
           "reversed_inverse_cycle_reason":r3.stderr.strip(),
           "missing_R52_candidate_reason":r4.stderr.strip(),
-          "false_zero_R52_upper_reason":r5.stderr.strip(),
-          "external_SW_overload_reason":r6.stderr.strip(),
+          "missing_shared_14_slot_reason":r5.stderr.strip(),
+          "false_zero_R52_upper_reason":r6.stderr.strip(),
+          "external_SW_overload_reason":r7.stderr.strip(),
           "reversal_target_column_index":selected_column,
           "reversal_full_source_key":selected_row["full_source_key"],
           "reversal_inverse_slot":selected_row["inverse_slot"],
