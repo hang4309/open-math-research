@@ -4605,9 +4605,10 @@ The dedicated pool-budget workflow completed SUCCESS:
 - Python 3.12.16; sealed fixed-point and seed member SHA checks passed;
 - all 1,440 pool ledgers and the 21,600-key receiver partition were
   processed; 46,080 stored recovery edges were counted;
-- seven mutations all returned exact exit code 1, including the isolated
-  `h=2` helper test and the real signature-weight data-path mutation, both
-  rejected with `R50 pool h out of range`; all seven had no traceback;
+- six mutations all returned exact exit code 1, including
+  `pool_h_out_of_range` with reason `R50 pool h out of range`; all six
+  receipts record no traceback. This is the original six-control run only;
+  it does not include the later signature-weight data-path mutation.
 - output retains 720 zero-root rows and `1440/43` as OPEN.
 
 Artifact `16161812915`: ZIP size 63,839 bytes, ZIP SHA-256
