@@ -4308,10 +4308,12 @@ performed.
 
 
 
-- #55.1: A narrow code checkpoint now adds explicit `0<H<=1`, `0<=h<=1`,
-  and `0<=rho<=1` gates before accepting the R50 post-withdrawal identity;
-  the same capacity helper has an `h=2` exact-reason rejection mutation.
-  Exact-SHA CI is pending. This does not close #55.2–#55.4.
+- #55.1: The R50 interval-premise gate is implemented and exact-SHA CI
+  passed on `941c2f70704d7beb53da29c431b94f79d2dd524b` (Run
+  `48047583663`, job `147412626599`). The same capacity helper rejected
+  `h=2` with exact reason `R50 pool h out of range`, exit code 1 and no
+  traceback. This closes only the interval-premise checker defect, not
+  #55.2–#55.4 or the full pool-capacity proof.
 - #55.2: OPEN. The 21,600 ordinary receiver columns still need all 36 inverse
   slots independently recomputed and their `Delta_t` rebuilt from actual
   recovery edges, not read from stored fields.
@@ -4594,13 +4596,34 @@ For the sealed T10 pool population, the actual two directed R25 witnesses still 
 
 Still OPEN under #55:
 - receiver columns: recompute all 36 inverse slots per physical receiver and derive every H/S0/SK/SW value independently;
-- withdrawals and conservation: recompute source `ell_s`, sum `rho_t H_t`, and derive `Delta_t) from the actual edge list, not stored aggregate fields;
+- withdrawals and conservation: recompute source `ell_s`, sum `rho_t H_t`, and derive `Delta_t` from the actual edge list, not stored aggregate fields;
 - incidence: prove the sealed pool/source incidence rows equal the qualified inverse-source relation with exact `f_st=beta/W_s` values.
 
 The 720 zero-ordinary-root rows and `1440/43` unrecovered mass remain OPEN. The row-sum identity is not a recovery certificate.
 
-### 35.4 CI status at checkpoint creation
+### 35.4 Exact-SHA CI receipt
 
-At the time this section was committed, the new exact-SHA pool-budget run had not yet completed. No CI success is claimed for `941c2f7` until its own run, checkout SHA, logs, and artifact are inspected. The previous pool-budget SUCCESS at `96eee482` does not certify this patch. No R25/tight16 CI is claimed; those remain local evidence pending #56.1.
+The dedicated pool-budget workflow completed SUCCESS:
+- Run `48047583663`, job `147412626599`;
+- trigger and actual checkout SHA both
+  `941c2f70704d7beb53da29c431b94f79d2dd524b`;
+- Python 3.12.16; sealed fixed-point and seed member SHA checks passed;
+- all 1,440 pool ledgers and the 21,600-key receiver partition were
+  processed; 46,080 stored recovery edges were counted;
+- six mutations all returned exact exit code 1, including
+  `pool_h_out_of_range` with reason `R50 pool h out of range`, and all
+  six receipts record no traceback;
+- output retains 720 zero-root rows and `1440/43` as OPEN.
+
+Artifact `16161812915`: ZIP size 63,839 bytes, ZIP SHA-256
+`3cffe07dd7b700211b54cb2e7f0ae10e8f87fe0030f082a1e7f54fbf40f1b097`.
+The JSON member is 621,664 bytes, SHA-256
+`764788f64457d146900a79d195b44988368348fac4e0b8edc3553c36e5419c84`;
+the manifest records the script SHA-256
+`a86125dce8c739002478c168b315f874bcf8b5a7edaef6bdcb9bc77823f379aa`.
+This exact-SHA success certifies the narrow interval gate and the existing
+pool audit checks only. It does not certify receiver-column recomputation,
+source withdrawal conservation, or the pool/source incidence relation.
+No R25/tight16 CI is claimed; those remain local evidence pending #56.1.
 
 No main, CRIM, Draft PR #5, R63, or Claude issue mutation was performed.
