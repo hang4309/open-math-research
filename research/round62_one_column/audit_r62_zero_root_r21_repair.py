@@ -333,8 +333,9 @@ def shared_o7_candidate_gate_audit(target,slots,signatures):
                 "all_three_ordinary":all(isinstance(w,tuple) and bool(w) and w[0]=="o"
                     for w in (v,prev,nxt))})
         rows.append({"slot_identity":slot_identity,
-            "slot":{"component_index":z["component_index"],"even_length":z["even_length"],
-                "block_index":z["block_index"],"direction":z["direction"],
+            # Component/block indices depend on arbitrary cycle-list and
+            # rotation origins; the canonical identity above is invariant.
+            "slot":{"even_length":z["even_length"],"direction":z["direction"],
                 "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
             "Q":[list(v) if isinstance(v,tuple) else v for v in q],
             "ordinary_root_witnesses":ordinary_witnesses,
