@@ -103,6 +103,7 @@ def inverse_slots(target):
 
 def compare(actual,expected,reason):
     if actual!=expected:reject(reason)
+def qtext(x):return str(x.numerator)+"/"+str(x.denominator)
 
 def source_data(row):
     s=row["source_key"];q=tuple(map(fr,s["Q"]));M=tuple(tuple(map(fr,p)) for p in s["matching"]);E=tuple(tuple(map(fr,c)) for c in s["retained_even"]);odd=(q,)+SAT
