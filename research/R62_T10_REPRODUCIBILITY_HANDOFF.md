@@ -5402,3 +5402,151 @@ The subsequent HANDOFF-only commit `8b7d9ced42d9bc0925648b342ea990945b6703e0`
 triggered main research verification Run `48097502377`, also IN_PROGRESS
 at the follow-up poll. The dedicated Python source-pool workflow remains
 Run `48096902245` SUCCESS on its exact SHA; it is not a Lean run.
+
+
+## 48. Paired core-root I-splice candidates for four zero-root long sources — 2026-12-08
+
+### 48.1 Structural obstruction and alternative root class
+
+The R52 long repair uses
+`G_s={v in Q: v and both cyclic Q-neighbours are ordinary}`.
+For the 720 long rows with `G_s=empty`, this particular operation has no
+root. This is a statement about the R52 ordinary-root selector, not a proof
+that every F-legal I-splice is absent.
+
+A different sufficient local condition is available in the fixed graph:
+if a source matching contains a pair `{a,b}` of ordinary vertices, then
+both attachment patterns at any chosen Q-root `v` are F-legal, because
+each ordinary endpoint is F-adjacent to every distinct ordinary or core
+vertex in Q. In particular, a core root can be used even when `G_s` is
+empty. This only establishes graph legality. It does not by itself establish
+a useful receiver column or capacity; those must be checked by complete
+directed physical key and all inverse slots.
+
+### 48.2 Four-source witness, not a 720-row sweep
+
+A targeted witness was built from the four already identified zero-root
+long rows `3240,3264,4302,4806`. No source-0, source-1440, full #55.4
+association, or 720-row candidate sweep was rerun. Each of these four rows
+has `|Q|=13`, `D_I=86`, `f_s=1/86`, four positive R25 pools, and
+source loss `ell_s=2/43`. Each has `G_s=empty`, but its matching contains
+an all-ordinary pair:
+- sources 3240 and 4302: `{o8,o9}`;
+- sources 3264 and 4806: `{o6,o9}`.
+
+The first pair is spliced at core root 1; the second at core root 4.
+The root is in Q, the borrowed pair is disjoint from Q, and the two
+attachment endpoints are checked directly in F. For each pair of source
+rows, opposite endpoint orders and opposite output directions produce
+the same complete directed receiver key.
+
+### 48.3 Receiver A: sources 3240 and 4302
+
+Complete receiver key:
+```json
+{"root":1,
+ "odd_cycles":[[1000,1001,1002,1003,1004],[1005,1006,1007,1008,1009],
+               [1010,1011,1012,1013,1014],[1015,1016,1017,1018,1019]],
+ "even_cycles":[[["o",0],["o",1],["o",2],["o",3]],
+                [["o",10],["o",8],["o",9],2,3,4,5,6,["o",4],11,
+                 ["o",6],["o",7],10,["o",5]]],
+ "matching":[[0,8],[7,9]]}
+```
+
+- Source 3240: predecessor `o10`, borrowed pair `(o8,o9)`,
+  successor `2`, endpoint order `(o8,o9)`, output direction 0.
+- Source 4302: predecessor `2`, borrowed pair `(o8,o9)`,
+  successor `o10`, endpoint order `(o9,o8)`, output direction 1.
+
+Both operations are F-legal. The receiver's 36 inverse slots were
+independently rebuilt. The source identities, with Q compared modulo
+cyclic rotation only, match exactly two qualified slots:
+`(component=1, block=12, direction=0)` for 3240 and
+`(component=1, block=12, direction=1)` for 4302. Both have
+`D=86, K=51/47, W=129/94, beta=3/188, f=1/86`.
+
+The full column partition is:
+- `H=2153/5676`, `S0=27/94`, `SK=9/94`;
+- `SW=63413/266772`;
+- existing actual incoming `Delta=0`;
+- the two candidate sources demand `4/43`, leaving
+  `38597/266772` of SW.
+
+The key is not one of the 1,440 active pool keys and is absent from the
+stored actual-recovery receiver/edge sets.
+
+### 48.4 Receiver B: sources 3264 and 4806
+
+Complete receiver key:
+```json
+{"root":4,
+ "odd_cycles":[[1000,1001,1002,1003,1004],[1005,1006,1007,1008,1009],
+               [1010,1011,1012,1013,1014],[1015,1016,1017,1018,1019]],
+ "even_cycles":[[["o",0],["o",1],["o",2],["o",3]],
+                [["o",10],1,2,3,["o",6],["o",9],5,6,["o",4],11,
+                 ["o",7],["o",8],10,["o",5]]],
+ "matching":[[0,8],[7,9]]}
+```
+
+- Source 3264: predecessor `3`, borrowed pair `(o6,o9)`,
+  successor `5`, endpoint order `(o6,o9)`, output direction 0.
+- Source 4806: predecessor `5`, borrowed pair `(o6,o9)`,
+  successor `3`, endpoint order `(o9,o6)`, output direction 1.
+
+Both operations are F-legal. The receiver's 36 inverse slots were
+independently rebuilt. The source identities match exactly two qualified
+slots: `(component=1, block=12, direction=0)` for 3264 and
+`(component=1, block=12, direction=1)` for 4806. Both have
+`D=86, K=51/47, W=129/94, beta=3/188, f=1/86`.
+
+The full column partition is:
+- `H=93/301`, `S0=12/47`, `SK=15/94`;
+- `SW=7813/28294`;
+- existing actual incoming `Delta=0`;
+- the two candidate sources demand `4/43`, leaving
+  `5181/28294` of SW.
+
+This key is also outside every active pool and absent from the stored
+actual-recovery receiver/edge sets.
+
+### 48.5 Proposed source allocation and mutation controls
+
+For this four-source witness, each source assigns `pi=1` to its one
+selected receiver edge. Its proposed restoring weight is therefore
+`ell_s*pi=2/43`; its source-level residual after this single edge is zero.
+Each new receiver receives two such edges, total demand `4/43`. The two
+receiver keys are distinct, and the per-column SW checks above include the
+competition between the two candidate sources sharing each target.
+
+Four same-predicate negative controls reject:
+1. missing one source-to-column assignment;
+2. duplicate source-to-column assignment;
+3. reversing the complete directed target cycle (rotation is normalized,
+   reversal is not);
+4. changing the inverse-slot direction receipt.
+
+This is a concrete candidate allocation on two new physical columns, not
+yet a globally accepted R50 reroute. The witness only accounts for these
+four source rows (combined candidate mass `8/43`). It does not exclude
+additional operation families outside the sealed source ledger, nor does
+it prove a reusable pairing for the remaining 716 zero-root rows.
+
+### 48.6 Checker, exact-SHA workflow and scope
+
+The targeted checker is
+`research/round62_source_conservation_audit/audit_r62_zero_root_core_splice.py`;
+the dedicated workflow is
+`.github/workflows/narayanan-r62-zero-root-core-splice.yml`.
+The local run used the sealed fixed-point JSON SHA-256
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`,
+reconstructed the two target keys, all 72 inverse slots, exact column
+partitions and four negative controls successfully. The workflow has been
+committed but its exact-SHA CI receipt and artifact are pending at this
+handoff checkpoint; no CI success is claimed yet.
+
+The checker is Python-only and does not run Lean. No Lean claim is made.
+The 716 remaining zero-root sources, all-source candidate-column competition,
+global actual-edge/SW accounting, the 21,600 receiver columns, and the full
+`1440/43` remain OPEN. The arbitrary-n theorem remains OPEN. Issues
+#53–#57 were read only and not replied to or closed. No main, CRIM, Draft
+PR #5, or R63 changes were made.
