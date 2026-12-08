@@ -4459,7 +4459,7 @@ The first next task is #54.2, not another capacity sweep: preserve the
 withdrawal marker now present in §9.5, and finish the source-level accounting
 for the 720 zero-ordinary-root long rows. Recover or reconstruct a
 reproducible row-level ledger containing each complete directed source key,
-its `P_s), actual loss, candidate versus actual recovery targets, and
+its `P_s`, actual loss, candidate versus actual recovery targets, and
 the exact reason no actual recovery edge is generated. Keep the full
 `1440/43` explicitly OPEN unless a real receiver-accepted routing proof
 is supplied. Do not infer restoration from `ell/|A_s|` arithmetic or
