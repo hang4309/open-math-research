@@ -667,7 +667,7 @@ Claude issues were not replied to or closed. No Lean 4.36.0 execution
 occurred.
 
 
-## 9. Independent R25-selected T10 fixed-point closure from the four verified pool seeds — 2026-12-07
+## 9. Independent R25-selected T10 reachable subpopulation and OPEN restoration gap — 2026-12-07
 
 ### 9.1 Exact provenance and acceptance
 
@@ -854,17 +854,21 @@ from the full-P_s loss 16/43. This is not a contradiction: it is the
 explicitly measured change when P_s is expanded to all actual forward
 targets rather than clipped to the four initial seeds.
 
-### 9.5 Negative controls and boundaries
+### 9.5 Negative controls and boundaries — previous claim withdrawn
 
-The actual generator rejects:
-- a wrong root in the full physical key;
-- a duplicated R25 directed cycle;
-- a missing R25 direction;
-- omission of an actual recovery edge;
-- a source whose complete P_s differs from the inverse-pool union;
-- a recovery edge without exactly one full-key receiver inverse slot.
+> **WITHDRAWN:** the earlier sentence "The actual generator rejects" the
+> following mutations was not established by the sealed artifact. The four
+> booleans stored by the original generator were not sufficient evidence that
+> a mutated generator output had been passed through the acceptance path.
+> Do not cite those booleans as negative-control results.
 
-All four explicit mutation controls in the artifact are true.
+The later independent audit in §32 sends five real mutations of the sealed
+fixed-point data through its own acceptance functions: missing R25 direction,
+wrong pool root, reversed directed R25 cycle, missing recovery edge, and
+pool/ordinary-receiver overlap. All five are rejected with exact reasons and
+without traceback. This validates those data-acceptance checks; it does not
+claim that the original fixed-point generator source itself was mutation-
+tested. Generator-source mutation coverage remains OPEN.
 
 **Global limitation:** this fixed point is the complete positive-R25 T-root-10
 component reachable from the four verified seed pools. It does not include
@@ -1380,9 +1384,11 @@ The independent verifier reconstructs all 36 slots itself, matches them by
 the complete slot identity, and compares every complete source key and exact
 rational field. A 36-slot count alone is not accepted.
 
-### 13.4 External source classes and R50 column slack
+### 13.4 [WITHDRAWN] External source classes and R50 column slack — superseded by §§14–15
 
-For each receiver target, the verified geometry is:
+> **WITHDRAWN.** The blanket assertion that every one of the 82 receiver targets has core root 10 is false. Consequently the R25/R52/legacy exclusion list and the resulting zero-external-Delta conclusion below are not valid for the full 82-column set. Retain the text only as the historical, now-refuted argument. Use the actual mixed-root classification in §§14–15; in particular an ordinary root with e=14 is outside the e>=30 theorem domain and remains NOT_ESTABLISHED.
+
+For each receiver target, the earlier (withdrawn) argument asserted:
 - singleton root is core vertex 10, not an ordinary vertex;
 - its retained C4 is entirely ordinary (all four vertices are (o_i));
 - it retains exactly four odd cycles;
@@ -1879,12 +1885,18 @@ member `short_long_c5_target.json` SHA-256
 It intentionally stores the four physical target keys and scalar pool
 ledger, but not `new_R25_directed_source_rows` or `operation_witness`.
 
-The original deterministic producer
-`research/round62_one_column/check_short_long_c5_target.py` DOES construct
-those two directed rows directly from the original R25/R50 operation. Its
-source contains `new_R25_direction_sources(...)`, runs the original
-`forward_outputs(...)` for each direction, requires exactly one regenerated
-full physical target key, and stores for each direction:
+The sealed artifact was produced by the source at run
+47756075560 / checkout 562cbe8e6a2c1191a09108190b387943c0dceeed.
+That version of check_short_long_c5_target.py did NOT store
+new_R25_directed_source_rows or operation_witness; it stored only the scalar
+pool ledger and four physical target keys. The explicit opposite-direction
+witness reconstruction was added later in commit
+fd9419a2cf943b464076e677706851647d4fb4eb (2026-12-07 20:56 Beijing).
+Therefore the following provenance is from a post-seal modified producer,
+not from the producer version that created the sealed artifact. Its source
+contains new_R25_direction_sources(...), runs forward_outputs(...) for each
+direction, requires exactly one regenerated full physical target key, and
+stores for each direction:
 - direction index and directed cycle;
 - root and original R50 root weight;
 - full old source Q and matching;
@@ -1892,8 +1904,8 @@ full physical target key, and stores for each direction:
 - borrowed matching pair;
 - independently regenerated full physical target key.
 
-The sealed artifact remains read-only. A separate invocation of this exact
-original producer now regenerates a provenance JSON. The consumer accepts
+The sealed artifact remains read-only. A separate invocation of the later
+post-seal producer revision regenerates a provenance JSON. The consumer accepts
 the sealed C5 JSON and this separately regenerated provenance JSON as two
 inputs, independently compares their complete physical keys and scalar
 pool ledger fields, then replays each of the two stored direction witnesses.
@@ -3102,38 +3114,26 @@ The first protects the original selected-slot slack; the second protects
 the complete column load. They are not interchangeable. Unknown operation
 families remain explicit upper-bound obligations, not silently zero.
 
-### 25.6 Exact same-key capacity at the first collision
+### 25.6 [SUPERSEDED] Historical two-source partial load at the first collision — corrected by §26.4
 
-At both receiver indices 76 and 77 the accepted source-3240 artifact records:
-[
-H=4963/17028,\quad S_0=0,\quad S_K=33/94,\quad
-S_W=286093/800316.
-]
-At both keys:
-- old component (Delta=0);
-- old incoming recovery-edge count (=0);
-- source-3240 increment (=1/1763);
-- R52-long external upper (=0).
+> **SUPERSEDED.** The value 2/1763 below was the exact subtotal for the
+> two-source sample containing only source 3240 and source 3264. It was not
+> the complete same-key incoming load at receivers 76 and 77. Section 26.4
+> subsequently reconstructed four distinct sources and corrected the total
+> to 4/1763. The old residual below is not the final residual and must not
+> be cited as an exact full-column margin.
 
-Adding the real source-3264 contribution gives:
-[
-A_{R50}(t)=\frac1{1763}+\frac1{1763}=\frac2{1763}.
-]
-The remaining selected-slot slack is exactly:
-[
-\frac{286093}{800316}-\frac2{1763}
-=\boxed{\frac{11692589}{32812956}}>0.
-]
-The full component remainder is separately:
-[
-1-\frac{4963}{17028}-\frac2{1763}
-=\frac{493873}{698148}>0.
-]
-There is no old-(Delta) or R52 increment to add at these two keys, and
-the two new contributions are from distinct source keys. This is a concrete
-shared-column collision and a direct witness that independent per-source
-testing of the same (S_W) would be invalid: the two increments must be
-summed before checking the column.
+At the earlier two-source checkpoint, receiver indices 76 and 77 had:
+- old component Delta=0;
+- old incoming recovery-edge count 0;
+- source-3240 increment 1/1763;
+- source-3264 increment 1/1763.
+
+Thus the two-source subtotal was 2/1763. The then-computed selected-slot
+remainder 11692589/32812956 and component remainder 493873/698148 were
+conditional on that incomplete source set. They are retained only as a
+historical checkpoint. The corrected four-source result and its residuals
+are in §26.4.
 
 ### 25.7 Executable checkpoint and exact-SHA CI
 
