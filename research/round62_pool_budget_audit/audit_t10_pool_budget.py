@@ -47,7 +47,7 @@ def F(x,y):
     if isinstance(y,tuple) and y and y[0]=="o": return isinstance(x,int) and 0<=x<12
     return False
 def pair_key(p): return tuple(sorted((fr(p[0]),fr(p[1])),key=atom))
-def matching_key(m): return tuple(sorted((pair_key(p) for p in m),key=repr))
+def matching_key(m): return tuple(sorted((pair_key(p) for p in m),key=lambda p:tuple(map(atom,p))))
 def cycle_key(c):
     c=tuple(map(fr,c))
     return min((c[i:]+c[:i] for i in range(len(c))),key=lambda z:tuple(map(atom,z)))
