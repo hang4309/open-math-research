@@ -78,6 +78,43 @@ jobs:
           python -I research/round62_one_column/verify_r62_zero_root_r21_repair.py \
             /tmp/r62-zero-root-r21-projection.json \
             /tmp/r62-zero-root-r21-repair.json | tee /tmp/r62-r21-verifier.txt
+      - name: Print independently derived shared-o7 14-slot and K-gate evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("/tmp/r62-zero-root-r21-repair.json").read_text())
+          shared=[r["shared_o7_14_slot_audit"] for r in report["receiver_columns"]
+                  if r.get("shared_o7_14_slot_audit") is not None]
+          assert len(shared)==2, ("expected two complete shared physical keys",len(shared))
+          for cert in sorted(shared,key=lambda x:x["receiver_index"]):
+              gate=cert["K_gate_sensitivity"]
+              print("SHARED_O7_C14_ACCEPT",json.dumps({
+                  "receiver_index":cert["receiver_index"],
+                  "physical_key_sha256":cert["physical_key_sha256"],
+                  "class_counts":cert["class_counts"],
+                  "four_source_increment":cert["four_source_aggregate_R21_increment"],
+                  "SW":cert["SW"],
+                  "remaining_SW":cert["remaining_SW_after_four_sources"],
+                  "missing_one_source_remaining":cert["missing_one_source_mutation"]["remaining_increment"],
+                  "missing_one_source_rejected":cert["missing_one_source_mutation"]["rejected"],
+                  "candidate_count":gate["candidate_count"],
+                  "original_K_gate_hits":gate["original_K_gate_target_hits"],
+                  "widened_K_gate_hits":gate["widened_K_gate_target_hits"],
+                  "mutated_target_root_hits":gate["mutated_target_root_hits"]},
+                  sort_keys=True))
+              assert cert["class_counts"]=={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}
+              assert cert["four_source_aggregate_R21_increment"]=="4/1763"
+              assert cert["missing_one_source_mutation"]["remaining_increment"]=="3/1763"
+              assert gate["candidate_count"]==6
+              assert gate["original_K_gate_target_hits"]==0
+              assert gate["widened_K_gate_target_hits"]==6
+              assert gate["mutated_target_root_hits"]==0
+          assert sum(c["K_gate_sensitivity"]["candidate_count"] for c in shared)==12
+          assert sum(c["K_gate_sensitivity"]["widened_K_gate_target_hits"] for c in shared)==12
+          PY
       - name: Send exact-reason data mutations through the same verifier entry point
         run: |
           set -euo pipefail
