@@ -4916,3 +4916,51 @@ If producer and verifier complete, inspect the first actual shared-key full phys
 The R21 workflow must still pass its full same-verifier mutation harness, print both receiver 76/77 certificates and six candidate rows each, verify start/end checkout SHA, and upload an artifact whose bytes and hashes are checked. Main CI success alone does not satisfy this gate.
 
 No #55.2–#55.4 work is started before the shared-o7 verifier is accepted. The 720-row `1440/43` unrecovered mass and arbitrary-n theorem remain OPEN. No issue was replied to or closed; no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
+
+
+## 43. Shared-o7 positive verifier accepted; exact-reason mutation expectation corrected — 2026-12-08
+
+### 43.1 Positive verification on `4b69b2d`
+
+R21 Run `48067361470`, job `147480773676`, on exact code SHA `4b69b2dc590290f93b2064db23c60ccd457aa85c` completed producer generation, independent read-only verification, and the two-column shared-o7 summary step successfully.
+
+The summary log contains both recognized complete physical keys:
+- receiver 76, SHA-256 `ccf17759b5127a6a30cf91bd60ae694a84d06c7222ca4a4892606bffe6f09d83`;
+- receiver 77, SHA-256 `2879e7aeeca143a388970493ede0b199086d835f14b647bcacfc3c1a83901670`.
+
+For each independently verified receiver, the log reports:
+- selected-slot class counts `8 C4_Ps_empty + 4 C14_zero_ordinary_root + 2 C14_borrowed_pair`;
+- four-source increment `4/1763`;
+- `S_W=286093/800316);
+- remaining SW `271055/763092);
+- four-source omission mutation recomputes `3/1763) and is rejected;
+- six K-gate sensitivity candidates, zero original-gate hits and six widened-`K>=42/47` hits.
+
+Across both keys this is 12 candidates. The verifier's full physical-identity join passed, including the `R21_increment_to_target` field. Thus the earlier `0` versus `1/1763` difference at `selected_slot_rows[8]` was an array-position mismatch, not a same-physical-slot mathematical disagreement: once rows were joined by full source key, directed even cycle modulo rotation, physical block and inverse direction, every field agreed. The successful run establishes this comparison result, but its artifact upload did not occur because the subsequent mutation harness failed; a new log step has therefore been added to print all 14 slot identities and increments per receiver explicitly.
+
+### 43.2 Mutation harness failure was an expected-reason mismatch
+
+The same run then failed in the missing-shared-slot negative control. The mutation correctly removed one selected-slot row, and the independent verifier rejected it with the more precise reason:
+`shared selected-slot physical identity-set mismatch`.
+The test harness still expected the older generic reason
+`shared o7 14-slot certificate mismatch`.
+The verifier rejection itself was correct; the harness's expected diagnostic was stale. There was no traceback. Because the harness exited nonzero, final checkout/hash verification and artifact upload were skipped. This run is therefore positive-verifier SUCCESS but overall R21 workflow FAILURE, not full acceptance.
+
+### 43.3 Narrow correction and explicit slot logging
+
+The mutation harness now expects the actual exact rejection reason `shared selected-slot physical identity-set mismatch`; it still requires exit code 1, the `INDEPENDENT_REJECT:` prefix, and no traceback. No negative control was removed or weakened.
+
+The R21 workflow's shared-o7 summary now prints, for every one of the 14 selected slots at each receiver: class, complete canonical physical slot identity, K/W/beta/f, positive-R25 pool count, ordinary-root positions, R52 exit count, target-hit count, R21 increment to target, and sealed zero-root source ID. This provides a readable record of the exact slot carrying zero versus `1/1763`, rather than a positional row number.
+
+### 43.4 New exact-SHA run
+
+Current branch HEAD is `4205106b7ee095affe9e5768dccabad326c76a99). Exact runs:
+- R21 Run `48068015871` on `4205106b7ee095affe9e5768dccabad326c76a99`: QUEUED at checkpoint creation;
+- R21 Run `48068006975` on `8204a2c8c82f521d7db9884e33299980b1e4a3a2`: IN_PROGRESS; this run contains the corrected mutation reason and detailed per-slot log step;
+- main Run `48068006851` on `8204a2c8c82f521d7db9884e33299980b1e4a3a2`: IN_PROGRESS.
+
+No complete mutation pass, final checkout SHA, artifact, or uploaded-byte verification is claimed yet. The `4b69b2d` positive run's missing artifact is not reconstructed or treated as uploaded.
+
+### 43.5 Scope
+
+The positive verifier now accepts both shared receiver certificates and the 8/4/2, 12-candidate summaries. Full R21 acceptance still awaits the corrected exact-reason mutation run, final SHA check and artifact. #55.2–#55.4 remain deferred until that acceptance. The 720-row `1440/43` unrecovered mass and arbitrary-n theorem remain OPEN. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
