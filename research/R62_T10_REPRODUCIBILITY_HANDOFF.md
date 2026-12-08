@@ -4527,13 +4527,13 @@ Slot identities:
 - Receiver 77: C14 block indices 3 and 4, each in both directions, are the four zero-root rows, again the same four sealed sources and `1/1763` each.
 - Receiver 77: C14 block index 0, pair `(o10,o5)`, both directions, is the two borrowed-pair rows. Their `G_s` positions are `[3]` and `[10]`; each has 12 R52 exits but neither outputs receiver root `o7`.
 
-Thus `14 = 8 + 4 + 2`. The eight C4 rows do reach the target and have 36 ordinary-root candidate exits each, but have `P_s=0`; the two borrowed-pair rows have positive pool sets but miss the target root; the four zero-root rows are exactly the four sealed R21-I sources. The complete selected-slot contribution to each shared receiver is exactly `4/1763`; the other ten selected slots contribute zero. This also resolves #54.6 for these two exact keys: its eight C4 and two borrowed-pair non-720 slots have now been individually accounted.
+Thus `14 = 8 + 4 + 2`. The eight C4 rows do reach the target and have 36 ordinary-root candidate exits each, but have `P_s=0`; the two borrowed-pair rows have positive pool sets but miss the target root; the four zero-root rows are exactly the four sealed R21-I sources. The complete selected-slot contribution to each shared receiver is exactly `4/1763`; the other ten selected slots contribute zero. This is local finite arithmetic evidence only. It did not resolve #54.6: the 8/4/2 classification and twelve-row R52 candidate table had no producer script or exact-SHA CI at this point. The later production integration and exact-SHA status are tracked separately below.
 
 ### 34.3 R52 long-source necessary-condition check
 
 For a C14 receiver, the R52 long inverse construction has `Q_length=13`; all 14 adjacent physical blocks and both directions were enumerated. Of the 28 C14 slots, 24 satisfy the preliminary long-source structure (ordinary Q root, at least four core matching vertices, and nonempty `G_s`). A source can output this receiver only if target root `o7` itself is in `G_s`, i.e. position 0 of Q.
 
-Exactly six of the 24 preliminary candidates have position 0 in `G_s`. All six are endpoint-legal but fail the selection gate because `K_k` is either `42/47` or `45/47`, strictly below 1; all have `W_s=111/94`. The exact block, direction, and `G_s` positions are recorded in `research/round62_cross_source_sample/R52_O7_C14_EXCLUSION.md`. The other 18 preliminary candidates do not have `o7` in `G_s` and cannot output this receiver. Two other candidates per receiver pass the K/W gate, but their `G_s` is `[10]` or `[3]`, never position 0, so their target-hit count is zero.
+For each receiver, six of its 24 preliminary candidates have position 0 in `G_s`; the two-receiver table therefore has twelve rows total. All twelve are endpoint-legal but fail the selection gate because `K_k` is either `42/47` or `45/47`, strictly below 1; all have `W_s=111/94`. The exact block, direction, and `G_s` positions are recorded in `research/round62_cross_source_sample/R52_O7_C14_EXCLUSION.md`. The other 18 preliminary candidates do not have `o7` in `G_s` and cannot output this receiver. Two other candidates per receiver pass the K/W gate, but their `G_s` is `[10]` or `[3]`, never position 0, so their target-hit count is zero.
 
 This is a direct finite inverse-slot exclusion, not an application of the `e>=30` theorem outside its domain. For the C4 rows, the short-C4 theorem's hypothesis is absent; their zero increment is established instead by the exact `P_s=0` computation above. The full 14-slot classification, rather than theorem-domain failure, is the reason the two non-720 classes contribute zero at these targets.
 
@@ -4565,7 +4565,7 @@ These are successful specialized runs on the exact SHA above, not a scan of all 
 - #53.2 now uses `S_W - actual R21 increment - proved R52-long upper` as the external allowance; the component margin remains a separate diagnostic. Other-family external Delta is explicitly `NOT_ESTABLISHED`, never assumed zero. The narrow-band overload mutation is pending exact-SHA acceptance in §36; no global external-source bound is claimed.
 - #53.3 now emits `CONDITIONALLY_RESTORED_PENDING_EXTERNAL_CAPACITY`; #53.4 rotation-witness output remains OPEN. #53.5 now has same-verifier missing-candidate, false-zero-upper, missing-14-slot, and SW-overload mutations; exact-SHA acceptance is pending in §36.
 - #53.6–#53.7 remain OPEN as verifier defects: the cross-source and backward-intersection verifiers still need to derive source intersections and counts rather than hardcode expected answers, with exact length/key-set checks.
-- #54.6's ten non-720 selected slots at receivers 76 and 77 are now classified in the production verifier by §36; all other #54 capacity, 720-row and historical-documentation obligations remain OPEN.
+- #54.6 remains OPEN pending an exact-SHA producer/verifier run that independently derives the 8/4/2 classification and twelve-row K-gate sensitivity table from the two full physical receiver keys. The other #54 capacity, 720-row and historical-documentation obligations also remain OPEN.
 - The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from a row-sum identity.
 - The global external-source mapping, all other operation families, Lean formalization of this graph-specific exclusion, and the arbitrary-n theorem remain OPEN.
 - Issues were not replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
@@ -4581,14 +4581,9 @@ The actual research branch HEAD before this checkpoint was `0c4a5584254bf13b5bc4
 
 The old checker computed `rho=max(0,H+h-1)/H`, then `post=(1-rho)H+h`, and rejected only if `post>1`. Algebraically this always gives `post=min(1,H+h)`; therefore that rejection cannot detect `h>1`. Issue #55's example `H=2501/6622,h=2` demonstrates the defect: the old formula still returns `post=1`.
 
-The new shared helper `validate_pool_capacity(H,h)`, called by the positive pool-row acceptance path, checks in order:
-1. `0<H<=1`;
-2. `0<=h<=1`;
-3. computed `0<=rho<=1`;
-4. `post=min(1,H+h)` as the derived identity;
-5. the unit-capacity inequality.
+The shared helper `validate_pool_capacity(H,h)`, called by the positive pool-row acceptance path, checks the substantive hypotheses `0<H<=1` and `0<=h<=1`. The subsequent bounds `0<=rho<=1` and `post<=1`, and the identity `post=min(1,H+h)`, are algebraic consequences of those hypotheses and are not independent rejection tests. In the sealed T10 data, the two opposite R25 directions each contribute `1/2`, so `h=1` exactly at the upper boundary.
 
-The same helper has a new sixth negative control using the sealed seed pool's H and `h=2`; it must reject with the exact reason `R50 pool h out of range`. This mutation calls the same capacity helper used by the actual pool acceptance path. It is deliberately not a claim that the full audit already recomputes all receiver columns or source conservation.
+The direct `h=2` negative control checks the helper in isolation only. A seventh negative control changes a real pool row's R25 signature weight and both direction records consistently to 1, updates its aggregate `h_t=2`, and calls the complete `check_pool_row` acceptance path; it must reject with `R50 pool h out of range`. This is distinct from the function-only test and exercises the signature-to-data path.
 
 ### 35.3 What remains unproved
 
@@ -4610,9 +4605,9 @@ The dedicated pool-budget workflow completed SUCCESS:
 - Python 3.12.16; sealed fixed-point and seed member SHA checks passed;
 - all 1,440 pool ledgers and the 21,600-key receiver partition were
   processed; 46,080 stored recovery edges were counted;
-- six mutations all returned exact exit code 1, including
-  `pool_h_out_of_range` with reason `R50 pool h out of range`, and all
-  six receipts record no traceback;
+- seven mutations all returned exact exit code 1, including the isolated
+  `h=2` helper test and the real signature-weight data-path mutation, both
+  rejected with `R50 pool h out of range`; all seven had no traceback;
 - output retains 720 zero-root rows and `1440/43` as OPEN.
 
 Artifact `16161812915`: ZIP size 63,839 bytes, ZIP SHA-256
