@@ -43,9 +43,11 @@ def key_json(k):
 def sk(odd,m,e):return (fam(odd),mm(m),fam(e))
 def source_json(odd,m,e):
     def ser(x):return [ser(y) for y in x] if isinstance(x,tuple) else x
-    return {"odd_cycles":[ser(c) for c in odd],
+    # Serialize the same rotation-only, cycle-family identity used by
+    # sk(); arbitrary cycle starting vertices are not physical source data.
+    return {"odd_cycles":[ser(c) for c in fam(odd)],
             "matching":[ser(p) for p in mm(m)],
-            "retained_even":[ser(c) for c in e]}
+            "retained_even":[ser(c) for c in fam(e)]}
 def json_vertex(v):
     return [json_vertex(x) for x in v] if isinstance(v,tuple) else v
 def derive_signatures():
