@@ -4878,3 +4878,41 @@ No producer/verifier acceptance, negative-control pass, final checkout SHA, or a
 ### 41.4 Remaining scope
 
 No #55.2–#55.4 source-conservation certificate has been started before the shared-slot verifier is accepted. The 720 zero-root rows, unrecovered `1440/43`, global source conservation, and arbitrary-n theorem remain OPEN. Issue #57 remains open and untouched. No main, CRIM, Draft PR #5, R63, or Gmail changes were made.
+
+
+## 42. Correct shared-o7 certificate presence contract — 2026-12-08
+
+### 42.1 Exact failure and why the valid positive run was called "missing"
+
+Exact R21 Run `48064105580`, job `147469493458`, checked out `7144c77c84647cd7c4597bff1abda2da7728f2ce`. Producer generation succeeded. The independent verifier exited 1 with
+`INDEPENDENT_REJECT: shared o7 14-slot certificate missing`; the shared summary, mutations, end-SHA check and artifact upload were skipped.
+
+This was a verifier presence-contract bug, not a missing producer certificate at the two target keys. The producer writes the `shared_o7_14_slot_audit` field on every one of the 82 receiver rows. Its value is a full certificate only when `shared_o7_14_slot_audit()` recognizes one of the two complete shared-o7 physical keys (76 or 77); for the other 80 receiver keys the function intentionally returns Python `None`, serialized as JSON `null`.
+
+The verifier independently calls the same kind of physical-key recognizer. It therefore also obtains `shared_14 is None` on those 80 non-shared receiver rows. But its old guard unconditionally required the producer field to be a dict:
+`if not isinstance(claimed_shared,dict): reject("shared o7 14-slot certificate missing")`.
+Thus it rejected the first ordinary non-shared receiver row even though producer and verifier agreed that no shared-o7 certificate should exist there. The real shared-o7 certificates were not the object being rejected.
+
+### 42.2 Narrow correction
+
+On exact starting HEAD `2c3a75cbb685664996d24bd968c0d1caae1d691d`, only the independent verifier's presence contract was changed. It now branches on the independently computed `shared_14`:
+- if the independently reconstructed physical key is not one of the two shared-o7 keys (`shared_14 is None`), the producer field must also be exactly `None`; an unexpected certificate is rejected;
+- if the independently reconstructed physical key is shared-o7, the producer field must be a dict with a selected-slot list, otherwise it is rejected with the more precise message `shared o7 14-slot certificate missing at recognized physical key`.
+
+For a recognized key, all existing full-identity, duplicate-key, identity-set, per-row and summary comparisons remain unchanged. No default certificate, producer-derived verifier result, skipped check, or weakened missing-certificate condition was introduced.
+
+### 42.3 Exact rerun
+
+The correction is committed at `4b69b2dc590290f93b2064db23c60ccd457aa85c`. Exact-SHA runs:
+- R21 dedicated Run `48067361470`, job `147480773676`;
+- main research verification Run `48067361612`.
+
+At this handoff update both runs were still in progress. The R21 job had passed checkout, exact-SHA check, fixed-point artifact download, Python compilation and deterministic projection construction; producer generation was still running. No producer/verifier acceptance, full negative-control pass, two-column log, final SHA, or artifact is claimed yet.
+
+### 42.4 Next acceptance gate
+
+If producer and verifier complete, inspect the first actual shared-key full physical slot identity at which any field differs. For each zero-root selected row, independently compare the source ID and canonical full source key, all 86 directed R21 edge keys, the four active-pool hits, all 82 external exit keys, the exact receiver physical key, actual target-hit count, normalized old edge weight, and per-exit increment. In particular, the earlier `0` versus `1/1763` discrepancy is not resolved until both sides are joined by full directed physical identity and the target edge is shown or absent in the actual 86-edge set.
+
+The R21 workflow must still pass its full same-verifier mutation harness, print both receiver 76/77 certificates and six candidate rows each, verify start/end checkout SHA, and upload an artifact whose bytes and hashes are checked. Main CI success alone does not satisfy this gate.
+
+No #55.2–#55.4 work is started before the shared-o7 verifier is accepted. The 720-row `1440/43` unrecovered mass and arbitrary-n theorem remain OPEN. No issue was replied to or closed; no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
