@@ -23,7 +23,7 @@ The recorded column values are identical: `H=4963/17028`, `S0=0`, `SK=33/94`, `S
 
 All 36 inverse slots were enumerated for each complete target key. The 14 selected legal slots split exactly into 8 C4 rows, 4 C14 zero-root rows, and 2 C14 borrowed-pair rows. The same class counts and exact metrics occur at both receivers:
 
-| Class | Count | Q length | Exact row metrics | Positive R25 pool set | R52 exits | Target hits | Increment to target |
+| Class | Count | Q length | Exact row metrics | Positive R25 pool set | Ordinary-root candidate exits | Target hits | Increment to target |
 |---|---:|---:|---|---:|---:|---:|---:|
 | C4 inverse rows | 8 | 3 | `K=W=117/47`, `f=1/36`, `G_s=[0,1,2]` | 0 | 36 per row | 1 per row | 0, since `ell_upper=|P_s|f=0` |
 | C14 zero-root rows | 4 | 13 | `K=51/47`, `W=129/94`, `f=1/86`, `G_s=[]` | 4 | 0 ordinary-root exits | 1 via the sealed R21-I row | `1/1763` per source |
@@ -37,7 +37,7 @@ Slot identities:
 - Receiver 77: C14 block indices 3 and 4, each in both directions, are the four zero-root rows, again the same four sealed sources and `1/1763` each.
 - Receiver 77: C14 block index 0, pair `(o10,o5)`, both directions, is the two borrowed-pair rows. Their `G_s` positions are `[3]` and `[10]`; they have 12 R52 exits each but neither outputs receiver root `o7`.
 
-Thus `14 = 8 + 4 + 2`. The eight C4 rows really do replay to the target, but `P_s=0`, so their exact loss upper is zero. The two borrowed-pair rows have positive pool sets and ordinary exits, but their ordinary-root sets omit `o7`, so their target-hit count is zero. The four zero-root rows are exactly the four sealed sources and each contributes `1/1763`. The complete selected-slot contribution to each shared receiver is therefore `4/1763`; the other ten selected slots contribute zero.
+Thus `14 = 8 + 4 + 2`. The eight C4 rows really do replay to the target and have 36 ordinary-root candidate exits each, but `P_s=0`, so their exact loss upper is zero. The two borrowed-pair rows have positive pool sets and ordinary exits, but their ordinary-root sets omit `o7`, so their target-hit count is zero. The four zero-root rows are exactly the four sealed sources and each contributes `1/1763`. The complete selected-slot contribution to each shared receiver is therefore `4/1763`; the other ten selected slots contribute zero.
 
 ## R52 long-source necessary-condition check
 
