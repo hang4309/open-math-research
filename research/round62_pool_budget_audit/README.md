@@ -37,8 +37,12 @@ set and none lands in an active pool.
 The first seed pool is matched by complete physical key to pool_id 120 in the
 fixed-point artifact. Its inverse ledger is
 H=2501/6622, S0=12/47, SK=3/47, SW=94357/311234. Its two opposite R25
-directions each assign 1/2 to this same pool key, so h=1; rho=1 and the
-post-withdrawal pool load is exactly 1, matching the R50 pool budget.
+directions each assign 1/2 to this same pool key, so h=1. The substantive
+R50 interval premise is 0<=h<=1; here it is attained at equality. The
+signature table gives each per-direction root weight at most 1/2, so the
+two-direction aggregate h cannot exceed 1. Only after this premise is
+established does the definition give rho=max(0,H+h-1)/H and the algebraic
+identity (1-rho)H+h=min(1,H+h)=1. The equality is not positive slack.
 
 The arithmetic 1-S0-SK=32/47 and gap 15/47 are reported as a
 counterfactual only. That is the stricter R21 receiver headroom diagnostic;
@@ -52,5 +56,5 @@ their OPEN unrecovered mass 1440/43. This is not conflated with earlier
 ## Reproduction
 
 The exact-SHA workflow downloads both sealed artifacts, verifies their
-member hashes, runs the standalone verifier and five real data mutations,
+member hashes, runs the standalone verifier and seven real data mutations,
 checks the checkout SHA at start/end, and uploads the full 1,440-pool receipt.
