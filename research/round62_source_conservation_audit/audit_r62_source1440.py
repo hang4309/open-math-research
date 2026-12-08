@@ -124,35 +124,32 @@ def source_identity_from_row(r):
     k=r["source_key"]
     return source_key(k["Q"],k["matching"],k["retained_even"])
 def long_ordinary_outputs(q,m,odd,e):
-    candidates=[]
+    # R52 §3: G_s consists of ordinary vertices with two ordinary cyclic neighbours.
+    roots=[]
     for i,root in enumerate(q):
-        if not (isinstance(root,tuple) and root and root[0]=="o"): continue
         pred,succ=q[(i-1)%len(q)],q[(i+1)%len(q)]
-        all_pairs=True
-        for pair in m:
-            a,b=pair
-            if not all(F(pred,x) and F(y,succ) for x,y in ((a,b),(b,a))):
-                all_pairs=False; break
-        if all_pairs: candidates.append((i,root,pred,succ))
-    need(len(candidates)==1,"long-ordinary root not uniquely determined by all-pair two-orientation F test")
-    i,root,pred,succ=candidates[0]
-    path=[v for j,v in enumerate(q) if j!=i]
-    pred_index=path.index(pred)
+        ordinary=lambda v: isinstance(v,tuple) and bool(v) and v[0]=="o"
+        if ordinary(root) and ordinary(pred) and ordinary(succ):
+            roots.append((i,root,pred,succ))
+    need(len(roots)==1,"R52 G_s root is not uniquely determined")
     out=[]
-    for pair in m:
-        for endpoint_order,(x,y) in enumerate((tuple(pair),tuple(pair)[::-1])):
-            need(F(pred,x) and F(y,succ),"long-ordinary endpoint direction not F-legal")
-            cycle=path[:pred_index+1]+[x,y]+path[pred_index+1:]
-            forward=cycle_key(cycle)
-            for direction,directed in enumerate((forward,cycle_key(list(reversed(forward))))):
-                target={"root":root,"odd_cycles":[list(c) for c in odd],
-                        "even_cycles":[list(c) for c in e]+[list(directed)],
-                        "matching":[list(p) for p in m if pairkey(p)!=pairkey(pair)]}
-                out.append({"key":physical_key(target),"root":root,"borrowed_pair":pairkey(pair),
-                            "endpoint_order":endpoint_order,"direction":direction,
-                            "directed_even":directed,"target":target})
-    need(len(out)==12 and len({x["key"] for x in out})==12,"long-ordinary output cardinality/uniqueness")
-    return root,out
+    for i,root,pred,succ in roots:
+        path=[v for j,v in enumerate(q) if j!=i]
+        pred_index=path.index(pred)
+        for pair in m:
+            for endpoint_order,(x,y) in enumerate((tuple(pair),tuple(pair)[::-1])):
+                need(F(pred,x) and F(y,succ),"R52 ordinary-root endpoint direction not F-legal")
+                cycle=path[:pred_index+1]+[x,y]+path[pred_index+1:]
+                forward=cycle_key(cycle)
+                for direction,directed in enumerate((forward,cycle_key(list(reversed(forward))))):
+                    target={"root":root,"odd_cycles":[list(c) for c in odd],
+                            "even_cycles":[list(c) for c in e]+[list(directed)],
+                            "matching":[list(p) for p in m if pairkey(p)!=pairkey(pair)]}
+                    out.append({"key":physical_key(target),"root":root,"borrowed_pair":pairkey(pair),
+                                "endpoint_order":endpoint_order,"direction":direction,
+                                "directed_even":directed,"target":target})
+    need(len(out)==12 and len({x["key"] for x in out})==12,"R52 ordinary-root output cardinality/uniqueness")
+    return roots[0][1],out,[x[1] for x in roots]
 def edge_identity(root,pair,endpoint_order,direction,target,kind):
     return (fr(root),pairkey(pair),endpoint_order,direction,target,kind)
 def exact_assoc(expected, actual, label):
@@ -241,8 +238,8 @@ def main(fixed_path,report_path):
              "h":str(h),"rho":str(rho),"source_f_st":str(f),"source_withdrawal":str(rho*f),
              "qualified_source_ids_sha256":hashlib.sha256(",".join(map(str,sorted(rebuilt_ids))).encode()).hexdigest()})
     need(withdrawal==Q(1,22),"source 1440 exact withdrawal mismatch")
-    root,rebuilt_edges=long_ordinary_outputs(q,m,SAT,e)
-    need(root==("o",6),"long-ordinary selected root mismatch")
+    root,rebuilt_edges,ordinary_roots=long_ordinary_outputs(q,m,SAT,e)
+    need(root==("o",6) and ordinary_roots==[("o",6)],"R52 G_s root mismatch")
     expected={edge_identity(x["root"],x["borrowed_pair"],x["endpoint_order"],x["direction"],x["key"],"long-ordinary") for x in rebuilt_edges}
     stored=[x for x in d["actual_recovery_edges"] if x["source_id"]==SOURCE_ID]
     need(len(stored)==12,"stored source 1440 edge count mismatch")
@@ -279,6 +276,9 @@ def main(fixed_path,report_path):
     forward_ids=expected_ids.copy(); forward_ids.pop(); forward_reject=False
     try: exact_assoc(expected_ids,forward_ids,"source forward P_s")
     except Reject as ex: need("missing or wrong" in str(ex),"wrong forward-association rejection"); forward_reject=True
+    forward_dup=expected_ids.copy(); forward_dup.append(forward_dup[0]); duplicate_forward_reject=False
+    try: exact_assoc(expected_ids,forward_dup,"source forward P_s")
+    except Reject as ex: need("duplicate" in str(ex),"wrong duplicate forward-association rejection"); duplicate_forward_reject=True
     reverse_missing_ids=expected_ids.copy(); reverse_missing_ids.pop(); reverse_reject=False
     try: exact_assoc(expected_ids,reverse_missing_ids,"source reverse P_s")
     except Reject as ex: need("missing or wrong" in str(ex),"wrong reverse-association rejection"); reverse_reject=True
@@ -293,16 +293,17 @@ def main(fixed_path,report_path):
     vals=list(one); vals[3]=1-vals[3]; flipped.add(tuple(vals)); direction_reject=False
     try: exact_assoc(expected,flipped,"mutated recovery direction")
     except Reject as ex: need("missing or wrong" in str(ex),"wrong direction rejection"); direction_reject=True
-    need(all((forward_reject,reverse_reject,duplicate_reject,target_reject,direction_reject)),
+    need(all((forward_reject,duplicate_forward_reject,reverse_reject,duplicate_reject,target_reject,direction_reject)),
          "one or more negative controls did not reject")
     report={"source_id":SOURCE_ID,"source_key":k,"D_I":z["D"],"K":str(z["K"]),"W":str(z["W"]),
       "beta":str(z["beta"]),"f_s":str(f),"source_support":"T","selected_R25_root":10,
       "selected_R25_per_direction_weight":"1/2","source_to_pool_ids":pids,
       "source_to_pool_count":len(P),"pool_to_source_receipts":reverse_receipts,
-      "withdrawal":str(withdrawal),"long_ordinary_root":["o",6],
+      "withdrawal":str(withdrawal),"long_ordinary_roots":[list(v) for v in ordinary_roots],
       "actual_recovery_edges_rebuilt":len(rebuilt_edges),"actual_recovery_edges_matched":len(stored),
       "pi":str(pi),"restore_per_edge":str(per),"restored":str(restored),"residual":str(residual),
       "negative_controls":{"missing_forward_association_rejected":forward_reject,
+        "duplicate_forward_association_rejected":duplicate_forward_reject,
         "duplicate_reverse_association_rejected":duplicate_reject,
         "missing_reverse_association_rejected":reverse_reject,
         "wrong_recovery_target_rejected":target_reject,"wrong_recovery_direction_rejected":direction_reject},
