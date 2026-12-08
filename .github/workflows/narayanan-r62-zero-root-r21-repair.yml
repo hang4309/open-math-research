@@ -64,7 +64,7 @@ jobs:
             /tmp/r62-fixed/r62-t10-independent-fixed-point.json \
             /tmp/r62-zero-root-r21-projection.json
           printf '%s  %s\n' \
-            774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6 \
+            6a014a221876041a9b60532c64a8d3ee11af89fa8d0645e5cc8da876675d4634 \
             /tmp/r62-zero-root-r21-projection.json | sha256sum -c -
       - name: Generate original R21 exit set and row/column ledger
         run: |
@@ -78,7 +78,7 @@ jobs:
           python -I research/round62_one_column/verify_r62_zero_root_r21_repair.py \
             /tmp/r62-zero-root-r21-projection.json \
             /tmp/r62-zero-root-r21-repair.json | tee /tmp/r62-r21-verifier.txt
-      - name: Send four data mutations through the same verifier entry point
+      - name: Send exact-reason data mutations through the same verifier entry point
         run: |
           set -euo pipefail
           python -I research/round62_one_column/test_r62_zero_root_r21_repair.py \
