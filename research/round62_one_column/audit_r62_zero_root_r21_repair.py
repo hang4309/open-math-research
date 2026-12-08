@@ -286,6 +286,65 @@ def inverse_slots(target,metric_cache):
 SHARED_O7_RECEIVER_HASHES={
     "ccf17759b5127a6a30cf91bd60ae694a84d06c7222ca4a4892606bffe6f09d83":76,
     "2879e7aeeca143a388970493ede0b199086d835f14b647bcacfc3c1a83901670":77}
+def shared_o7_candidate_gate_audit(target,slots,signatures):
+    target_key=physical_key(target);target_root=target_key[0]
+    rows=[]
+    for z in slots:
+        q=z["Q"];M0=z["M"];E0=z["E"];odd=z["odd_cycles"]
+        coreM={v for pp in M0 for v in pp if isinstance(v,int) and 0<=v<12}
+        G=[]
+        for qi,v in enumerate(q):
+            prev=q[qi-1];nxt=q[(qi+1)%len(q)]
+            if (isinstance(v,tuple) and v and v[0]=="o" and
+                isinstance(prev,tuple) and prev and prev[0]=="o" and
+                isinstance(nxt,tuple) and nxt and nxt[0]=="o"):G.append(qi)
+        if len(q)!=13 or not G or q[0] not in {q[i] for i in G} or len(coreM)<4 or not z["endpoint_legal"]:
+            continue
+        ps=set()
+        for qi,v in enumerate(q):
+            for mi,pair in enumerate(M0):
+                residual=matching_key(pp for pp in M0 if pair_key(pp)!=pair_key(pair))
+                if (v,residual) not in signatures:continue
+                outs=forward_channel(odd,0,qi,M0,E0,pair)
+                if len(outs)!=4 or len({o["target"] for o in outs})!=4:
+                    raise AssertionError("shared o7 K-gate candidate R25 route multiplicity")
+                ps.update(o["target"] for o in outs)
+        exits=[]
+        for qi in G:
+            for pair in M0:
+                outs=forward_channel(odd,0,qi,M0,E0,pair)
+                if len(outs)!=4:raise AssertionError("shared o7 K-gate candidate exit multiplicity")
+                exits.extend(o["target"] for o in outs)
+        if len(exits)!=12*len(G) or len(set(exits))!=len(exits):
+            raise AssertionError("shared o7 K-gate candidate exit uniqueness")
+        f=z["beta"]/z["W_s"]
+        rows.append({"slot":{"component_index":z["component_index"],"even_length":z["even_length"],
+            "block_index":z["block_index"],"direction":z["direction"],
+            "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]]},
+            "K_k":str(z["K_k"]),"W_s":str(z["W_s"]),"beta":str(z["beta"]),
+            "f_st":str(f),"G_s":G,"P_s_count":len(ps),"exit_count":len(exits),
+            "target_hit_count":sum(t==target_key for t in exits),
+            "target_exit_keys":[key_json(t) for t in exits],
+            "passes_original_K_gate":z["K_k"]>=1 and z["W_s"]>=1,
+            "passes_widened_K_gate":z["K_k"]>=Q(42,47) and z["W_s"]>=1})
+    original_hits=sum(r["target_hit_count"] for r in rows if r["passes_original_K_gate"])
+    widened_hits=sum(r["target_hit_count"] for r in rows if r["passes_widened_K_gate"])
+    mutated=dict(target);mutated["root"]=("o",999)
+    mutated_key=physical_key(mutated)
+    mutated_hits=sum(sum(1 for item in r["target_exit_keys"] if physical_key(item)==mutated_key)
+        for r in rows if r["passes_original_K_gate"])
+    return {"candidate_rows":rows,"candidate_count":len(rows),
+        "original_K_gate_target_hits":original_hits,
+        "widened_K_gate_target_hits":widened_hits,
+        "mutated_target_root":key_json(mutated_key),
+        "mutated_target_root_hits":mutated_hits}
+
+def validate_shared_four_source_mass(rows):
+    total=sum((Q(r["per_exit_increment"]) for r in rows),Q(0))
+    if len(rows)!=4 or total!=Q(4,1763):
+        raise AssertionError("shared o7 four-source mass mismatch")
+    return total
+
 def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
     k=physical_key(target)
     digest=hashlib.sha256(json.dumps(key_json(k),sort_keys=True,separators=(",",":")).encode()).hexdigest()
@@ -397,8 +456,17 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
         raise AssertionError(("shared o7 14-slot class counts",class_counts))
     if len(zero_sources)!=class_counts["C14_zero_ordinary_root"]:
         raise AssertionError("shared o7 sealed zero-root source count mismatch")
-    aggregate=sum((Q(r["per_exit_increment"]) for r in zero_sources),Q(0))
-    if aggregate!=Q(4,1763):raise AssertionError("shared o7 four-source aggregate increment")
+    aggregate=validate_shared_four_source_mass(zero_sources)
+    removed_source_total=sum((Q(r["per_exit_increment"]) for r in zero_sources[1:]),Q(0))
+    try:validate_shared_four_source_mass(zero_sources[1:])
+    except AssertionError as err:
+        if str(err)!="shared o7 four-source mass mismatch":raise
+    else:raise AssertionError("shared o7 missing-source mutation was accepted")
+    candidate_gate=shared_o7_candidate_gate_audit(target,slots,signatures)
+    if candidate_gate["candidate_count"]!=6 or candidate_gate["original_K_gate_target_hits"]!=0 or candidate_gate["widened_K_gate_target_hits"]!=6:
+        raise AssertionError(("shared o7 K-gate sensitivity mismatch",candidate_gate))
+    if candidate_gate["mutated_target_root_hits"]==candidate_gate["original_K_gate_target_hits"]:
+        raise AssertionError("shared o7 target-root mutation did not change hit count")
     B=sum((z["beta"] for z in slots),Q(0))
     H=sum((z["f_st"] for z in slots if z["endpoint_legal"] and z["selected"]),Q(0))
     S0=(1-B)+sum((z["beta"] for z in slots if not z["endpoint_legal"]),Q(0))
@@ -418,6 +486,10 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
         "class_counts":class_counts,"selected_slot_rows":records,
         "sealed_zero_root_sources":sorted(zero_sources,key=lambda r:r["source_id"]),
         "four_source_aggregate_R21_increment":str(aggregate),
+        "missing_one_source_mutation":{"remaining_increment":str(removed_source_total),"rejected":True},
+        "target_root_mutation":{"original_K_gate_hits":candidate_gate["original_K_gate_target_hits"],
+            "mutated_K_gate_hits":candidate_gate["mutated_target_root_hits"]},
+        "K_gate_sensitivity":candidate_gate,
         "H":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
         "R52_short_upper":str(r52_short_upper),"R52_long_upper":str(r52_long_upper),
         "remaining_SW_after_four_sources":str(remaining),
