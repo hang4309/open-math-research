@@ -4470,3 +4470,45 @@ to the remaining same-key external families for the 16 tight columns and
 the general upper-bound obligation. Do not scan 695 sources, rerun sealed
 C5/3240 closures, or upgrade the local 16-column report to CI evidence
 without a new exact-SHA run. No Lean run was performed.
+
+
+## 34. #53: exact R52 exclusion at the shared ordinary-root C14 receivers — 2026-12-08
+
+### 34.1 Starting point and pinned evidence
+
+This section starts from d1b388b39c0b5d5c4ef6f527c7957258eaef10ce; §32 and §33 are preserved. The exact receiver receipt is artifact `16115884413`, ZIP SHA-256 `f9dfee220e76d00ead3331bff08c2f5c265d3853200d22e4647e32429d309b14`; its `receiver-backward-intersection.json` member is 16,880 bytes with SHA-256 `75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d`.
+
+The two disputed complete physical keys are receiver indices 76 and 77. Both have root `o7`, C4+C14 even cycles, matching `{(0,8),(7,9)}), 36 formal inverse slots, and 14 selected legal inverse slots. The exact 720-row intersection at each is `{3240,3264,4302,4806}). The C4 has zero core endpoints; the C14 has length 14. Thus neither the R52 short-C4 lemma (two core endpoints required) nor the R52 long theorem (`e>=30)) applies directly.
+
+### 34.2 Independent finite R52-long exclusion
+
+I independently enumerated all 36 inverse slots for each full target key, using the exact directed cycle/block/direction identity, the graph F-edge relation, exact rational row metrics, and the R52 source gate. The C4 slots cannot be R52-long sources because their Q length is 3 rather than 13. Of the 28 C14 slots, 24 satisfy the preliminary long-source structure (ordinary Q root, at least four core matching vertices, and nonempty ordinary-root set `G_s`).
+
+A source can output this target only if target root `o7` is itself in `G_s`, i.e. position 0 of Q. Exactly six of the 24 preliminary candidates have position 0 in `G_s`. All six are endpoint-legal, but their exact K values are either `42/47` or `45/47`, strictly below the R52 selection threshold `K>=1`; all have `W=111/94`. None is selected. The other 18 preliminary candidates do not have `o7` in `G_s` and therefore cannot output this receiver. Two other candidates per receiver pass the K/W selection gate, but their `G_s` is respectively `[10]` or `[3]`, never position 0, so their target-hit count is zero.
+
+The full slot/block/direction/K/W table and the exact positions in `G_s` are recorded in `research/round62_cross_source_sample/R52_O7_C14_EXCLUSION.md`. This proves the R52-long target-hit count is zero for these two specific physical keys by exhaustive finite inverse-slot exclusion. It does not extend the `e>=30` theorem to smaller e, and it does not establish a bound for other target keys.
+
+Together with the independent short-C4 geometric exclusion, the R52 short and long families contribute zero to receivers 76 and 77. This is a newly justified, target-specific zero, not the old invalid inference “outside theorem domain, therefore zero.”
+
+### 34.3 Correct same-key capacity accounting
+
+For each shared receiver 76/77, the four distinct sealed sources contribute `4/1763`; do not substitute the exclusive-column two-source amount `2/1763`. The recorded `S_W=286093/800316`, so after the four-source increment and the R52 exclusion the remaining selected-slot allowance is exactly
+
+`286093/800316 - 4/1763 = 271055/763092`.
+
+The component remainder `11467/16236` is separate and larger. Unknown external increments must be bounded by the remaining `S_W` amount, not by `1-H` or by the component remainder. This resolves the local capacity arithmetic for these two keys only; it does not certify the remaining external operation families globally.
+
+### 34.4 #51 notation-lint repair and CI boundary
+
+The #51 root-token false positive was real on `bb47a32`: the exact main CI log for Run `47960141818`, job `147120100527`, reported `root10` as token `root1` in three lines and skipped Lean and the axiom audit. A first broad boundary edit at `36befe8173064fe53c740836d0c95b7d32d69a7c` changed unrelated `and160` exception tokenization; its main CI failed. The next attempt `1abba41dcc7eaaa2db5f4f5f5f7aee8e47b1eec7` had an unbalanced regex group and failed at compile time. Both are superseded failures.
+
+The narrow correction is now committed at `92e095fdead6a7591ce5db73a65ad5331c1e2a53`: the `root[0-9]` alternative alone now requires a non-digit boundary, while all other word-plus-digit alternatives retain their old matching behavior. At the time of this handoff, exact-SHA main verification Run `48043166246` was still in progress; no lint pass, Lean pass, or axiom-audit pass is claimed yet. The other broad-trigger workflows were automatically queued by the push; no manual rerun was requested.
+
+### 34.5 Remaining OPEN obligations
+
+- #53.1 is resolved only for the two exact receiver keys 76 and 77 by §34.2; ordinary-root `e<30` keys in general remain OPEN until individually enumerated or covered by a proved uniform lemma.
+- #53.2 is corrected locally by §34.3; the remaining `S_W` allowance is not a global external-source bound.
+- The four-source `4/1763) shared-column amount remains distinct from the `2/1763) exclusive-column amount.
+- The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from the row-sum identity.
+- The global external-source mapping, all other operation families, Lean formalization of this graph-specific exclusion, and the arbitrary-n theorem remain OPEN.
+- No issue was replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
