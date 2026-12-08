@@ -4837,3 +4837,44 @@ Current code SHA: `ce4f61cc453165f21312287a2ba5611f579feaf9`.
 The preceding `1fcf8ace` run is a real failure and has no negative-control, final-hash, or artifact acceptance. No claims are promoted by this correction alone. The next exact run must pass producer, independent verifier, the full same-verifier mutation harness, both shared-o7 per-column logs, start/end checkout SHA, and artifact upload before #54.6 or #53.1–#53.5 are upgraded.
 
 The #55.1 evidence distinction remains: §35.4 is the six-control `941c2f7` receipt, while §38.2 is the seven-control signature-data-path `ab9f1f5` receipt. Both artifacts remain separately recorded. #55.2–#55.4, 720 rows / `1440/43`, and the arbitrary-n theorem remain OPEN. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
+
+
+## 41. #57 selected-slot increment discrepancy: full physical-key join and source-edge trace — 2026-12-08
+
+### 41.1 Exact latest failure
+
+The exact R21 workflow on `ce4f61cc453165f21312287a2ba5611f579feaf9` (Run `48062266815`, job `147463115419`) completed producer generation but failed the independent verifier at
+`$.shared_o7_14_slot_audit.selected_slot_rows[8].R21_increment_to_target`:
+producer `0`, verifier `1/1763`. There was no artifact; the mutation, summary, end-SHA and upload steps were skipped. The main CI on that SHA was green, but does not certify the R21 verifier.
+
+The first interpretation is deliberately NOT a mathematical counterexample. `selected_slot_rows` was compared as a JSON list by array index. The two scripts enumerate inverse slots independently, and no complete physical identity join had yet been done for this list. The observed values alone therefore do not establish that both sides are describing the same inverse source.
+
+### 41.2 Narrow physical-identity correction
+
+On the new code checkpoint, producer and verifier each attach a canonical identity to every selected row:
+- complete full source key (odd cycle family modulo rotation, matching, retained-even family modulo rotation);
+- the directed even cycle modulo rotation only;
+- the complete physical adjacent block;
+- inverse direction.
+
+The verifier builds separate producer/verifier maps keyed by that identity, rejects duplicate identities, rejects a differing identity set, then compares every field for each matched identity. It does not pair by list index or change an expected increment. The canonical selected-slot record omits only local `component_index` and `block_index`, which depend on cycle-list and rotation origins; the full 36-slot ledger retains these coordinates. The complete source key, directed cycle orientation, physical block, direction, K/W/beta/f, P_s set, R52 exit keys, target hit and increment remain strict comparison fields.
+
+For each selected zero-root source row, both implementations now emit the source ID and full canonical source key, all 86 actual directed R21 target physical keys, the four actual pool-hit physical keys, all 82 external-exit physical keys, the actual 76/77 receiver key, the target hit count, normalized old edge weight and per-exit increment. This makes the disputed `0` versus `1/1763` trace auditable from the source identity and actual edge partition instead of relying on a summary number.
+
+This is a diagnostic and comparison correction, not yet a successful independent mathematical verification. The next exact run must establish whether the two increment values belong to the same physical inverse identity. If the same identity still differs, the complete source ID, P_s keys, all 86 edges, four pool hits, 82 exits and target hit are the first data to inspect. Do not weaken the check.
+
+### 41.3 Exact-SHA rerun
+
+Current branch code SHA is `7144c77c84647cd7c4597bff1abda2da7728f2ce`. The two file commits were:
+- producer `97a5d7178f4d54d37bee291df0094748b9a3879a`;
+- independent verifier `7144c77c84647cd7c4597bff1abda2da7728f2ce`.
+
+Exact-SHA runs:
+- R21 dedicated Run `48064105580`, job `147469493458`: QUEUED at this checkpoint;
+- main research verification Run `48064105596`: QUEUED at this checkpoint.
+
+No producer/verifier acceptance, negative-control pass, final checkout SHA, or artifact upload is claimed yet. The previous `ce4f61c` failure remains recorded and is not superseded by a queued run.
+
+### 41.4 Remaining scope
+
+No #55.2–#55.4 source-conservation certificate has been started before the shared-slot verifier is accepted. The 720 zero-root rows, unrecovered `1440/43`, global source conservation, and arbitrary-n theorem remain OPEN. Issue #57 remains open and untouched. No main, CRIM, Draft PR #5, R63, or Gmail changes were made.
