@@ -50,7 +50,7 @@ def main(projection,audit_path,verifier):
         reversed_cycle=d/"reversed_inverse_cycle.json"
         reversed_cycle.write_text(json.dumps(x))
         r3=run(verifier,projection,reversed_cycle)
-        require_reject(r3,"reversed_R52_inverse_cycle","R52 inverse source/operation/weight field mismatch")
+        require_reject(r3,"reversed_R52_inverse_cycle","R52 inverse source/slot identity-set mismatch")
         # Remove one complete R52 candidate: the independent identity-set check must reject it.
         x=copy.deepcopy(base);candidate_choice=None
         for column_index,column in enumerate(x["receiver_columns"]):
