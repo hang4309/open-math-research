@@ -269,9 +269,9 @@ def shared_o7_candidate_gate_audit(target_key,slots,signatures):
         if len(exits)!=12*len(G) or len(set(exits))!=len(exits):
             reject("shared o7 K-gate candidate exit uniqueness")
         f=z["beta"]/z["W"]
-        rows.append({"slot":{"even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]],
-            "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
-            "direction":z["slot"][3]},
+        rows.append({"slot":{"component_index":z["slot"][0],"even_length":z["slot"][1],
+            "block_index":z["slot"][2],"direction":z["slot"][3],
+            "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]]},
             "K_k":str(z["K"]),"W_s":str(z["W"]),"beta":str(z["beta"]),
             "f_st":str(f),"G_s":G,"P_s_count":len(ps),"exit_count":len(exits),
             "target_hit_count":sum(t==target for t in exits),
