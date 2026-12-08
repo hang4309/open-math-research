@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Targeted R62 zero-root recovery splice witness for four exact source rows.
+Revision checkpoint: paired core-root candidates A/B, with directed inverse receipts.
 
 This is not a sweep of the 720 zero-root rows. It reconstructs two new
 core-root receiver keys from four source Q/M signatures and audits only
