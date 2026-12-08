@@ -384,9 +384,9 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
         else:
             raise AssertionError(("shared o7 selected inverse slot has unclassified shape",len(q),G,len(ps)))
         class_counts[category]+=1
-        records.append({"class":category,"slot":{"component_index":z["slot"][0],
-            "even_length":z["slot"][1],"block_index":z["slot"][2],"direction":z["slot"][3],
-            "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
+        records.append({"class":category,"slot":{"component_index":z["component_index"],
+            "even_length":z["even_length"],"block_index":z["block_index"],"direction":z["direction"],
+            "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]],
             "even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]]},
             "full_source_key":source_json(odd,M0,E0),"K_k":str(z["K_k"]),
             "W_s":str(z["W_s"]),"beta":str(z["beta"]),"f_st":str(f),
