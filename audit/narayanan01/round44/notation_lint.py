@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 SCALAR = r'(?<![A-Za-z0-9_\\])(?:r|D|q|n|m|h|k|N|e|j|ell)[0-9]+(?:/[0-9]+)?(?=[,;:.)\s]|$)'
-WORD = r'(?<![A-Za-z0-9_\\])(?:[Tt]hus|at ?most|[Aa]t ?least|exactly|has|have|baseline|residual|loss|cap|capacity|load|deficit|weight|degree|length|is|are|at|in|of|by|adds|uses|about|remain|entries|exit|and|or|with|from|through|exceeds|including|on|root|type|all|channel|identity|bound|complete|below|duration|took|but|borrowing|contains|via|positions|respectively|adding|exits|calculates|closure|closures)[0-9]'
+WORD = r'(?<![A-Za-z0-9_\\])(?:[Tt]hus|at ?most|[Aa]t ?least|exactly|has|have|baseline|residual|loss|cap|capacity|load|deficit|weight|degree|length|is|are|at|in|of|by|adds|uses|about|remain|entries|exit|and|or|with|from|through|exceeds|including|on|root|type|all|channel|identity|bound|complete|below|duration|took|but|borrowing|contains|via|positions|respectively|adding|exits|calculates|closure|closures)[0-9](?![0-9])'
 TO = r'(?<![A-Za-z0-9_\\])to[0-9]'
 GLUED = r'\b(?:originalK|selectorU|haveK|hasK|hasr|forr|exactlyfour|allR25|qeven|restoredonce)\b'
 PATTERN = re.compile('|'.join([r'K=W[0-9]', r'(?<![A-Za-z0-9_\\])D[0-9]+(?=[A-Z])', r'(?<![A-Za-z0-9_\\])(?:H|W)[0-9]+/[0-9]+', r'(?<![A-Za-z0-9_\\])K[0-9]+/[0-9]+', SCALAR, WORD, TO, r'\b(?:column|control):[0-9]', GLUED]))
