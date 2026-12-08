@@ -1,0 +1,76 @@
+name: Narayanan R62 root-2 zero-root pairing and column certificate v3
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  zero-root-pairing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and verify sealed fixed-point input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+          cp /tmp/r62-fixed/r62-t10-independent-fixed-point.json /tmp/r62-t10-independent-fixed-point.json
+
+      - name: Compile root-2 pairing primitives and checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_zero_root_pairing/r62_pairing_primitives.py
+          python -I -m py_compile research/round62_zero_root_pairing/audit_r62_zero_root_pairing.py
+
+      - name: Rebuild all 720 reverse pairs and 1,440 receiver columns
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_zero_root_pairing/audit_r62_zero_root_pairing.py \
+            /tmp/r62-t10-independent-fixed-point.json \
+            /tmp/r62-zero-root-pairing.json | tee /tmp/r62-zero-root-pairing.log
+          sha256sum /tmp/r62-zero-root-pairing.json | tee /tmp/r62-zero-root-pairing.sha256
+
+      - name: Verify exact checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+
+      - name: Upload complete pairing and receiver-column certificate
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-zero-root-pairing-${{ github.sha }}
+          path: |
+            /tmp/r62-zero-root-pairing.json
+            /tmp/r62-zero-root-pairing.log
+            /tmp/r62-zero-root-pairing.sha256
+          if-no-files-found: error
+          compression-level: 6
