@@ -5540,9 +5540,9 @@ the dedicated workflow is
 The local run used the sealed fixed-point JSON SHA-256
 `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`,
 reconstructed the two target keys, all 72 inverse slots, exact column
-partitions and four negative controls successfully. The workflow has been
-committed but its exact-SHA CI receipt and artifact are pending at this
-handoff checkpoint; no CI success is claimed yet.
+partitions and four negative controls successfully. The exact-SHA workflow completed successfully; its receipt and
+independently rehashed artifact are recorded in §48.7 below. The dedicated
+workflow is Python-only and provides no Lean evidence.
 
 The checker is Python-only and does not run Lean. No Lean claim is made.
 The 716 remaining zero-root sources, all-source candidate-column competition,
@@ -5550,3 +5550,45 @@ global actual-edge/SW accounting, the 21,600 receiver columns, and the full
 `1440/43` remain OPEN. The arbitrary-n theorem remains OPEN. Issues
 #53–#57 were read only and not replied to or closed. No main, CRIM, Draft
 PR #5, or R63 changes were made.
+
+
+#### 48.7 Exact-SHA CI and artifact receipt
+
+Dedicated workflow Run `48101781578`, job `147602738173`: SUCCESS.
+The trigger SHA and actual checkout SHA both equal
+`69b2a19710fa1c32948ec790c4f73b7f53da3a46`. The actual log confirms:
+fixed-point input SHA check, Python 3.12 setup, `py_compile`, both
+candidate receiver reconstructions, all four mutation controls, final
+checkout SHA check, and artifact upload succeeded.
+
+The report JSON SHA-256 is
+`ad2c7326aeab00b796fa86766e52d22e39bb947f0fddc5e037c91baceee995a0`.
+Artifact `16186653013` was independently downloaded and rehashed:
+- ZIP: 3,265 bytes, SHA-256
+  `f6cae93c854825212ecce003826233eda8b489034a8538c043717ad3eaeab48a`;
+- JSON: 10,112 bytes, SHA-256
+  `ad2c7326aeab00b796fa86766e52d22e39bb947f0fddc5e037c91baceee995a0`;
+- log: 4,596 bytes, SHA-256
+  `d2c88b7cbf6268a639f55c407e9f9988ccbcaec1a7781ba66f82cf0b245ed8f8`;
+- SHA receipt: 102 bytes, SHA-256
+  `a513d366e7a29c6274fce498296be8a4cb23d48056ca8010ef689fd2d34f537e`.
+
+Main research verification Run `48101781581` on the same commit was
+QUEUED at the follow-up poll. The dedicated workflow does not invoke Lean;
+no Lean result or formalized theorem is claimed.
+
+#### 48.8 Unintended existing source-0 workflow path trigger
+
+The existing source-0 workflow
+`.github/workflows/narayanan-r62-source-conservation.yml` has a broad
+path filter on `research/round62_source_conservation_audit/**`. Adding
+the targeted checker under that directory unintentionally matched this
+filter. This automatically started source-0 workflow Run `48101347029`
+(SUCCESS) on the initial checker-file commit and queued a second source-0
+run `48101781350` on the later checker checkpoint; the latter was
+IN_PROGRESS at this handoff update. Neither was manually dispatched.
+This was an unintended CI path-filter side effect, not part of the new
+core-root witness. No source-0 or source-1440 code/data was edited.
+Do not make further commits under that directory during this continuation,
+because they may trigger the broad source-0 workflow again. The in-progress
+run is left untouched; no rerun action was requested or issued.
