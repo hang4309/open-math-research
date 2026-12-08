@@ -3502,7 +3502,7 @@ whole-column inequalities
 ]
 The four-source sample realizes this rule: two 82-key exit sets, each
 shared by two distinct source rows, intersect in two keys. The exact
-column loads are (2/1763) on each of the 160 set-only keys and (4/1763)
+column loads are (2/1763) on each of the 160 set-only keys and (4/1763
 on the two intersection keys. The 8+8 minimum-slack keys in the two
 set-only families both leave (3097/19270) after these known increments;
 the intersection keys leave (271055/763092).
@@ -4502,13 +4502,13 @@ The component remainder `11467/16236` is separate and larger. Unknown external i
 
 The #51 root-token false positive was real on `bb47a32`: the exact main CI log for Run `47960141818`, job `147120100527`, reported `root10` as token `root1` in three lines and skipped Lean and the axiom audit. A first broad boundary edit at `36befe8173064fe53c740836d0c95b7d32d69a7c` changed unrelated `and160` exception tokenization; its main CI failed. The next attempt `1abba41dcc7eaaa2db5f4f5f5f7aee8e47b1eec7` had an unbalanced regex group and failed at compile time. Both are superseded failures.
 
-The narrow correction is now committed at `92e095fdead6a7591ce5db73a65ad5331c1e2a53`: the `root[0-9]` alternative alone now requires a non-digit boundary, while all other word-plus-digit alternatives retain their old matching behavior. At the time of this handoff, exact-SHA main verification Run `48043166246` was still in progress; no lint pass, Lean pass, or axiom-audit pass is claimed yet. The other broad-trigger workflows were automatically queued by the push; no manual rerun was requested.
+The narrow correction is now committed at `92e095fdead6a7591ce5db73a65ad5331c1e2a53`: the `root[0-9]` alternative alone now requires a non-digit boundary, while all other word-plus-digit alternatives retain their old matching behavior. Exact-SHA main verification Run `48043166246`, job `147397434857`, checked out `92e095fdead6a7591ce5db73a65ad5331c1e2a53` and completed SUCCESS. Its real log reports notation lint over 152 files, 103 candidate lines and 103 reviewed exceptions, with `unresolved: []` and `stale_exceptions: []`; `root10` is no longer mis-tokenized as `root1`. Lean 4.36.0 compiled `Narayanan01` and `Narayanan44RootWord`; the exact 23-declaration axiom check passed with only `propext`, `Classical.choice` and `Quot.sound`. This is the repository's main CI/Lean check, not a Lean formalization of the new receiver-specific R52 exclusion. The other broad-trigger workflows were automatically queued by the pushes; no manual rerun was requested.
 
 ### 34.5 Remaining OPEN obligations
 
 - #53.1 is resolved only for the two exact receiver keys 76 and 77 by §34.2; ordinary-root `e<30` keys in general remain OPEN until individually enumerated or covered by a proved uniform lemma.
 - #53.2 is corrected locally by §34.3; the remaining `S_W` allowance is not a global external-source bound.
-- The four-source `4/1763) shared-column amount remains distinct from the `2/1763) exclusive-column amount.
+- The four-source `4/1763 shared-column amount remains distinct from the `2/1763) exclusive-column amount.
 - The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from the row-sum identity.
 - The global external-source mapping, all other operation families, Lean formalization of this graph-specific exclusion, and the arbitrary-n theorem remain OPEN.
 - No issue was replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
