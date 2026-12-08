@@ -5,7 +5,7 @@ from collections import defaultdict
 from fractions import Fraction as Q
 from pathlib import Path
 
-PROJECTION_SHA="774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6"
+PROJECTION_SHA="6a014a221876041a9b60532c64a8d3ee11af89fa8d0645e5cc8da876675d4634"
 FIXED_SHA="21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
 SOURCE_ID=3240
 CORE_F={tuple(sorted(e)) for e in {
@@ -421,7 +421,7 @@ def main(projection_path,out_path):
     raw=Path(projection_path).read_bytes();sha=hashlib.sha256(raw).hexdigest()
     if sha!=PROJECTION_SHA:raise SystemExit(("projection SHA mismatch",sha))
     x=json.loads(raw)
-    if x["schema"]!="r62-zero-root-r21-projection-v1":raise SystemExit("wrong projection schema")
+    if x["schema"]!="r62-zero-root-r21-projection-v2":raise SystemExit("wrong projection schema")
     source=x["source"];zero=x["zero_root_row"]
     if source["source_id"]!=SOURCE_ID or zero["source_id"]!=SOURCE_ID:raise SystemExit("wrong source id")
     q=tuple(map(freeze,source["source_key"]["Q"]))
