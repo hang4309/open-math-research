@@ -283,6 +283,140 @@ def inverse_slots(target,metric_cache):
                     "f_st":beta/Wtot if selected else Q(0),"selected":selected})
     return out
 
+SHARED_O7_RECEIVER_HASHES={
+    "ccf17759b5127a6a30cf91bd60ae694a84d06c7222ca4a4892606bffe6f09d83":76,
+    "2879e7aeeca143a388970493ede0b199086d835f14b647bcacfc3c1a83901670":77}
+def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
+    k=physical_key(target)
+    digest=hashlib.sha256(json.dumps(key_json(k),sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    receiver_index=SHARED_O7_RECEIVER_HASHES.get(digest)
+    if receiver_index is None:return None
+    if len(slots)!=36:raise AssertionError("shared o7 receiver formal slot count")
+    selected=[z for z in slots if z["selected"]]
+    if len(selected)!=14:raise AssertionError("shared o7 receiver selected slot count")
+    zero_by_key={}
+    for row in fixed["zero_ordinary_root_long_rows"]["rows"]:
+        skey=row["source_key"]
+        q=tuple(map(freeze,skey["Q"]));M0=tuple(tuple(map(freeze,p)) for p in skey["matching"])
+        E0=tuple(tuple(map(freeze,c)) for c in skey["retained_even"])
+        ident=source_key((q,)+SAT,M0,E0)
+        if ident in zero_by_key:raise AssertionError("duplicate sealed zero-root source key")
+        zero_by_key[ident]=row["source_id"]
+    source_by_id={r["source_id"]:r for r in fixed["source_rows"]}
+    pool_by_id={p["pool_id"]:physical_key(p["pool_key"]) for p in fixed["pool_keys"]}
+    class_counts={"C4_Ps_empty":0,"C14_zero_ordinary_root":0,"C14_borrowed_pair":0}
+    records=[];zero_sources=[]
+    for z in selected:
+        q=z["Q"];M0=z["M"];E0=z["E"];odd=z["odd_cycles"]
+        ps={};routes=[]
+        for qi,v in enumerate(q):
+            for mi,pair in enumerate(M0):
+                residual=matching_key(pp for pp in M0 if pair_key(pp)!=pair_key(pair))
+                sig=signatures.get((v,residual))
+                if sig is None:continue
+                support,weight=sig
+                outs=forward_channel(odd,0,qi,M0,E0,pair)
+                if len(outs)!=4 or len({o["target"] for o in outs})!=4:
+                    raise AssertionError("shared o7 R25 pool route multiplicity")
+                for out in outs:
+                    if out["target"] in ps and ps[out["target"]]["route"]!=(qi,mi):
+                        raise AssertionError("shared o7 duplicate positive R25 pool target")
+                    ps[out["target"]]={"route":(qi,mi),"support":support,"weight":weight}
+                routes.append({"root_position":qi,"matching_index":mi,"support":support,
+                    "per_direction_weight":str(weight),"outputs":[key_json(o["target"]) for o in outs]})
+        G=[]
+        for qi,v in enumerate(q):
+            prev=q[qi-1];nxt=q[(qi+1)%len(q)]
+            if (isinstance(v,tuple) and v and v[0]=="o" and
+                isinstance(prev,tuple) and prev and prev[0]=="o" and
+                isinstance(nxt,tuple) and nxt and nxt[0]=="o"):G.append(qi)
+        exits=[]
+        for qi in G:
+            for mi,pair in enumerate(M0):
+                outs=forward_channel(odd,0,qi,M0,E0,pair)
+                if len(outs)!=4:raise AssertionError("shared o7 R52 ordinary-root output multiplicity")
+                for out in outs:exits.append(out["target"])
+        if len(exits)!=12*len(G) or len(set(exits))!=len(exits):
+            raise AssertionError("shared o7 R52 exit count/uniqueness")
+        target_hits=sum(t==k for t in exits)
+        sid=zero_by_key.get(z["source_key"])
+        f=z["beta"]/z["W_s"]
+        if len(q)==3:
+            category="C4_Ps_empty"
+            if ps or G!=[0,1,2] or len(exits)!=36 or target_hits!=1:
+                raise AssertionError("shared o7 C4 inverse slot exclusion mismatch")
+        elif len(q)==13 and not G:
+            category="C14_zero_ordinary_root"
+            if sid not in {3240,3264,4302,4806} or len(ps)!=4 or exits or target_hits:
+                raise AssertionError("shared o7 zero-root inverse slot mismatch")
+            source=source_by_id[sid]
+            expected_ps={pool_by_id[i] for i in source["P_s_pool_ids"]}
+            if expected_ps!=set(ps):raise AssertionError("shared o7 sealed source P_s mismatch")
+            ell=sum((Q(active[pk]["rho_t"])*f for pk in ps),Q(0))
+            if f!=Q(1,86) or ell!=Q(2,43) or ell!=Q(source["source_loss"]):
+                raise AssertionError("shared o7 sealed source withdrawal mismatch")
+            so=source["source_key"];sq=tuple(map(freeze,so["Q"]))
+            sM=tuple(tuple(map(freeze,p)) for p in so["matching"])
+            sE=tuple(tuple(map(freeze,c)) for c in so["retained_even"]);sodd=(sq,)+SAT
+            Ksrc,Wsrc,channels=row_metrics(sodd,sM,sE)
+            fs=channels[0]["beta_i"]/Wsrc
+            all_edges=[]
+            for ci,C in enumerate(sodd):
+                for pos in range(len(C)):
+                    for pair in sM:all_edges.extend(forward_channel(sodd,ci,pos,sM,sE,pair))
+            if len(all_edges)!=86 or len({e["target"] for e in all_edges})!=86:
+                raise AssertionError("shared o7 sealed source R21 edge count")
+            pool_hits={e["target"] for e in all_edges if e["target"] in active}
+            if pool_hits!=expected_ps:raise AssertionError("shared o7 sealed source actual pool-hit set")
+            r21_exits=[e["target"] for e in all_edges if e["target"] not in active]
+            if len(r21_exits)!=82 or len(set(r21_exits))!=82 or sum(t==k for t in r21_exits)!=1:
+                raise AssertionError("shared o7 sealed source actual R21 exit set")
+            inc=ell/len(r21_exits)
+            if inc!=Q(1,1763):raise AssertionError("shared o7 sealed source per-exit increment")
+            zero_sources.append({"source_id":sid,"source_loss":str(ell),
+                "actual_R21_edges":len(all_edges),"actual_pool_hits":len(pool_hits),
+                "actual_external_exits":len(r21_exits),"target_hit_count":1,
+                "per_exit_increment":str(inc),"full_P_s_pool_ids":source["P_s_pool_ids"]})
+        elif len(q)==13 and G:
+            category="C14_borrowed_pair"
+            if G not in ([10],[3]) or len(ps)!=4 or len(exits)!=12 or target_hits:
+                raise AssertionError("shared o7 borrowed-pair inverse slot exclusion mismatch")
+        else:
+            raise AssertionError(("shared o7 selected inverse slot has unclassified shape",len(q),G,len(ps)))
+        class_counts[category]+=1
+        records.append({"class":category,"slot":{"component_index":z["slot"][0],
+            "even_length":z["slot"][1],"block_index":z["slot"][2],"direction":z["slot"][3],
+            "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
+            "even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]]},
+            "full_source_key":source_json(odd,M0,E0),"K_k":str(z["K_k"]),
+            "W_s":str(z["W_s"]),"beta":str(z["beta"]),"f_st":str(f),
+            "positive_R25_pool_count":len(ps),"positive_R25_pool_keys":[key_json(pk) for pk in ps],
+            "ordinary_root_positions":G,"R52_ordinary_exit_count":len(exits),
+            "R52_target_hit_count":target_hits,"sealed_zero_root_source_id":sid})
+    if class_counts!={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}:
+        raise AssertionError(("shared o7 14-slot class counts",class_counts))
+    if {r["source_id"] for r in zero_sources}!={3240,3264,4302,4806}:
+        raise AssertionError("shared o7 four sealed source IDs incomplete")
+    aggregate=sum((Q(r["per_exit_increment"]) for r in zero_sources),Q(0))
+    if aggregate!=Q(4,1763):raise AssertionError("shared o7 four-source aggregate increment")
+    B=sum((z["beta"] for z in slots),Q(0))
+    H=sum((z["f_st"] for z in slots if z["endpoint_legal"] and z["selected"]),Q(0))
+    S0=(1-B)+sum((z["beta"] for z in slots if not z["endpoint_legal"]),Q(0))
+    SK=sum((z["beta"] for z in slots if z["endpoint_legal"] and not z["selected"]),Q(0))
+    SW=sum((z["beta"]*(1-1/z["W_s"]) for z in slots if z["endpoint_legal"] and z["selected"]),Q(0))
+    remaining=SW-aggregate
+    if (H,S0,SK,SW,remaining)!=(Q(4963,17028),Q(0),Q(33,94),Q(286093,800316),Q(271055,763092)):
+        raise AssertionError(("shared o7 exact SW ledger mismatch",H,S0,SK,SW,remaining))
+    return {"receiver_index":receiver_index,"physical_key_sha256":digest,
+        "formal_inverse_slots":36,"selected_legal_inverse_slots":14,
+        "class_counts":class_counts,"selected_slot_rows":records,
+        "sealed_zero_root_sources":sorted(zero_sources,key=lambda r:r["source_id"]),
+        "four_source_aggregate_R21_increment":str(aggregate),
+        "H":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
+        "R52_short_upper":"0","R52_long_upper":"0",
+        "remaining_SW_after_four_sources":str(remaining),
+        "all_14_selected_slots_classified":True}
+
 def main(projection_path,out_path):
     raw=Path(projection_path).read_bytes();sha=hashlib.sha256(raw).hexdigest()
     if sha!=PROJECTION_SHA:raise SystemExit(("projection SHA mismatch",sha))
@@ -420,6 +554,7 @@ def main(projection_path,out_path):
         # Both ordinary-root and core-root receiver branches require the
         # complete R52 inverse audit before any R52 upper bound is read.
         r52_audit=r52_long_operation_audit(k,slots,active,signatures,metric_cache)
+        shared_14=shared_o7_14_slot_audit(target,slots,x,signatures,active)
         r52_upper_status=r52_audit["R52_long_upper_status"]
         if r52_upper_status=="PROVED_BY_COMPLETE_SELECTED_INVERSE_ENUMERATION":
             r52_upper=Q(r52_audit["R52_long_Delta_upper"])
@@ -435,6 +570,7 @@ def main(projection_path,out_path):
         if column_min is None or margin<column_min:column_min=margin
         exit_rows.append({"target_key":key_json(k),"source_id":SOURCE_ID,
           "R52_long_operation_audit":r52_audit,
+          "shared_o7_14_slot_audit":shared_14,
           "R21_operation":{"odd_cycle_index":edge["cycle_index"],"root_position":edge["root_position"],
             "root":edge["root"],"matching_index":edge["matching_index"],
             "borrowed_pair":[list(z) if isinstance(z,tuple) else z for z in edge["borrowed_pair"]],
