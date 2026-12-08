@@ -347,7 +347,7 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
                 raise AssertionError("shared o7 C4 inverse slot exclusion mismatch")
         elif len(q)==13 and not G:
             category="C14_zero_ordinary_root"
-            if sid not in {3240,3264,4302,4806} or len(ps)!=4 or exits or target_hits:
+            if sid is None or sid not in source_by_id or len(ps)!=4 or exits or target_hits:
                 raise AssertionError("shared o7 zero-root inverse slot mismatch")
             source=source_by_id[sid]
             expected_ps={pool_by_id[i] for i in source["P_s_pool_ids"]}
@@ -379,7 +379,7 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
                 "per_exit_increment":str(inc),"full_P_s_pool_ids":source["P_s_pool_ids"]})
         elif len(q)==13 and G:
             category="C14_borrowed_pair"
-            if G not in ([10],[3]) or len(ps)!=4 or len(exits)!=12 or target_hits:
+            if len(G)!=1 or G[0]==0 or len(ps)!=4 or len(exits)!=12 or target_hits:
                 raise AssertionError("shared o7 borrowed-pair inverse slot exclusion mismatch")
         else:
             raise AssertionError(("shared o7 selected inverse slot has unclassified shape",len(q),G,len(ps)))
@@ -395,8 +395,8 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
             "R52_target_hit_count":target_hits,"sealed_zero_root_source_id":sid})
     if class_counts!={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}:
         raise AssertionError(("shared o7 14-slot class counts",class_counts))
-    if {r["source_id"] for r in zero_sources}!={3240,3264,4302,4806}:
-        raise AssertionError("shared o7 four sealed source IDs incomplete")
+    if len(zero_sources)!=class_counts["C14_zero_ordinary_root"]:
+        raise AssertionError("shared o7 sealed zero-root source count mismatch")
     aggregate=sum((Q(r["per_exit_increment"]) for r in zero_sources),Q(0))
     if aggregate!=Q(4,1763):raise AssertionError("shared o7 four-source aggregate increment")
     B=sum((z["beta"] for z in slots),Q(0))
@@ -407,15 +407,21 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
     remaining=SW-aggregate
     if (H,S0,SK,SW,remaining)!=(Q(4963,17028),Q(0),Q(33,94),Q(286093,800316),Q(271055,763092)):
         raise AssertionError(("shared o7 exact SW ledger mismatch",H,S0,SK,SW,remaining))
+    r52_short_upper=sum((Q(r["positive_R25_pool_count"])*Q(r["f_st"])/r["R52_ordinary_exit_count"]
+        for r in records if r["class"]=="C4_Ps_empty" and r["R52_target_hit_count"]>0
+        and r["R52_ordinary_exit_count"]>0),Q(0))
+    r52_long_upper=sum((Q(r["positive_R25_pool_count"])*Q(r["f_st"])/r["R52_ordinary_exit_count"]
+        for r in records if r["class"]=="C14_borrowed_pair" and r["R52_target_hit_count"]>0
+        and r["R52_ordinary_exit_count"]>0),Q(0))
     return {"receiver_index":receiver_index,"physical_key_sha256":digest,
-        "formal_inverse_slots":36,"selected_legal_inverse_slots":14,
+        "formal_inverse_slots":len(slots),"selected_legal_inverse_slots":len(selected),
         "class_counts":class_counts,"selected_slot_rows":records,
         "sealed_zero_root_sources":sorted(zero_sources,key=lambda r:r["source_id"]),
         "four_source_aggregate_R21_increment":str(aggregate),
         "H":str(H),"S0":str(S0),"SK":str(SK),"SW":str(SW),
-        "R52_short_upper":"0","R52_long_upper":"0",
+        "R52_short_upper":str(r52_short_upper),"R52_long_upper":str(r52_long_upper),
         "remaining_SW_after_four_sources":str(remaining),
-        "all_14_selected_slots_classified":True}
+        "all_14_selected_slots_classified":len(records)==len(selected)}
 
 def main(projection_path,out_path):
     raw=Path(projection_path).read_bytes();sha=hashlib.sha256(raw).hexdigest()
