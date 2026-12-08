@@ -11,8 +11,8 @@ from fractions import Fraction as Q
 from pathlib import Path
 
 HERE = Path(__file__).resolve()
-sys.path.insert(0, str(HERE.parents[1] / "round62_source_conservation_audit"))
-import r62_source_pool_primitives as core
+sys.path.insert(0, str(HERE.parent))
+import r62_pairing_primitives as core
 
 FIXED_SHA = core.FIXED_SHA
 SAT = core.SAT
