@@ -4808,3 +4808,32 @@ The separate seven-control Run `48054804857` on `ab9f1f5eb5b1421b2dc93763561546f
 The immediate next step is to inspect the exact-SHA R21 run above. If producer and independent verifier agree, inspect both receiver rows' full Q/ordinary-neighbour witnesses, all seven same-verifier mutations, the two-column CI summary, exact start/end checkout SHA, and the uploaded artifact bytes before upgrading any claim. If any mathematical field differs, stop at the first full physical slot identity and resolve it from the graph definition rather than relaxing comparison.
 
 Only after that dedicated workflow is genuinely green should #55.2–#55.4 begin with a small independently generated source-withdrawal / actual-edge conservation / pool-incidence certificate. Do not scan all 720 rows as a substitute for a targeted certificate. The 720 zero-root rows, unrecovered mass `1440/43`, global source conservation, and arbitrary-n theorem remain OPEN. No issue was replied to or closed; no main, CRIM, Draft PR #5, or R63 changes were made. Gmail was not rescanned in this continuation; previously retained follow-up messages remain untouched.
+
+
+## 40. Canonical full-source serialization and next exact rerun — 2026-12-08
+
+### 40.1 Evidence from the first identity-sorted comparison
+
+On exact code SHA `1fcf8acead5387bc13f792e28b5faa105553cc58`, Run `48061476163`, job `147460365441`, the producer completed but the independent verifier rejected at
+`$.shared_o7_14_slot_audit.selected_slot_rows[0].full_source_key.retained_even[0][0]`: producer serialized integer `10`, verifier serialized ordinary vertex `["o",10]`.
+
+This is a raw cycle starting-point discrepancy, not a different physical retained-even cycle: the complete source identity is defined by `source_key=(family(odd), matching_key(M), family(E))`, where `family`/ `fam` canonicalize cycles modulo rotation and sort the cycle family. The previous `source_json` serializer emitted raw input cycle order and starting vertices, so it did not serialize the same equivalence class as the source-key identity it purported to describe.
+
+### 40.2 Corrected serialization
+
+Both independently implemented `source_json` functions now serialize:
+- `odd_cycles` through their own rotation-only cycle-family canonicalizer;
+- `matching` through their own canonical matching-key function;
+- `retained_even` through their own rotation-only cycle-family canonicalizer.
+
+This removes arbitrary starting vertices and family order while preserving directed cycle orientation: reversal is not identified with rotation. The Q sequence and its per-position ordinary-neighbour witnesses remain separately present in the candidate sensitivity rows, so this normalization does not discard the actual directed inverse-source evidence.
+
+### 40.3 Current exact rerun
+
+Current code SHA: `ce4f61cc453165f21312287a2ba5611f579feaf9`.
+- Dedicated R21 run `48062266815`: QUEUED at handoff time.
+- Main research verification `48062266591`: QUEUED at handoff time.
+
+The preceding `1fcf8ace` run is a real failure and has no negative-control, final-hash, or artifact acceptance. No claims are promoted by this correction alone. The next exact run must pass producer, independent verifier, the full same-verifier mutation harness, both shared-o7 per-column logs, start/end checkout SHA, and artifact upload before #54.6 or #53.1–#53.5 are upgraded.
+
+The #55.1 evidence distinction remains: §35.4 is the six-control `941c2f7` receipt, while §38.2 is the seven-control signature-data-path `ab9f1f5` receipt. Both artifacts remain separately recorded. #55.2–#55.4, 720 rows / `1440/43`, and the arbitrary-n theorem remain OPEN. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
