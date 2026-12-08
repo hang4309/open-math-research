@@ -4764,3 +4764,47 @@ The current code-and-workflow checkpoint is `f2821bf1cf092276307ef56c9f7d5dc246b
 - Issue #57 remains OPEN and untouched. No issues were replied to or closed. No main, CRIM, Draft PR #5 or R63 research changes were made.
 - Personal Gmail review found no additional read, completed Narayanan GitHub notifications eligible for archive. The open Issue #11 thread was retained; CRIM and OEIS notifications were unrelated and retained. No email was deleted or sent, and no email content was copied into GitHub.
 
+
+
+## 39. Shared-o7 K-gate candidate identity: list-order and rotation-origin audit — 2026-12-08
+
+### 39.1 Exact first mismatch and independent diagnosis
+
+The exact R21 run on `f2821bf1cf092276307ef56c9f7d5dc246bb1550` (Run `48056316743`, job `147442629473`) completed the producer but failed the independent verifier at
+`$.shared_o7_14_slot_audit.K_gate_sensitivity.candidate_rows[0].G_s`:
+producer list length 3, verifier list length 2. The verifier's earlier comparison was positional over candidate-row arrays, even though the two generators can enumerate the same physical inverse slots from different cycle starting vertices. That failure did not establish a mathematical disagreement about the ordinary-root set.
+
+The next exact run on `a27dd06596217dec2010bc991e71794b5ebd571d` (Run `48061057616`, job `147458929024`) independently enumerated the producer and verifier candidate tables and reported the next mismatch at
+`candidate_rows[0].slot.block_index`: producer 0, verifier 12. The complete canonical slot identity had already matched. The differing block index is a local coordinate relative to the arbitrary starting vertex of the same directed even cycle; it is not part of the physical inverse-slot identity. Likewise component index depends on cycle-list order.
+
+### 39.2 Correct identity and ordinary-root definition
+
+The candidate rows are now keyed and sorted by the invariant identity:
+- the directed even cycle modulo cyclic rotation only (never reversal);
+- the complete physical adjacent block, with endpoint order normalized as an undirected matching pair;
+- the inverse direction.
+
+The certificate retains the full Q sequence and, at every position, the actual vertex, predecessor, successor, and a Boolean indicating whether all three are ordinary. The independently implemented producer and verifier both define ordinary vertices by the tagged ordinary-vertex representation `("o", index)`; `G_s` is the set of positions whose vertex and both cyclic neighbours are ordinary. This preserves the mathematical set while excluding arbitrary `component_index` and `block_index` labels from equality comparison. Those local indices remain available in the complete 36-slot ledger elsewhere in the certificate.
+
+The two scripts do not copy each other's candidate answers: each independently constructs its inverse slots, derives the ordinary-root witnesses from its own Q, derives the R25 pool routes and target exits, then sorts by the canonical physical slot identity. A same-identity row must still agree in Q, every neighbour witness, `G_s`, K/W/f, pool count, exits, and target hits. Any actual difference in these mathematical fields remains a hard verifier rejection.
+
+### 39.3 Current exact-SHA run, pending
+
+After the canonical identity and local-index corrections, current code SHA is
+`1fcf8acead5387bc13f792e28b5faa105553cc58`.
+- R21 dedicated run `48061476163`, job `147460365441`: QUEUED.
+- Main research verification `48061476337`, job `147460365950`: QUEUED.
+
+No producer/verifier acceptance, negative-control pass, final SHA check, or artifact upload is claimed for this SHA yet. The prior run `48061057616` remains a genuine failure on the earlier `a27dd06` SHA; the intermediate producer-only run `48061048530` is not the current exact-SHA evidence.
+
+### 39.4 Pool-budget evidence correction
+
+§35.4 is corrected to describe only the original six-control Run `48047583663` on `941c2f70704d7beb53da29c431b94f79d2dd524b`, artifact `16161812915`. It does not claim the seventh signature-data-path mutation.
+
+The separate seven-control Run `48054804857` on `ab9f1f5eb5b1421b2dc93763561546fd05eaad72`, artifact `16165323922`, including the real signature-weight-to-`check_pool_row` data-path rejection, remains recorded in §38.2. Both artifacts and their own hashes are retained; neither receipt is substituted for the other.
+
+### 39.5 Scope and next action
+
+The immediate next step is to inspect the exact-SHA R21 run above. If producer and independent verifier agree, inspect both receiver rows' full Q/ordinary-neighbour witnesses, all seven same-verifier mutations, the two-column CI summary, exact start/end checkout SHA, and the uploaded artifact bytes before upgrading any claim. If any mathematical field differs, stop at the first full physical slot identity and resolve it from the graph definition rather than relaxing comparison.
+
+Only after that dedicated workflow is genuinely green should #55.2–#55.4 begin with a small independently generated source-withdrawal / actual-edge conservation / pool-incidence certificate. Do not scan all 720 rows as a substitute for a targeted certificate. The 720 zero-root rows, unrecovered mass `1440/43`, global source conservation, and arbitrary-n theorem remain OPEN. No issue was replied to or closed; no main, CRIM, Draft PR #5, or R63 changes were made. Gmail was not rescanned in this continuation; previously retained follow-up messages remain untouched.
