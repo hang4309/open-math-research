@@ -5018,33 +5018,33 @@ The checker independently rebuilds the short-core recovery operation from the so
 The four regenerated edges have `pi=1/4). Each receives `ell_0*pi=1/28), so the actual stored source-0 edge weights sum to `1/7). The source-level residual is exactly zero:
 `withdrawal 1/7 - actual restore 1/7 = residual 0`.
 
-The checker also sums every actual recovery-edge row by complete receiver physical key and verifies the full receiver table's `Delta_t` and incoming-edge count for every receiver key. For one actual source-0 receiver, it independently recomputes all 36 inverse slots and its SW, obtaining `SW=16659157/83273190`; the sealed receiver's existing `Delta_t) is `1/14).
+The checker also sums every actual recovery-edge row by complete receiver physical key and verifies the full receiver table's `Delta_t` and incoming-edge count for every receiver key. For one actual source-0 receiver, it independently recomputes all 36 inverse slots and its SW, obtaining `SW=16659157/83273190`; the sealed receiver's existing `Delta_t` is `1/14`.
 
 ### 45.4 Global totals: cross-sums, not global independent reconstruction
 
 The report checks the exact sealed-ledger cross-sums:
 - sum of the 5,760 stored source-loss rows: `1800720/3311`;
-- sum of the 1,440 stored `rho_t H_t) pool rows: `1800720/3311);
-- sum of the stored actual recovery-edge restore rows: `1689840/3311);
-- difference: `1440/43), exactly the stored source-loss mass for the 720 zero-ordinary-root long rows with no actual recovery edges.
+- sum of the 1,440 stored `rho_t H_t` pool rows: `1800720/3311`;
+- sum of the stored actual recovery-edge restore rows: `1689840/3311`;
+- difference: `1440/43`, exactly the stored source-loss mass for the 720 zero-ordinary-root long rows with no actual recovery edges.
 
-These are explicitly cross-sums of the sealed source/pool/edge ledgers, not a claim that every source operation, all 1,440 pool inverse families, or every receiver's 36 inverse slots has been independently regenerated. The 720 no-edge rows and their `1440/43) mass remain OPEN for a complete restoration theorem.
+These are explicitly cross-sums of the sealed source/pool/edge ledgers, not a claim that every source operation, all 1,440 pool inverse families, or every receiver's 36 inverse slots has been independently regenerated. The 720 no-edge rows and their `1440/43` mass remain OPEN for a complete restoration theorem.
 
 ### 45.5 Three real negative controls
 
 All three run through the same checker predicates as the positive certificate:
 1. Delete one of source 0's four actual recovery edges: rejected by the full directed edge-set comparison.
-2. Replace one source-0 pool-incidence ID by a non-`P_s) pool: rejected by the source-to-pool association check.
-3. Mutate the sample actual receiver's stored SW by `+1/1763): rejected by the independent 36-slot SW recomputation.
+2. Replace one source-0 pool-incidence ID by a non-`P_s` pool: rejected by the source-to-pool association check.
+3. Mutate the sample actual receiver's stored SW by `+1/1763`: rejected by the independent 36-slot SW recomputation.
 
 All three report `true` in the uploaded certificate. The artifact was independently downloaded and its ZIP/JSON hashes verified.
 
 ### 45.6 Issue status and limits
 
-- #55.2: PARTIAL. The actual edge ledger is independently re-summed into every receiver's `Delta_t) and incoming count, and one actual receiver's SW is independently rebuilt from 36 inverse slots. All 21,600 receiver inverse-slot/SW calculations remain OPEN.
+- #55.2: PARTIAL. The actual edge ledger is independently re-summed into every receiver's `Delta_t` and incoming count, and one actual receiver's SW is independently rebuilt from 36 inverse slots. All 21,600 receiver inverse-slot/SW calculations remain OPEN.
 - #55.3: PARTIAL. Source 0's withdrawal, four complete directed recovery edges, restore weights and zero residual are independently reconstructed. The global totals above are sealed-ledger cross-sums, not a 5,760-source independent operation replay.
 - #55.4: PARTIAL. Source 0's four positive-R25 physical pool targets and four pool inverse incidences are independently reconstructed and matched. The full 1,440-pool / 5,760-source incidence relation remains OPEN.
-- The 720 zero-root no-edge rows and `1440/43) unrecovered mass remain OPEN; no recovery is inferred from a row-sum identity.
+- The 720 zero-root no-edge rows and `1440/43` unrecovered mass remain OPEN; no recovery is inferred from a row-sum identity.
 - The arbitrary-n theorem remains OPEN. Issue #55 remains open and untouched. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
 
 The main research verification Run `48075575097` on the same SHA was still QUEUED at this handoff update; the dedicated source-conservation workflow is independently green and does not claim main CI success.
