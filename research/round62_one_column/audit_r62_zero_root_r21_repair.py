@@ -52,9 +52,11 @@ def source_key(odd,m,e):
     return (family(odd),matching_key(m),family(e))
 def source_json(odd,m,e):
     def ser(x):return [ser(y) for y in x] if isinstance(x,tuple) else x
-    return {"odd_cycles":[ser(c) for c in odd],
+    # Serialize the same rotation-only, cycle-family identity used by
+    # source_key(); raw starting vertices are not physical source data.
+    return {"odd_cycles":[ser(c) for c in family(odd)],
             "matching":[ser(p) for p in matching_key(m)],
-            "retained_even":[ser(c) for c in e]}
+            "retained_even":[ser(c) for c in family(e)]}
 
 def derive_r25_signatures():
     signatures={}
