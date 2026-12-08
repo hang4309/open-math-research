@@ -1,0 +1,119 @@
+name: Narayanan R62 independent first-tight receiver column
+
+on:
+  push:
+    branches: [narayanan-01-20261201]
+    paths:
+      - "research/round62_first_tight_column/**"
+      - ".github/workflows/narayanan-r62-first-tight-column.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  first-tight-column:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact checkout at start
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - name: Download sealed inputs read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-first/fixed /tmp/r62-first/r21 /tmp/r62-first/back
+          gh run download 47847555674 --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-first/fixed
+          gh run download 47908719685 --repo hang4309/open-math-research \
+            --name narayanan-r62-zero-root-r21-repair-4503cc5a5ff5cd634135f91c47328cf1c97b3b6a \
+            --dir /tmp/r62-first/r21
+          gh run download 47931076746 --repo hang4309/open-math-research \
+            --name narayanan-r62-receiver-backward-intersection-95ff3c26f9660cdbaba5436e82958fbaf04a8e2f \
+            --dir /tmp/r62-first/back
+          test -s /tmp/r62-first/fixed/r62-t10-independent-fixed-point.json
+          test -s /tmp/r62-first/r21/r62-zero-root-r21-projection.json
+          test -s /tmp/r62-first/r21/r62-zero-root-r21-repair.json
+          test -s /tmp/r62-first/back/receiver-backward-intersection.json
+          printf '%s  %s\n' \
+            21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78 \
+            /tmp/r62-first/fixed/r62-t10-independent-fixed-point.json | sha256sum -c -
+          printf '%s  %s\n' \
+            774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6 \
+            /tmp/r62-first/r21/r62-zero-root-r21-projection.json | sha256sum -c -
+          printf '%s  %s\n' \
+            73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02 \
+            /tmp/r62-first/r21/r62-zero-root-r21-repair.json | sha256sum -c -
+          printf '%s  %s\n' \
+            75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d \
+            /tmp/r62-first/back/receiver-backward-intersection.json | sha256sum -c -
+      - name: Compile standalone verifier and mutation harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m py_compile \
+            research/round62_first_tight_column/verify_first_tight_column.py \
+            research/round62_first_tight_column/test_first_tight_column.py
+      - name: Independently verify all 80 columns, selected 36 slots and five mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-first/output
+          python -I research/round62_first_tight_column/test_first_tight_column.py \
+            /tmp/r62-first/fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-first/r21/r62-zero-root-r21-projection.json \
+            /tmp/r62-first/r21/r62-zero-root-r21-repair.json \
+            /tmp/r62-first/back/receiver-backward-intersection.json \
+            research/round62_cross_source_sample/FIRST_TIGHT_RECEIVER_CHECKPOINT.json \
+            research/round62_first_tight_column/verify_first_tight_column.py \
+            /tmp/r62-first/output
+      - name: Verify exact checkout at end and hash all receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          {
+            echo "trigger_sha=${GITHUB_SHA}"
+            echo "checkout_sha=$(git rev-parse HEAD)"
+            echo "python_version=$(python --version 2>&1)"
+            echo "fixed_point_run=47847555674 artifact=16073620534"
+            echo "r21_run=47908719685 artifact=16100516177"
+            echo "backward_run=47931076746 artifact=16108798284"
+            echo "certificate_path=research/round62_cross_source_sample/FIRST_TIGHT_RECEIVER_CHECKPOINT.json"
+            sha256sum \
+              /tmp/r62-first/fixed/r62-t10-independent-fixed-point.json \
+              /tmp/r62-first/r21/r62-zero-root-r21-projection.json \
+              /tmp/r62-first/r21/r62-zero-root-r21-repair.json \
+              /tmp/r62-first/back/receiver-backward-intersection.json \
+              research/round62_cross_source_sample/FIRST_TIGHT_RECEIVER_CHECKPOINT.json \
+              research/round62_first_tight_column/verify_first_tight_column.py \
+              research/round62_first_tight_column/test_first_tight_column.py \
+              /tmp/r62-first/output/first-tight-independent-report.json \
+              /tmp/r62-first/output/negative-controls.json
+          } | tee /tmp/r62-first/output/run-manifest.txt
+      - name: Upload exact-SHA independent receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-first-tight-column-${{ github.sha }}
+          path: |
+            /tmp/r62-first/output/first-tight-independent-report.json
+            /tmp/r62-first/output/negative-controls.json
+            /tmp/r62-first/output/run-manifest.txt
+          if-no-files-found: error
+          compression-level: 6
