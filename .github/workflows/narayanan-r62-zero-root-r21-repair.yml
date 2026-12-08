@@ -103,7 +103,18 @@ jobs:
                   "candidate_count":gate["candidate_count"],
                   "original_K_gate_hits":gate["original_K_gate_target_hits"],
                   "widened_K_gate_hits":gate["widened_K_gate_target_hits"],
-                  "mutated_target_root_hits":gate["mutated_target_root_hits"]},
+                  "mutated_target_root_hits":gate["mutated_target_root_hits"],
+                  "selected_slot_rows":[{
+                    "class":row["class"],
+                    "slot_identity":row["slot_identity"],
+                    "K_k":row["K_k"],"W_s":row["W_s"],"beta":row["beta"],"f_st":row["f_st"],
+                    "positive_R25_pool_count":row["positive_R25_pool_count"],
+                    "ordinary_root_positions":row["ordinary_root_positions"],
+                    "R52_ordinary_exit_count":row["R52_ordinary_exit_count"],
+                    "R52_target_hit_count":row["R52_target_hit_count"],
+                    "R21_increment_to_target":row["R21_increment_to_target"],
+                    "sealed_zero_root_source_id":row["sealed_zero_root_source_id"]}
+                    for row in cert["selected_slot_rows"]]},
                   sort_keys=True))
               assert cert["class_counts"]=={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}
               assert cert["four_source_aggregate_R21_increment"]=="4/1763"
