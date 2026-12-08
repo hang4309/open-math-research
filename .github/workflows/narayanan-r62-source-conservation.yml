@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,12 +27,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "trigger_sha=${GITHUB_SHA}"
           echo "checkout_sha=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
       - name: Download pinned fixed-point artifact read-only
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -63,13 +63,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "trigger_sha=${GITHUB_SHA}"
           echo "checkout_sha=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           sha256sum /tmp/r62-source0-conservation.json
       - uses: actions/upload-artifact@v4
         with:
-          name: narayanan-r62-source0-conservation-\${{ github.sha }}
+          name: narayanan-r62-source0-conservation-${{ github.sha }}
           path: |
             /tmp/r62-source0-conservation.json
             /tmp/r62-source0-conservation.log
