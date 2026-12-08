@@ -41,12 +41,9 @@ jobs:
             --repo hang4309/open-math-research \
             --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
             --dir /tmp/r62-fixed
-          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.zip | cut -d' ' -f1)" = \
-            "936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4"
-          unzip -p /tmp/r62-fixed/r62-t10-independent-fixed-point.zip \
-            r62-t10-independent-fixed-point.json > /tmp/r62-t10-independent-fixed-point.json
-          test "$(sha256sum /tmp/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
             "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+          cp /tmp/r62-fixed/r62-t10-independent-fixed-point.json /tmp/r62-t10-independent-fixed-point.json
       - name: Compile independent source-conservation checker
         run: |
           set -euo pipefail
