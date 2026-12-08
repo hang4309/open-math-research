@@ -4127,3 +4127,177 @@ Do not independently charge a source's full withdrawal to each of its
 No Lean 4.36.0 run was performed. No C5, old closure, R61, 695-source scan,
 main, CRIM, Draft PR #5, R63 or Claude issue activity was performed.
 The arbitrary-n conjecture remains OPEN.
+
+
+## 32. R49/R50 T10 pool capacity versus ordinary receiver resources — 2026-12-08
+
+### 32.1 Original definitions settle the 15/47 question
+
+The original definitions were read, not inferred from field names:
+- research/NARAYANAN_01_ROUND49.md, blob
+  dee1b5068281992563b43b8ccf69fc18f84d2279, §3;
+- research/NARAYANAN_01_ROUND50.md, blob
+  8b0b5c50e635966bdbd9cd9d5358545004218887, §2.
+
+R49 §3 says each new directed C5 source assigns its stated root weight to
+each corresponding active group pool; the two directed sources aggregate to
+h=1 at each T10 pool. R50 §2 defines the active-pool budget separately:
+H_t*(1-rho_t)+h_t <= 1. It then defines ordinary receiving columns by
+h_t=0, with Delta_t <= 1-H_t under the complete old load. Crucially,
+the actual old-row exit set A_s must be disjoint from every active pool with
+h_t>0. These are separate physical target roles, not two names for one
+column budget.
+
+### 32.2 Sealed seed pool and full physical-key partition
+
+The original four-pool seed artifact was downloaded and checked:
+- run 47837962029, artifact 16067539759;
+- ZIP SHA-256
+  53c92db12d0ced377097ab359fb1ee6dc199dbd1cb2e3621f51a848b1a271de2;
+- member r62-internal-source-batch.json SHA-256
+  4bf5f6ddfd463889bcf497c59c954aefd2dc8cf710accd77b93b20a1ba684f40.
+
+Its first §9.3 seed pool matches fixed-point pool_id 120 by the complete
+physical key. The fixed-point member is pinned to SHA-256
+21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78.
+For pool_id 120:
+- H_t = 2501/6622;
+- S0 = 12/47;
+- SK = 3/47;
+- SW = 94357/311234;
+- the two actual opposite directed R25 rows each carry root weight 1/2;
+- both generated full physical target keys equal this pool key;
+- h_t = 1, rho_t = 1, post-withdrawal load = 1;
+- the R50 active-pool capacity is 1, with exact margin 0.
+
+The 32/47 = 1-S0-SK diagnostic and 15/47 difference are arithmetically
+correct, but applying that R21 ordinary-receiver headroom to an active
+T10 pool is a cross-role comparison, not a valid overload test. S0/SK are
+part of the inverse-slot decomposition of the pool's unused complement;
+the pool's old H is withdrawn under rho=1 and its R25 h=1 then occupies
+the unit pool budget. The ordinary receiver keys are a disjoint target set.
+
+### 32.3 Full sealed-set audit and real mutation acceptance
+
+New independent audit files:
+- research/round62_pool_budget_audit/audit_t10_pool_budget.py;
+- research/round62_pool_budget_audit/README.md;
+- .github/workflows/narayanan-r62-pool-budget-audit.yml.
+
+The verifier imports no fixed-point or R21 producer/auditor module. It
+independently reconstructs the 19 positive R25 root/deletion-matching
+signatures and each pool's 36 inverse slots, recomputes H/S0/SK/SW, checks
+both directed R25 target identities and exact h/rho/post values, and checks
+the full physical-key partition.
+
+The pinned audit found:
+- 1,440 active T10 pool keys, all with the same exact ledger profile
+  H=2501/6622, S0=12/47, SK=3/47, SW=94357/311234, h=1, rho=1,
+  post-withdrawal=1;
+- 21,600 ordinary receiver keys;
+- pool/ordinary-receiver physical-key intersection exactly 0;
+- all 46,080 actual recovery edges land in the ordinary receiver set and
+  none lands in an active pool;
+- every ordinary receiver satisfies its recorded H+Delta<=1 and the
+  stricter R21 Delta<=SW gate;
+- one seed pool (pool_id 120) reaches all 1,440 pools and all 5,760
+  component source rows through the sealed pool/source incidence relation.
+
+Five actual mutations were sent through the same audit functions and
+rejected with exit code 1 and no traceback:
+1. remove one R25 direction — R25 direction count mismatch;
+2. change the pool root — pool root/deletion signature absent;
+3. reverse one directed R25 cycle — R25 opposite direction mismatch;
+4. remove one actual recovery edge — actual recovery edge count mismatch;
+5. insert a pool key into the ordinary receiver set —
+   pool/ordinary-receiver physical-key overlap.
+
+Exact-SHA CI:
+- run 47959002480, job 147116177736;
+- trigger and checkout SHA
+  96eee4823c0d3fc4a1c944ab744aed4f94ddd2de;
+- Python 3.12.16;
+- all steps SUCCESS, including start/end checkout verification, both
+  sealed-member SHA checks, independent audit, all five mutations and upload.
+
+Artifact 16122187608:
+- ZIP size 63,758 bytes;
+- ZIP SHA-256
+  1630b5ddc8b24bd92378cf65725789e849a66cc65fcb8c84a888810adea6f589;
+- report member SHA-256
+  aa2db9d8651bf009cc23e6f1078ab1147779818d4115ce6c2760875378bec431;
+- manifest member SHA-256
+  8892058791258f67d1b0e4876cb89fa8714016e9c2de1e97d1718ec21419d67c.
+
+The ZIP was downloaded and its digest independently recomputed. The 1,440
+per-pool ledger records were read back. The audit does not alter or replace
+either sealed input.
+
+### 32.4 Keep the 1440/43 global gap separate
+
+The same sealed fixed-point artifact still has 720 zero-ordinary-root long
+source rows and total unrecovered mass 1440/43. They have no actual recovery
+edges in the sealed result. This is still OPEN. It is not the four-pool seed
+subset's earlier partial loss, nor the 44-row/one-source local R21
+redistribution arithmetic, nor the later 16-column conditional capacity
+ledger. No amount in those partial ledgers is a restoration certificate
+for the 720-row 1440/43 gap.
+
+### 32.5 Issue-status ledger after #51–54 source review
+
+The latest Claude issues #51–54 and related #47–50 were read in full;
+all have zero GitHub comments. Current status is:
+
+- #54.1: CLOSED for the stated T10 pool/ordinary-receiver budget question
+  by the original R49/R50 definitions, complete-key disjointness and
+  exact-SHA audit above. No 15/47 overload is established.
+- #54.2: OPEN. The 720 zero-root long rows still have 1440/43 unrecovered.
+  The old §9 “closure” wording needs a local correction and the single-seed
+  reachability result above must be distinguished from full restoration.
+- #54.3: OPEN pending an in-place withdrawal marker at the original §13.4
+  text and a corrected §14 classification.
+- #54.4: OPEN pending correction of the §17.4 producer/artifact chronology.
+- #54.5: OPEN. R50 incoming operation families beyond the verified R21
+  subset still need a source-domain argument; K=45/47 forms cannot be
+  silently excluded.
+- #54.6: OPEN pending an in-place correction of §25.6 and a bound for the
+  remaining 76/77 inverse-source families.
+- #54.7: OPEN pending exact run/head/status repairs for the cited historical
+  entries.
+- #54.8: OPEN pending the requested equation-format cleanup.
+- #52.1: The new pool audit now has five real data mutations through its
+  same acceptance functions. This does not validate the old producer's
+  tautological negative-control booleans; those are superseded evidence.
+- #52.2: OPEN. Source loss recomputation and receiver-accepted restoration
+  must be distinguished from the arithmetic identity ell/|A_s| times |A_s|.
+- #52.3: OPEN. The 39-row zero-root exhaustive table, its 19 authorized
+  signatures and the additional authorization/output mutations still need
+  independent derivation and same-entrypoint rejection tests.
+- #53.1: OPEN. Ordinary-root e<30 must remain NOT_ESTABLISHED, never be
+  assigned an unsupported zero upper.
+- #53.2: OPEN. External competition must be bounded by S_W-inc (with any
+  proved upper subtracted), not the larger full-component margin.
+- #53.3: OPEN. The hardcoded RESTORED status needs a conditional status.
+- #53.4: OPEN. Rotation witnesses and the currently unreachable
+  beyond-rotation check need correction.
+- #53.5: OPEN. Add real missing-R52-candidate and false-zero-upper mutations.
+- #53.6: OPEN. Keep the cross-source 2/1763 two-source contribution distinct
+  from the 4/1763 four-source aggregate at receivers 76/77.
+- #53.7: OPEN. The backward verifier still needs to derive its source
+  intersection and counts rather than treating expected constants as the
+  derivation.
+- #51.1: OPEN. The root10 notation_lint false positive still needs a
+  same-checker, zero-unresolved acceptance.
+- #51.2–3: OPEN. The unused backward-verifier pin and missing dependency
+  paths need exact blob verification and trigger coverage.
+- #51.4: OPEN. The old fixed-point workflow still prints PASS without
+  gating the OPEN 1440/43 status; this new pool audit does not retroactively
+  repair that workflow.
+- #51.5: OPEN. Existing R21/C5 test harnesses still need explicit rejection
+  prefixes/reasons and a no-Traceback requirement.
+- #51.6: OPEN. Historical HANDOFF run-state references need exact final
+  conclusions and head SHAs.
+
+No Lean 4.36.0 run was performed in this audit. The arbitrary-n conjecture
+remains OPEN. No main, CRIM, Draft PR #5, R63, or Claude issue mutation was
+performed.
