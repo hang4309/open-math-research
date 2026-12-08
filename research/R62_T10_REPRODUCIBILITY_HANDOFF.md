@@ -5048,3 +5048,14 @@ All three report `true` in the uploaded certificate. The artifact was independen
 - The arbitrary-n theorem remains OPEN. Issue #55 remains open and untouched. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
 
 The main research verification Run `48075575097` on the same SHA was still QUEUED at this handoff update; the dedicated source-conservation workflow is independently green and does not claim main CI success.
+
+
+### 45.7 Failed attempts retained in the execution history
+
+The first workflow revisions are not counted as successful evidence:
+- Run `48074960504` on `ef06857c02c4ced70898b76c7c646cc52adb6718` failed at checkout because the workflow expressions had an unintended literal backslash before `${{` expressions.
+- Run `48075049062` on `22f4972b5b4744e68c26dc39abef44573ef78144` also failed at checkout for that same workflow-expression defect.
+- Run `48075307473` on `9f85e7d3a83d1270744a456917a98128a53bbfe9` passed checkout, fixed-point download/SHA verification and Python compilation, then failed in the certificate with `NameError: key_json is not defined`; no final hash or artifact was produced.
+- The missing serializer was added, and Run `48075575295` on `80e49f21a51ce9216dabccf81f011c498f3056dd` then passed the entire dedicated workflow and produced the independently verified artifact `16173997130`.
+
+These failures remain failures; they are not overwritten by the successful run.
