@@ -235,7 +235,7 @@ def verify(fixed_path,projection_path,repair_path,back_path,certificate_path,out
     def expected_slot(z):
         return {"c":z["component"],"l":z["length"],"j":z["edge_index"],"d":z["direction"],
                 "b":json_vertex(z["block"]),"legal":z["legal"],"K":str(z["K"]),"W":str(z["W"]),
-                "beta":str(z["beta"]),"sel":z["selected"],"f":str(z["f"]),"sid":source_map.get(z["source"])}
+                "beta":qtext(z["beta"]),"sel":z["selected"],"f":qtext(z["f"]),"sid":source_map.get(z["source"])}
     for i,(got,z) in enumerate(zip(claimed,selected["slots"])):
         exp=expected_slot(z)
         if got.get("c")!=exp["c"] or got.get("l")!=exp["l"] or got.get("j")!=exp["j"] or got.get("b")!=exp["b"] or got.get("d")!=exp["d"]:
