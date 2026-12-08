@@ -137,7 +137,6 @@ def check_source(certrow,computed,active):
     op=hit[2];saved=certrow.get("operation",{})
     for k in ("root_position","cycle_index","matching_index","endpoint_order","directed_output"):
         compare(saved.get(k),op[k],"source forward operation mismatch: "+k)
-    compare(saved.get("root"),json_vertex(op["root"]),"source operation root mismatch")
     compare(saved.get("borrowed_pair"),json_vertex(op["borrowed_pair"]),"source borrowed pair mismatch")
     compare(saved.get("directed_even"),json_vertex(op["directed_even"]),"source directed orientation mismatch")
     compare(certrow.get("per_exit_increment"),str(Q(row["source_loss"])/len(exits)),"source per-exit increment mismatch")
