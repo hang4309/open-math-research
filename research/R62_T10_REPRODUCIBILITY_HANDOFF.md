@@ -4561,11 +4561,11 @@ These are successful specialized runs on the exact SHA above, not a scan of all 
 
 ### 34.6 Remaining OPEN obligations
 
-- #53.1's mathematics is resolved for the exact shared receiver keys 76 and 77 by the 14-slot accounting above. The producer/verifier still contain the generic theorem-domain-to-zero classification and have not yet been patched to consume this finite audit; automated classification remains OPEN. Other ordinary-root `e<30` keys remain OPEN until individually enumerated or covered by a proved uniform lemma.
-- #53.2's arithmetic is resolved locally for these two keys using the remaining `S_W` allowance `271055/763092`; the producer/verifier's external-capacity acceptance check still uses the broader `1-H-delta-inc` margin and remains OPEN for code-level repair. This is not a global external-source bound.
-- #53.3–#53.5 remain OPEN: dynamic restoration status, emitted/validated rotation witnesses, and robust R52-candidate/false-zero mutation tests are not yet fixed.
+- #53.1's exact shared receiver keys 76 and 77 are now wired into the R21 producer/verifier through the independently recomputed 14-slot certificate in §36. Other ordinary-root `e<30` columns are classified by complete selected R52-long inverse enumeration when all positive R25 pool keys are known; otherwise their upper is `NOT_ESTABLISHED`. Exact-SHA acceptance is pending in §36; a general uniform lemma remains OPEN.
+- #53.2 now uses `S_W - actual R21 increment - proved R52-long upper` as the external allowance; the component margin remains a separate diagnostic. Other-family external Delta is explicitly `NOT_ESTABLISHED`, never assumed zero. The narrow-band overload mutation is pending exact-SHA acceptance in §36; no global external-source bound is claimed.
+- #53.3 now emits `CONDITIONALLY_RESTORED_PENDING_EXTERNAL_CAPACITY`; #53.4 rotation-witness output remains OPEN. #53.5 now has same-verifier missing-candidate, false-zero-upper, missing-14-slot, and SW-overload mutations; exact-SHA acceptance is pending in §36.
 - #53.6–#53.7 remain OPEN as verifier defects: the cross-source and backward-intersection verifiers still need to derive source intersections and counts rather than hardcode expected answers, with exact length/key-set checks.
-- #54.6 is resolved only for the 10 non-720 selected slots at receivers 76 and 77; the other #54 capacity, 720-row and historical-documentation obligations remain OPEN.
+- #54.6's ten non-720 selected slots at receivers 76 and 77 are now classified in the production verifier by §36; all other #54 capacity, 720-row and historical-documentation obligations remain OPEN.
 - The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from a row-sum identity.
 - The global external-source mapping, all other operation families, Lean formalization of this graph-specific exclusion, and the arbitrary-n theorem remain OPEN.
 - Issues were not replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
@@ -4625,5 +4625,60 @@ This exact-SHA success certifies the narrow interval gate and the existing
 pool audit checks only. It does not certify receiver-column recomputation,
 source withdrawal conservation, or the pool/source incidence relation.
 No R25/tight16 CI is claimed; those remain local evidence pending #56.1.
+
+No main, CRIM, Draft PR #5, R63, or Claude issue mutation was performed.
+
+
+## 36. #53 production integration: SW-only external allowance and exact shared-o7 14-slot certificate — 2026-12-08
+
+### 36.1 Exact code checkpoint
+
+Starting branch HEAD for this code sequence was `802441f99a9672d1e95896910c098ed620e0f1d7`. The current code checkpoint is `34211fe52e441e9825f70bc123816ad59c2239c8` on `narayanan-01-20261201`. Changed only:
+- `research/round62_one_column/audit_r62_zero_root_r21_repair.py`;
+- `research/round62_one_column/verify_r62_zero_root_r21_repair.py`;
+- `research/round62_one_column/test_r62_zero_root_r21_repair.py`.
+
+The source projection SHA remains `774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6`; fixed-point SHA remains `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+
+### 36.2 R52 upper classification
+
+The old producer/verifier set an external upper to zero whenever the short geometry and the `e>=30` long theorem domain were both false. That inference is withdrawn. The current code instead enumerates every selected legal inverse source for the target's long-cycle length and derives each complete positive-R25 pool set and ordinary-root exit set. For every active pool key it checks `0<=h_t<=1` and `0<=rho_t<=1`; if any positive pool key is outside the verified active component, or the short-C4 geometry requiring a separate bound is present, the R52-long upper status remains `NOT_ESTABLISHED`. Otherwise the finite selected inverse enumeration supplies the exact R52-long upper, including for `e<30`. This is a finite target-by-target enumeration, not an extension of the old `e>=30` theorem.
+
+### 36.3 External capacity gate
+
+The component margin `1-H-Delta_component-Delta_R21` is retained only as a component diagnostic. The external allowance is now computed as `S_W - Delta_R21 - proved_R52_long_upper`. If the R52 upper is not established, the remaining SW field is the literal `NOT_ESTABLISHED`. The other-family external competition claim is also `NOT_ESTABLISHED`, never the old default zero. A numeric hypothetical external claim is rejected if it exceeds this SW-only remainder.
+
+The status is now `CONDITIONALLY_RESTORED_PENDING_EXTERNAL_CAPACITY`, not `RESTORED`, while other-family competition remains unknown.
+
+### 36.4 Production integration of the two shared o7 receivers
+
+The producer and independent verifier now recognize the two complete physical receiver keys by their normalized physical-key SHA-256 values:
+- receiver 76: `ccf17759b5127a6a30cf91bd60ae694a84d06c7222ca4a4892606bffe6f09d83`;
+- receiver 77: `2879e7aeeca143a388970493ede0b199086d835f14b647bcacfc3c1a83901670`.
+
+For each key, the verifier independently reconstructs all 36 inverse slots, selects all 14 legal slots, rebuilds positive-R25 pool sets from the 19 signatures and forward operations, reconstructs ordinary-root exit sets, and matches the four C14 zero-root sources against the sealed 720-row source table. It independently rebuilds each of those four sources' 86 R21-I edges, 4 pool hits, 82 external exits, one hit at the receiver, source loss `2/43`, and per-exit increment `1/1763`.
+
+The 14 selected slots must split exactly:
+- 8 C4 inverse rows with `P_s=0`, 36 ordinary-root candidate exits, one target hit, and zero source loss;
+- 4 C14 zero-root rows, source IDs `3240,3264,4302,4806`, no ordinary-root R52 exits, with the four actual R21-I increments totalling `4/1763`;
+- 2 C14 borrowed-pair rows with `P_s=4`, 12 ordinary-root exits each, `G_s=[10]` or `[3]`, and zero target hits.
+
+The exact per-column ledger is recomputed as `H=4963/17028`, `S0=0`, `SK=33/94`, `S_W=286093/800316`; after the actual four-source increment, the remaining SW is `271055/763092`. The local certificate records all 14 full source keys and inverse-slot identities. This is specific to these two physical keys, not a global bound.
+
+### 36.5 Same-verifier negative controls and exact-SHA CI status
+
+The updated test harness requires exact `INDEPENDENT_REJECT:` prefixes, the expected reason, exit code 1, and no traceback. It includes missing R21 exit, wrong receiver root, reversed inverse cycle, missing R52 candidate, missing shared-o7 14-slot row, false zero R52 upper, and an external claim set to `remaining_SW+1/1000) while still below the broader component margin.
+
+The exact-SHA workflow for code SHA `34211fe52e441e9825f70bc123816ad59c2239c8` is Run `48050831772`, job `147423801961`. At the time this handoff section was written it was still QUEUED; no producer/verifier acceptance, mutation pass, artifact, or upload is claimed for this SHA yet. The previous Run `48049145540` on `12063b0e30688899a3cd474d18b4a3872132b996` had its positive producer and independent verifier pass for all 82 columns and 2,952 inverse slots, but its mutation harness failed because it expected the wrong reversal rejection reason. It is a superseded failure, not acceptance.
+
+### 36.6 Scope and still-open items
+
+- #53.1–#53.3 and #53.5 are implemented in this code checkpoint but remain pending the exact-SHA run above.
+- #53.4 rotation witness emission remains OPEN.
+- #53.6–#53.7 remain OPEN: the standalone cross-source and backward-intersection verifiers still need to derive all source intersections/counts rather than hardcode expected answers, and the backward workflow's revision pin remains unenforced.
+- #55.2–#55.4 remain OPEN: all 21,600 receiver columns still need independent inverse-slot recomputation, all source withdrawals and actual recovery-edge conservation must be independently derived, and the pool/source incidence relation must be rebuilt.
+- The 720 zero-root rows and unrecovered mass `1440/43` remain OPEN. No row-sum identity is treated as recovery.
+- #56.1 remains local evidence only: R25 exclusion and tight16 still have no exact-SHA CI receipt. Do not promote them to CI-certified results.
+- No Lean formalization of the two finite receiver certificates was added. The arbitrary-n theorem remains OPEN.
 
 No main, CRIM, Draft PR #5, R63, or Claude issue mutation was performed.
