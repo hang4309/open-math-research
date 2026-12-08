@@ -5070,7 +5070,7 @@ recomputed. The fixed-point ZIP was independently downloaded again:
 5,675,657 bytes, SHA-256
 `936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`.
 Its JSON member was 326,372,621 bytes, SHA-256
-`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78).
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
 
 A genuinely different long source was selected: source ID 1440. Its complete
 source key is:
