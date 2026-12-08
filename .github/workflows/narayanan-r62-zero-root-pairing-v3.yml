@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - narayanan-01-20261201
+    paths:
+      - research/round62_zero_root_pairing/**
   workflow_dispatch:
 
 permissions:
