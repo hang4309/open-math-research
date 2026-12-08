@@ -136,8 +136,9 @@ def main(input_path, output_path):
         m=tuple(tuple(map(core.fr,p)) for p in k["matching"])
         e=tuple(tuple(map(core.fr,c)) for c in k["retained_even"])
         need(len(q)==13 and 2 in q,"zero-root Q length/root-2 mismatch")
-        need(tuple(v for v in q if isinstance(v,int)) in (forward_core,reverse_core),
-             "core subsequence is not the fixed cycle or its reverse")
+        core_subsequence=tuple(v for v in q if isinstance(v,int))
+        need(core_subsequence in (forward_core,reverse_core),
+             f"core subsequence mismatch source_id={sid} subsequence={core_subsequence!r}")
         need(all(core.F(q[i],q[(i+1)%len(q)]) for i in range(len(q))),
              "source Q is not an F-cycle")
         need(sum(ordinary(v) for v in q)==5,"Q must contain five ordinary vertices")
