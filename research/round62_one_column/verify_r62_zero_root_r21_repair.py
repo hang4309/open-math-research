@@ -620,11 +620,21 @@ def verify(proj,a):
         # Match selected-slot rows by full directed physical identity,
         # not their array index. Then compare every mathematical field.
         claimed_shared=r.get("shared_o7_14_slot_audit")
-        if not isinstance(claimed_shared,dict):reject("shared o7 14-slot certificate missing")
-        claimed_rows=claimed_shared.get("selected_slot_rows")
-        independent_rows=shared_14.get("selected_slot_rows") if shared_14 else None
-        if not isinstance(claimed_rows,list) or not isinstance(independent_rows,list):
-            reject("shared o7 selected-slot rows missing")
+        # The producer attaches this certificate only to the two recognized
+        # shared-o7 physical keys; for every other R21 exit both sides must
+        # independently classify the field as absent (None).
+        if shared_14 is None:
+            if claimed_shared is not None:
+                reject("unexpected shared o7 certificate on non-shared receiver")
+            claimed_rows=None
+            independent_rows=None
+        else:
+            if not isinstance(claimed_shared,dict):
+                reject("shared o7 14-slot certificate missing at recognized physical key")
+            claimed_rows=claimed_shared.get("selected_slot_rows")
+            independent_rows=shared_14.get("selected_slot_rows")
+            if not isinstance(claimed_rows,list) or not isinstance(independent_rows,list):
+                reject("shared o7 selected-slot rows missing at recognized physical key")
         def shared_slot_identity(row):
             source=row["full_source_key"]
             source_id=sk(source["odd_cycles"],source["matching"],source["retained_even"])
@@ -632,7 +642,7 @@ def verify(proj,a):
             return (source_id,rot(fr(slot["even_cycle_rotation"])),
                     ep(slot["physical_block"]),slot["direction"])
         producer_map={};verifier_map={}
-        for label,rows,dest in (("producer",claimed_rows,producer_map),("verifier",independent_rows,verifier_map)):
+        for label,rows,dest in (("producer",claimed_rows or [],producer_map),("verifier",independent_rows or [],verifier_map)):
             for idx,row in enumerate(rows):
                 ident=shared_slot_identity(row)
                 if ident in dest:reject("duplicate shared selected-slot physical identity in "+label)
@@ -647,13 +657,14 @@ def verify(proj,a):
             if difference:
                 reject("shared selected-slot field mismatch: "+
                        json.dumps(difference,default=str,sort_keys=True))
-        claimed_outer=dict(claimed_shared);independent_outer=dict(shared_14)
-        claimed_outer.pop("selected_slot_rows");independent_outer.pop("selected_slot_rows")
-        shared_diff=first_json_difference(claimed_outer,independent_outer,
-                                          "$.shared_o7_14_slot_audit")
-        if shared_diff:
-            reject("shared o7 14-slot summary mismatch: "+
-                   json.dumps(shared_diff,default=str,sort_keys=True))
+        if shared_14 is not None:
+            claimed_outer=dict(claimed_shared);independent_outer=dict(shared_14)
+            claimed_outer.pop("selected_slot_rows");independent_outer.pop("selected_slot_rows")
+            shared_diff=first_json_difference(claimed_outer,independent_outer,
+                                              "$.shared_o7_14_slot_audit")
+            if shared_diff:
+                reject("shared o7 14-slot summary mismatch: "+
+                       json.dumps(shared_diff,default=str,sort_keys=True))
         claimed_r52=r.get("R52_long_operation_audit")
         if not isinstance(claimed_r52,dict) or not isinstance(independently_r52,dict):
             reject("R52 long audit object missing")
