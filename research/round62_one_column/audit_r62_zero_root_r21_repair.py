@@ -455,10 +455,17 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
             inc=ell/len(r21_exits)
             if inc!=Q(1,1763):raise AssertionError("shared o7 sealed source per-exit increment")
             target_increment=inc
-            zero_sources.append({"source_id":sid,"source_loss":str(ell),
-                "actual_R21_edges":len(all_edges),"actual_pool_hits":len(pool_hits),
-                "actual_external_exits":len(r21_exits),"target_hit_count":1,
-                "per_exit_increment":str(inc),"full_P_s_pool_ids":source["P_s_pool_ids"]})
+            zero_sources.append({"source_id":sid,"full_source_key":source_json(sodd,sM,sE),
+                "source_loss":str(ell),"actual_R21_edges":len(all_edges),
+                "actual_R21_edge_physical_keys":[key_json(e["target"]) for e in all_edges],
+                "actual_pool_hits":len(pool_hits),
+                "actual_pool_hit_physical_keys":[key_json(t) for t in sorted(pool_hits,key=repr)],
+                "actual_external_exits":len(r21_exits),
+                "actual_external_exit_physical_keys":[key_json(t) for t in r21_exits],
+                "receiver_physical_key":key_json(k),
+                "target_hit_count":sum(e["target"]==k for e in all_edges),
+                "normalized_old_edge_weight":str(fs),"per_exit_increment":str(inc),
+                "full_P_s_pool_ids":source["P_s_pool_ids"]})
         elif len(q)==13 and G:
             category="C14_borrowed_pair"
             if len(G)!=1 or G[0]==0 or len(ps)!=4 or len(exits)!=12 or target_hits:
@@ -466,17 +473,23 @@ def shared_o7_14_slot_audit(target,slots,fixed,signatures,active):
         else:
             raise AssertionError(("shared o7 selected inverse slot has unclassified shape",len(q),G,len(ps)))
         class_counts[category]+=1
-        records.append({"class":category,"slot":{"component_index":z["component_index"],
-            "even_length":z["even_length"],"block_index":z["block_index"],"direction":z["direction"],
-            "block":[list(v) if isinstance(v,tuple) else v for v in z["block"]],
-            "even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]]},
-            "full_source_key":source_json(odd,M0,E0),"K_k":str(z["K_k"]),
+        slot_cycle=cycle_key(z["even_cycle"]);slot_block=pair_key(z["block"])
+        ser=lambda x:[ser(y) for y in x] if isinstance(x,tuple) else x
+        full_source=source_json(odd,M0,E0)
+        slot_identity={"full_source_key":full_source,
+            "even_cycle_rotation":ser(slot_cycle),"physical_block":ser(slot_block),
+            "direction":z["direction"]}
+        records.append({"class":category,"slot_identity":slot_identity,
+            "slot":{"even_cycle_rotation":ser(slot_cycle),"physical_block":ser(slot_block),
+                "direction":z["direction"]},
+            "full_source_key":full_source,"K_k":str(z["K_k"]),
             "W_s":str(z["W_s"]),"beta":str(z["beta"]),"f_st":str(f),
             "positive_R25_pool_count":len(ps),"positive_R25_pool_keys":[key_json(pk) for pk in ps],
             "ordinary_root_positions":G,"R52_ordinary_exit_count":len(exits),
             "R52_ordinary_exit_keys":[key_json(t) for t in exits],
             "R52_target_hit_count":target_hits,"R21_increment_to_target":str(target_increment),
             "sealed_zero_root_source_id":sid})
+    records.sort(key=lambda row:json.dumps(row["slot_identity"],sort_keys=True,separators=(",",":")))
     if class_counts!={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}:
         raise AssertionError(("shared o7 14-slot class counts",class_counts))
     if len(zero_sources)!=class_counts["C14_zero_ordinary_root"]:
