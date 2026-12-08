@@ -109,6 +109,17 @@ def derive_signatures():
             sig[key]=(name,w)
     if len(sig)!=19: reject("R25 positive signature count")
     return sig
+def validate_pool_capacity(H,h):
+    # R50's unit-pool identity is only licensed after its interval hypotheses.
+    if H<=0 or H>1: reject("R50 pool H out of range")
+    if h<0 or h>1: reject("R50 pool h out of range")
+    rho=max(Q(0),H+h-1)/H
+    if rho<0 or rho>1: reject("R50 pool rho out of range")
+    post=(1-rho)*H+h
+    if post!=min(Q(1),H+h): reject("R50 pool post identity mismatch")
+    if post>1: reject("R50 unit pool capacity exceeded")
+    return rho,post
+
 def root_oriented(cycle,root):
     c=tuple(cycle); i=c.index(root); return c[i:]+c[:i]
 def check_pool_row(row,signatures):
@@ -148,11 +159,9 @@ def check_pool_row(row,signatures):
             reject("R25 target physical key mismatch")
     h=sum((Q(d["root_weight"]) for d in directions),Q(0))
     if Q(row["h_t"])!=h: reject("pool aggregate h mismatch")
-    rho=max(Q(0),H+h-1)/H if H else Q(0)
-    post=(1-rho)*H+h
+    rho,post=validate_pool_capacity(H,h)
     if Q(row["rho_t"])!=rho: reject("pool rho mismatch")
     if Q(row["post_withdrawal_load"])!=post: reject("pool post-withdrawal mismatch")
-    if post>1: reject("R50 unit pool capacity exceeded")
     return {"pool_id":row["pool_id"],"physical_key_sha256":hashlib.sha256(
         json.dumps(key_json(pk),sort_keys=True,separators=(",",":")).encode()).hexdigest(),
         "support":support,"root":root,"formal_slots":36,"qualified_slots":len(qualified),
@@ -281,7 +290,9 @@ def mutation_tests(fixed,sig):
     tests.append(expect_reject("missing_recovery_edge",lambda:check_global_partition(m),"actual recovery edge count mismatch"))
     m=copy.deepcopy(fixed);m["receiver_columns"][0]["receiver_key"]=copy.deepcopy(pool["pool_key"])
     tests.append(expect_reject("pool_receiver_overlap",lambda:check_global_partition(m),"pool/ordinary-receiver physical-key overlap"))
-    return {"positive_input_mutations":tests,"all_five_rejected":len(tests)==5}
+    H=Q(pool["H_t"])
+    tests.append(expect_reject("pool_h_out_of_range",lambda:validate_pool_capacity(H,Q(2)),"R50 pool h out of range"))
+    return {"positive_input_mutations":tests,"all_six_rejected":len(tests)==6}
 def main(fixed_path,seed_path,out_path):
     if sha(fixed_path)!=FIXED_SHA: reject("fixed-point member SHA mismatch")
     if sha(seed_path)!=SEED_SHA: reject("seed-batch member SHA mismatch")
@@ -296,7 +307,7 @@ def main(fixed_path,seed_path,out_path):
       "pool_count":report["all_pools"]["count"],"receiver_count":report["physical_resource_partition"]["ordinary_receiver_count"],
       "pool_receiver_intersection":report["physical_resource_partition"]["pool_receiver_intersection"],
       "counterfactual_15_over_47_not_applicable":True,"unrestored_mass_OPEN":report["zero_root_open_mass"]["unrestored_mass_OPEN"],
-      "five_mutations_rejected":report["negative_controls"]["all_five_rejected"]},sort_keys=True))
+      "six_mutations_rejected":report["negative_controls"]["all_six_rejected"]},sort_keys=True))
 if __name__=="__main__":
     if len(sys.argv)!=4: reject("usage fixed-point.json seed-batch.json output.json")
     try: main(*sys.argv[1:])
