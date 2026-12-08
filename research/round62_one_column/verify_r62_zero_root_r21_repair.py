@@ -403,10 +403,17 @@ def shared_o7_14_slot_audit(target_key,slots,proj,signatures,active):
             inc=ell/len(r21_exits)
             if fs!=Q(1,86) or inc!=Q(1,1763):reject("shared o7 sealed source per-exit increment")
             target_increment=inc
-            zero_sources.append({"source_id":sid,"source_loss":str(ell),
-                "actual_R21_edges":len(all_edges),"actual_pool_hits":len(pool_hits),
-                "actual_external_exits":len(r21_exits),"target_hit_count":1,
-                "per_exit_increment":str(inc),"full_P_s_pool_ids":source["P_s_pool_ids"]})
+            zero_sources.append({"source_id":sid,"full_source_key":source_json(sodd,sM,sE),
+                "source_loss":str(ell),"actual_R21_edges":len(all_edges),
+                "actual_R21_edge_physical_keys":[key_json(e[0]) for e in all_edges],
+                "actual_pool_hits":len(pool_hits),
+                "actual_pool_hit_physical_keys":[key_json(t) for t in sorted(pool_hits,key=repr)],
+                "actual_external_exits":len(r21_exits),
+                "actual_external_exit_physical_keys":[key_json(t) for t in r21_exits],
+                "receiver_physical_key":key_json(key),
+                "target_hit_count":sum(e[0]==key for e in all_edges),
+                "normalized_old_edge_weight":str(fs),"per_exit_increment":str(inc),
+                "full_P_s_pool_ids":source["P_s_pool_ids"]})
         elif len(q)==13 and G:
             category="C14_borrowed_pair"
             if len(G)!=1 or G[0]==0 or len(ps)!=4 or len(exits)!=12 or target_hits:
@@ -414,17 +421,23 @@ def shared_o7_14_slot_audit(target_key,slots,proj,signatures,active):
         else:
             reject("shared o7 selected inverse slot has unclassified shape")
         class_counts[category]+=1
-        records.append({"class":category,"slot":{"component_index":z["slot"][0],
-            "even_length":z["slot"][1],"block_index":z["slot"][2],"direction":z["slot"][3],
-            "block":[list(v) if isinstance(v,tuple) else v for v in z["slot"][4]],
-            "even_cycle":[list(v) if isinstance(v,tuple) else v for v in z["even_cycle"]]},
-            "full_source_key":source_json(odd,M0,E0),"K_k":str(z["K"]),
+        slot_cycle=rot(z["even_cycle"]);slot_block=ep(z["slot"][4])
+        ser=lambda x:[ser(y) for y in x] if isinstance(x,tuple) else x
+        full_source=source_json(odd,M0,E0)
+        slot_identity={"full_source_key":full_source,
+            "even_cycle_rotation":ser(slot_cycle),"physical_block":ser(slot_block),
+            "direction":z["slot"][3]}
+        records.append({"class":category,"slot_identity":slot_identity,
+            "slot":{"even_cycle_rotation":ser(slot_cycle),"physical_block":ser(slot_block),
+                "direction":z["slot"][3]},
+            "full_source_key":full_source,"K_k":str(z["K"]),
             "W_s":str(z["W"]),"beta":str(z["beta"]),"f_st":str(f),
             "positive_R25_pool_count":len(ps),"positive_R25_pool_keys":[key_json(kk) for kk in ps],
             "ordinary_root_positions":G,"R52_ordinary_exit_count":len(exits),
             "R52_ordinary_exit_keys":[key_json(t) for t in exits],
             "R52_target_hit_count":target_hits,"R21_increment_to_target":str(target_increment),
             "sealed_zero_root_source_id":sid})
+    records.sort(key=lambda row:json.dumps(row["slot_identity"],sort_keys=True,separators=(",",":")))
     if class_counts!={"C4_Ps_empty":8,"C14_zero_ordinary_root":4,"C14_borrowed_pair":2}:
         reject("shared o7 14-slot class counts")
     if len(zero_sources)!=class_counts["C14_zero_ordinary_root"]:
@@ -604,10 +617,42 @@ def verify(proj,a):
             reject("source 3240 is not a unique selected inverse")
         independently_r52=r52_long_audit(r["target_key"],slots,active,signatures)
         shared_14=shared_o7_14_slot_audit(r["target_key"],slots,proj,signatures,active)
-        shared_diff=first_json_difference(r.get("shared_o7_14_slot_audit"),shared_14,
+        # Match selected-slot rows by full directed physical identity,
+        # not their array index. Then compare every mathematical field.
+        claimed_shared=r.get("shared_o7_14_slot_audit")
+        if not isinstance(claimed_shared,dict):reject("shared o7 14-slot certificate missing")
+        claimed_rows=claimed_shared.get("selected_slot_rows")
+        independent_rows=shared_14.get("selected_slot_rows") if shared_14 else None
+        if not isinstance(claimed_rows,list) or not isinstance(independent_rows,list):
+            reject("shared o7 selected-slot rows missing")
+        def shared_slot_identity(row):
+            source=row["full_source_key"]
+            source_id=sk(source["odd_cycles"],source["matching"],source["retained_even"])
+            slot=row["slot"]
+            return (source_id,rot(fr(slot["even_cycle_rotation"])),
+                    ep(slot["physical_block"]),slot["direction"])
+        producer_map={};verifier_map={}
+        for label,rows,dest in (("producer",claimed_rows,producer_map),("verifier",independent_rows,verifier_map)):
+            for idx,row in enumerate(rows):
+                ident=shared_slot_identity(row)
+                if ident in dest:reject("duplicate shared selected-slot physical identity in "+label)
+                dest[ident]=row
+        if set(producer_map)!=set(verifier_map):
+            reject("shared selected-slot physical identity-set mismatch: "+
+                json.dumps({"producer_only":[repr(x) for x in sorted(set(producer_map)-set(verifier_map),key=repr)],
+                            "verifier_only":[repr(x) for x in sorted(set(verifier_map)-set(producer_map),key=repr)]}))
+        for ident in sorted(producer_map,key=repr):
+            difference=first_json_difference(producer_map[ident],verifier_map[ident],
+                "$.shared_o7_14_slot_audit.selected_slot_rows[physical_identity="+repr(ident)+"]")
+            if difference:
+                reject("shared selected-slot field mismatch: "+
+                       json.dumps(difference,default=str,sort_keys=True))
+        claimed_outer=dict(claimed_shared);independent_outer=dict(shared_14)
+        claimed_outer.pop("selected_slot_rows");independent_outer.pop("selected_slot_rows")
+        shared_diff=first_json_difference(claimed_outer,independent_outer,
                                           "$.shared_o7_14_slot_audit")
         if shared_diff:
-            reject("shared o7 14-slot certificate mismatch: "+
+            reject("shared o7 14-slot summary mismatch: "+
                    json.dumps(shared_diff,default=str,sort_keys=True))
         claimed_r52=r.get("R52_long_operation_audit")
         if not isinstance(claimed_r52,dict) or not isinstance(independently_r52,dict):
