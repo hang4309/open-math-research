@@ -129,7 +129,7 @@ def main(input_path, output_path):
 
     undirected=defaultdict(list); pattern_counts=Counter()
     forward_core=(10,1,2,3,4,5,6,11)
-    reverse_core=tuple(reversed(forward_core))
+    reverse_core=(10,11,6,5,4,3,2,1)
     for zr in zrows:
         sid=zr["source_id"]; row=sources[sid]; k=row["source_key"]
         q=tuple(map(core.fr,k["Q"]))
