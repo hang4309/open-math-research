@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """R62 root-2 structural pairing and exact inverse-column certificate.
+Revision checkpoint: self-contained pairing primitives under this dedicated path.
 
 This checker reuses only the previously accepted pure graph/arithmetic primitives.
 It does not import a producer, rerun the finite source-pool audit, or scan/rebuild
