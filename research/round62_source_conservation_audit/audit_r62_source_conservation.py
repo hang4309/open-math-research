@@ -33,6 +33,10 @@ def cyc(c):
     c=tuple(map(fr,c));return min((c[i:]+c[:i] for i in range(len(c))),key=lambda z:tuple(map(atom,z)))
 def fam(cs):return tuple(sorted((cyc(c) for c in cs),key=repr))
 def phys(t):return (fr(t["root"]),fam(t["odd_cycles"]),fam(t["even_cycles"]),mk(t["matching"]))
+def key_json(k):
+    def ser(x):return [ser(y) for y in x] if isinstance(x,tuple) else x
+    return {"root":ser(k[0]),"odd_cycles":[ser(c) for c in k[1]],
+            "even_cycles":[ser(c) for c in k[2]],"matching":[ser(p) for p in k[3]]}
 def sk(q,m,e):return (tuple(map(fr,q)),mk(m),fam(e))
 def phi(e):return sum((Q(len(c),2*(len(c)-1)) for c in e),Q(0))
 def stats(q,m,e):
