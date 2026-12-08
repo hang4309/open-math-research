@@ -4022,3 +4022,108 @@ lemmas do not apply here. The conditional remainders 3097/19270 and
 118/205 must not be promoted to final all-family capacity.
 
 No Lean 4.36.0 run was performed. The arbitrary-n conjecture remains OPEN.
+
+
+## 31. Expand the two source-pair families to the 16 minimum-S_W columns — 2026-12-08
+
+### 31.1 Scope and pinned inputs
+
+After §30's exact-SHA acceptance for the first selected column, a local
+reproducible expansion was run with:
+- fixed point SHA-256
+  21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78;
+- accepted first-tight independent report SHA-256
+  d90ddaf63d94614b501d9e282f44808ae46bf61179a1be0e9f57a024d0258e87;
+- accepted R21 repair SHA-256
+  73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02;
+- accepted 76/77 backward receipt SHA-256
+  75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d.
+
+New reproducibility files:
+- research/round62_tight16_expansion/verify_tight16.py;
+- research/round62_tight16_expansion/README.md.
+
+The expansion reuses only the independently authored primitives in
+research/round62_first_tight_column/verify_first_tight_column.py. It imports
+no production or audited producer module. It verifies the accepted first
+family's 80 complete keys from the independent report and the second
+family's 80 keys from the accepted 82-column R21 repair artifact after
+removing the two shared receivers 76/77. For all 80 second-family keys it
+recomputes H/S0/SK/SW from the 36 stored inverse-slot records and checks
+the exact conservation identity.
+
+### 31.2 Sixteen tight keys and exact per-column accounting
+
+The source-3264/4806 family has 80 unique receiver keys and exactly eight
+minimum-S_W keys. The source-3240/4302 family also has 80 unique receiver
+keys and exactly eight minimum-S_W keys. The two families share exactly
+receivers 76 and 77; after removing them, the 16 minimum physical keys are
+all distinct.
+
+All 16 attain S_W=3271/20210. Each has:
+- 36 formal inverse slots;
+- 22 endpoint-legal slots;
+- 10 selected legal slots;
+- H=91/215;
+- old Delta=0 and old incoming recovery-edge count 0;
+- known R50 same-key increment 2/1763;
+- conditional selected-slot remainder 3097/19270;
+- conditional component remainder 118/205.
+
+S0 and SK split between the root-2 and root-3 columns, while H and S_W
+are common across all 16. Every target retains an all-ordinary C4 and a
+directed C14; its root is core. The R52 short-C4 condition requiring two
+core C4 endpoints and the R52 long condition requiring an ordinary target
+root with e>=30 both fail. The R52 upper remains NOT_ESTABLISHED.
+
+### 31.3 Selected inverse-source and R25 classification across all 16
+
+For each of the 16 columns, the independently enumerated 36 slots contain
+10 selected legal inverse sources:
+- first family: exactly the two internal source rows 3264 and 4806;
+- second family: exactly the two internal source rows 3240 and 4302;
+- the other eight selected legal inverse keys per column are absent from
+  the complete 5,760-row internal source-key map.
+
+The 19 positive R25 root/deletion-matching signatures were independently
+reconstructed and compared exactly with the fixed-point signature table.
+For every one of those eight unmatched short inverse keys per column, all
+Q roots and all deleted matching pairs were tested against all 19 signatures.
+There were zero positive R25 routes. Thus their R25 P_s is empty and their
+R25 withdrawal is exactly zero. This is not an assumption that unknown
+external rows have zero loss; it is a selector-derived exclusion.
+
+Each corresponding known long source has K=51/47, W=129/94, f_s=1/86,
+loss 2/43 and 82 distinct external exits. Each contributes 1/1763 to
+each of its own 82 exits. The two-source same-key increment is exactly
+2/1763 for each of the 16 keys.
+
+The full 16-column report, including all 36 complete directed inverse source
+keys per column and all eight short-source exclusion witnesses per column,
+was generated locally by verify_tight16.py. The report output was not
+committed as a large generated blob; the pinned script and input hashes
+reproduce it. This 16-column expansion is LOCAL evidence, not an exact-SHA
+GitHub Actions acceptance. Only the first root-3 column has the dedicated
+CI acceptance in §30.
+
+### 31.4 Remaining open obligation
+
+The 16-column R25 source accounting is exact: the only positive R25
+withdrawal contributors among the ten selected legal inverse sources are
+the two corresponding known source rows. The other eight selected short
+inverse sources have no positive R25 signature and hence no R25 withdrawal.
+
+This does not close all external competition. R52's two known lemmas do not
+apply to these target geometries, and their failure is not an upper bound
+of zero. Any remaining operation families must be bounded by complete
+same-key contributions. Under uniform R50 redistribution, the required
+column test is the sum over all sources s with t in E_s of ell_s/|E_s|
+against the actual residual capacity c_t. For flexible routing, the exact
+condition is the max-flow/min-cut inequality for every source subset U:
+sum over s in U of ell_s is at most the sum of c_t over t in N(U).
+Do not independently charge a source's full withdrawal to each of its
+82 exits.
+
+No Lean 4.36.0 run was performed. No C5, old closure, R61, 695-source scan,
+main, CRIM, Draft PR #5, R63 or Claude issue activity was performed.
+The arbitrary-n conjecture remains OPEN.
