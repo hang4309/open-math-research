@@ -4682,3 +4682,29 @@ The exact-SHA workflow for code SHA `34211fe52e441e9825f70bc123816ad59c2239c8` i
 - No Lean formalization of the two finite receiver certificates was added. The arbitrary-n theorem remains OPEN.
 
 No main, CRIM, Draft PR #5, R63, or Claude issue mutation was performed.
+
+
+## 37. R21 shared-o7 certificate projection v2 and exact rerun — 2026-12-08
+
+### 37.1 Superseding code state
+
+This section supersedes §36's code-checkpoint and pending-run details. The actual current branch HEAD is `996de2180642a95967937ac164af7b94427c1a16`. The deterministic R21 projection is now schema `r62-zero-root-r21-projection-v2`, pinned to SHA-256
+`6a014a221876041a9b60532c64a8d3ee11af89fa8d0645e5cc8da876675d4634`.
+
+The projection retains the original source-3240 row and 1,440 pool rows, and now additionally carries:
+- all 720 sealed zero-ordinary-root source keys with their source IDs;
+- the four full source rows for IDs `3240,3264,4302,4806`.
+
+This is the minimum reproducible input needed for the production checker to derive the two shared receivers' 14-slot classification and independently replay the four source rows' 86 R21-I operations. The workflow, producer and verifier all pin the same v2 projection digest.
+
+### 37.2 Superseded failure
+
+Run `48050831772`, job `147423801961`, checked out `34211fe52e441e9825f70bc123816ad59c2239c8`. It compiled the scripts and built the pinned v1 projection, but the producer failed before the independent verifier because the v1 projection did not include `zero_ordinary_root_long_rows`. This is a real input-schema omission, not a mathematical rejection and not a successful audit. The new v2 projection fixes that missing input; the failed run remains part of the execution history.
+
+### 37.3 Current exact-SHA run
+
+The v2 code commit `996de2180642a95967937ac164af7b94427c1a16` triggered R21 reroute Run `48051683163`, job `147426718368`. At this handoff update the run was still QUEUED. No v2 producer success, independent verifier success, mutation pass, artifact, or upload is claimed. The main research verification for this SHA is also pending. Only after both exact logs are inspected may §53.1–#53.5 be upgraded from implemented/pending to accepted.
+
+The prior `12063b0` positive producer/verifier run and the `34211fe` projection-input failure are superseded evidence; neither certifies v2.
+
+No additional sources were scanned. The 695-source remainder, #55.2–#55.4, R25/tight16 exact-SHA CI, the 720-row `1440/43` unrecovered mass, and the arbitrary-n theorem remain OPEN. No main, CRIM, Draft PR #5, R63, or Claude issue mutation was performed.
