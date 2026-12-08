@@ -3843,3 +3843,182 @@ The checkpoint push also triggered existing workflows because their branch/path 
 Run 47946502577 (job 147073264960), the existing receiver-backward-intersection workflow, was automatically triggered and has now completed successfully. It checked all 720 sealed zero-root sources; receivers 76/77; 36 formal slots and 14 selected legal slots per receiver; matching source IDs 3240, 3264, 4302, 4806; eight pools and 128 pool-incidence records; and aggregate incoming 4/1763 per shared receiver. Its three backward mutations and five forward mutations all returned exit code 1 with their specific reasons and no traceback. Artifact 16115884413 was downloaded and independently checked: ZIP size 3,796 bytes, ZIP SHA-256 f9dfee220e76d00ead3331bff08c2f5c265d3853200d22e4647e32429d309b14; the receiver JSON member SHA-256 is 75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d. Its 76/77 and pool-incidence work is not evidence for the new 80-column scan. These broad-trigger runs were not deliberately launched as a request to redo old closures. No Lean 4.36.0 run was performed.
 
 No C5, 3240-source closure, old full closure, 695-source scan, R61, main, CRIM, Draft PR #5 or R63 work was intentionally started. The arbitrary-`n` conjecture remains OPEN.
+
+
+## 30. Independent 80-column first-tight receiver acceptance and R25 exclusion — 2026-12-08
+
+### 30.1 Starting tip and scope
+
+The requested starting state was b57f85195522b908ad74d1f4d3ab7e833d158153; §29 and
+research/round62_cross_source_sample/FIRST_TIGHT_RECEIVER_CHECKPOINT.json
+were reread. The canonical root-3 physical key SHA is
+cad980879c2ff05860bfc26b906dfb2593224602ac349ceae0fc2a0c6b96297a.
+The superseded root-2/20-slot intermediate is not used.
+
+Only branch narayanan-01-20261201 was modified. No main, CRIM, Draft PR #5,
+R63, Claude issue reply or issue closure was performed. The new verifier does
+not import any project producer or audited module.
+
+### 30.2 Independent verifier and exact 80-column selection
+
+New files:
+- research/round62_first_tight_column/verify_first_tight_column.py;
+- research/round62_first_tight_column/test_first_tight_column.py;
+- .github/workflows/narayanan-r62-first-tight-column.yml.
+
+The standalone verifier independently implements physical-key normalization,
+directed forward operations, the 36 inverse-slot enumeration, exact rational
+K/W/beta/H/S0/SK/SW accounting, and complete source-key normalization. It
+checks the raw SHA-256 of all four sealed inputs before parsing them:
+- fixed point 21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78;
+- accepted R21 projection 774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6;
+- accepted R21 repair 73c59e447a06672dbdf93c7377d7975839a5c24e100124032395d3dc6689bd02;
+- accepted 76/77 backward receipt 75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d.
+
+The verifier regenerates all 86 outputs for each of sources 3264, 4806,
+3240 and 4302, checks 86 distinct physical keys, four active-pool hits and
+82 external exits per source, verifies both within-pair 82-key exit-set
+identities, and independently identifies the two cross-pair shared physical
+keys as receivers 76 and 77. Removing exactly those two shared keys leaves
+the 80 unique columns in each pair family.
+
+For every one of the 80 source-3264/4806 columns it recomputes all 36 formal
+inverse slots and the exact column decomposition. It selects the minimum
+raw S_W, then breaks the eight-way tie by lexicographic order of canonical
+JSON serialization of the normalized physical key. The independently
+selected key is the required root-3 key SHA
+cad980879c2ff05860bfc26b906dfb2593224602ac349ceae0fc2a0c6b96297a.
+Its exact counts are 36 formal slots, 22 endpoint-legal slots and 10
+selected legal slots. Its full 720-key source intersection is exactly
+3264 and 4806.
+
+The exact selected-column ledger is
+H=91/215, S0=21/94, SK=9/47, SW=3271/20210, with exact sum 1.
+Old Delta=0 and old incoming edge count 0. Sources 3264 and 4806 each
+have K=51/47, W=129/94, f_s=1/86, source loss 2/43, and 82
+distinct external exits. Their per-exit contribution is 1/1763, giving
+the exact combined known increment 2/1763. Conditional selected-slot
+remainder is 3097/19270; conditional component remainder is 118/205.
+The 80-column report includes each full physical key, each column's exact
+H/S0/SK/SW, selected-slot count and 720-source intersection, as well as
+all 36 complete directed inverse source keys and metrics for the selected
+column.
+
+### 30.3 Exact-SHA CI acceptance and five real mutations
+
+The first three attempts exposed verifier/certificate contract mismatches,
+not mathematical counterexamples: tie-break wording, exact zero serialization
+(0/1), and an operation-root field absent from the stored witness schema.
+Each was corrected without deleting an assertion or weakening direction
+checks. The accepted exact-SHA run is:
+
+- Run 47951118134;
+- job 147089160198;
+- trigger and checkout SHA
+  ca1869c284852e4c4015eeaa6dbc22d41d7f39d1;
+- Python 3.12.16;
+- job conclusion SUCCESS.
+
+The workflow verifies checkout SHA at both start and end. It downloads the
+four sealed inputs read-only, verifies each member SHA, runs the independent
+80-column verifier, runs the positive certificate and all five mutations
+through that same verifier entrypoint, hashes all inputs/scripts/outputs,
+and uploads the receipts.
+
+The five mutations all exited exactly 1 with their specific reason and no
+traceback:
+1. wrong physical key — selected physical key mismatch;
+2. missing inverse slot — inverse slot count mismatch;
+3. wrong inverse direction — inverse slot identity mismatch;
+4. wrong source intersection — sealed source intersection mismatch;
+5. undercounted source increment — known R50 increment mismatch.
+
+The positive certificate exited 0. All five mutations were actual edits to
+the committed certificate JSON, not constant-arithmetic probes.
+
+Artifact 16119710860:
+- ZIP size 8,420 bytes;
+- ZIP SHA-256
+  4c8ba8ad0704bb77c820e5350db81d4a13b3eec1988d3e9ac8e11996b903955a;
+- independent report 65,713 bytes, SHA-256
+  d90ddaf63d94614b501d9e282f44808ae46bf61179a1be0e9f57a024d0258e87;
+- negative-controls receipt SHA-256
+  90230a2d32fd8a3be7d639c0b378ce8b4550d57170faae2b6b69d126a1cf4af7;
+- run manifest SHA-256
+  8d936240b596c64fb0fde738f3515792325621f94865b325eb111bd8329b7615.
+
+The artifact was downloaded and its ZIP digest independently recomputed.
+The report was read back: 80 candidate columns, eight minimum columns,
+36 selected-key inverse slots, exact 22/10 legality counts, both source
+forward witnesses and the exact conditional capacity figures.
+
+The earlier broad-trigger runs 47946502654 and 47946502577 are not evidence
+for this 80-column certificate. Other historical workflows were automatically
+queued by broad repository path filters during the pushes; they were not
+manually rerun and are not used as acceptance. No C5, old closure, R61,
+695-source scan or Lean run was part of this workflow.
+
+### 30.4 Eight remaining selected inverse sources: exact R25 exclusion
+
+A second independent local checker was added:
+- research/round62_r25_exclusion/verify_first_tight_r25_exclusion.py;
+- research/round62_r25_exclusion/FIRST_TIGHT_R25_EXCLUSION.json.
+
+It pins the fixed-point SHA and the accepted independent 80-column report SHA.
+It independently reconstructs all 19 positive R25 root/deletion-matching
+signatures from the six original supports and their positive root weights,
+then verifies exact equality with the fixed point's stored 19-signature table.
+It also constructs a unique complete physical source-key map for all 5,760
+internal source rows.
+
+Among the selected receiver's ten legal selected inverse slots:
+- exactly two complete source keys match the internal 5,760-row map:
+  3264 and 4806;
+- the other eight complete directed source keys are absent from that
+  internal component;
+- for each of those eight keys, every Q-root and every deleted matching pair
+  was tested against all 19 positive R25 signatures; there are zero hits.
+
+Thus each of those eight keys has empty R25 positive-pool set P_s and
+exactly zero withdrawal under the R25 pool-withdrawal mechanism. This is a
+selector-derived zero, not an assumption that an unknown external source
+has zero loss. The two matched sources retain their already checked
+2/43 withdrawals and 1/1763 contribution each.
+
+This closes the R25-withdrawal obligation for all ten selected legal inverse
+sources of this receiver. It does not establish that the eight unmatched
+keys are globally nonexistent, and it does not bound other external
+operation families or R52 competition. R52 short-C4 geometry still has zero
+core C4 endpoints instead of two; R52 long still has a core target root and
+e=14 instead of an ordinary root with e>=30. Therefore the R52 upper
+remains NOT_ESTABLISHED, not zero.
+
+The R25 exclusion checker was run locally against the pinned fixed point and
+accepted independent report; it was not run in GitHub Actions. Its JSON
+preserves all eight complete source keys and the two matched keys. Do not
+describe this secondary exclusion as CI-certified.
+
+### 30.5 Reusable capacity criterion and remaining open obligation
+
+For any complete physical receiver key t, let c_t be its selected-slot
+capacity after old Delta, any genuinely proved R52 upper and all other
+already classified same-key loads. For a source row s, let E_s be its
+distinct legal external exit set and ell_s its actual R25 withdrawal.
+Under the uniform R50 redistribution rule, the required whole-column
+inequality is
+sum_{s:t in E_s} ell_s/|E_s| <= c_t.
+A source cannot spend its full ell_s independently against every target:
+its one source withdrawal is shared across its entire distinct exit set.
+For flexible nonuniform routing, the reusable exact feasibility condition
+is the bipartite max-flow/min-cut inequality for every source subset U:
+sum_{s in U} ell_s <= sum_{t in N(U)} c_t.
+
+For this first tight column, the two known sources contribute 2/1763;
+the eight other selected legal inverse sources have zero R25 withdrawal.
+The unresolved obligation is now sharply delimited: identify and bound
+same-key contributions from operation families not represented by these
+selected R21 inverse sources, especially the R52 families whose two known
+lemmas do not apply here. The conditional remainders 3097/19270 and
+118/205 must not be promoted to final all-family capacity.
+
+No Lean 4.36.0 run was performed. The arbitrary-n conjecture remains OPEN.
