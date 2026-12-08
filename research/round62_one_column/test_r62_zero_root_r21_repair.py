@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run positive and three mutations through the same R21 reroute verifier."""
+"""Run the positive case and seven exact-reason mutations through one verifier."""
 import copy,json,subprocess,sys,tempfile
 from pathlib import Path
 def run(verifier,projection,audit):
