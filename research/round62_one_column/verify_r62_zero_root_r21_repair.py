@@ -4,7 +4,7 @@ import hashlib,json,sys
 from collections import defaultdict
 from fractions import Fraction as Q
 from pathlib import Path
-PROJECTION_SHA="774838b5e4188104cedfb20aa2dd0b99f8b64c35ca086f5db2ac2e4e99f231e6"
+PROJECTION_SHA="6a014a221876041a9b60532c64a8d3ee11af89fa8d0645e5cc8da876675d4634"
 SOURCE_ID=3240
 CORE_F={tuple(sorted(e)) for e in {(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(0,6),(4,7),(7,8),(0,8),(4,9),(9,10),(0,10),(5,8),(7,9),(6,10),(5,7),(6,8),(0,11),(5,11),(10,11)}}
 SAT=tuple(tuple(range(1000+5*j,1005+5*j)) for j in range(4))
