@@ -5203,3 +5203,187 @@ workflow notices corresponding to Runs `48074960504`, `48075049062`,
 and `48075307473` were read and archived, since those failures are now
 explicitly recorded in §45.7. The previously checked notification batch was
 not rescanned; no other mail was archived or deleted.
+
+
+### 47. Exhaustive finite R25 signature classification and all-source/all-pool incidence reconstruction
+
+#### 47.1 Starting point, immutable input and exact finite domain
+
+Starting branch HEAD was verified as
+`657fdf6eedb5ebf999035b7c021528781db274c4`; §46 was read and retained.
+The immutable fixed-point input was not regenerated:
+- JSON SHA-256:
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- domain: 5,760 source rows, 1,440 physical pool keys, 23,040 stored
+  pool/source incidence rows.
+
+No source-0 or source-1440 certificate was rerun. The previous source-1440
+receipt remains `pi=1/12`; the earlier conversational table's `1/6`
+was a typo and is not used.
+
+#### 47.2 Original R25 root/deletion-matching signature derivation
+
+The checker independently regenerates the six C5 support cycles
+`T,U,V,W,X1,X2`, their declared positive root weights, the induced F-edge
+graph on each support after root deletion, and every perfect matching of the
+four remaining vertices. It rejects non-unique deletion matchings and
+duplicate root/matching keys. This yields exactly 19 distinct signatures:
+
+| Support | Positive roots | Signature count |
+|---|---|---:|
+| T | 9, 10 | 2 |
+| U | 9, 10 | 2 |
+| V | 7, 9, 10 | 3 |
+| W | 6, 8 | 2 |
+| X1 | 4, 5, 9, 10, 11 | 5 |
+| X2 | 5, 7, 9, 10, 11 | 5 |
+| Total | | 19 |
+
+For each of the 5,760 source rows, the checker recomputes its R21 metrics
+from the full source key, enumerates every root rotation and matching pair,
+looks up the independently derived residual deletion signature, and
+regenerates all four full physical R25 target keys. It does not use the
+stored `selected_positive_roots`, `P_s_pool_ids`, or incidence rows as
+generation inputs.
+
+Finite-population result: all 5,760 sources have exactly one positive
+operation, and all 5,760 operations are the same signature:
+root 10, support T, deletion matching `{(0,8),(7,9)}`, per-direction
+weight `1/2`. This signature accounts for 5,760 source rows, 23,040
+source-to-pool incidences, and 2,880 directed pool-direction rows.
+Each of the other 18 derived signatures has zero source hits and zero
+pool-direction hits in this finite source population. The existence of
+those signatures in the R25 signature system is not mistaken for an actual
+incidence in this fixed point.
+
+#### 47.3 Full forward and reverse physical-key reconstruction
+
+The forward pass independently rebuilds four distinct complete physical
+pool keys for every source and joins those keys to the unique 1,440-key pool
+map. It checks the resulting four pool IDs against the stored source row
+only after generation.
+
+The reverse pass independently enumerates all 36 inverse slots for every
+one of the 1,440 complete pool keys, recomputes endpoint legality and exact
+K/W qualification, and maps every qualified inverse back to a unique
+complete source key. It checks all 16 qualified sources per pool against
+both stored inverse-source lists and incidence rows. For every incidence it
+also checks the complete source key, complete pool key, component/block/
+direction identity, borrowed block, endpoint legality, K/W qualification,
+`D_I,K,W,beta,f_st`, and the P_s membership flag.
+
+The complete pair sets are identical:
+- forward source-to-pool pairs: 23,040;
+- reverse pool-to-source pairs: 23,040;
+- canonical forward pair SHA-256:
+  `fe5cbd1d737721bf2cf33060278f444f0c5efdb5115728b6b9d6afcb17c4edca`;
+- canonical reverse pair SHA-256: the same value.
+
+All 5,760 source keys and 1,440 pool physical keys are unique. Every source
+has exactly four regenerated pool keys; every pool has exactly 16 qualified
+inverse sources. The pool classification is uniform across all 1,440 keys:
+support T, root 10, weight 1/2, 16 qualified sources and 16 incidence rows.
+
+The checker recomputes every pool's 36-slot H/S0/SK/SW ledger, derives
+`h_t` from the two actual directed R25 records, derives `rho_t`, and
+checks the exact inverse-ledger identity. It then recomputes every source's
+withdrawal from its four regenerated P_s keys and those pool rho values.
+All 5,760 source-loss rows match the recomputed exact rationals.
+
+#### 47.4 Structural profile and the 720-row obstruction
+
+The raw source-key profile is:
+- Q length 3, D_I=28: 2,880 sources;
+- Q length 13, D_I=86: 1,440 sources;
+- Q length 13, D_I=88: 1,440 sources.
+
+Independently applying the R52 ordinary-root definition
+`G_s={v in Q: v and both cyclic neighbours are ordinary}` gives:
+- Q length 3, G_s=0: 2,880 short sources (their recovery operation is the
+  separate short-core branch);
+- Q length 13, G_s=0: 720 long sources;
+- Q length 13, G_s=1: 1,440 long sources;
+- Q length 13, G_s=2: 720 long sources.
+
+The independently derived 720 zero-root long source IDs exactly match the
+sealed zero-root family. Their pool withdrawals remain positive and sum to
+`1440/43`; the recomputed withdrawal across all 5,760 sources is
+`1800720/3311`.
+
+This settles the finite source-to-pool side of #55.4. It does not create
+R52 recovery exits for the 720 zero-root rows. In fact, the result isolates
+the obstruction: every zero-root row still has the same four positive
+root10/T pool targets and contributes to the withdrawal ledger, but its
+R52 ordinary-root set is empty. The unrecovered `1440/43` therefore
+remains OPEN.
+
+#### 47.5 Five real negative controls
+
+The positive source/pool relation and directed physical-key acceptance
+predicates were reused for all mutations:
+1. missing forward source-to-pool association: rejected;
+2. duplicate forward association: rejected;
+3. missing reverse pool-to-source association: rejected;
+4. duplicate reverse association: rejected;
+5. reversed directed even-cycle target, modulo rotation only: rejected as a
+   wrong complete physical target.
+
+All five controls are reported true in the certificate.
+
+#### 47.6 Exact-SHA workflow, main CI and artifact
+
+New checker:
+`research/round62_source_conservation_audit/audit_r62_full_source_pool.py`.
+
+Exact-SHA workflow:
+`.github/workflows/narayanan-r62-full-source-pool.yml`.
+
+Commits:
+- checker: `f77e3d2b68be6ce3c2eac07e6afcf4118754fca3`;
+- workflow: `92da24d46343ca729593a0e5ce8d4aed3190b1f7`;
+- workflow activation checkpoint: `91888ebd8c6631769162967fb7a0cbb713dbacc0`.
+
+Dedicated workflow Run `48096902245`, job `147585387238`: SUCCESS.
+The log proves trigger SHA and actual checkout SHA both equal
+`91888ebd8c6631769162967fb7a0cbb713dbacc0`. Python 3.12.16 setup,
+both `py_compile` steps, immutable input download/SHA verification,
+full 5,760-source/1,440-pool reconstruction, exact checkout SHA check and
+artifact upload all succeeded.
+
+Report JSON SHA-256:
+`387852915cabe06b2dda793669590f3308f45671d899d044fe865531f4e124d0`.
+
+Artifact `16183198192` was independently downloaded and rehashed:
+- ZIP: 2,895 bytes, SHA-256
+  `96f16887a8686c380450ce561db12cc684ef1750874a548a2f673a36086740e5`;
+- report JSON: 8,543 bytes, SHA-256
+  `387852915cabe06b2dda793669590f3308f45671d899d044fe865531f4e124d0`;
+- log: 4,981 bytes, SHA-256
+  `b1117a63b118c3a79c8e3be258b5d865b67bfb6fd82f7e60359e69de9c17f55f`;
+- SHA receipt: 104 bytes, SHA-256
+  `75aedb8e9ee203eb31f3688faee35f7f5c300ed05e92df6bef90e7ce8d425dda`.
+
+The main research verification Run `48096902279` on the same triggering
+SHA was still QUEUED at this handoff update. The dedicated source-pool
+workflow does not run Lean. No Lean success or formalized theorem is
+claimed for this checkpoint.
+
+#### 47.7 Scope and issue status
+
+The full finite source-pool incidence relation in the sealed 5,760/1,440
+fixed point is now independently reconstructed in both directions, with
+exact physical-key joins, source-loss recomputation and mutation controls.
+This is finite evidence, not a statement about arbitrary graphs or
+unbounded n.
+
+#55.4's finite source-pool association obligation is addressed by this
+certificate. #55.3 remains PARTIAL because this checker does not independently
+reconstruct every R52 actual recovery operation or prove restoration for the
+720 zero-root rows. The 21,600 receiver inverse-slot/SW computations also
+remain OPEN. The `1440/43` open mass and the arbitrary-n theorem remain
+OPEN. Issues #53–#57 were read only; none was replied to, edited or closed.
+No main, CRIM, Draft PR #5, or R63 changes were made.
+
+No new personal GitHub notification for this repository appeared in the
+inbox search after the prior archive pass; no mail was archived, deleted or
+sent in this continuation.
