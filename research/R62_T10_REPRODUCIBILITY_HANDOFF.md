@@ -4301,3 +4301,172 @@ all have zero GitHub comments. Current status is:
 No Lean 4.36.0 run was performed in this audit. The arbitrary-n conjecture
 remains OPEN. No main, CRIM, Draft PR #5, R63, or Claude issue mutation was
 performed.
+
+
+## 33. Session handoff: T10 pool-budget audit, first-tight column and remaining R62 obligations — 2026-12-08
+
+### 33.1 Exact branch state and scope of this handoff
+
+At the start of this handoff update, the actual branch tip was
+`bb47a32b5f4e5a4095076e576ccf993065f43464`, not the older session tip
+`79ff10e837019aeaefd7d9671adcd0e3a9d07cc7`. The branch history between
+those tips was read. This update appends this section only; §32 and all
+earlier sections are retained.
+
+The user-requested starting tip `79ff10e837019aeaefd7d9671adcd0e3a9d07cc7`
+contains the first-tight 16-column local expansion. Subsequent commits added
+the T10 pool-budget audit, its exact-SHA workflow and the §32 status ledger.
+The latest tip's own commit `bb47a32b5f4e5a4095076e576ccf993065f43464`
+also marks §9.5 generator-mutation claims withdrawn, marks §13.4 withdrawn,
+corrects the post-seal C5 producer chronology, and marks the old §25.6
+two-source margin as superseded by §26.4.
+
+Only `narayanan-01-20261201` is in scope. No main, CRIM, Draft PR #5,
+R63, email, or Claude issue reply/closure was performed. Claude issues
+#47–#54 were read-only; the issue-status details remain in §32.5.
+
+### 33.2 First-tight receiver work retained from the previous checkpoint
+
+The canonical root-3 first-tight receiver remains the sole accepted
+single-column certificate:
+- physical-key SHA-256
+  `cad980879c2ff05860bfc26b906dfb2593224602ac349ceae0fc2a0c6b96297a`;
+- 36 formal inverse slots, 22 endpoint-legal, 10 selected legal;
+- full sealed 720-key source intersection exactly 3264 and 4806;
+- actual source withdrawals `2/43) each, distributed over 82 distinct
+  external exits, hence `1/1763` per source at this receiver and
+  `2/1763` combined;
+- conditional selected-slot remainder `3097/19270`;
+- conditional component remainder `118/205`.
+
+Its dedicated exact-SHA CI is Run `47951118134`, job `147089160198`,
+trigger/checkout SHA
+`ca1869c284852e4c4015eeaa6dbc22d41d7f39d1`, Python 3.12.16, SUCCESS.
+The positive certificate and five real data mutations ran through the same
+independent verifier; all five mutations exited 1 with their specified
+reasons and no traceback. Artifact `16119710860` was downloaded and its
+ZIP digest independently checked. This is the first-tight-column
+specialized CI, not a proof of all external competition.
+
+The 16 minimum-`S_W` columns (eight from each source-pair family
+3264/4806 and 3240/4302) were expanded locally. They are not an exact-SHA
+CI acceptance. The eight non-component selected short inverse sources per
+column were locally checked against all 19 positive R25 signatures and
+had no positive R25 route. That closes only their R25 pool-withdrawal
+obligation, not other external operation families.
+
+### 33.3 T10 pool budget: actual definition and exact-SHA audit
+
+The §54.1 question is resolved for the audited T10 component by the original
+R49/R50 resource definitions and a complete physical-key partition; it is
+not a mathematical counterexample.
+
+For an active T10 pool, the original pool rule is
+`rho_t=max(0,H_t+h_t-1)/H_t`, so
+`H_t(1-rho_t)+h_t=min(1,H_t+h_t)<=1`.
+For an ordinary receiver column, the separate ledger is checked against
+its own `H_t+Delta_t<=1` and the stricter R21 external increment gate
+`Delta_t<=S_W`. These are distinct target roles. The diagnostic
+`1-S0-SK=32/47` and difference `15/47` are arithmetically correct,
+but applying that ordinary-receiver headroom as an active-pool cap is
+not licensed by the original definitions.
+
+The sealed four-pool seed profile and the generated reachable component
+give:
+- 1,440 active T10 pool physical keys, each with
+  `H=2501/6622`, `S0=12/47`, `SK=3/47`,
+  `S_W=94357/311234`, `h=1`, `rho=1`,
+  and post-withdrawal load exactly 1;
+- both opposite R25 directions have weight `1/2` and regenerate the
+  same complete physical pool key, so `h=1) is derived from the two
+  actual directed witnesses, not from a label-only counter;
+- 21,600 ordinary receiver physical keys;
+- pool/ordinary-receiver key intersection exactly empty;
+- all 46,080 actual recovery edges land in the ordinary receiver set,
+  with none landing in an active pool;
+- every ordinary receiver in this generated component passes its
+  recorded component-load check and the R21 `Delta<=S_W` gate.
+
+The dedicated audit is committed in the sequence:
+- `da7578766904830e1d131ea319a829b482ffd948`: independent pool/receiver
+  budget audit;
+- `c8aaea4001b007585ecf88616f95b15da1b9f995`: matching normalization;
+- `96eee4823c0d3fc4a1c944ab744aed4f94ddd2de`: exact-SHA workflow;
+- `e655b3070b451b75e1f313a2955bf4d75cb76c31`: §32 budget distinction;
+- `5dc6d5f66faf33065affee59592576e214feb42f`: audit and issue-status
+  receipt;
+- `b3071f2b02dbb6568e2fc8e89c094f588ba7be80`: one-seed reachability;
+- `bb47a32b5f4e5a4095076e576ccf993065f43464`: withdrawal markers and
+  superseded-margin corrections.
+
+Dedicated pool-budget CI: Run `47959002480`, job `147116177736`,
+trigger/checkout SHA
+`96eee4823c0d3fc4a1c944ab744aed4f94ddd2de`, Python 3.12.16,
+SUCCESS. It checked the sealed member hashes, independently reconstructed
+the 19 positive R25 signatures and all 1,440 pool ledgers, checked the
+full-key disjointness and 46,080 recovery-edge destinations, and ran five
+actual data mutations through the same acceptance functions. All five
+returned exit code 1 with the required specific reason and no traceback.
+Artifact `16122187608` was downloaded and its ZIP digest independently
+recomputed. This is the T10 pool-budget audit CI; it is separate from the
+first-tight-column CI in §30 and does not certify the 16-column expansion
+or arbitrary-n theorem.
+
+### 33.4 Failures, superseded evidence and still-open global gaps
+
+The earlier root-3 first-tight verifier attempts had three genuine
+certificate/verifier contract failures before the accepted Run 47951118134:
+tie-break wording mismatch, zero rational serialization mismatch
+(`0/1`), and a forward-witness field absent from the stored schema.
+Those were corrected without removing the intended direction or identity
+checks. The accepted run above supersedes those failed attempts.
+
+The original fixed-point generator's four stored negative-control booleans
+were not genuine generator-source mutation evidence. The latest commit
+`bb47a32` explicitly withdraws the old §9.5 claim. The five mutations in
+the later pool-budget audit validate its data-acceptance functions; they do
+not mutation-test the original generator source. Generator-source mutation
+coverage remains OPEN.
+
+The following are not closed:
+- The 720 zero-ordinary-root long source rows still have total source loss
+  `1440/43` with no actual recovery edges in the sealed fixed-point result.
+  This is a distinct OPEN mass gap, not the four-pool seed subset's earlier
+  partial loss and not the 16-column conditional increment.
+- The historical global external-source scan and row-level source/receiver
+  mapping are not reconstructed by the 1,440-pool reachable component.
+  Historical aggregate counts such as 103,680 inverse incidences,
+  92,160 recovery edges and 11,520 external source rows must not be
+  silently reconciled by subtracting the new component counts; the units
+  differ and the row-level mapping remains unavailable.
+- The first-tight column and 16-column expansion still do not bound all
+  external operation families. In particular R52's short-C4 and long
+  `e>=30` lemmas do not apply to the root-3 C4-all-ordinary/C14 geometry;
+  `NOT_ESTABLISHED` is not zero.
+- The 16-column report is local evidence. Only the first-tight column and
+  the T10 pool-budget audit have their own dedicated successful exact-SHA
+  CI runs.
+- Issues #51–#54 retain the individual OPEN items recorded in §32.5.
+  In particular #52.2, #52.3, #53.1–#53.7, #54.2–#54.8 and #51's
+  remaining CI/documentation items must not be treated as resolved by the
+  pool-budget audit.
+- No Lean 4.36.0 run is claimed by this session or by the pool-budget
+  audit. The arbitrary-n conjecture remains OPEN.
+
+### 33.5 First next step
+
+The first next task is #54.2, not another capacity sweep: preserve the
+withdrawal marker now present in §9.5, and finish the source-level accounting
+for the 720 zero-ordinary-root long rows. Recover or reconstruct a
+reproducible row-level ledger containing each complete directed source key,
+its `P_s), actual loss, candidate versus actual recovery targets, and
+the exact reason no actual recovery edge is generated. Keep the full
+`1440/43` explicitly OPEN unless a real receiver-accepted routing proof
+is supplied. Do not infer restoration from `ell/|A_s|` arithmetic or
+from reachability of the 1,440-pool component.
+
+Only after that source-level OPEN gap is documented should the work return
+to the remaining same-key external families for the 16 tight columns and
+the general upper-bound obligation. Do not scan 695 sources, rerun sealed
+C5/3240 closures, or upgrade the local 16-column report to CI evidence
+without a new exact-SHA run. No Lean run was performed.
