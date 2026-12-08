@@ -298,6 +298,7 @@ def mutation_tests(fixed,sig):
     if sig_key not in mutated:reject("signature mutation target absent")
     support,_=mutated[sig_key];mutated[sig_key]=(support,Q(1))
     for d in m["R25_directions"]:d["root_weight"]="1"
+    m["h_t"]="2"
     tests.append(expect_reject("signature_weight_h2_data_path",lambda:check_pool_row(m,mutated),"R50 pool h out of range"))
     return {"positive_input_mutations":tests,"all_seven_rejected":len(tests)==7}
 def main(fixed_path,seed_path,out_path):
