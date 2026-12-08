@@ -212,6 +212,24 @@ def run_positive(fixed,seed):
         reject("sealed first seed pool S0/SK/SW mismatch")
     if seedrow["h_t"]!="1" or seedrow["rho_t"]!="1" or seedrow["post_withdrawal_load"]!="1":
         reject("sealed first seed pool post-withdrawal mismatch")
+    # Rebuild the least fixed-point reachability relation from the sealed
+    # pool/source incidence table, starting from this one seed pool only.
+    source_by_id={z["source_id"]:z for z in fixed["source_rows"]}
+    pool_to_sources=defaultdict(set)
+    for inc in fixed["pool_inverse_incidences"]:
+        pool_to_sources[inc["pool_id"]].add(inc["source_id"])
+    reached_pools={seedrow["pool_id"]}; reached_sources=set(); queue=deque([seedrow["pool_id"]])
+    while queue:
+        pid=queue.popleft()
+        for sid in pool_to_sources[pid]:
+            if sid in reached_sources: continue
+            reached_sources.add(sid)
+            if sid not in source_by_id: reject("pool incidence references absent source row")
+            for nxt in source_by_id[sid]["P_s_pool_ids"]:
+                if nxt not in reached_pools:
+                    reached_pools.add(nxt); queue.append(nxt)
+    if len(reached_pools)!=1440 or len(reached_sources)!=5760:
+        reject("single seed pool does not reach the full sealed fixed point")
     partition=check_global_partition(fixed)
     openmass=check_zero_root_open(fixed)
     profiles=Counter((r["H"],r["S0"],r["SK"],r["SW"],r["h"],r["rho"],r["post_withdrawal_load"]) for r in rows)
@@ -236,6 +254,9 @@ def run_positive(fixed,seed):
         "profile_counts":{str(k):v for k,v in profiles.items()},
         "pool_ledgers":rows},
       "physical_resource_partition":partition,
+      "single_seed_reachability":{"seed_pool_id":seedrow["pool_id"],
+        "reachable_pool_count":len(reached_pools),"reachable_source_row_count":len(reached_sources),
+        "reaches_entire_sealed_fixed_point":True},
       "zero_root_open_mass":openmass,
       "interpretation":{"R49_R50_root_weight_semantics":"Each directed C5 source assigns its stated root weight to each matching active group pool; the two opposite directed sources each map to the same full physical pool key. For T10 the per-pool contributions are 1/2+1/2=1, not a single 1/2 split over four different pool targets.",
         "pool_budget":"For h_t>0 the R50 pool formula is H_t*(1-rho_t)+h_t<=1. The pool and ordinary receiver physical-key sets are disjoint, as R50 requires for A_s.",
