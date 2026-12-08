@@ -5387,3 +5387,18 @@ No main, CRIM, Draft PR #5, or R63 changes were made.
 No new personal GitHub notification for this repository appeared in the
 inbox search after the prior archive pass; no mail was archived, deleted or
 sent in this continuation.
+
+
+#### 47.8 Main CI follow-up status
+
+After the §47.6 write, a status poll showed main research verification Run
+`48096902279` on the exact checker/workflow SHA
+`91888ebd8c6631769162967fb7a0cbb713dbacc0` had advanced from QUEUED to
+IN_PROGRESS. Its checkout, revision/hash recording and notation checks were
+complete; `leanprover/lean-action@v1` was IN_PROGRESS. No Lean conclusion
+was available at this poll, so no Lean pass is claimed.
+
+The subsequent HANDOFF-only commit `8b7d9ced42d9bc0925648b342ea990945b6703e0`
+triggered main research verification Run `48097502377`, also IN_PROGRESS
+at the follow-up poll. The dedicated Python source-pool workflow remains
+Run `48096902245` SUCCESS on its exact SHA; it is not a Lean run.
