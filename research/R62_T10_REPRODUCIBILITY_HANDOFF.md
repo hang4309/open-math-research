@@ -4472,43 +4472,65 @@ C5/3240 closures, or upgrade the local 16-column report to CI evidence
 without a new exact-SHA run. No Lean run was performed.
 
 
-## 34. #53: exact R52 exclusion at the shared ordinary-root C14 receivers — 2026-12-08
+## 34. #53: exact receiver accounting at shared ordinary-root C14 columns 76 and 77 — 2026-12-08
 
 ### 34.1 Starting point and pinned evidence
 
-This section starts from d1b388b39c0b5d5c4ef6f527c7957258eaef10ce; §32 and §33 are preserved. The exact receiver receipt is artifact `16115884413`, ZIP SHA-256 `f9dfee220e76d00ead3331bff08c2f5c265d3853200d22e4647e32429d309b14`; its `receiver-backward-intersection.json` member is 16,880 bytes with SHA-256 `75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d`.
+This section preserves §§32–33 and starts from the actual branch state after the earlier handoff commit. The pinned receiver receipt is artifact `16115884413`, ZIP SHA-256 `f9dfee220e76d00ead3331bff08c2f5c265d3853200d22e4647e32429d309b14`; its `receiver-backward-intersection.json` member is 16,880 bytes with SHA-256 `75e55bf7306a423a168ac508a8fbd8d47d429472aaf6580f361c3b09437acf1d`.
 
-The two disputed complete physical keys are receiver indices 76 and 77. Both have root `o7`, C4+C14 even cycles, matching `{(0,8),(7,9)}), 36 formal inverse slots, and 14 selected legal inverse slots. The exact 720-row intersection at each is `{3240,3264,4302,4806}). The C4 has zero core endpoints; the C14 has length 14. Thus neither the R52 short-C4 lemma (two core endpoints required) nor the R52 long theorem (`e>=30)) applies directly.
+The two disputed complete physical keys are receiver indices 76 and 77. Both have root `o7`, C4+C14 even cycles, matching `{(0,8),(7,9)}`, 36 formal inverse slots, and 14 selected legal inverse slots. The exact 720-row intersection at each is `{3240,3264,4302,4806}`. The C4 has zero core endpoints; the C14 has length 14. Thus neither the R52 short-C4 theorem (which requires two core endpoints) nor the R52 long theorem (`e>=30`) applies directly.
 
-### 34.2 Independent finite R52-long exclusion
+### 34.2 Independent finite accounting of all 14 selected inverse slots
 
-I independently enumerated all 36 inverse slots for each full target key, using the exact directed cycle/block/direction identity, the graph F-edge relation, exact rational row metrics, and the R52 source gate. The C4 slots cannot be R52-long sources because their Q length is 3 rather than 13. Of the 28 C14 slots, 24 satisfy the preliminary long-source structure (ordinary Q root, at least four core matching vertices, and nonempty ordinary-root set `G_s`).
+I independently enumerated all 36 inverse slots for each complete target key, using the exact directed cycle/block/direction identity, graph F-edge relation, exact rational row metrics, R25 signature derivation, and the R52 source gate. The 14 selected legal slots split exactly into 8 C4 rows, 4 C14 zero-root rows, and 2 C14 borrowed-pair rows. The same class counts and exact metrics occur at both receivers:
 
-A source can output this target only if target root `o7` is itself in `G_s`, i.e. position 0 of Q. Exactly six of the 24 preliminary candidates have position 0 in `G_s`. All six are endpoint-legal, but their exact K values are either `42/47` or `45/47`, strictly below the R52 selection threshold `K>=1`; all have `W=111/94`. None is selected. The other 18 preliminary candidates do not have `o7` in `G_s` and therefore cannot output this receiver. Two other candidates per receiver pass the K/W selection gate, but their `G_s` is respectively `[10]` or `[3]`, never position 0, so their target-hit count is zero.
+| Class | Count | Q length | Exact row metrics | Positive R25 pool set | R52 exits | Target hits | Increment to target |
+|---|---:|---:|---|---:|---:|---:|---:|
+| C4 inverse rows | 8 | 3 | `K=W=117/47`, `f=1/36`, `G_s=[0,1,2]` | 0 | 36 per row | 1 per row | 0, since `ell_upper=|P_s|f=0` |
+| C14 zero-root rows | 4 | 13 | `K=51/47`, `W=129/94`, `f=1/86`, `G_s=[]` | 4 | 0 ordinary-root exits | 1 via the sealed R21-I row | `1/1763` per source |
+| C14 borrowed-pair rows | 2 | 13 | `K=51/47`, `W=66/47`, `f=1/88`, `G_s=[10]` or `[3]` | 4 | 12 per row | 0 | 0 |
 
-The full slot/block/direction/K/W table and the exact positions in `G_s` are recorded in `research/round62_cross_source_sample/R52_O7_C14_EXCLUSION.md`. This proves the R52-long target-hit count is zero for these two specific physical keys by exhaustive finite inverse-slot exclusion. It does not extend the `e>=30` theorem to smaller e, and it does not establish a bound for other target keys.
+Slot identities:
 
-Together with the independent short-C4 geometric exclusion, the R52 short and long families contribute zero to receivers 76 and 77. This is a newly justified, target-specific zero, not the old invalid inference “outside theorem domain, therefore zero.”
+- Both receivers: C4 block indices 0, 1, 2, 3, each in both directions. Each of these eight rows is endpoint-legal and selected, has three ordinary roots, and replays to the target once. But each has no positive R25 signature (`P_s=0`), so its exact source-loss upper and R52 increment are zero.
+- Receiver 76: C14 block indices 9 and 10, each in both directions, are the four zero-root rows. They are the sealed sources `{3240,3264,4302,4806}`. Each has `f=1/86`, source loss `2/43`, 82 original R21-I exits, and increment `1/1763` to this receiver.
+- Receiver 76: C14 block index 13, pair `(o5,o10)`, both directions, is the two borrowed-pair rows. Their `G_s` positions are `[10]` and `[3]`; each has 12 R52 exits but neither outputs receiver root `o7`.
+- Receiver 77: C14 block indices 3 and 4, each in both directions, are the four zero-root rows, again the same four sealed sources and `1/1763` each.
+- Receiver 77: C14 block index 0, pair `(o10,o5)`, both directions, is the two borrowed-pair rows. Their `G_s` positions are `[3]` and `[10]`; each has 12 R52 exits but neither outputs receiver root `o7`.
 
-### 34.3 Correct same-key capacity accounting
+Thus `14 = 8 + 4 + 2`. The eight C4 rows do reach the target, but have `P_s=0`; the two borrowed-pair rows have positive pool sets but miss the target root; the four zero-root rows are exactly the four sealed R21-I sources. The complete selected-slot contribution to each shared receiver is exactly `4/1763`; the other ten selected slots contribute zero. This also resolves #54.6 for these two exact keys: its eight C4 and two borrowed-pair non-720 slots have now been individually accounted.
 
-For each shared receiver 76/77, the four distinct sealed sources contribute `4/1763`; do not substitute the exclusive-column two-source amount `2/1763`. The recorded `S_W=286093/800316`, so after the four-source increment and the R52 exclusion the remaining selected-slot allowance is exactly
+### 34.3 R52 long-source necessary-condition check
+
+For a C14 receiver, the R52 long inverse construction has `Q_length=13`; all 14 adjacent physical blocks and both directions were enumerated. Of the 28 C14 slots, 24 satisfy the preliminary long-source structure (ordinary Q root, at least four core matching vertices, and nonempty `G_s`). A source can output this receiver only if target root `o7` itself is in `G_s`, i.e. position 0 of Q.
+
+Exactly six of the 24 preliminary candidates have position 0 in `G_s`. All six are endpoint-legal but fail the selection gate because `K_k` is either `42/47` or `45/47`, strictly below 1; all have `W_s=111/94`. The exact block, direction, and `G_s` positions are recorded in `research/round62_cross_source_sample/R52_O7_C14_EXCLUSION.md`. The other 18 preliminary candidates do not have `o7` in `G_s` and cannot output this receiver. Two other candidates per receiver pass the K/W gate, but their `G_s` is `[10]` or `[3]`, never position 0, so their target-hit count is zero.
+
+This is a direct finite inverse-slot exclusion, not an application of the `e>=30` theorem outside its domain. For the C4 rows, the short-C4 theorem's hypothesis is absent; their zero increment is established instead by the exact `P_s=0` computation above. The full 14-slot classification, rather than theorem-domain failure, is the reason the two non-720 classes contribute zero at these targets.
+
+### 34.4 Same-key capacity accounting
+
+For each shared receiver 76/77, the four distinct sealed sources contribute `4/1763`; do not substitute the exclusive-column two-source amount `2/1763`. The recorded `S_W=286093/800316`, so after the four-source increment the remaining selected-slot allowance is exactly
 
 `286093/800316 - 4/1763 = 271055/763092`.
 
-The component remainder `11467/16236` is separate and larger. Unknown external increments must be bounded by the remaining `S_W` amount, not by `1-H` or by the component remainder. This resolves the local capacity arithmetic for these two keys only; it does not certify the remaining external operation families globally.
+The component remainder `11467/16236` is separate and larger. Any further external increment must be bounded by the remaining `S_W` amount, not by `1-H` or by the component remainder. This closes the 14 selected inverse slots for these two keys; it does not certify external families outside this inverse construction or any of the other 80 columns.
 
-### 34.4 #51 notation-lint repair and CI boundary
+### 34.5 #51 notation-lint repair and CI boundary
 
 The #51 root-token false positive was real on `bb47a32`: the exact main CI log for Run `47960141818`, job `147120100527`, reported `root10` as token `root1` in three lines and skipped Lean and the axiom audit. A first broad boundary edit at `36befe8173064fe53c740836d0c95b7d32d69a7c` changed unrelated `and160` exception tokenization; its main CI failed. The next attempt `1abba41dcc7eaaa2db5f4f5f5f7aee8e47b1eec7` had an unbalanced regex group and failed at compile time. Both are superseded failures.
 
-The narrow correction is now committed at `92e095fdead6a7591ce5db73a65ad5331c1e2a53`: the `root[0-9]` alternative alone now requires a non-digit boundary, while all other word-plus-digit alternatives retain their old matching behavior. Exact-SHA main verification Run `48043166246`, job `147397434857`, checked out `92e095fdead6a7591ce5db73a65ad5331c1e2a53` and completed SUCCESS. Its real log reports notation lint over 152 files, 103 candidate lines and 103 reviewed exceptions, with `unresolved: []` and `stale_exceptions: []`; `root10` is no longer mis-tokenized as `root1`. Lean 4.36.0 compiled `Narayanan01` and `Narayanan44RootWord`; the exact 23-declaration axiom check passed with only `propext`, `Classical.choice` and `Quot.sound`. This is the repository's main CI/Lean check, not a Lean formalization of the new receiver-specific R52 exclusion. The other broad-trigger workflows were automatically queued by the pushes; no manual rerun was requested.
+The narrow correction is committed at `92e095fdead6a7591ce5db73a65ad5331c1e2a53`: only the `root[0-9]` alternative requires a non-digit boundary, while all other word-plus-digit alternatives retain their previous behavior. Exact-SHA main verification Run `48043166246`, job `147397434857`, checked out that SHA and completed SUCCESS. Its real log reports notation lint over 152 files, 103 candidate lines and 103 reviewed exceptions, with `unresolved: []` and `stale_exceptions: []`; `root10` is no longer mis-tokenized as `root1`. Lean 4.36.0 compiled `Narayanan01` and `Narayanan44RootWord`; the exact 23-declaration axiom check passed with only `propext`, `Classical.choice`, and `Quot.sound`. This main CI run is not a Lean formalization of the new receiver-specific finite accounting.
 
-### 34.5 Remaining OPEN obligations
+The pushes also automatically queued broad-trigger historical workflows; no manual rerun was requested. Their individual results must be read at their own exact SHAs and must not be confused with the successful main verification above.
 
-- #53.1 is resolved only for the two exact receiver keys 76 and 77 by §34.2; ordinary-root `e<30` keys in general remain OPEN until individually enumerated or covered by a proved uniform lemma.
-- #53.2 is corrected locally by §34.3; the remaining `S_W` allowance is not a global external-source bound.
-- The four-source `4/1763 shared-column amount remains distinct from the `2/1763) exclusive-column amount.
-- The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from the row-sum identity.
+### 34.6 Remaining OPEN obligations
+
+- #53.1 is resolved for the exact shared receiver keys 76 and 77 by the 14-slot accounting above. Other ordinary-root `e<30` keys remain OPEN until individually enumerated or covered by a proved uniform lemma.
+- #53.2 is resolved locally for these two keys using the remaining `S_W` allowance `271055/763092`; this is not a global external-source bound.
+- #53.3–#53.5 remain OPEN: dynamic restoration status, emitted/validated rotation witnesses, and robust R52-candidate/false-zero mutation tests are not yet fixed.
+- #53.6–#53.7 remain OPEN as verifier defects: the cross-source and backward-intersection verifiers still need to derive source intersections and counts rather than hardcode expected answers, with exact length/key-set checks.
+- #54.6 is resolved only for the 10 non-720 selected slots at receivers 76 and 77; the other #54 capacity, 720-row and historical-documentation obligations remain OPEN.
+- The 720 zero-root rows and total unrecovered mass `1440/43` remain OPEN; no recovery is inferred from a row-sum identity.
 - The global external-source mapping, all other operation families, Lean formalization of this graph-specific exclusion, and the arbitrary-n theorem remain OPEN.
-- No issue was replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
+- Issues were not replied to or closed. No main, CRIM, Draft PR #5, or R63 change was made.
