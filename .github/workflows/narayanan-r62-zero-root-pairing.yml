@@ -6,6 +6,7 @@ on:
       - narayanan-01-20261201
     paths:
       - research/round62_zero_root_pairing/audit_r62_zero_root_pairing.py
+      - research/round62_zero_root_pairing/r62_pairing_primitives.py
       - .github/workflows/narayanan-r62-zero-root-pairing.yml
   workflow_dispatch:
 
@@ -47,8 +48,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -I -m py_compile research/round62_zero_root_pairing/r62_pairing_primitives.py
           python -I -m py_compile research/round62_zero_root_pairing/audit_r62_zero_root_pairing.py
-          python -I -m py_compile research/round62_source_conservation_audit/r62_source_pool_primitives.py
 
       - name: Rebuild all 720 pair classes and 1,440 receiver columns
         shell: bash
