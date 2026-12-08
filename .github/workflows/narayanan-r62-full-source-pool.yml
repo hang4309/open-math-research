@@ -1,0 +1,74 @@
+name: Narayanan R62 full finite source-pool reconstruction
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+    paths:
+      - research/round62_source_conservation_audit/audit_r62_full_source_pool.py
+      - .github/workflows/narayanan-r62-full-source-pool.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  full-source-pool:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and verify immutable fixed-point input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+          cp /tmp/r62-fixed/r62-t10-independent-fixed-point.json /tmp/r62-t10-independent-fixed-point.json
+
+      - name: Compile independent source-pool verifier and shared primitives
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_source_conservation_audit/audit_r62_source1440.py
+          python -I -m py_compile research/round62_source_conservation_audit/audit_r62_full_source_pool.py
+
+      - name: Reconstruct all sources, pools, and bidirectional incidences
+        run: |
+          set -euo pipefail
+          python -I research/round62_source_conservation_audit/audit_r62_full_source_pool.py \
+            /tmp/r62-t10-independent-fixed-point.json \
+            /tmp/r62-full-source-pool-report.json | tee /tmp/r62-full-source-pool.log
+          sha256sum /tmp/r62-full-source-pool-report.json | tee /tmp/r62-full-source-pool.sha256
+
+      - name: Verify exact checkout SHA
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+
+      - name: Upload finite source-pool certificate
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-full-source-pool-${{ github.sha }}
+          path: |
+            /tmp/r62-full-source-pool-report.json
+            /tmp/r62-full-source-pool.log
+            /tmp/r62-full-source-pool.sha256
+          if-no-files-found: error
+          compression-level: 6
