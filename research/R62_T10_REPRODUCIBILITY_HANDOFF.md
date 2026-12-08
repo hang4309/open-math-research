@@ -4964,3 +4964,17 @@ No complete mutation pass, final checkout SHA, artifact, or uploaded-byte verifi
 ### 43.5 Scope
 
 The positive verifier now accepts both shared receiver certificates and the 8/4/2, 12-candidate summaries. Full R21 acceptance still awaits the corrected exact-reason mutation run, final SHA check and artifact. #55.2–#55.4 remain deferred until that acceptance. The 720-row `1440/43` unrecovered mass and arbitrary-n theorem remain OPEN. No issue was replied to or closed, and no main, CRIM, Draft PR #5, R63, or Gmail changes were made.
+
+
+## 44. Corrected missing-slot negative-control reason and detailed per-slot run — 2026-12-08
+
+The `4b69b2d` exact R21 run established positive producer, independent verifier, and both shared-o7 summary checks. It then failed only in the mutation harness because the missing-selected-slot mutation was correctly rejected by the verifier as `shared selected-slot physical identity-set mismatch`, while the test expected an obsolete generic reason. The harness now expects the actual precise reason and still requires exit code 1, `INDEPENDENT_REJECT:`, and no traceback.
+
+The workflow summary now prints all 14 selected rows per receiver, including canonical complete physical identity, class, K/W/beta/f, positive-R25 pool count, ordinary-root positions, R52 exit count, target-hit count, R21 increment to target, and sealed source ID. This is specifically to expose the exact oriented slot/target-hit responsible for the earlier positional `0` versus `1/1763` display. The full-identity independent verifier already passed; no same-identity increment mismatch was found.
+
+Latest code/workflow HEAD before this handoff append: `4205106b7ee095affe9e5768dccabad326c76a99`.
+- R21 Run `48068015871`, job `147483069260`: IN_PROGRESS; producer and independent verifier steps passed, shared-o7 summary passed, mutation harness still running. It includes the new per-slot detailed log step.
+- R21 Run `48068006975`, job `147483037803`, on `8204a2c8c82f521d7db9884e33299980b1e4a3a2`: IN_PROGRESS at the mutation harness; positive producer/verifier and shared summary passed.
+- Main Run `48068006851`, job `147483037598`, on `8204a2c8c82f521d7db9884e33299980b1e4a3a2`: IN_PROGRESS.
+
+Neither R21 run has yet reached final checkout/hash verification or artifact upload. No negative-control pass or artifact is claimed. After completion, inspect the full mutation receipts, both per-receiver 14-row logs, start/end SHA, artifact member bytes and SHA before upgrading the round. The 720-row `1440/43` unrecovered mass, #55.2–#55.4, and arbitrary-n theorem remain OPEN. No issue, main, CRIM, Draft PR #5, R63, or Gmail changes.
