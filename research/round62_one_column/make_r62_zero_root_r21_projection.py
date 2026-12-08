@@ -10,8 +10,11 @@ def main(src,dst):
     x=json.loads(raw)
     source=next(r for r in x["source_rows"] if r["source_id"]==3240)
     zero=next(r for r in x["zero_ordinary_root_long_rows"]["rows"] if r["source_id"]==3240)
-    proj={"schema":"r62-zero-root-r21-projection-v1","source":source,
+    shared_ids={3240,3264,4302,4806}
+    proj={"schema":"r62-zero-root-r21-projection-v2","source":source,
       "zero_root_row":zero,
+      "zero_ordinary_root_long_rows":{"rows":x["zero_ordinary_root_long_rows"]["rows"]},
+      "source_rows":[r for r in x["source_rows"] if r["source_id"] in shared_ids],
       "pool_keys":[{"pool_id":p["pool_id"],"pool_key":p["pool_key"],
                     "h_t":p["h_t"],"rho_t":p["rho_t"]} for p in x["pool_keys"]],
       "actual_recovery_edges":[{"receiver_key":e["receiver_key"],
