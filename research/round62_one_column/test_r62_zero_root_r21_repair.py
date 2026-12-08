@@ -5,6 +5,13 @@ from pathlib import Path
 def run(verifier,projection,audit):
     return subprocess.run([sys.executable,"-I",str(verifier),str(projection),str(audit)],
         capture_output=True,text=True)
+def require_reject(result,name,reason):
+    if result.returncode!=1:
+        raise SystemExit((name+" did not exit exactly 1",result.returncode,result.stdout,result.stderr))
+    if not result.stderr.startswith("INDEPENDENT_REJECT:") or reason not in result.stderr:
+        raise SystemExit((name+" lacked exact verifier rejection reason",result.stderr))
+    if "Traceback" in result.stderr:
+        raise SystemExit((name+" failed by traceback",result.stderr))
 def main(projection,audit_path,verifier):
     base=json.loads(Path(audit_path).read_text())
     with tempfile.TemporaryDirectory() as td:
@@ -16,12 +23,12 @@ def main(projection,audit_path,verifier):
         x=copy.deepcopy(base);x["receiver_columns"].pop()
         missing=d/"missing_exit.json";missing.write_text(json.dumps(x))
         r1=run(verifier,projection,missing)
-        if r1.returncode!=1:raise SystemExit(("missing R21 exit did not produce exact exit 1",r1.returncode,r1.stdout,r1.stderr))
+        require_reject(r1,"missing_R21_exit","missing R21 exit rows")
         # Change a full physical receiver root.
         x=copy.deepcopy(base);x["receiver_columns"][0]["target_key"]["root"]=999
         wrong=d/"wrong_root.json";wrong.write_text(json.dumps(x))
         r2=run(verifier,projection,wrong)
-        if r2.returncode!=1:raise SystemExit(("wrong receiver root did not produce exact exit 1",r2.returncode,r2.stdout,r2.stderr))
+        require_reject(r2,"wrong_receiver_root","R21 exit target set differs")
         # Select a real nonempty R52 inverse-source row from the positive
         # 82-column artifact. Do not fabricate a row if all columns are empty.
         x=copy.deepcopy(base)
@@ -43,25 +50,66 @@ def main(projection,audit_path,verifier):
         reversed_cycle=d/"reversed_inverse_cycle.json"
         reversed_cycle.write_text(json.dumps(x))
         r3=run(verifier,projection,reversed_cycle)
-        if r3.returncode!=1:
-            raise SystemExit(("R52 inverse reversal must be rejected with exit 1",
-                r3.returncode,r3.stdout,r3.stderr))
-        # Inject external traffic greater than the actual conditional headroom.
-        x=copy.deepcopy(base)
-        c=x["receiver_columns"][0]["column"]
-        c["external_competition_delta_assumption"]=str(Q(c["remaining_component_margin"])+Q(1,1000))
-        overload=d/"external_overload.json";overload.write_text(json.dumps(x))
-        r4=run(verifier,projection,overload)
-        if r4.returncode!=1:raise SystemExit(("external overload did not produce exact exit 1",r4.returncode,r4.stdout,r4.stderr))
+        require_reject(r3,"reversed_R52_inverse_cycle","R52 inverse source/operation/weight field mismatch")
+        # Remove one complete R52 candidate: the independent identity-set check must reject it.
+        x=copy.deepcopy(base);candidate_choice=None
+        for column_index,column in enumerate(x["receiver_columns"]):
+            candidates=column.get("R52_long_inverse_candidates")
+            if isinstance(candidates,list) and candidates:
+                candidate_choice=(column_index,candidates)
+                break
+        if candidate_choice is None:raise SystemExit("no R52 candidate available for missing-candidate mutation")
+        candidate_column,candidates=candidate_choice;candidates.pop()
+        missing_candidate=d/"missing_r52_candidate.json";missing_candidate.write_text(json.dumps(x))
+        r4=run(verifier,projection,missing_candidate)
+        require_reject(r4,"missing_R52_candidate","R52 inverse candidate identity-set mismatch")
+
+        # A theorem-domain miss with no proved finite upper must remain NOT_ESTABLISHED, never zero.
+        x=copy.deepcopy(base);unknown_choice=None
+        for column_index,column in enumerate(x["receiver_columns"]):
+            ext=column.get("external_source_intersection",{})
+            if ext.get("R52_long_upper_status")=="NOT_ESTABLISHED":
+                unknown_choice=(column_index,ext)
+                break
+        if unknown_choice is None:raise SystemExit("no NOT_ESTABLISHED R52 column available for false-zero mutation")
+        unknown_column,ext=unknown_choice;ext["R52_long_Delta_upper"]="0"
+        false_zero=d/"false_zero_r52_upper.json";false_zero.write_text(json.dumps(x))
+        r5=run(verifier,projection,false_zero)
+        require_reject(r5,"false_zero_R52_upper","external source intersection classification mismatch")
+
+        # Find a shared o7/C14 column where a proved finite R52 upper leaves
+        # an SW allowance strictly below the old component margin.
+        x=copy.deepcopy(base);capacity_choice=None
+        for column_index,column in enumerate(x["receiver_columns"]):
+            c=column["column"]
+            if c.get("R52_long_upper_status")!="PROVED_BY_COMPLETE_SELECTED_INVERSE_ENUMERATION":
+                continue
+            remaining=Q(c["remaining_SW_after_R21_and_R52_upper"])
+            component=Q(c["remaining_component_margin"])
+            if remaining+Q(1,1000)<component:
+                capacity_choice=(column_index,c,remaining,component)
+                break
+        if capacity_choice is None:raise SystemExit("no column separates SW headroom from component margin")
+        capacity_column,c,remaining,component=capacity_choice
+        c["external_competition_delta_claim"]=str(remaining+Q(1,1000))
+        overload=d/"external_SW_overload.json";overload.write_text(json.dumps(x))
+        r6=run(verifier,projection,overload)
+        require_reject(r6,"external_SW_overload","EXTERNAL_SW_CAPACITY_OVERLOAD")
         print(json.dumps({"positive_exit_code":ok.returncode,
-          "missing_R21_exit_exit_code":r1.returncode,
-          "wrong_root_exit_code":r2.returncode,
-          "reversed_inverse_cycle_exit_code":r3.returncode,
-          "external_capacity_overload_exit_code":r4.returncode,
+          "missing_R21_exit_reason":r1.stderr.strip(),
+          "wrong_root_reason":r2.stderr.strip(),
+          "reversed_inverse_cycle_reason":r3.stderr.strip(),
+          "missing_R52_candidate_reason":r4.stderr.strip(),
+          "false_zero_R52_upper_reason":r5.stderr.strip(),
+          "external_SW_overload_reason":r6.stderr.strip(),
           "reversal_target_column_index":selected_column,
           "reversal_full_source_key":selected_row["full_source_key"],
           "reversal_inverse_slot":selected_row["inverse_slot"],
-          "all_mutations_rejected":all(z.returncode==1 for z in (r1,r2,r3,r4))},indent=2))
+          "missing_candidate_column_index":candidate_column,
+          "false_zero_column_index":unknown_column,
+          "SW_overload_column_index":capacity_column,
+          "SW_remaining":str(remaining),"component_margin":str(component),
+          "all_mutations_rejected":True},indent=2))
 if __name__=="__main__":
     from fractions import Fraction as Q
     if len(sys.argv)!=4:raise SystemExit("usage: test_r62_zero_root_r21_repair.py projection.json audit.json verifier.py")
