@@ -5694,3 +5694,75 @@ for confirmation. Any structural repair must use a new exact SHA and a new
 focused run. Keep changes under `research/round62_zero_root_pairing/` to avoid
 the broad source-0 path trigger. Main, CRIM, Draft PR #5, Claude issues and
 R63 remain untouched.
+
+
+
+## 50. Data-derived Q words, odd-cycle census and full finite F-graph connectivity — 2026-12-09
+
+### 50.1 Implementation checkpoint
+
+The structural checker was revised in
+`research/round62_zero_root_pairing/audit_r62_zero_root_pairing.py`:
+- removed the hard-coded `PATTERN_A/PATTERN_B` word selectors; the two directed
+  word classes are now derived from the 720 raw source Q rows;
+- retained representative raw directed Q words and their binary ordinary /
+  core patterns in the report, with counts derived from the input;
+- checked every cyclic edge of every raw Q against `core.F` (13 edges per
+  source row);
+- derived the odd-cycle count histogram from every generated complete target
+  payload and checked each reported odd cycle has odd length and every edge is
+  in `core.F`;
+- replaced the incomplete connectivity helper with a graph built from the
+  twelve core vertices, all twenty satellite vertices, and every ordinary
+  atom recursively present in the sealed input. Every unordered vertex pair
+  is tested with `core.F`, and connectivity is reported from an actual DFS
+  component partition;
+- replaced the old S/C/P and A/P/B prose conclusion with explicit
+  `status=UNVERIFIED`, because no executable enumeration of those operation
+  families and their complete outputs is present.
+
+Code commits after the §49 evidence checkpoint:
+- `f90f65f4e0ee017dd3969e7099bb5564bdd623f7`: structural computation changes;
+- `28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c`: report-field cleanup.
+
+### 50.2 Independent recomputation from the sealed input
+
+The downloaded fixed-point input used by the exact-SHA workflow is
+`r62-t10-independent-fixed-point.json`, 326,372,621 bytes, SHA-256
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+A separate read of this input gives:
+
+- 720 raw zero-ordinary-root directed Q rows;
+- two derived ordinary/core word-pattern classes, 360 rows each;
+- 60 distinct actual labelled Q words within each pattern class (the
+  representative raw words are recorded by the revised checker rather than
+  substituting a fabricated fixed template string);
+- all 720 Q cycles have 13 cyclic F-edges each, for 9,360 edge checks;
+- the sealed input contains 11 distinct ordinary atoms: `o0,o1,o2,o3,o4,o5,o6,o7,o8,o9,o10`;
+- the full finite F graph has 43 vertices (12 core + 20 satellite + 11
+  ordinary), 232 edges, and one connected component of size 43 under the
+  `core.F` relation.
+
+The full graph connectivity result is therefore positive for this explicit
+43-vertex finite model. It does not establish connectivity for an arbitrary
+input graph or arbitrary n.
+
+### 50.3 Focused CI state and remaining proof boundary
+
+The v3 exact-SHA workflow was triggered by the structural code change:
+Run `48295763957`, workflow
+[Narayanan R62 root-2 zero-root pairing and column certificate v3](https://github.com/hang4309/open-math-research/actions/runs/48295763957).
+At the time of this handoff edit, its job was QUEUED; no CI success is claimed
+for the structural revision yet. The earlier §49 seven-mutation run remains
+the sealed successful receipt and is not rerun as part of this change.
+
+The odd-cycle census is over the actual finite generated target payloads;
+the old S/C/P and modern A/P/B competing-operation exclusion remains
+UNVERIFIED. Full old/new directed target-key coverage, cross-source and
+external competition over all 21,600 receiver columns, actual restoration
+edges, and the arbitrary-n theorem remain OPEN. In particular, the earlier
+`1440/43` aggregate is not promoted to a globally closed restoration proof.
+
+The structural code changes stay under `research/round62_zero_root_pairing/`;
+no new file was written under the broad source-0 trigger directory. Main,
+CRIM, Draft PR #5, Claude issues and R63 remain untouched.
