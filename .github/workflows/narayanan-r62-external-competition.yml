@@ -21,7 +21,7 @@ jobs:
       - name: Checkout exact triggering SHA
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -30,7 +30,7 @@ jobs:
 
       - name: Download sealed fixed-point and structural artifacts
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -68,14 +68,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "trigger_sha=${GITHUB_SHA}"
           echo "checkout_sha=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
 
       - name: Upload independent external-competition audit
         uses: actions/upload-artifact@v4
         with:
-          name: narayanan-r62-external-competition-\${{ github.sha }}
+          name: narayanan-r62-external-competition-${{ github.sha }}
           path: |
             /tmp/r62-external-competition.json
             /tmp/r62-external-competition.log
