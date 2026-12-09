@@ -450,8 +450,7 @@ def main(input_path, output_path):
       "scope":"all 720 sealed zero-ordinary-root long sources; 360 undirected source classes; root-2 core splice; all 1,440 candidate receiver columns",
       "structural_classification":{
         "Q_templates_derived_from_raw_rows":{
-          "A":{"pattern":[list(x) if isinstance(x,tuple) else x for x in wanted]
-               if False else list(template_patterns[0]),
+          "A":{"pattern":list(template_patterns[0]),
                "representative_directed_Q":[core.serialize(v) for v in pattern_examples[template_patterns[0]]],
                "source_rows":pattern_counts[template_patterns[0]]},
           "B":{"pattern":list(template_patterns[1]),
