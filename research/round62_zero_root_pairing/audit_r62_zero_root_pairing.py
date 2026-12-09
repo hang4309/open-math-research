@@ -276,7 +276,7 @@ def main(input_path, output_path):
     for sid in source_rows_ids if False else []: pass
     for sid in [r["source_id"] for r in zrows]:
         need(Q(sources[sid]["source_loss"])==Q(2,43),"source loss changed")
-        validate_pi([Q(1,4)]*4)
+        validate_pi(source_outgoing_pi(sources[sid]))
     total_withdrawal=sum((Q(sources[r["source_id"]]["source_loss"]) for r in zrows),Q(0))
     need(total_withdrawal==Q(1440,43) and total_restore==Q(1440,43)
          and total_withdrawal-total_restore==0,
@@ -319,29 +319,94 @@ def main(input_path, output_path):
                         "short_C4_inverse_slots":short_profile,
                         "long_cycle_inverse_blocks":long_profile}
 
-    # Same-predicate mutation controls.
-    first_pair=next(iter(pair_outputs)); first_key=next(iter(pair_outputs[first_pair]))
-    missing=duplicate=wrong_root=wrong_orientation=wrong_direction=wrong_sw=bad_pi=False
-    try: validate_two_source_members(first_pair[:1],first_pair)
-    except Reject as ex: need("exactly the two" in str(ex),"missing-source control reason"); missing=True
-    try: validate_two_source_members([first_pair[0],first_pair[1],first_pair[0]],first_pair)
-    except Reject as ex: need("duplicate" in str(ex),"duplicate-source control reason"); duplicate=True
-    bad=dict(target_payload[first_key]); bad["root"]=3
-    try: validate_target_key(core.physical_key(bad),first_key)
-    except Reject as ex: need("wrong complete" in str(ex),"wrong-root target control reason"); wrong_root=True
-    bad=dict(target_payload[first_key]); bad["even_cycles"]=[list(c) for c in bad["even_cycles"]]
-    bad["even_cycles"][-1]=list(reversed(bad["even_cycles"][-1]))
-    try: validate_target_key(core.physical_key(bad),first_key)
-    except Reject as ex: need("wrong complete" in str(ex),"wrong-orientation control reason"); wrong_orientation=True
-    try: validate_direction(1,0)
-    except Reject as ex: need("wrong inverse direction" in str(ex),"wrong-direction control reason"); wrong_direction=True
-    try: validate_ledger((Q(91,215),Q(12,47),Q(15,94),Q(3271,20210)+Q(1,1763)),
-                         (Q(91,215),Q(12,47),Q(15,94),Q(3271,20210)))
-    except Reject as ex: need("ledger mismatch" in str(ex),"wrong-SW control reason"); wrong_sw=True
-    try: validate_pi([Q(1,4),Q(1,4),Q(1,4)])
-    except Reject as ex: need("does not sum" in str(ex),"wrong-pi control reason"); bad_pi=True
-    need(all((missing,duplicate,wrong_root,wrong_orientation,wrong_direction,wrong_sw,bad_pi)),
-         "one or more structural negative controls did not reject")
+    # One data-driven validation entry is used for the positive certificate and
+    # every mutation. The fixture is assembled from the sealed source rows and
+    # generated target, never from hand-written expected values.
+    import copy
+
+    def source_outgoing_pi(source_row):
+        roots=source_row["selected_positive_roots"]
+        pool_ids=source_row["P_s_pool_ids"]
+        need(len(pool_ids)==4, "source must have four recorded outgoing pool ids")
+        weights=[]
+        for root_record in roots:
+            per_direction=Q(root_record["per_direction_weight"])
+            # Each recorded R25 direction is split over the two endpoint orders.
+            weights.extend([per_direction/2, per_direction/2])
+        need(len(weights)==len(pool_ids),
+             "actual selected-root weights do not align with outgoing pool ids")
+        return weights
+
+    def validate_case(case):
+        # All positive and mutated records enter through this exact function.
+        validate_two_source_members(case["source_ids"], case["expected_source_ids"])
+        actual_key=core.physical_key(case["target"])
+        validate_target_key(actual_key, case["expected_target_key"])
+        validate_direction(case["direction"], case["expected_direction"])
+        validate_ledger(tuple(case["ledger"]), tuple(case["expected_ledger"]))
+        validate_pi(list(case["outgoing_pi"]))
+        need(len(case["outgoing_pi"])==4,
+             "source outgoing pi must have four pool-aligned weights")
+        return True
+
+    first_pair=next(iter(pair_outputs))
+    first_key=next(iter(pair_outputs[first_pair]))
+    representative_source=sources[first_pair[0]]
+    representative_target=target_payload[first_key]
+    representative_slots=core.inverse_slots(representative_target)
+    positive_ledger=(
+        sum((x["beta"]/x["W"] for x in representative_slots if x["qualified"]),Q(0)),
+        sum((x["beta"] for x in representative_slots if not x["legal"]),Q(0)),
+        sum((x["beta"] for x in representative_slots if x["legal"] and not x["qualified"]),Q(0)),
+        sum((x["beta"]*(1-1/x["W"]) for x in representative_slots if x["qualified"]),Q(0)),
+    )
+    positive_pi=source_outgoing_pi(representative_source)
+    positive_case={
+        "source_ids":list(first_pair),
+        "expected_source_ids":list(first_pair),
+        "target":copy.deepcopy(representative_target),
+        "expected_target_key":first_key,
+        "direction":0,
+        "expected_direction":0,
+        "ledger":list(positive_ledger),
+        "expected_ledger":positive_ledger,
+        "outgoing_pi":list(positive_pi),
+    }
+    validate_case(positive_case)
+
+    mutations={
+        "missing_source":lambda c:c["source_ids"].pop(),
+        "duplicate_source":lambda c:c["source_ids"].append(c["source_ids"][0]),
+        "wrong_root":lambda c:c["target"].__setitem__("root",3),
+        "wrong_orientation":lambda c:c["target"]["even_cycles"][-1].reverse(),
+        "wrong_inverse_direction":lambda c:c.__setitem__("direction",1),
+        "wrong_SW":lambda c:c["ledger"].__setitem__(3,c["ledger"][3]+Q(1,1763)),
+        "wrong_source_pi":lambda c:c["outgoing_pi"].__setitem__(0,c["outgoing_pi"][0]+Q(1,100)),
+    }
+    mutation_reasons={
+        "missing_source":"exactly two reverse-orientation sources",
+        "duplicate_source":"duplicate source-to-target association",
+        "wrong_root":"wrong complete directed physical target",
+        "wrong_orientation":"wrong complete directed physical target",
+        "wrong_inverse_direction":"wrong inverse direction receipt",
+        "wrong_SW":"receiver inverse-column exact ledger mismatch",
+        "wrong_source_pi":"source outgoing pi does not sum to one",
+    }
+    mutation_results={}
+    for name,mutate in mutations.items():
+        candidate=copy.deepcopy(positive_case)
+        mutate(candidate)
+        try:
+            validate_case(candidate)
+        except Reject as ex:
+            reason=str(ex)
+            need(mutation_reasons[name] in reason,
+                 f"{name} rejected for wrong reason: {reason!r}")
+            mutation_results[name]={"rejected":True,"reason":reason}
+        else:
+            raise Reject(f"{name} mutation unexpectedly accepted")
+    need(len(mutation_results)==7 and all(x["rejected"] for x in mutation_results.values()),
+         "not all seven real-input mutations were rejected")
 
     report={"fixed_point_sha256":FIXED_SHA,
       "scope":"all 720 sealed zero-ordinary-root long sources; 360 undirected source classes; root-2 core splice; all 1,440 candidate receiver columns",
@@ -369,10 +434,7 @@ def main(input_path, output_path):
         "conclusion":"root 2 has no F-neighbour among the four matching endpoints, so they cannot form the zero-domino induced odd cycle"},
       "other_operation_spectrum_exclusion":{"target_odd_cycle_count":4,"F_connected":f_connected(),
         "conclusion":"old one-odd S/C/P and modern A/P/B outputs have at most two odd cycles; independent-component extension is excluded by connected F"},
-      "negative_controls":{"missing_source_rejected":missing,"duplicate_source_rejected":duplicate,
-        "wrong_root_target_rejected":wrong_root,"wrong_complete_directed_orientation_rejected":wrong_orientation,
-        "wrong_inverse_direction_rejected":wrong_direction,"wrong_SW_rejected":wrong_sw,
-        "wrong_source_pi_sum_rejected":bad_pi},
+      "negative_controls":mutation_results,
       "targets":target_rows,
       "open_scope":"This finite certificate restores the sealed 720-row class on 1,440 new columns. The full 21,600 receiver SW/actual-edge ledger outside these columns and the arbitrary-n theorem remain OPEN."}
     Path(output_path).write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
