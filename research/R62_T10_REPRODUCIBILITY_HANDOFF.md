@@ -5766,3 +5766,89 @@ edges, and the arbitrary-n theorem remain OPEN. In particular, the earlier
 The structural code changes stay under `research/round62_zero_root_pairing/`;
 no new file was written under the broad source-0 trigger directory. Main,
 CRIM, Draft PR #5, Claude issues and R63 remain untouched.
+
+
+## 51. Structural run receipt and external-competition boundary — 2026-12-09
+
+### 51.1 Exact-SHA structural run
+
+The branch tip before this section was
+`9ed183cc2572bee260f6a936166133a1fdbccc63`. The structural code revision
+actually executed by the dedicated v3 workflow is
+`28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c`; this is the workflow's
+`head_sha`, and must not be described as the handoff/documentation tip.
+
+Run [48295763957](https://github.com/hang4309/open-math-research/actions/runs/48295763957),
+job `148274611181`: SUCCESS. The run's exact checkout and trigger SHA are
+`28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c`. The job log confirms input
+SHA `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`,
+Python 3.12.16, both py_compile steps, full pairing reconstruction, exact
+checkout check, and artifact upload.
+
+Artifact `16280166914`, name
+`narayanan-r62-zero-root-pairing-28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c`,
+reported size 101,255 bytes and upload digest
+`a5b6bb4a659ef500c0d1177012feb4bbb5fa9421a154f65963393a731aab8d0b`.
+It was independently downloaded. ZIP size is 101,255 bytes and recomputed
+SHA-256 exactly matches the upload digest. Members:
+- `r62-zero-root-pairing.json`: 3,038,483 bytes,
+  SHA-256 `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`;
+- `r62-zero-root-pairing.log`: 8,660 bytes,
+  SHA-256 `3b8ed53219f309a9a0c2388b46a18b4eb35a048d9a4c4e24561b3d3c12bc7cb6`;
+- `r62-zero-root-pairing.sha256`: 98 bytes,
+  SHA-256 `addc5716499eff6ba8efeafa52610f35b48baa84546384232748be0acb8d925b`.
+
+The JSON reports 720 raw Q rows, 9,360 cyclic Q-edge checks, 1,440
+generated target keys, 28,800 odd-cycle-edge checks, odd-cycle histogram
+`{4:1440}`, and a 43-vertex/232-edge finite F graph with one component of
+size 43. These are finite sealed-model computations only. The old S/C/P and
+modern A/P/B competing-operation exclusion is explicitly
+`UNVERIFIED`. The JSON field `existing_actual_Delta=0` is a stored value,
+not an independently reconstructed proof of zero external competition.
+
+### 51.2 First remaining obligation: external competition by full physical key
+
+The next task is not to rerun the structural checker or the seven mutation
+controls. Build a bounded, reproducible independent audit of the existing
+operation definitions and the 1,440 complete candidate physical keys.
+Preserve the complete key tuple (root, odd-cycle family, even-cycle family,
+matching) and directed cycle orientation; do not collapse reversal into
+rotation. For each operation family, record the raw source, operation choice,
+actual generated output, normalized full key, direction, and whether it
+intersects a candidate key. Report distinct-key collisions and same-key
+directional multiplicity separately.
+
+The audit must derive the operation outputs from the actual S/C/P and A/P/B
+definitions already in the repository, not from the prose exclusion in the
+report. First identify a finite structural bound on operation choices from
+those definitions and the sealed 43-vertex model; enumerate only that bounded
+choice space. If the definitions or source ledger are insufficient to bound
+the domain, state the missing definition/input explicitly rather than starting
+an unbounded search. A concrete same-physical-key competitor is a counterexample
+to the claimed exclusion and must include both complete directed witnesses.
+
+### 51.3 Capacity and proof boundary
+
+The per-candidate inverse-column ledger currently reports
+`SW=3271/20210`, candidate incoming `1/43`, and nominal remainder
+`2801/20210`. This is not a complete capacity proof while external
+operation families and their incoming flow are unaccounted for. Do not use
+`existing_actual_Delta=0` as evidence. The next audit must either compute
+all actual competing source-to-target edges and their exact rational weights
+for each full directed physical key, or provide a structural proof that no
+such edges exist in the bounded domain. If neither is achieved, retain the
+unresolved external mass as an explicit unknown and do not claim the 1,440
+columns have spare capacity.
+
+Keep three scopes separate:
+1. the explicit 43-vertex finite candidate graph and its verified connectivity;
+2. the complete finite receiver SW ledger, including external competing
+   operation families and actual recovery edges (still OPEN);
+3. the arbitrary-`n` Narayanan inequality (still OPEN; no Lean theorem or
+   general proof follows from this finite audit).
+
+No structure or seven-control rerun is requested. Continue only on
+`narayanan-01-20261201`, under
+`research/round62_zero_root_pairing/` for new audit code, to avoid the broad
+source-0 path trigger. Main, CRIM, Draft PR #5, R63, and Claude issues remain
+untouched; no mail activity.
