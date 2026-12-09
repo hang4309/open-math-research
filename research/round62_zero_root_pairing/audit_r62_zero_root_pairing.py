@@ -273,6 +273,19 @@ def main(input_path, output_path):
          "not all 1,440 columns have the same exact capacity ledger")
 
     # Each source splits its complete withdrawal equally over its four distinct outputs.
+    def source_outgoing_pi(source_row):
+        roots=source_row["selected_positive_roots"]
+        pool_ids=source_row["P_s_pool_ids"]
+        need(len(pool_ids)==4, "source must have four recorded outgoing pool ids")
+        # Each stored per_direction_weight is one orientation's mass.
+        # The paired reverse orientation contributes the same mass; distribute
+        # that source-derived total over the four actual P_s pool destinations.
+        total_mass=2*sum((Q(x["per_direction_weight"]) for x in roots),Q(0))
+        need(total_mass==1,
+             "paired selected-root direction weights do not sum to one")
+        edge_weight=total_mass/len(pool_ids)
+        return [edge_weight for _ in pool_ids]
+
     for sid in source_rows_ids if False else []: pass
     for sid in [r["source_id"] for r in zrows]:
         need(Q(sources[sid]["source_loss"])==Q(2,43),"source loss changed")
@@ -323,19 +336,6 @@ def main(input_path, output_path):
     # every mutation. The fixture is assembled from the sealed source rows and
     # generated target, never from hand-written expected values.
     import copy
-
-    def source_outgoing_pi(source_row):
-        roots=source_row["selected_positive_roots"]
-        pool_ids=source_row["P_s_pool_ids"]
-        need(len(pool_ids)==4, "source must have four recorded outgoing pool ids")
-        # Each stored per_direction_weight is one orientation's mass.
-        # The paired reverse orientation contributes the same mass; distribute
-        # that source-derived total over the four actual P_s pool destinations.
-        total_mass=2*sum((Q(x["per_direction_weight"]) for x in roots),Q(0))
-        need(total_mass==1,
-             "paired selected-root direction weights do not sum to one")
-        edge_weight=total_mass/len(pool_ids)
-        return [edge_weight for _ in pool_ids]
 
     def validate_case(case):
         # All positive and mutated records enter through this exact function.
