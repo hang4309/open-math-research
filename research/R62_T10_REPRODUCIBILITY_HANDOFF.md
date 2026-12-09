@@ -5592,3 +5592,105 @@ core-root witness. No source-0 or source-1440 code/data was edited.
 Do not make further commits under that directory during this continuation,
 because they may trigger the broad source-0 workflow again. The in-progress
 run is left untouched; no rerun action was requested or issued.
+
+
+
+## 49. Root-2 pairing: exact-SHA seven-mutation run and downloaded artifact — 2026-12-09
+
+### 49.1 Exact source and dedicated Python run
+
+The branch continuation's checker commit is
+`bf856f54f3becae9c35196161e968037f307f577`. Dedicated v3 workflow Run
+`48292609242`, job `148263713390`, completed SUCCESS. The job log records
+both checkout and trigger SHA as exactly
+`bf856f54f3becae9c35196161e968037f307f577`. CPython was `3.12.16`;
+`py_compile`, sealed-input SHA verification, the complete 720-row / 1,440
+column rebuild, final checkout-SHA check, and artifact upload all succeeded.
+
+The run's actual report log lists all seven mutation controls as rejected,
+with these reasons:
+
+- missing source: `target must have exactly two reverse-orientation sources`;
+- duplicate source: `duplicate source-to-target association`;
+- wrong root: `wrong complete directed physical target`;
+- wrong orientation: `wrong complete directed physical target`;
+- wrong inverse direction: `wrong inverse direction receipt`;
+- wrong SW: `receiver inverse-column exact ledger mismatch`;
+- wrong source pi: `source outgoing pi does not sum to one`.
+
+This is a dedicated Python certificate run, not Lean and not a proof of the
+arbitrary-n theorem. The seven controls were executed by this exact run; do
+not rerun them merely to reconfirm this receipt.
+
+### 49.2 Artifact independently downloaded and rehashed
+
+Artifact `16278882994` was downloaded through the GitHub artifact endpoint
+and independently hashed from the downloaded ZIP bytes:
+
+- ZIP size: 100,601 bytes;
+- ZIP SHA-256: `56efe44ddfb3480b43f46c86bfe4995ca32535a674e8a9ade678d0faece511cf`,
+  matching the Actions upload digest;
+- `r62-zero-root-pairing.json`: 3,035,731 bytes, SHA-256
+  `8a7708e387037a6a09aee3bb981105ade84b152251fbc504e2793d33d08f967e`;
+- `r62-zero-root-pairing.log`: 7,822 bytes, SHA-256
+  `d58cb59c8333a9a4c62722f41f28e3eed584b5cbac79a962d8f76882a4f1c0c3`;
+- `r62-zero-root-pairing.sha256`: 98 bytes, SHA-256
+  `8f86934b46d64ad46ba0a5f436ff3620767cc86d5f5356b88d4d1b4ea0ddac40`.
+
+The report itself records the seven rejection reasons above. The report's
+finite flow fields state 720 rows, 360 pairs, 1,440 columns, 2,880 directed
+source-to-receiver edges, and equal aggregate withdrawal/restoration
+`1440/43`. Those are outputs of this finite checker and are not yet accepted
+as a globally complete restoration proof: structural claims in §49.3 below
+still require correction or explicit UNVERIFIED status, and all external
+receiver competition remains outside this run's scope.
+
+### 49.3 Structural claims still not certified by this artifact
+
+Inspection of the exact committed checker and the downloaded report found:
+
+1. The report's `Q_templates.A/B` strings are literal constants. Although the
+   loop verifies every raw source Q is an F-cycle and checks its core
+   subsequence and binary ordinary/nonordinary pattern, it does not derive
+   the displayed complete A/B words from the source rows and independently
+   test every displayed word edge. The report template strings therefore
+   remain unverified labels, not a generated structural certificate.
+2. `target_odd_cycle_count` is hard-coded as 4. The target builder inserts
+   `SAT` directly, and the report does not count odd cycles from every
+   generated complete physical target.
+3. `f_connected()` starts with `range(12)` and the four SAT cycles. It omits
+   all ordinary vertices from its vertex set and does not construct their
+   F-incidences. Its `True` value is not a connectivity proof for the full
+   graph.
+4. The prose excluding old S/C/P and modern A/P/B operations is hard-coded;
+   no executable enumeration of those operation families and their complete
+   outputs is performed. Mark this exclusion UNVERIFIED until an executable
+   source/target coverage proof is supplied.
+5. The current finite report still does not prove the complete directed target
+   key universe, the full old/new target intersection, or all-source
+   competition across all 21,600 receiver columns and actual recovery edges.
+
+Accordingly, `1440/43` is a finite checker aggregate, not an accepted
+closed global restoration result. No Lean execution or arbitrary-n theorem
+is established here.
+
+### 49.4 Immediate structural repair checkpoint
+
+The next code revision must derive the two directed Q template words from
+actual rows, retain each direction separately, and check every cyclic F-edge
+on those reconstructed words. It must derive each target's odd-cycle count
+from the complete generated target payload. The connectivity routine must
+construct the complete graph vertex set, including every ordinary vertex
+appearing in the sealed input and the ordinary universe specified by the
+model, and add/check all F-edges under the actual `core.F` relation before
+running a graph traversal. If the complete graph is disconnected, report the
+actual component partition as a counterexample instead of returning a
+hard-coded conclusion. The S/C/P and A/P/B exclusion is to be reported as
+UNVERIFIED unless the checker actually enumerates the operations, their
+complete outputs, and the competing target keys.
+
+The seven-mutation run above is sealed evidence and is not to be rerun merely
+for confirmation. Any structural repair must use a new exact SHA and a new
+focused run. Keep changes under `research/round62_zero_root_pairing/` to avoid
+the broad source-0 path trigger. Main, CRIM, Draft PR #5, Claude issues and
+R63 remain untouched.
