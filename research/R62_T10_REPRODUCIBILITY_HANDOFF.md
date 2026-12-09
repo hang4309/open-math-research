@@ -5852,3 +5852,134 @@ No structure or seven-control rerun is requested. Continue only on
 `research/round62_zero_root_pairing/` for new audit code, to avoid the broad
 source-0 path trigger. Main, CRIM, Draft PR #5, R63, and Claude issues remain
 untouched; no mail activity.
+
+
+## 52. Bounded external-competition audit for the 1,440 root-2 keys — 2026-12-09
+
+### 52.1 Inputs and reproducible implementation
+
+A new independent auditor was added at
+`research/round62_zero_root_pairing/audit_r62_external_competition.py`
+(Git blob `e50fd4561c96c9db20a693e31abc29d5dd08b404`) and dedicated
+workflow `.github/workflows/narayanan-r62-external-competition.yml`.
+It is outside the broad source-0 trigger directory. The script does not import
+the root-2 producer/checker and independently normalizes full directed
+physical keys: directed cycles are identified only under cyclic rotation,
+reversal remains distinct, matching endpoint order is normalized, and root,
+odd-cycle family, even-cycle family and matching all remain in the key.
+
+Pinned inputs:
+- independent fixed-point JSON SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- structural pairing JSON SHA-256
+  `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+The structural JSON comes from the previously accepted structural run
+`48295763957`, whose actual code checkout was
+`28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c`; no structure or seven-control
+rerun was used as progress in this audit.
+
+Local CPython execution completed with exit code 0. The generated report is
+2,503,578 bytes, SHA-256
+`ceda3672004b306a166a2d337af082abed99195b05b93540e1cd8bca2def47de`.
+Its canonical complete-key manifest has SHA-256
+`2187fefdda6195f3b391b7e83e3eb537c5d57999771eef6105cd21ef8e9ec81e`.
+The report retains all 1,440 full directed receiver keys and their two
+source IDs, not merely aggregate counts.
+
+### 52.2 Full-key intersection against the recorded component
+
+The independently rebuilt candidate profile is:
+- 1,440 distinct complete directed keys;
+- every key has root 2, four odd cycles, and even-cycle lengths 4 and 14;
+- 720 source rows, each with four distinct candidate outputs.
+
+The pinned fixed-point input has 1,440 pool keys, 21,600 receiver columns,
+5,760 source rows and 46,080 actual recovery-edge records. The auditor
+recomputed intersections by complete physical key:
+- candidate versus active pool keys: 0;
+- candidate versus all recorded receiver columns: 0;
+- candidate versus all recorded actual recovery edges: 0;
+- matched actual recovery-edge records: 0;
+- recomputed actual-component `Delta` on these candidate keys: exactly 0.
+
+The 46,080 actual edges split into 34,560 `long-ordinary` and 11,520
+`short-core`; neither family has an exact candidate-key hit. Reversing each
+of the two even-cycle directions separately also produces zero reverse-only
+hits against the pool, receiver and actual-edge key sets. This explicitly
+distinguishes directed targets rather than merging reversal with rotation.
+
+This proves zero intersection only for the recorded fixed-point component.
+It is not a complete external-source universe and is not used as a global
+zero-`Delta` assertion.
+
+### 52.3 Structural exclusion of the documented S/C/P and A/B/P families
+
+The candidate target spectrum is four retained odd cycles for every one of
+the 1,440 keys. The frozen operation definitions give a direct structural
+exclusion, without unbounded enumeration:
+
+- Old one-odd S splits one odd cycle into at most two odd cycles.
+- Old one-odd C retains at most one odd cycle while changing an even cycle.
+- Old one-odd P retains the old odd cycle and creates a triangle, hence at
+  most two odd cycles.
+- Modern A and B start from a triangle; modern P starts from a 5-cycle.
+  Their recorded operations have at most two odd cycles.
+- Modern J has a different even/2-cycle signature; MAIN is entirely even.
+
+The exact source references are
+`research/NARAYANAN_01_ROUND21.md` Git blob
+`19260901ddc733f77dd0a740e355150d3c842230`, §5, and
+`research/NARAYANAN_01_ROUND36.md` Git blob
+`29c2429ae0dff6cbba9ce55417f9c1212d3ed87c`, §4 target-spectrum paragraph.
+Since each candidate has four odd cycles, none of these documented families
+can produce any of the candidate complete keys. This is a family-wide
+spectrum argument, not a claim that all possible new operations have been
+enumerated.
+
+The same structural report records the full finite F graph as 43 vertices,
+232 edges, one component of size 43. Thus the independent-component
+extension is excluded in this finite candidate graph. The ROUND22
+triangle-split family has no long even cycle, and nonempty-path extensions
+have path length at least two; candidates instead have C14 and singleton
+root. These are finite-model exclusions, not arbitrary-graph statements.
+
+### 52.4 Capacity: known exclusions and the remaining conditional bound
+
+The candidate inverse-column ledger remains
+`H=91/215`, `S0=12/47`, `SK=15/94`,
+`SW=3271/20210`. The proposed candidate incoming amount is `1/43`,
+so the exact residual is
+`SW - 1/43 = 2801/20210`.
+
+For the documented S/C/P, modern A/B/P, J, MAIN, ROUND22 and
+nonempty-path families, the structural signatures above exclude a same-key
+external edge. For the 46,080-edge recorded component, exact-key recomputation
+also gives zero incoming edge mass. Any still-unclassified external family
+must therefore satisfy the conditional per-column requirement
+`Delta_unknown <= 2801/20210` at every candidate key if this proposed
+allocation is to fit the recorded SW budget.
+
+This is an allowance, not a derived global upper bound on unknown traffic.
+No complete operation definition/output ledger was found here for every
+possible additional four-odd-cycle operation with the same C4+C14 and
+matching signature. Its external mass remains unknown. The full receiver
+SW ledger is therefore OPEN, and no global 1,440-column capacity acceptance
+is claimed. The arbitrary-`n` Narayanan inequality remains OPEN; no Lean
+proof or general theorem follows.
+
+### 52.5 Exact-SHA workflow status at checkpoint creation
+
+The dedicated workflow is
+`.github/workflows/narayanan-r62-external-competition.yml`.
+Latest code SHA at this checkpoint:
+`9a8af5b5a7c706e0e49a1d7d27bd4d74c8df25f7`.
+Run `48300980446` is QUEUED at the time of this handoff update; no CI
+success or uploaded audit artifact is claimed yet. The preceding workflow
+runs `48300725090` and `48300820218` were triggered by earlier workflow
+revisions; they are not acceptance evidence. The local report above is
+reproducible evidence but does not replace the pending exact-SHA runner
+receipt. Update this section only after reading the completed job log,
+artifact list, downloading the artifact, and independently rehashing it.
+
+No structure/negative-control rerun, Lean run, issue reply/closure, email,
+main, CRIM, Draft PR #5 or R63 action was performed.
