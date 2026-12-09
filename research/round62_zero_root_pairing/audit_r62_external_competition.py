@@ -195,9 +195,21 @@ def main(fixed_path, structural_path, output_path):
     require(all(x["excluded_for_every_candidate_key"] for x in spectrum_exclusion.values()),
             "documented S/C/P or A/B/P spectrum does not exclude every candidate")
 
+    connectivity = structural["actual_target_structure"]["full_F_graph_connectivity"]
+    require(connectivity["connected"] is True
+            and connectivity["vertex_count"] == 43
+            and connectivity["component_sizes"] == [43],
+            "sealed full-F connectivity receipt does not show one 43-vertex component")
     auxiliary_exclusions = {
         "MAIN": {"max_output_odd_cycles": 0, "excluded": True,
                  "reason": "MAIN is entirely even"},
+        "independent_component_extension": {
+            "excluded": True,
+            "reason": "the previously verified full F graph has 43 vertices, 232 edges and one component of size 43",
+            "vertex_count": connectivity["vertex_count"],
+            "edge_count": connectivity["edge_count"],
+            "component_sizes": connectivity["component_sizes"],
+        },
         "modern_J": {"excluded": True,
                      "reason": "documented even/2-cycle signature differs from candidate C4+C14 with two remaining dominoes"},
         "ROUND22_triangle_split": {"excluded": True,
