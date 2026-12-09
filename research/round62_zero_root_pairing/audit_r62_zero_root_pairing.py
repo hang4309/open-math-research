@@ -18,8 +18,6 @@ import r62_pairing_primitives as core
 FIXED_SHA = core.FIXED_SHA
 SAT = core.SAT
 CORE_ORDER = (10,1,2,3,4,5,6,11)
-PATTERN_A = (0,1,1,0,0,0,0,0,0,1,0,1,1)
-PATTERN_B = (0,1,1,0,1,0,0,0,0,0,0,1,1)
 R25_SIGNATURE_ROOTS = {root for root, deletion in core.SIG}
 
 class Reject(Exception): pass
@@ -84,26 +82,47 @@ def validate_ledger(actual, expected):
     need(actual==expected,"receiver inverse-column exact ledger mismatch")
 def validate_pi(pis):
     need(sum(pis,Q(0))==1,"source outgoing pi does not sum to one")
-def f_connected():
+def ordinary_atoms(value, out=None):
+    if out is None: out=set()
+    if isinstance(value,dict):
+        for v in value.values(): ordinary_atoms(v,out)
+    elif isinstance(value,list):
+        if len(value)==2 and value[0]=="o" and isinstance(value[1],int):
+            out.add(("o",value[1]))
+        else:
+            for v in value: ordinary_atoms(v,out)
+    return out
+
+def f_connected(full_input):
+    # Build the complete finite vertex universe from the sealed input, then
+    # instantiate every F-edge using the same primitive used by the checker.
     vertices=set(range(12))
-    for c in SAT: vertices.update(c)
-    adj={v:set() for v in vertices}
-    for a,b in core.CORE_F:
-        adj[a].add(b); adj[b].add(a)
-    for c in SAT:
-        for i in range(5):
-            a,b=c[i],c[(i+1)%5]
-            adj[a].add(b); adj[b].add(a)
-    for c in SAT:
-        a,b=0,c[0]
-        adj[a].add(b); adj[b].add(a)
-    seen=set(); stack=[0]
-    while stack:
-        v=stack.pop()
-        if v in seen: continue
-        seen.add(v); stack.extend(adj[v]-seen)
-    # Every ordinary vertex is F-adjacent to every distinct vertex.
-    return len(seen)==len(vertices)
+    for cycle in SAT: vertices.update(cycle)
+    vertices.update(ordinary_atoms(full_input))
+    ordered=sorted(vertices,key=core.atom)
+    adj={v:set() for v in ordered}
+    for i,a in enumerate(ordered):
+        for b in ordered[i+1:]:
+            if core.F(a,b):
+                adj[a].add(b); adj[b].add(a)
+    components=[]; unseen=set(ordered)
+    while unseen:
+        start=min(unseen,key=core.atom)
+        stack=[start]; component=set()
+        while stack:
+            v=stack.pop()
+            if v in component: continue
+            component.add(v); unseen.discard(v)
+            stack.extend(adj[v]-component)
+        components.append(component)
+    return {
+        "connected":len(components)==1,
+        "vertex_count":len(vertices),
+        "edge_count":sum(map(len,adj.values()))//2,
+        "component_sizes":sorted((len(x) for x in components),reverse=True),
+        "components":[[core.serialize(v) for v in sorted(x,key=core.atom)]
+                     for x in components],
+    }
 
 def main(input_path, output_path):
     raw=Path(input_path).read_bytes()
@@ -128,6 +147,7 @@ def main(input_path, output_path):
          "sealed pool/receiver cardinality mismatch")
 
     undirected=defaultdict(list); pattern_counts=Counter()
+    pattern_examples={}; q_edge_checks=0
     forward_core=(10,1,2,3,4,5,6,11)
     reverse_core=(10,11,6,5,4,3,2,1)
     for zr in zrows:
@@ -139,14 +159,16 @@ def main(input_path, output_path):
         core_subsequence=tuple(v for v in q if isinstance(v,int))
         need(core_subsequence in (forward_core,reverse_core),
              f"core subsequence mismatch source_id={sid} subsequence={core_subsequence!r}")
-        need(all(core.F(q[i],q[(i+1)%len(q)]) for i in range(len(q))),
+        q_edges=[(q[i],q[(i+1)%len(q)]) for i in range(len(q))]
+        need(all(core.F(a,b) for a,b in q_edges),
              "source Q is not an F-cycle")
+        q_edge_checks+=len(q_edges)
         need(sum(ordinary(v) for v in q)==5,"Q must contain five ordinary vertices")
         need(not any(ordinary(q[i]) and ordinary(q[i-1]) and
                      ordinary(q[(i+1)%13]) for i in range(13)),
              "source unexpectedly has an ordinary root")
         p=pattern(q); pattern_counts[p]+=1
-        need(p in (PATTERN_A,PATTERN_B),"Q is outside the two cyclic word templates")
+        pattern_examples.setdefault(p,tuple(q))
         oo=[p0 for p0 in m if all(ordinary(core.fr(v)) for v in p0)]
         cc=[core.pairkey(p0) for p0 in m
             if all(isinstance(core.fr(v),int) for v in p0)]
@@ -167,8 +189,10 @@ def main(input_path, output_path):
         need(core.F(2,q[(i-1)%13]) and core.F(2,q[(i+1)%13]),
              "root 2 is not F-adjacent to this source's Q neighbours")
         undirected[source_unoriented_key(q,m,e)].append(row)
-    need(pattern_counts==Counter({PATTERN_A:360,PATTERN_B:360}),
-         "two template counts are not 360/360")
+    template_patterns=sorted(pattern_counts,key=repr)
+    need(len(template_patterns)==2 and
+         all(pattern_counts[p]==360 for p in template_patterns),
+         "raw Q rows do not yield exactly two 360-row directed word classes")
     need(len(undirected)==360 and all(len(v)==2 for v in undirected.values()),
          "720 directed rows do not form 360 reverse pairs")
 
@@ -186,8 +210,8 @@ def main(input_path, output_path):
         need(core.matching_key(ma)==core.matching_key(mb) and
              core.family_key(ea)==core.family_key(eb),
              "reverse pair changes matching or retained even skeleton")
-        need({pattern(qa),pattern(qb)}=={PATTERN_A,PATTERN_B},
-             "each reverse pair must contain one of each directed template")
+        need({pattern(qa),pattern(qb)}==set(template_patterns),
+             "each reverse pair must contain one of each data-derived directed word class")
         pair=tuple(sorted((a["source_id"],b["source_id"])))
         out_sets=[]
         for row in (a,b):
@@ -272,6 +296,20 @@ def main(input_path, output_path):
     need(ledger_hist=={(Q(91,215),Q(12,47),Q(15,94),Q(3271,20210)):1440},
          "not all 1,440 columns have the same exact capacity ledger")
 
+    # Count and validate odd cycles from every complete generated physical target.
+    odd_cycle_hist=Counter()
+    odd_cycle_edge_checks=0
+    for target in target_payload.values():
+        odd_cycles=target["odd_cycles"]
+        for cycle in odd_cycles:
+            need(len(cycle)>=3 and len(cycle)%2==1,
+                 "generated target contains a non-odd cycle in odd_cycles")
+            for j in range(len(cycle)):
+                need(core.F(core.fr(cycle[j]),core.fr(cycle[(j+1)%len(cycle)])),
+                     "generated target contains an odd-cycle edge outside F")
+                odd_cycle_edge_checks+=1
+        odd_cycle_hist[len(odd_cycles)]+=1
+
     # Each source splits its complete withdrawal equally over its four distinct outputs.
     def source_outgoing_pi(source_row):
         roots=source_row["selected_positive_roots"]
@@ -297,7 +335,7 @@ def main(input_path, output_path):
 
     # Two representative inverse profiles, one for each directed Q word template.
     profiles={}
-    for wanted,name in ((PATTERN_A,"A"),(PATTERN_B,"B")):
+    for wanted,name in ((template_patterns[0],"A"),(template_patterns[1],"B")):
         zr=next(x for x in zrows if pattern(tuple(map(core.fr,
               sources[x["source_id"]]["source_key"]["Q"])))==wanted)
         row=sources[zr["source_id"]]
@@ -411,9 +449,15 @@ def main(input_path, output_path):
     report={"fixed_point_sha256":FIXED_SHA,
       "scope":"all 720 sealed zero-ordinary-root long sources; 360 undirected source classes; root-2 core splice; all 1,440 candidate receiver columns",
       "structural_classification":{
-        "Q_templates":{"A":"10,O,O,1,2,3,4,5,6,O,11,O,O",
-                       "B":"10,O,O,1,O,2,3,4,5,6,11,O,O"},
-        "template_counts":{"A":pattern_counts[PATTERN_A],"B":pattern_counts[PATTERN_B]},
+        "Q_templates_derived_from_raw_rows":{
+          "A":{"pattern":[list(x) if isinstance(x,tuple) else x for x in wanted]
+               if False else list(template_patterns[0]),
+               "representative_directed_Q":[core.serialize(v) for v in pattern_examples[template_patterns[0]]],
+               "source_rows":pattern_counts[template_patterns[0]]},
+          "B":{"pattern":list(template_patterns[1]),
+               "representative_directed_Q":[core.serialize(v) for v in pattern_examples[template_patterns[1]]],
+               "source_rows":pattern_counts[template_patterns[1]]}},
+        "raw_Q_directed_edge_checks":{"rows":len(zrows),"cyclic_F_edges_checked":q_edge_checks},
         "common_core_cycle":list(CORE_ORDER),"matching_type":"one disjoint ordinary pair plus core pairs {0,8},{7,9}",
         "undirected_source_classes":360,"orientations_per_class":2,"selected_root":2,
         "reverse_pair_check":"all 360 pairs have identical matching/E and Q reversed modulo rotation",
@@ -432,8 +476,13 @@ def main(input_path, output_path):
       "zero_domino_exclusion":{"matching_endpoints":[0,8,7,9],
         "F_root2_to_each_matching_endpoint":[core.F(2,v) for v in (0,8,7,9)],
         "conclusion":"root 2 has no F-neighbour among the four matching endpoints, so they cannot form the zero-domino induced odd cycle"},
-      "other_operation_spectrum_exclusion":{"target_odd_cycle_count":4,"F_connected":f_connected(),
-        "conclusion":"old one-odd S/C/P and modern A/P/B outputs have at most two odd cycles; independent-component extension is excluded by connected F"},
+      "actual_target_structure":{
+        "odd_cycle_count_histogram":{str(k):v for k,v in sorted(odd_cycle_hist.items())},
+        "odd_cycle_edge_checks":odd_cycle_edge_checks,
+        "full_F_graph_connectivity":f_connected(d)},
+      "other_operation_spectrum_exclusion":{
+        "status":"UNVERIFIED",
+        "reason":"No executable enumeration of the old S/C/P and modern A/P/B operation families and their complete outputs is included in this checker."},
       "negative_controls":mutation_results,
       "targets":target_rows,
       "open_scope":"This finite certificate restores the sealed 720-row class on 1,440 new columns. The full 21,600 receiver SW/actual-edge ledger outside these columns and the arbitrary-n theorem remain OPEN."}
