@@ -1,0 +1,84 @@
+name: Narayanan R62 bounded external competition audit
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+    paths:
+      - research/round62_zero_root_pairing/audit_r62_external_competition.py
+      - .github/workflows/narayanan-r62-external-competition.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  external-competition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download sealed fixed-point and structural artifacts
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed /tmp/r62-structure
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          gh run download 48295763957 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-zero-root-pairing-28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c \
+            --dir /tmp/r62-structure
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+          test "$(sha256sum /tmp/r62-structure/r62-zero-root-pairing.json | cut -d' ' -f1)" = \
+            "9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb"
+
+      - name: Compile independent external-key auditor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_zero_root_pairing/audit_r62_external_competition.py
+
+      - name: Reconstruct full-key intersections and operation-spectrum bounds
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_zero_root_pairing/audit_r62_external_competition.py \
+            /tmp/r62-fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-structure/r62-zero-root-pairing.json \
+            /tmp/r62-external-competition.json | tee /tmp/r62-external-competition.log
+          sha256sum /tmp/r62-external-competition.json | tee /tmp/r62-external-competition.sha256
+
+      - name: Verify exact checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+
+      - name: Upload independent external-competition audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-external-competition-\${{ github.sha }}
+          path: |
+            /tmp/r62-external-competition.json
+            /tmp/r62-external-competition.log
+            /tmp/r62-external-competition.sha256
+          if-no-files-found: error
+          compression-level: 6
