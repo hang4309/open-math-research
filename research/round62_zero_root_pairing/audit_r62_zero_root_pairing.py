@@ -75,7 +75,7 @@ def ledger(slots):
 def validate_two_source_members(ids, expected):
     need(len(ids)==len(set(ids)),"duplicate source-to-target association")
     need(len(ids)==2 and set(ids)==set(expected),
-         "target must have exactly its two reverse-orientation sources")
+         "target must have exactly two reverse-orientation sources")
 def validate_target_key(actual, expected):
     need(actual==expected,"wrong complete directed physical target")
 def validate_direction(actual, expected):
@@ -328,14 +328,14 @@ def main(input_path, output_path):
         roots=source_row["selected_positive_roots"]
         pool_ids=source_row["P_s_pool_ids"]
         need(len(pool_ids)==4, "source must have four recorded outgoing pool ids")
-        weights=[]
-        for root_record in roots:
-            per_direction=Q(root_record["per_direction_weight"])
-            # Each recorded R25 direction is split over the two endpoint orders.
-            weights.extend([per_direction/2, per_direction/2])
-        need(len(weights)==len(pool_ids),
-             "actual selected-root weights do not align with outgoing pool ids")
-        return weights
+        # Each stored per_direction_weight is one orientation's mass.
+        # The paired reverse orientation contributes the same mass; distribute
+        # that source-derived total over the four actual P_s pool destinations.
+        total_mass=2*sum((Q(x["per_direction_weight"]) for x in roots),Q(0))
+        need(total_mass==1,
+             "paired selected-root direction weights do not sum to one")
+        edge_weight=total_mass/len(pool_ids)
+        return [edge_weight for _ in pool_ids]
 
     def validate_case(case):
         # All positive and mutated records enter through this exact function.
