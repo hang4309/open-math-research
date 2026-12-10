@@ -8085,8 +8085,13 @@ This was an automatic push side effect, not a manual dispatch or a
 deliberate rerun of closed tests. Those legacy jobs later completed
 SUCCESS, but none is used as evidence for this external-source witness.
 The narrow witness job itself FAILED at the SHA gate described above.
-No further non-skip push was made after that fan-out; the correction
-commit uses [skip ci].
+The 17 automatic legacy run IDs were 48536657262, 48536657253,
+48536657160, 48536657277, 48536657158, 48536657179, 48536657016,
+48536657203, 48536657164, 48536657215, 48536657120, 48536657035,
+48536657118, 48536657128, 48536657053, 48536657193, and
+48536657127; all completed SUCCESS. Their results are not used as
+external-source evidence. No further non-skip push was made after that
+fan-out; the correction and handoff commits use [skip ci].
 
 ### 65.5 Remaining missing inputs and next step
 
