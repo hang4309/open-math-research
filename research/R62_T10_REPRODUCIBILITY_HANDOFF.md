@@ -6415,3 +6415,139 @@ four-odd-cycle operations, the per-column unknown external-flow bound
 `2801/20210`, globally closed `1440/43` restoration, and the arbitrary-n
 Narayanan inequality remain OPEN. No main, CRIM, Draft PR #5, R63, issue
 reply/closure, or email action was performed.
+
+
+## 56. Structural exclusion of documented non-I production rules on the 1,440 complete receiver keys — 2026-12-10
+
+### 56.1 Exact continuation and sealed target input
+
+Starting branch HEAD was
+`b554d0807688a44cc5eaf28d970bd89585fe3f25`; no I-family computation
+was repeated. The already successful I-candidate audit remains Run
+`48468540499`, job `148886654882`, exact SHA
+`afc00a0f07e18795e5cc0a0913e71d8133957afe`, with the §55 artifact
+and report hashes unchanged.
+
+This checkpoint uses the already sealed structural receiver manifest
+from Run `48295763957`, artifact `16280166914`, built from structural
+code SHA `28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c`. The input member
+`r62-zero-root-pairing.json` is pinned by SHA-256
+`9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+No receiver key or source row was regenerated.
+
+### 56.2 Actual complete-key geometry
+
+For each of the 1,440 complete directed receiver keys, the sealed profile
+is rechecked:
+- singleton root (v=2);
+- four actual directed odd cycles, all length five, exactly the four
+  satellite C5s;
+- two actual directed even cycles of lengths four and fourteen;
+- complete matching ({(0,8),(7,9)}), with endpoint set
+  (D={0,8,7,9}).
+
+The exact F primitive from the committed R62 graph model gives:
+[
+N_F(2)capigcup_{i=1}^4 V(C_i)=arnothing,qquad
+N_F(2)cap D=arnothing.
+]
+The target odd-cycle root-neighbor count is zero on all 1,440 keys.
+The reconstructed full F graph has exactly 43 vertices, 232 edges and
+one connected component. These facts are recomputed by the new checker
+from the pinned input and the exact graph primitive, not read from the
+old static exclusion flag.
+
+### 56.3 Rule-by-rule inverse exclusion
+
+The production definitions and source domains are separated as follows.
+
+| Recorded rule | Actual source/output domain | Necessary inverse condition at this target | Result |
+|---|---|---|---|
+| Old S odd-cycle split | One old odd cycle is split into two directed odd cycles; other old cycles are retained | Root must be F-adjacent to one endpoint on each of two target odd cycles | Excluded: root 2 has no F-neighbor in any target odd cycle |
+| Old C even-cycle contraction | Release a vertex from an old even cycle and close the remaining path; retain the old odd cycle | Insert root into an edge of a target odd cycle, requiring F-edges to both edge endpoints | Excluded: no root-to-target-odd-cycle F edge |
+| Old P two-domino conversion | Two old 2-cycles create a directed triangle; old odd cycle is retained | A target odd cycle must be a triangle | Excluded: all four target odd cycles are C5 |
+| R25 zero-domino deletion | Choose an odd cycle, release one vertex, pair the remaining path consecutively; retain other odd cycles and E | Root plus all matching endpoints recover the operated induced chordless F-cycle | Excluded: for (U={2,0,8,7,9}), the induced F-degree multiset is ((0,1,1,2,2)), not the all-two degree sequence of C5 |
+| Recorded triangle-split extension | Singleton root plus a newly created output 2-cycle | Root must be F-adjacent to both endpoints of an output 2-cycle | Excluded: root 2 has no F-neighbor among D |
+| Modern A/B/P | Recorded modern sources have odd support length three (A/B) or five (P); their S/C/P outputs have at most two odd cycles | Four-odd-cycle target spectrum | Excluded by the operation-spectrum proof in ROUND20 §5.2 |
+| Modern J | Recorded modern B-family J output | Its actual even-cycle/2-cycle signature | Excluded by the distinct signature in ROUND20 §5.2 |
+| MAIN | MAIN target family | All-even target | Excluded: target has four odd cycles |
+| Independent-component extension | Requires an eligible independent odd component of F | F must have such a component | Excluded: the exact reconstructed F graph is connected |
+
+The local S/C predicates deliberately apply even if one tries to extend
+the old one-odd S move to a source with additional retained odd cycles:
+the local split still needs root attachments to both split target cycles.
+Likewise the C predicate is the actual inverse of inserting the released
+root into an edge of the contracted odd cycle. No density or generic
+odd-count heuristic is used for these two exclusions.
+
+ROUND36 residual relays are not another forward production rule: they
+redistribute mass on already existing actual legal source-target edges.
+They cannot create a new physical receiver key.
+
+Exact rule-definition references (current branch Git blobs):
+- `research/NARAYANAN_01_ODD_SPLIT.md`,
+  blob `8c2bec5b2f28e9750a59b0be3bc84b03aca13799`, §§1–2: S forward
+  split and inverse chord requirements.
+- `research/NARAYANAN_01_TWO_ODD_JOINT_HALL.md`,
+  blob `05d39e2b384a2c223f54f93a5863ff73e37e2924`, §§3.1–3.3:
+  exact S/C/P forward and inverse definitions.
+- `research/NARAYANAN_01_ROUND21.md`,
+  blob `19260901ddc733f77dd0a740e355150d3c842230`, §§4–5:
+  I inverse accounting and old/modern source spectrum.
+- `research/NARAYANAN_01_ROUND20.md`,
+  blob `1993846031517a0ca656bd88453bee06e1e830e9`, §§5.1–5.2:
+  old one-odd S/C/P, modern A/B/P/J and MAIN output spectra.
+- `research/NARAYANAN_01_ROUND25.md`,
+  blob `0f0c3670d2ac65a765c0121f3f8a4dfe87eb545a`, §§2–3:
+  zero-domino and triangle-split domains, and their overlap with I.
+- `research/NARAYANAN_01_ROUND36.md`,
+  blob `29c2429ae0dff6cbba9ce55417f9c1212d3ed87c`, §§2–3:
+  residual redistribution network on existing actual edges.
+
+### 56.4 Reproducible checker and exact-SHA workflow
+
+New checker:
+`research/round62_non_i_rule_audit/audit_documented_non_i_exclusions.py`,
+blob `ceedf0e8fea1b72638f96a7c203a1ff4307ef1c0`.
+
+New workflow:
+`.github/workflows/narayanan-r62-non-i-rule-audit.yml`,
+blob `f1a34d117ee1238acc74ffdc95be029bddc1253a`.
+
+The checker pins the structural JSON SHA, reconstructs the 43-vertex F
+graph using the committed exact F predicate, checks every one of the 1,440
+complete keys, and recomputes the S/C/P, triangle-split, zero-domino and
+component-extension necessary predicates. It reports the unclassified
+families separately; it does not convert the static
+`other_operation_spectrum_exclusion=UNVERIFIED` field into evidence.
+
+The exact-SHA run is
+[48470183195](https://github.com/hang4309/open-math-research/actions/runs/48470183195),
+job `148892140958`, trigger SHA
+`7651e4ac4e708bb0e9059a38c7dbeecb5a747aa2`. At this HANDOFF write it
+was still QUEUED; no execution log, report, artifact, or artifact hash is
+claimed. Update this section after the completed job log and artifact are
+read and independently rehashed.
+
+### 56.5 First remaining branch and theorem boundary
+
+The first unclassified branch is now explicit: a non-I production rule
+not defined by the repository's S/C/P, R25 zero-domino, modern A/B/P/J,
+MAIN, or independent-component-extension definitions, whose source has
+three odd cycles (or another local support) and whose output can be the
+same singleton-root, four-C5, C4+C14, matching-({(0,8),(7,9)})
+complete directed key. Any nonempty-residual-path operation that can
+reduce to that same key is also unclassified.
+
+The repository does not provide a closed grammar or exhaustive theorem
+for every conceivable non-I operation family. This checkpoint therefore
+proves zero same-key incoming identities only for the documented families
+above. It does not prove that unknown non-I external mass is zero or
+bounded by (2801/20210).
+
+The finite candidate inflow (1/43) per column and (1440/43) total
+remain the §55 ROUND21-I/T10 allocation only. The globally accepted
+(1440/43) restoration, the unknown external-flow bound
+(2801/20210), and the arbitrary-n Narayanan inequality remain OPEN.
+No Lean formalization or Lean run was performed. No main, CRIM, Draft
+PR #5, R63, issue reply/closure, or email action was performed.
