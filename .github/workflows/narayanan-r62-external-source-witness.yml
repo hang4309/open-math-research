@@ -20,7 +20,7 @@ jobs:
       - name: Checkout exact triggering SHA
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Pin the exact production operation module
         shell: bash
@@ -36,7 +36,7 @@ jobs:
 
       - name: Download and hash-check the immutable fixed-point input
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -69,14 +69,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "trigger_sha=${GITHUB_SHA}"
           echo "checkout_sha=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
 
       - name: Upload minimal external-source witness
         uses: actions/upload-artifact@v4
         with:
-          name: narayanan-r62-external-source-witness-\${{ github.sha }}
+          name: narayanan-r62-external-source-witness-${{ github.sha }}
           path: |
             /tmp/r62-external-source-witness.json
             /tmp/r62-external-source-witness.log
