@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reconcile the 720 zero-exit R21 rows with a root-2 finite row repair."""
 import copy, hashlib, json, sys
+from functools import lru_cache
 from collections import Counter, defaultdict
 from fractions import Fraction as Q
 from pathlib import Path
@@ -8,6 +9,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "round62_one_column"))
 import r62_t10_independent_fixed_point as core
+
+# source_stats is pure in its complete directed (Q, matching, retained-even) arguments.
+# Memoization preserves the exact production calculation while reusing repeated inverse slots.
+core.source_stats = lru_cache(maxsize=200000)(core.source_stats)
 
 FIXED_SHA = "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
 STRUCT_SHA = "9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb"
@@ -26,7 +31,7 @@ def edge_identity(edge):
 
 def verify_joint_repair(new_edges, old_edges, fixed, source_rows, zero_ids,
                         candidates, source_candidate_keys, old_by_source,
-                        old_by_target, candidate_base_load):
+                        old_by_target, candidate_base_load, production_lookup):
     """Single positive/negative verifier for source rows, directed edges and columns."""
     need(len(old_edges) == 46080, "old R52 table edge count changed")
     old_mass = sum((Q(x["per_exit_restore"]) for x in old_edges), Q(0))
@@ -71,12 +76,10 @@ def verify_joint_repair(new_edges, old_edges, fixed, source_rows, zero_ids,
         dr = op["directed_output_direction"]
         need(ep in (0, 1) and dr in (0, 1),
              f"repair edge endpoint/direction code invalid for {sid}")
-        outputs = core.forward_outputs(rooted_q, matching, core.SATELLITES,
-                                       retained_even, borrowed)
-        matches = [x for x in outputs if x[1] == ep and x[2] == dr]
-        need(len(matches) == 1,
-             f"repair edge has no unique production forward output for {sid}")
-        actual_key, _, _, directed = matches[0]
+        lookup_key = (sid, 2, core.pair_key(borrowed), ep, dr)
+        need(lookup_key in production_lookup,
+             f"repair edge has no regenerated production output identity for {sid}")
+        actual_key, directed = production_lookup[lookup_key]
         supplied_key = core.physical_key(edge["target_key"])
         need(actual_key == supplied_key,
              f"repair edge directed output does not match complete target key for {sid}")
@@ -141,13 +144,14 @@ def verify_joint_repair(new_edges, old_edges, fixed, source_rows, zero_ids,
 
 def run_same_entry_negative_controls(new_edges, old_edges, fixed, source_rows,
                                      zero_ids, candidates, source_candidate_keys,
-                                     old_by_source, old_by_target, candidate_base_load):
+                                     old_by_source, old_by_target, candidate_base_load,
+                                     production_lookup):
     controls = {}
     def rejected(name, mutated, expected):
         try:
             verify_joint_repair(mutated, old_edges, fixed, source_rows, zero_ids,
                                 candidates, source_candidate_keys, old_by_source,
-                                old_by_target, candidate_base_load)
+                                old_by_target, candidate_base_load, production_lookup)
         except ValueError as exc:
             need(expected in str(exc),
                  f"{name} rejected for wrong reason: {exc}")
@@ -279,6 +283,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
 
     old_edges = fixed["actual_recovery_edges"]
     old_by_target = Counter(core.physical_key(x["receiver_key"]) for x in old_edges)
+    old_receiver_key_set = set(old_by_target)
     old_delta_by_target = defaultdict(Q)
     old_by_source = defaultdict(Q)
     old_edge_signatures = set()
@@ -389,6 +394,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
 
     new_edges = []
     source_candidate_keys = {}
+    production_lookup = {}
     source_pool_keys = {}
     source_output_keys = {}
     source_final_row_mass = {}
@@ -439,6 +445,12 @@ def main(fixed_path, structural_path, report_path, edge_path):
         output_keys = [x["key"] for x in outputs]
         need(len(set(output_keys)) == 86, f"source {sid}: duplicate full directed I output")
         source_output_keys[sid] = set(output_keys)
+        for x in outputs:
+            lookup_key = (sid, x["rooted_Q"][0], core.pair_key(x["borrowed_pair"]),
+                          x["endpoint_order"], x["direction"])
+            need(lookup_key not in production_lookup,
+                 f"source {sid}: duplicate regenerated production output identity")
+            production_lookup[lookup_key] = (x["key"], x["directed_even"])
 
         # Verify the four already-withdrawn R25 pool keys from the actual selector.
         actual_pool_hits, selected_roots = core.positive_pool_outputs(
@@ -546,7 +558,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
              "candidate key source incidence differs from the complete manifest")
         need(old_by_target[key] == 0,
              "candidate key already has an old R52 recovery edge")
-        need(key not in {core.physical_key(x["receiver_key"]) for x in old_edges},
+        need(key not in old_receiver_key_set,
              "candidate key collides with an old recovery target")
         slots = core.inverse_slots(target_row["receiver_key"])
         qualified = [x for x in slots if x["K_W_qualified"]]
@@ -601,10 +613,12 @@ def main(fixed_path, structural_path, report_path, edge_path):
     # The same verifier validates the positive ledger and all four negative controls.
     joint_verification = verify_joint_repair(
         new_edges, old_edges, fixed, source_rows, zero_ids, candidates,
-        source_candidate_keys, old_by_source, old_by_target, candidate_base_load)
+        source_candidate_keys, old_by_source, old_by_target, candidate_base_load,
+        production_lookup)
     negative_controls = run_same_entry_negative_controls(
         new_edges, old_edges, fixed, source_rows, zero_ids, candidates,
-        source_candidate_keys, old_by_source, old_by_target, candidate_base_load)
+        source_candidate_keys, old_by_source, old_by_target, candidate_base_load,
+        production_lookup)
 
     # Existing R52 recovery table is preserved verbatim; it is not counted again.
     old_mass = sum((Q(x["per_exit_restore"]) for x in old_edges), Q(0))
@@ -710,6 +724,12 @@ def main(fixed_path, structural_path, report_path, edge_path):
         },
         "same_entry_joint_verification": joint_verification,
         "same_entry_negative_controls": negative_controls,
+        "performance": {
+            "source_stats_cache": core.source_stats.cache_info()._asdict(),
+            "old_receiver_key_set_precomputed_once": True,
+            "production_forward_outputs_regenerated_once_per_source": True,
+            "negative_controls_reuse_exact_regenerated_output_map": True
+        },
         "root2_repair_edges": {
             "count": len(new_edges),
             "unique_complete_directed_candidate_keys": len(candidates),
