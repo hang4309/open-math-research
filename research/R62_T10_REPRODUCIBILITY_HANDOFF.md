@@ -7671,17 +7671,62 @@ non-I operation exclusions and negative-control coverage are not
 upgraded by the finite root-2 replay; and the previous handoff had stale
 run states and damaged LaTeX control characters.
 
-The pinned aggregate source is
+The historical aggregate snapshot is
 audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json,
-Git blob 77d8ee5779d88edc5947e7089df49c5f3d347db5. It records 44,640
+Git blob 77d8ee5779d88edc5947e7089df49c5f3d347db5. It reports 44,640
 receiver columns, 1,607,040 formal inverse slots, 809,280 qualified
 inverse incidences, 249,660 unique qualified inverse sources, 17,280
 pool-affected sources, 5,760 seed-component sources, and 11,520
-external pool-affected sources with 25,920 external pool-affected
-inverse incidences. Its own scope says it does not compute complete
-external P_s sets, row losses, recovery exits, or shared receiver
-increments. The aggregate JSON does not contain the 44,640 complete
-receiver keys or the 11,520 full directed source keys.
+external pool-affected source rows with 25,920 external pool-affected
+inverse incidences. This is historical provenance, not an accepted
+current-branch result: the sibling README
+(audit/narayanan01/r62_full_t10/README.md, blob
+42274d7c51b09a58a6e0f6a094fec2569621caed) explicitly marks the old
+1,440-pool / 5,760-source / 44,640-column outputs WITHDRAWN and says
+they are not reproducible from the committed branch source. The
+aggregate JSON contains counts only, not the 44,640 complete receiver
+keys or the 11,520 full directed source keys.
+
+The current closure source
+(audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py,
+blob 46fe363dbb82f9f6eeca1fba69e0a64a80b9da00) has a top-level
+30-versus-19 POOL_SPECS assertion, as documented in the README. The
+README also records that changing the loop to the 19 positive-weight
+roots exposes a second failure: the eight OPEN seed rows return zero
+selected pool hits rather than four. The original 24,493-byte source
+(SHA-256 7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328)
+and normalized 24,527-byte source
+(SHA-256 12f7f66736881d3959fa441966b27350cdfd19246c69ab57a402cd8e747c7867)
+are not present as byte-verifiable files in this branch.
+
+The read-only blocker script
+(audit/narayanan01/r62_full_t10/reproduce_r62_t10_blockers.py,
+blob 23f7708ba72b614cf68cbba4a3ab3bb2c3f4531d) documents the exact
+unit discrepancy: 129,600 total pool-affected inverse incidences minus
+25,920 external incidences gives 103,680 internal inverse incidences;
+the withdrawn certificate records 92,160 source-to-receiver recovery
+edges, leaving a difference of 11,520. It separately reports 11,520
+external source rows, but explicitly says row-level reconciliation is
+NOT_PROVIDED and the root-10 source-output hash is NOT_REPRODUCED.
+These equal integers are not evidence that the two sets are identical.
+The 518,400 selected-support hits are pool-hit incidences (four per
+pool-affected inverse incidence), not source rows.
+
+The historical Run 47759848167 artifact 16033692170 is not the missing
+global manifest. I independently downloaded its 40,604-byte ZIP
+(SHA-256 2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0).
+Its all_pool_source_rows.json member is 1,572,427 bytes with SHA-256
+f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3,
+and contains 44 deduplicated source rows (32 long, 12 short; 8 OPEN),
+not 11,520 external rows. Its other receiver data is a one-column
+profile, not the 44,640-key manifest. The artifact was inspected only;
+the old 43-point generator and Runs 49/74 were not rerun.
+
+Issue #48 was also read read-only for provenance. It independently
+documents the missing scan script, the 11,520 incidence discrepancy,
+the unit mismatch, the uncommitted original source, and the hardcoded
+root-10 pool-weight mapping. No issue was replied to or closed.
+
 
 ### 64.2 First candidate competition class: complete ROUND21-I inverse census
 
@@ -7735,17 +7780,26 @@ the independent artifact check confirms this membership.
 
 ### 64.3 Exact exclusion proved, and its limit
 
-This gives a full-key exclusion for historical external pool-affected
-ROUND21-I sources at the 1,440 candidate keys:
+This is the exact ROUND21-I conclusion for the 1,440 candidate keys:
 
-Any ROUND21-I source that produces a candidate key must occur in that
-key's complete inverse-slot list. All 36 identities per candidate were
-enumerated. Among the 10 qualified identities, the only non-seed
-source class has P_s empty and zero R25 pool loss; the other two
-qualified identities are already internal seed sources with four active
-P_s keys. Therefore none of the historical external pool-affected
-ROUND21-I sources can be a same-key source for any of these 1,440
-candidate keys.
+Unconditionally, under the actual ROUND21-I inverse relation, no
+non-seed qualified source with a nonempty selected R25 pool set can
+produce any of these candidate keys. Every possible same-key source
+must occur in the candidate's complete 36-slot inverse list. Across
+all 1,440 keys, the only non-seed qualified source class consists of
+2,880 C4 source keys with empty P_s and zero R25 pool loss. The other
+720 qualified source keys with nonempty P_s are already members of the
+sealed 5,760-row seed source table. Thus the candidate inverse census
+excludes every external pool-affected source from same-key ROUND21-I
+collisions on this 1,440-key target set.
+
+Applying that result to the historical 11,520 count is conditional:
+if those reported rows are in fact external pool-affected ROUND21-I
+sources under the original selector, none can be a same-key source for
+these 1,440 candidate keys. The historical count and row identities
+themselves remain unverified because the original global scan and its
+row-level output are not committed.
+
 
 This is not the global external-flow bound. It excludes one exact
 collision class on one finite target set. It does not reconstruct the
@@ -7761,16 +7815,23 @@ evidence and must not be used to identify the two sets.
 
 ### 64.4 Next executable obligation
 
-Recover the original 44,640 complete receiver-key manifest or the exact
-generator inputs that produce it. The aggregate summary alone is
-insufficient to reconstruct those keys. Then rebuild the 11,520 external
-pool-affected source identities by full directed key, retain each
-source-to-pool incidence and direction, recompute the exact selected
-P_s and rho-weighted source loss from the production R25 selector, and
-regenerate every production R52 recovery exit. Only then can the
+First recover the byte-exact original 24,493-byte closure/source program
+or its normalized 24,527-byte form, then recover the missing external
+scan program and row-level output. The current branch has neither.
+Do not substitute the 44-row Run-12 artifact for the 11,520 external
+rows, and do not treat the withdrawn summary as a manifest.
+
+With the exact source restored, rebuild the 44,640 complete receiver
+keys and enumerate all 11,520 reported external pool-affected source
+rows by full directed key. Retain every source-to-pool incidence and
+direction, recompute each complete selected P_s and rho-weighted source
+loss from the production R25 selector, and regenerate every production
+R52 recovery exit. Reconcile the 103,680 internal inverse incidences
+against the 92,160 recorded recovery edges row by row. Only then can
 external receiver increments and a reproducible global capacity bound
-be calculated. Do not infer the external flows from the 1,440 candidate
-inverse census or from the 5,760-row finite repair.
+be calculated. Do not infer external flows from the 1,440 candidate
+inverse census or the withdrawn 5,760-row local closure.
+
 
 ### 64.5 Validation and scope record
 
