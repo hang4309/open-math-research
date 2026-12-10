@@ -1422,22 +1422,22 @@ Consequently the known source classes intersect as follows:
 Thus the known R21/R25/R52/legacy operation families give no external
 R50 (Delta) at these 82 physical columns beyond the R21 old load (H)
 and the new source-3240 increment. The 46,080-edge fixed-point recovery
-table independently contributes (Delta_{m component}=0) at these
+table independently contributes (Delta_{\\rm component}=0) at these
 targets. This conclusion is scoped to the source-operation families above;
 it is not a claim about unspecified new operations outside that audited
 universe.
 
 The column accounting is:
 [
-H+S_0+S_K+S_W=1,qquad
-Delta_{m old}=0,qquad
+H+S_0+S_K+S_W=1,\\qquad
+Delta_{\\rm old}=0,\\qquad
 Delta_{3240}=1/1763.
 ]
 The post-reroute known load is (H+1/1763), and the residual
 (S_0+S_K+S_W-1/1763) is positive in all 82 columns. The exact minimum
 remaining margin after this source remains
 `56166625441/109431208260`. The producer stores each column's exact
-(H,S_0,S_K,S_W,Delta_{m component},Delta_{3240}), and the 36 inverse
+(H,S_0,S_K,S_W,Delta_{\\rm component},Delta_{3240}), and the 36 inverse
 source identities. No component-zero-to-global-zero inference is used.
 
 ### 13.5 Latest exact-SHA run pending
@@ -2997,7 +2997,7 @@ four retained satellite C5s = (1000..1004), (1005..1009),
 ```
 Its original R21 metrics independently recompute to
 [
-K_k=51/47,qquad W_s=129/94,qquad f_s=1/86.
+K_k=51/47,\\qquad W_s=129/94,\\qquad f_s=1/86.
 ]
 The complete forward operation produces 86 distinct directed physical
 targets: four own-pool hits and 82 distinct external exits. The four pool
@@ -3480,7 +3480,7 @@ classified loads.
 If source mass may be routed flexibly over its legal exits, an allocation
 (x_{s,t}\ge0), supported only on (t\in E_s), exists with
 [
-\sum_{t\in E_s}x_{s,t}=\ell_s,qquad
+\sum_{t\in E_s}x_{s,t}=\ell_s,\\qquad
 \sum_{s:t\in E_s}x_{s,t}\le c_t
 ]
 if and only if every subset (U\subseteq S) satisfies the max-flow/min-cut
@@ -4741,7 +4741,7 @@ Subsequent actual runs exposed additional test/code issues:
 - Run `48054561721`, SHA `5d4469ca`: producer generation succeeded; the independent verifier was from the earlier revision and rejected the newer certificate shape. This was superseded by the independently implemented verifier helper.
 - Run `48054639316`, SHA `4b2acbec`, and Run `48054687995`, SHA `e528cf94`: producer generation succeeded but the independent shared-o7 certificate comparison rejected. The verifier now reports the first differing JSON path/value instead of a generic mismatch.
 - The producer and verifier now independently enumerate all 36 inverse slots and all 14 selected legal slots, derive complete positive-R25 physical-key sets, ordinary-root exit keys and hit counts, rebuild the four sealed source rows' actual R21-I edges, and emit per-slot target increments and full root-exit keys.
-- The candidate-gate sensitivity calculation enumerates the six target-root candidates per receiver from all 36 slots. It computes the original `K>=1` gate and the widened `K>=42/47` mutation from the actual `K,W,eta), graph routes and complete target keys. The per-receiver output includes all six candidate rows; the two-receiver workflow summary asserts twelve total.
+- The candidate-gate sensitivity calculation enumerates the six target-root candidates per receiver from all 36 slots. It computes the original `K>=1` gate and the widened `K>=42/47` mutation from the actual `K,W,\\beta), graph routes and complete target keys. The per-receiver output includes all six candidate rows; the two-receiver workflow summary asserts twelve total.
 
 The three #57 mutation semantics are executed in both producer and independent verifier:
 - remove one of the four source rows: the remaining increment is recomputed as `3/1763` and the four-source mass validator rejects;
@@ -5973,13 +5973,7 @@ The dedicated workflow is
 `.github/workflows/narayanan-r62-external-competition.yml`.
 Latest code SHA at this checkpoint:
 `9a8af5b5a7c706e0e49a1d7d27bd4d74c8df25f7`.
-Run `48300980446` is QUEUED at the time of this handoff update; no CI
-success or uploaded audit artifact is claimed yet. The preceding workflow
-runs `48300725090` and `48300820218` were triggered by earlier workflow
-revisions; they are not acceptance evidence. The local report above is
-reproducible evidence but does not replace the pending exact-SHA runner
-receipt. Update this section only after reading the completed job log,
-artifact list, downloading the artifact, and independently rehashing it.
+This status is superseded by §53.4: Run `48300980446`, job `148292874685`, completed SUCCESS on exact trigger/checkout SHA `9a8af5b5a7c706e0e49a1d7d27bd4d74c8df25f7`; artifact `16283187045` was independently downloaded and rehashed. The local prototype report in §52.1 is not byte-identical to the CI report in §53.4 (2,503,578 versus 2,503,606 bytes), so its SHA is not a CI artifact hash. Use the CI artifact's JSON SHA `653666ebdf0e121afe2f624d38ec79a6a8570d0b1fbffd35be1aa817bb026800` as the remote report identity. The complete-key manifest hash is separately recorded in §52.1.
 
 No structure/negative-control rerun, Lean run, issue reply/closure, email,
 main, CRIM, Draft PR #5 or R63 action was performed.
@@ -6157,29 +6151,29 @@ A local CPython run on the two pinned inputs produced:
 - 28,800 F-legal inverse identities;
 - all 28,800 F-legal candidates had exactly one forward replay to their
   original complete directed receiver key;
-- 14,400 occurrences passed the T10 source gate (Kge1,Wge1);
+- 14,400 occurrences passed the T10 source gate (K\\ge1,W\\ge1);
 - 3,600 distinct full directed source keys after rotation-only
   normalization, each occurring at exactly four receiver keys;
 - 1,800 opposite-direction source pairs, with reversal kept distinct.
 
 Per receiver key, the 20 F-legal inverse identities split as follows:
 - 8 C4 inverses, all (K=65/47, W=65/47, D_I=20, f_s=1/20);
-- 12 C14 inverses, of which 2 pass (Kge1), and 10 fail that gate.
+- 12 C14 inverses, of which 2 pass (K\\ge1), and 10 fail that gate.
   The two passing C14 inverses have
   (K=51/47, W=129/94, D_I=86, f_s=1/86).
 
 The 3,600 selected directed source keys split into:
 - 2,880 C4-source keys with no positive R25 root signature, hence
-  (P_s=arnothing) and exact T10 source loss (0);
+  (P_s=\\varnothing) and exact T10 source loss (0);
 - 720 C14-source keys, exactly matching the sealed zero-ordinary-root
   source rows. Each has one selected positive R25 root, four distinct
   active (P_s) pool targets, (f_s=1/86), and reconstructed source loss
   (4(1/86)=2/43). All four pool targets are in the pinned active pool
-  universe and have recorded (ho_t=1); no unknown pool (ho) occurs
+  universe and have recorded (\\rho_t=1); no unknown pool (\\rho) occurs
   for these selected sources.
 
 For the ROUND21 inverse-I column lemma, the weight uses
-(Phi(E_t)) of the complete target even family (C4+C14), not only
+(\\Phi(E_t)) of the complete target even family (C4+C14), not only
 the retained source even family. The exact per-column sum over all 20
 F-legal I inverses, including the 10 sources failing the selected-source
 K gate, is (35/47<1).
@@ -6197,7 +6191,7 @@ comparison is
 
 This is an operation-family result for ROUND21 I and the T10 selected
 positive-R25 source rule. It does not establish the completeness of every
-four-odd-cycle operation. The 10 C14 inverse identities failing (Kge1)
+four-odd-cycle operation. The 10 C14 inverse identities failing (K\\ge1)
 remain in the ROUND21 inverse load bound but are not selected T10 source
 rows. The 1,440/43 restoration result is still not globally closed.
 
@@ -6207,12 +6201,7 @@ The new exact-SHA workflow was automatically triggered:
 [Run 48465803582](https://github.com/hang4309/open-math-research/actions/runs/48465803582),
 job `148877390501`, trigger SHA
 `36544e8a6b531e5aac746eda1374ad1a79f403b4`.
-At the time of this handoff write, the run/job was still QUEUED and had
-not produced execution logs, a report artifact, or an artifact digest.
-Therefore the numerical result in §54.2 is local deterministic evidence
-only; no dedicated CI success is claimed. Update this section only after
-reading the completed exact-SHA job log, artifact list, downloading the
-artifact, and independently rehashing it.
+This status is superseded by §55.1: Run `48465803582`, job `148877390501`, completed FAILURE on exact checkout `36544e8a6b531e5aac746eda1374ad1a79f403b4`; the reconstruction stopped at the four-hit assertion. §54.2 remains local deterministic evidence only. No successful artifact or CI proof is claimed for this run.
 
 The push also queued unrelated historical workflows through their existing
 branch/path triggers. They were not manually dispatched, rerun, or used as
@@ -6448,8 +6437,8 @@ is rechecked:
 
 The exact F primitive from the committed R62 graph model gives:
 [
-N_F(2)capigcup_{i=1}^4 V(C_i)=arnothing,qquad
-N_F(2)cap D=arnothing.
+N_F(2)\\cap\\bigcup_{i=1}^4 V(C_i)=\\varnothing,\\qquad
+N_F(2)\\cap D=\\varnothing.
 ]
 The target odd-cycle root-neighbor count is zero on all 1,440 keys.
 The reconstructed full F graph has exactly 43 vertices, 232 edges and
@@ -6648,9 +6637,9 @@ For the T10 component, the selected signature is:
 
 The two endpoint attachment orders and two directed even-cycle
 orientations give four distinct physical R25 pool keys. On the closed
-T10 component (ho_t=1) at each, so the source withdrawal is
+T10 component (\\rho_t=1) at each, so the source withdrawal is
 [
-ell_s=sum_{tin P_s}ho_t f_{st}=4f_s.
+\\ell_s=\\sum_{t\\in P_s}\\rho_t f_{st}=4f_s.
 ]
 This is one source-row withdrawal, not four separate row balances.
 
@@ -6947,7 +6936,7 @@ H=8(1/20)+2(1/86)=2/5+1/43=91/215.
 The R36 old selected-row set (S) contains only the 2,880 qualified
 short C4 inverse rows:
 - 8 such old rows at each candidate column;
-- each has (D_I=20), original (K,Wge1), and (f_{st}=eta_s/W_s=1/20);
+- each has (D_I=20), original (K,W\\ge1), and (f_{st}=\\beta_s/W_s=1/20);
 - each has no positive R25 selector root, hence no T10 pool withdrawal;
 - each old row has four candidate neighbours among its 20 F-legal I outputs.
 
@@ -6965,7 +6954,7 @@ h_t=S0+SK+1/43,
 ]
 while the selected old row load is (H_S=2/5). The actual R36 residual is
 [
-r_t=1-h_t-H_S=SW=oxed{3271/20210}.
+r_t=1-h_t-H_S=SW=\\boxed{3271/20210}.
 ]
 This split treats the long rows as frozen baseline plus a separate proposed
 restoration demand; they are not counted both as old rerouting rows and
@@ -6992,7 +6981,7 @@ Exact local reconstruction:
 
 For each legal old edge,
 [
-f_{st}=1/20,qquad u_{st}=1,qquad u_{st}-f_{st}=19/20.
+f_{st}=1/20,\\qquad u_{st}=1,\\qquad u_{st}-f_{st}=19/20.
 ]
 The reverse arc capacity is the actual normalized old weight (f_{st});
 the forward capacity is the R36 §3.1 unrestricted ceiling on the same
@@ -7022,7 +7011,7 @@ sum_{sin S}f(s,Z)=|Z|,2/5.
 ]
 Together with (r_t=SW), the candidate-subset cut RHS is
 [
-|Z|left(2/5+3271/20210ight)=|Z|,2271/4042.
+|Z|\\left(2/5+3271/20210\\right)=|Z|\\cdot 2271/4042.
 ]
 
 ### 59.4 Proposed repair demand and explicit feasible R36 flow
@@ -7037,7 +7026,7 @@ For any candidate subset (Z), the number of complete four-key groups
 contained in (Z) is at most (|Z|/4), so
 [
 sum_{g:P_gsubseteq Z}d_gle |Z|/43
-< |Z|,2271/4042.
+< |Z|\\cdot 2271/4042.
 ]
 The strict cut slack is at least (2177/4042) per candidate key. For
 one complete group, the R36 cut capacity is (4542/2021), against
@@ -7052,7 +7041,7 @@ old 46,080-edge table.
 
 After this proposed flow, each candidate sink has exactly
 [
-SW-1/43=oxed{2801/20210}
+SW-1/43=\\boxed{2801/20210}
 ]
 remaining. Hence any further net increment that is actually admitted
 through the same R36 candidate-column sink arc is bounded by
@@ -7084,11 +7073,7 @@ opposite-direction pairing of all 360 frozen long-row groups.
 Exact-SHA run:
 [48479949220](https://github.com/hang4309/open-math-research/actions/runs/48479949220),
 job `148924803179`, trigger SHA
-`cdd3e9457f40996efb3eed4843f1b8443d099ddd`. At this handoff write it
-is QUEUED; there is no execution log, report artifact, or artifact digest
-yet. Do not treat the local prototype as the remote CI receipt. Earlier
-runs on workflow revisions with escaped GitHub expressions are not used
-as evidence.
+`cdd3e9457f40996efb3eed4843f1b8443d099ddd`. This status is superseded: Run `48479949220`, job `148924803179`, completed SUCCESS on exact trigger/checkout SHA `cdd3e9457f40996efb3eed4843f1b8443d099ddd`. Artifact `16369797164` is independently downloadable (570,076-byte ZIP; SHA-256 `6c91d4a41c36e84e61052154bbdd133ebe2e04d550a242f7b2bbc40fc6d5ed20`). This run is the remote receipt for the R36 candidate subnetwork, not a global external-flow proof.
 
 No Lean formalization or Lean run was performed. The unknown non-I
 external-flow bound, global (1440/43) restoration in the presence of
@@ -7128,18 +7113,18 @@ change in source-row type.
 
 For each of the 720 source rows, the actual definitions give:
 - operated directed Q has length 13;
-- (D_I=86), (Kge1), (Wge1);
+- (D_I=86), (K\\ge1), (W\\ge1);
 - every one of its 86 full directed F-legal I outputs has original
-  normalized weight (f_{st}=eta_s/W_s=1/86);
+  normalized weight (f_{st}=\\beta_s/W_s=1/86);
 - the selected positive R25 signature is root 10, support
   (T=(0,8,7,9,10)), with the actual borrowed domino ((o_8,o_9))
   and per-direction weight (1/2);
 - its exact (P_s) contains four actual R25 pool keys, each with
-  (ho_t=1), so its already-applied withdrawal is
+  (\\rho_t=1), so its already-applied withdrawal is
   (ell_s=4(1/86)=2/43).
 
 The four (P_s) edges have already been removed by the R25 pool closure.
-Every such pool column has (ho_t=1), (h_t=1), and
+Every such pool column has (\\rho_t=1), (h_t=1), and
 post-withdrawal load 1; none is an old R52 recovery receiver column.
 **The root-2 repair does not withdraw from those pool columns again.**
 After the already-applied R25 withdrawal, each source row retains 82 of
@@ -7178,7 +7163,7 @@ one from each direction. Thus each of the 1,440 candidate columns receives
 ]
 The source-side repair demand is exactly
 [
-720(2/43)=2880/86=oxed{1440/43}.
+720(2/43)=2880/86=\\boxed{1440/43}.
 ]
 
 ### 60.4 Original H/S0/SK/SW and old recovery are counted once
@@ -7186,14 +7171,14 @@ The source-side repair demand is exactly
 For each candidate, the audit recomputes the inverse slots rather than
 trusting the stored ledger:
 - 8 qualified short C4 rows contribute
-  (H_{m short}=8(1/20)=2/5);
+  (H_{\\rm short}=8(1/20)=2/5);
 - the two qualified long C14 rows are exactly the two source rows in the
   candidate manifest and contribute
-  (H_{m long}=2(1/86)=1/43);
+  (H_{\\rm long}=2(1/86)=1/43);
 - hence the original (H=91/215), with
   (S0=12/47), (SK=15/94), (SW=3271/20210).
 
-The original (H_{m long}=1/43) remains in the baseline. It is not
+The original (H_{\\rm long}=1/43) remains in the baseline. It is not
 removed and re-added. The new root-2 repair contributes a separate
 (1/43). No old R52 recovery edge targets any candidate key; all 46,080
 old R52 edges and their total mass are left unchanged. All 21,600 old
@@ -7202,11 +7187,11 @@ receiver columns remain capacity-feasible.
 The final candidate load is therefore
 [
 H+S0+SK+1/43
-=rac{17409}{20210}<1,
+=\\frac{17409}{20210}<1,
 ]
 leaving exactly
 [
-oxed{2801/20210}
+\\boxed{2801/20210}
 ]
 at every candidate. The 1,440 new candidate columns are disjoint from
 the old R52 receiver-column table. The already-closed R25 pool columns
@@ -7224,12 +7209,15 @@ In the pinned reachable fixed-point population:
 
 Consequently:
 [
-rac{1689840}{3311}+rac{1440}{43}
-=rac{1689840+110880}{3311}
-=oxed{rac{1800720}{3311}},
+\\frac{1689840}{3311}+\\frac{1440}{43}
+=\\frac{1689840+110880}{3311}
+=\\boxed{\\frac{1800720}{3311}},
 ]
 which equals the total source loss of all 5,760 rows. Every row in this
-pinned reachable population is restored exactly once.
+pinned reachable population is restored exactly once. This finite
+source-row conservation statement was subsequently verified by exact-
+production Run 48502629623 on checkout bb14b7ccf53386cf9d3266f766020cce1a1e2daf,
+using checker blob a5ffca0b7904c7312d470bd0a267d6aa6cd6267f.
 
 Thus (1440/43) closes at the **finite R21 source-row conservation /
 R52 restoration layer for this 5,760-row reachable fixed point**. It is
@@ -7261,7 +7249,10 @@ passed. Its mirror-primitive prototype produced:
 Compact receipt:
 `research/round62_root2_ledger_repair/LOCAL_REPLAY_RECEIPT.json`.
 The receipt labels these as local prototype outputs, not a remote CI
-artifact.
+artifact. The later exact-production CI report SHA differs because the CI
+report includes run-specific timing and cache telemetry; the complete
+2,880-edge JSONL SHA is identical across local and CI outputs. The local
+whole-report SHA is not a CI artifact identity.
 
 No dedicated remote CI was run for this checkpoint. The receipt/handoff
 commit uses `[skip ci]` to avoid triggering the repository's broad legacy
@@ -7327,7 +7318,7 @@ It independently:
    zero-exit sources using the exact production forward operation;
 6. replays the actual positive R25 selector and verifies its four
    already-withdrawn P_s pool keys, root 10, support T, direction weight,
-   (ho=1), and no second withdrawal;
+   (\\rho=1), and no second withdrawal;
 7. selects the four root-2 outputs, verifies both endpoint orders and
    both directions, every F edge, complete target physical key, and
    their existing baseline weight (1/86);
@@ -7356,9 +7347,7 @@ blob `f8727eab013690da9b927f33e6675f152ccfd605`.
 The corrected narrow run is
 [48488510343](https://github.com/hang4309/open-math-research/actions/runs/48488510343),
 job `148953308537`, exact trigger/checkout SHA
-`886d221afc1950fcbf8f7d25c287e985ccb78233`. At this HANDOFF write
-it is QUEUED. There is no execution log, report, repair-edge manifest,
-or remote artifact digest yet. No CI success is claimed.
+`886d221afc1950fcbf8f7d25c287e985ccb78233`. This status is superseded by §62.1: Run `48488510343`, job `148953308537`, completed FAILURE on exact checkout `886d221afc1950fcbf8f7d25c287e985ccb78233`, with the serialized-source `recovery_edge_count` schema mismatch. It produced no report, edge manifest, or artifact.
 
 Two earlier narrow runs are not evidence:
 - Run `48488113035`, job `148951976616`, checked the earlier
@@ -7437,7 +7426,7 @@ production module:
 For each serialized source, the regenerated output count and per-exit
 weight are computed as
 [
-N_s=|operatorname{Outputs}_{m production}(s)|,qquad
+N_s=|\\operatorname{Outputs}_{\\rm production}(s)|,\\qquad
 p_s=ell_s/N_s
 ]
 (with (N_s=0) only for the exact long zero-root cohort). The checker
@@ -7470,9 +7459,7 @@ Workflow blob:
 The corrected workflow run is
 [48490674208](https://github.com/hang4309/open-math-research/actions/runs/48490674208),
 job `148960504237`, trigger/checkout SHA
-`432d76325d9534515b0b5502ecf39a9f8f5215e2`. At this HANDOFF write
-it is QUEUED; no run log, generated report, 2,880-edge manifest, or
-artifact digest is yet available. No green result is claimed.
+`432d76325d9534515b0b5502ecf39a9f8f5215e2`. This status is superseded by §63.1: Run `48490674208`, job `148960504237`, completed CANCELLED on exact checkout `432d76325d9534515b0b5502ecf39a9f8f5215e2`; it hit the 60-minute workflow timeout after the main audit ran, and produced no report, edge manifest, or artifact.
 
 Intermediate runs are preserved and not treated as success:
 - Run `48490534196`, job `148960057193`, failed at the workflow
@@ -7597,45 +7584,202 @@ the exact optimized checker blob and production module blob.
 
 ### 63.6 Actual profiling and full-run status
 
-Bounded exact-production profile:
+The bounded exact-production profile completed:
 [Run 48502357407](https://github.com/hang4309/open-math-research/actions/runs/48502357407),
-job `148999527135`, trigger/checkout SHA
-`8d59c8907b6aa6af05e5605a7bde107b42ddf13c`. At this handoff update
-it remains QUEUED; no measured timing report or artifact is claimed.
+job 148999527135, exact trigger/checkout SHA
+8d59c8907b6aa6af05e5605a7bde107b42ddf13c. Artifact 16381876028 was
+independently downloaded: ZIP 2,171 bytes, SHA-256
+6728aaa9ac34c034fcc5dde0bf61cad1c7ab0313ac01a538620d9e3480d07418;
+profile JSON SHA-256
+3fd6748412b437c34ed437dc688566aba5f6d37980325f55d668b739c6791c03.
+The 32-call sample returned 1,152 slots and identical complete output
+fingerprints with and without memoization. It had zero cache hits because
+the sampled source keys were unique; do not infer a cache speedup from
+this bounded timing sample.
 
 Optimized exact-production full replay:
 [Run 48502629623](https://github.com/hang4309/open-math-research/actions/runs/48502629623),
-job `149000455180`, trigger/checkout SHA
-`bb14b7ccf53386cf9d3266f766020cce1a1e2daf`. At this handoff update
-it remains QUEUED; no success, report, 2,880-edge manifest or artifact
-is claimed.
+job 149000455180, completed SUCCESS. The actual job log confirms exact
+trigger/checkout SHA
+bb14b7ccf53386cf9d3266f766020cce1a1e2daf. Artifact 16382760970 was
+independently downloaded and every member rehashed:
+- ZIP: 214,784 bytes, SHA-256
+  4358143f58921880bd75a182f71f890a66c9f090faf02718db45ccbd51ecf536;
+- report: 11,688,581 bytes, SHA-256
+  055e5fd621b350d2fdc255719dd77c9d7d77136f9436e04d731bc57e797c160a;
+- 2,880-edge JSONL: 2,606,400 bytes, SHA-256
+  2cd7a46140527412170cd99650f3f59aa6ad389ce2cf01a612a7c980027d3da9;
+- log: 4,883 bytes, SHA-256
+  6c24dc0d7289c3a7d8a4fa2adb4836cf767f5b623fbe1dae21279b6f90af94b9.
 
-The intermediate full runs on checker revisions
-`f1b0dde79a17de58794dc42f237f1edccbf0fd59`,
-`23bc1e7472af4200342d8a5aac6488e61d4d3567`, and
-`008311d488bc1d60d5b75f8f22cb73eceb4b1484` are not used as evidence:
-their workflow checker pin was stale. The pushes automatically queued
-the repository's existing round 45–60/R61 workflows; none was manually
-dispatched or rerun. The branch had 99 queued Actions runs at this
-checkpoint, so runner scheduling is also delaying the narrow profile
-and final replay.
+The report confirms 720 repaired source rows, 2,880 directed repair
+edges, 1,440 candidate columns, all source rows conserved, all candidate
+columns within capacity, and four same-entry mutation controls rejected.
+The original 46,080 old edges and 21,600 old receiver columns were
+recomputed; no old edge targets a candidate key. The source-statistics
+cache recorded 141,120 hits and 688,320 misses. The full audit took
+139.234963 seconds before serialization; the old 21,600-column ledger
+stage took 91.328872 seconds.
+
+The local mirror-prototype report hash in §60.6
+(193397fefd6119597433cc6d84be127a500ff2fd88513a6fda5fc0c1fe240c65)
+is not the CI report hash: the CI report includes run-specific timing
+and cache telemetry. Do not compare these whole-report hashes as if
+they were deterministic equivalents. The 2,880-edge JSONL hash is
+identical to the local replay receipt and is the deterministic manifest
+cross-check. The downloaded CI artifact, not the local prototype, is
+the evidence for this run.
+
+On the same bb14b7c push, seven unrelated legacy workflow runs failed:
+48502629618, 48502629671, 48502629765, 48502629665, 48502629712,
+48502629639, and 48502629674. The research-verification run
+48502629618 and the R61 notation job inside 48502629712 explicitly
+failed because notation_lint found the single unregistered token
+root2 in the workflow-path prose line. The R61 Lean and symbolic jobs
+in 48502629712 succeeded. The other five failed runs are not used as
+evidence for this R62 audit; their failures are not attributed to the
+notation token without a separate diagnosis. No legacy workflow was
+rerun here.
 
 ### 63.7 Scope and next step
 
-No §55–60 audit was rerun. The optimization does not reduce coverage:
-the full old edge set, all 21,600 old columns, all 5,760 source rows,
-all 2,880 proposed repair edges, all 1,440 candidate columns, and all
-four same-entry negative controls remain required. No timeout increase
-or hard-coded result was introduced.
+The optimized full replay now verifies the finite 5,760-row population
+against the exact production allocator. This supersedes the queued and
+timeout states in §§61.3 and 62.3, but does not extend the finite result
+to the historical external 11,520 pool-affected sources or arbitrary n.
 
-Wait for the bounded profile's measured cache hit ratio and stage costs,
-then inspect the final exact-SHA full run's actual stage logs. Only after
-the full run succeeds and its report/edge manifest are independently
-downloaded and rehashed may the historical 11,520-row source search
-begin. Until then the finite repair is not newly CI-verified.
+The next obligation is to identify whether any of the historical external
+pool-affected ROUND21-I sources can hit the 1,440 candidate keys under
+the complete directed physical-key relation. The exact candidate inverse
+census is recorded in §64. It excludes that I-family collision on these
+1,440 keys; it does not compute external source losses or prove a global
+external-flow bound. The remaining non-I and full 44,640-column domains
+stay OPEN.
 
-No Lean formalization or Lean run was performed. The finite
-(1440/43) result remains scoped to the 5,760-row generated population;
-historical external coverage, unknown external-flow bounds, and the
-arbitrary-(n) theorem remain OPEN. No main, CRIM, Draft PR #5, R63,
-Claude issue reply/closure, or email action was performed.
+No Lean formalization or Lean run was performed. No main, CRIM, Draft
+PR #5, R63, issue reply/closure, or email action was performed.
+
+
+## 64. Historical external-source competition: exact ROUND21-I exclusion on the 1,440 candidate keys — 2026-12-10
+
+### 64.1 Read-only issue and source boundary
+
+Claude issues #63, #64, and #65 were read in full, including comments.
+No issue was replied to or closed. Their warnings are retained:
+the aggregate external summary is not a row-level source manifest;
+non-I operation exclusions and negative-control coverage are not
+upgraded by the finite root-2 replay; and the previous handoff had stale
+run states and damaged LaTeX control characters.
+
+The pinned aggregate source is
+audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json,
+Git blob 77d8ee5779d88edc5947e7089df49c5f3d347db5. It records 44,640
+receiver columns, 1,607,040 formal inverse slots, 809,280 qualified
+inverse incidences, 249,660 unique qualified inverse sources, 17,280
+pool-affected sources, 5,760 seed-component sources, and 11,520
+external pool-affected sources with 25,920 external pool-affected
+inverse incidences. Its own scope says it does not compute complete
+external P_s sets, row losses, recovery exits, or shared receiver
+increments. The aggregate JSON does not contain the 44,640 complete
+receiver keys or the 11,520 full directed source keys.
+
+### 64.2 First candidate competition class: complete ROUND21-I inverse census
+
+The first class that can actually share one of the 1,440 candidate
+receiver keys is the exact ROUND21-I inverse family. This was already
+reconstructed from the real operation, not inferred from the
+aggregate count:
+
+- Workflow Run 48468540499, job 148886654882, completed SUCCESS on
+  exact checkout afc00a0f07e18795e5cc0a0913e71d8133957afe.
+- Checker:
+  research/round62_inverse_i_candidates/audit_round21_i_candidates.py,
+  blob 563724e4faf654a923be5701728796f84f017eb3.
+- Exact inverse primitives:
+  research/round62_zero_root_pairing/r62_pairing_primitives.py,
+  blob 02ef6b913ac69f7e164c58ea49c86c3eb99bae70.
+- Artifact 16363214852 was independently downloaded. ZIP size
+  232,451 bytes, SHA-256
+  58d328738512fefe7fc66eec90ea06384270b485af25f14fb022a2cac7e9d712.
+  The JSON member is 14,439,604 bytes, SHA-256
+  19ce7f23ce6e786a1a62719b308c990e0054b61355d08029cf1e8c2594207e0b.
+
+For each of the 1,440 complete directed candidate keys, the actual
+ROUND21 inverse enumerator generates 36 formal identities: 8 from C4
+and 28 from C14. The audit evaluates every identity against the actual
+F predicate, reconstructs the full directed source key, and checks the
+forward operation returns exactly the same full target key. Across the
+1,440 keys this gives 51,840 formal identities, 28,800 F-legal
+identities, and 14,400 K/W-qualified inverse incidences. Reversal is
+not merged; only cyclic rotation is normalized.
+
+Every candidate receiver has exactly 10 qualified inverse incidences:
+8 C4 and 2 C14. The 3,600 unique qualified source keys split exactly:
+
+1. 2,880 new C4 source keys, each occurring at four candidate receiver
+   keys, hence 11,520 source-to-candidate incidences. Every one has
+   D_I=20, K=W=65/47, beta=13/188, f_s=1/20, no selected positive
+   R25 root, P_s empty, and exact T10 source loss zero. These are
+   positive-weight ROUND21-I incoming sources, but they are not
+   pool-affected sources. The count 11,520 here is incidences, not
+   the historical 11,520 distinct external pool-affected source rows.
+2. 720 C14 source keys, all already present in the sealed 5,760-row
+   fixed-point source table. Each has four selected active P_s pool
+   keys, f_s=1/86, and source loss 2/43. These are internal seed
+   sources, not external sources.
+
+The per-receiver qualified inverse weight is therefore exactly
+8(1/20)+2(1/86)=91/215, matching the candidate H ledger. The 720
+internal C14 source IDs are all present in the fixed-point source rows;
+the independent artifact check confirms this membership.
+
+### 64.3 Exact exclusion proved, and its limit
+
+This gives a full-key exclusion for historical external pool-affected
+ROUND21-I sources at the 1,440 candidate keys:
+
+Any ROUND21-I source that produces a candidate key must occur in that
+key's complete inverse-slot list. All 36 identities per candidate were
+enumerated. Among the 10 qualified identities, the only non-seed
+source class has P_s empty and zero R25 pool loss; the other two
+qualified identities are already internal seed sources with four active
+P_s keys. Therefore none of the historical external pool-affected
+ROUND21-I sources can be a same-key source for any of these 1,440
+candidate keys.
+
+This is not the global external-flow bound. It excludes one exact
+collision class on one finite target set. It does not reconstruct the
+11,520 historical external source rows, their complete P_s sets, their
+source losses, their recovery exits to other receiver columns, or
+shared capacity across all 44,640 receiver columns. It does not exclude
+an undocumented non-I operation. The 1,440/43 restoration result
+remains scoped to the pinned 5,760-row source population.
+
+The numerical equality between 11,520 C4 source-to-candidate incidences
+and 11,520 historical external source rows is accidental in the present
+evidence and must not be used to identify the two sets.
+
+### 64.4 Next executable obligation
+
+Recover the original 44,640 complete receiver-key manifest or the exact
+generator inputs that produce it. The aggregate summary alone is
+insufficient to reconstruct those keys. Then rebuild the 11,520 external
+pool-affected source identities by full directed key, retain each
+source-to-pool incidence and direction, recompute the exact selected
+P_s and rho-weighted source loss from the production R25 selector, and
+regenerate every production R52 recovery exit. Only then can the
+external receiver increments and a reproducible global capacity bound
+be calculated. Do not infer the external flows from the 1,440 candidate
+inverse census or from the 5,760-row finite repair.
+
+### 64.5 Validation and scope record
+
+The handoff's previously corrupted LaTeX control characters were
+restored in this commit; the root-2 notation-lint trigger was rewritten
+as root-2 prose without changing the lint rule. A direct control-character scan of the updated HANDOFF found zero
+control characters before commit. The full repository
+notation_lint.py was not run in this continuation, so no full-repository
+lint exit code is claimed. No Lean formalization or Lean run was performed.
+
+No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
+was performed.
