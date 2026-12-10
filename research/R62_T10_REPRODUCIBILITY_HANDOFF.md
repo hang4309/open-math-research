@@ -5983,3 +5983,137 @@ artifact list, downloading the artifact, and independently rehashing it.
 
 No structure/negative-control rerun, Lean run, issue reply/closure, email,
 main, CRIM, Draft PR #5 or R63 action was performed.
+
+
+## 53. Reverse I-coverage reduction for the 1,440 root-2 receiver keys — 2026-12-10
+
+### 53.1 Scope and exact inverse identity bound
+
+This checkpoint starts from branch HEAD
+`9036cec7e687773adab5e62f09dce5ee2d102d0f` and the finite
+candidate-key manifest in §52. It does not rerun the §50 structural job or
+the §49 seven mutation controls.
+
+Every candidate receiver key has the already checked profile:
+- singleton root 2;
+- four actual unlabelled odd cycles;
+- two actual directed even cycles, of lengths 4 and 14;
+- the remaining matching retained as part of the complete physical key.
+
+Apply the inverse-I reconstruction stated in
+`research/NARAYANAN_01_ROUND21.md` §4. For each actual even cycle
+`R` of length `2r`, an inverse identity is specified by:
+1. the choice of this actual even cycle `R`;
+2. one of its `2r` adjacent two-vertex blocks, restored as the borrowed
+   2-cycle;
+3. one of at most two orientations of the reconstructed old odd cycle,
+   closed through the singleton root.
+
+The retained odd cycles are unlabelled and unchanged. There is no extra
+choice of a retained odd cycle and hence no factor `k`. Reversal of a
+directed cycle remains distinct; only cyclic rotation is normalized.
+
+For the candidate even-cycle pair, the complete combinatorial inverse
+identity upper bound is therefore
+`2*4 + 2*14 = 36` per full receiver key:
+- C4: 4 adjacent blocks times 2 reconstructed directions = 8 identities;
+- C14: 14 adjacent blocks times 2 reconstructed directions = 28 identities.
+
+Across 1,440 distinct receiver keys this is at most 51,840
+(key, even-cycle, adjacent-block, reconstructed-direction) identities.
+This is a finite bound derived from the actual receiver profile, not a
+claim that all 36 identities are F-legal or qualify as positive restoring
+sources. Legality, source-domain membership, full source-key deduplication,
+and positive restoration mass still have to be evaluated per identity.
+
+### 53.2 Exact ROUND21 inverse-I weight bound
+
+For the two actual even cycles,
+`Phi(E)=4/(2*3)+14/(2*13)=2/3+7/13=47/39`.
+
+ROUND21 §4 assigns each inverse identity associated with a cycle `R`
+the weight
+`1/(4*(|R|-1)*Phi(E))`. Thus:
+- each of the 8 C4 identities has weight
+  `1/(4*3*(47/39)) = 13/188`, total `26/47`;
+- each of the 28 C14 identities has weight
+  `1/(4*13*(47/39)) = 3/188`, total `21/47`.
+
+The complete inverse-I weight is
+`26/47 + 21/47 = 1`. Any subset surviving the F-legality and source
+qualification tests has weight at most 1. This is the ROUND21 inverse-I
+column lemma applied to this exact even-cycle profile. It is not the T10
+`S_W` capacity calculation and must not be used as a substitute for it.
+
+### 53.3 What this does not cover
+
+This reduction closes only the combinatorial choice bound for the
+ROUND21 I inverse family on the 1,440 candidate receiver keys. It does not
+enumerate or exclude:
+- all concrete F-legal reconstructed sources among the 36 identities;
+- source identities that coincide after complete physical-key
+  normalization, or their distinct directional multiplicities;
+- any additional four-odd-cycle operation not covered by the ROUND21 I
+  definition;
+- an operation outside the recorded source ledger that produces the same
+  complete directed key;
+- the actual external restoration mass for any candidate column.
+
+The §52 zero-intersection result remains limited to the sealed 5,760-row
+source component and its 46,080 recorded recovery edges. The documented
+one-odd S/C/P and modern A/B/P families remain structurally excluded by
+their at-most-two-odd-cycle output spectrum; that is separate from this
+I-inverse enumeration. The exact unknown external mass remains unbounded
+by the present evidence. In particular, the per-column allowance
+`2801/20210` is still only a conditional ceiling, not a proved upper bound.
+
+The next executable audit should generate all 36 inverse identities from
+each complete receiver key, check every reconstructed directed cycle edge
+against the actual `F` relation, reconstruct the full source key and
+matching, apply the exact source qualification predicates, deduplicate by
+full source identity while retaining direction multiplicity, and sum the
+actual restoring weights. It must then compare the resulting per-key
+external mass with `2801/20210`. If any operation family cannot be
+derived from a finite definition in ROUND21/ROUND36/the repository, record
+that family as an explicit unknown rather than treating the 36-slot I bound
+as global coverage.
+
+### 53.4 §52 exact-SHA CI receipt, independently rehashed
+
+The previously pending §52 dedicated run has now completed:
+[Run 48300980446](https://github.com/hang4309/open-math-research/actions/runs/48300980446),
+job `148292874685`: SUCCESS. Trigger SHA and actual checkout SHA both
+equal `9a8af5b5a7c706e0e49a1d7d27bd4d74c8df25f7`.
+The job log confirms the fixed-point and structural artifact downloads,
+Python 3.12.16, auditor compilation, full-key intersections and operation
+spectrum checks, final checkout-SHA check, and artifact upload.
+
+Artifact `16283187045` was independently downloaded and rehashed:
+- ZIP: 95,569 bytes, SHA-256
+  `5b3a5efc22f07e5738aa7d48bc756fc6951208cb2550dda058d345807a96ed14`;
+- JSON: 2,503,606 bytes, SHA-256
+  `653666ebdf0e121afe2f624d38ec79a6a8570d0b1fbffd35be1aa817bb026800`;
+- log: 5,233 bytes, SHA-256
+  `7223d182ec2bbf861cb0de2b63b977e31177cb49fffeafdd90802942ce75b383`;
+- SHA receipt: 101 bytes, SHA-256
+  `238faab90227a45d2fd45d02fc59e6e811d6412eba58a56f9858e7d9006a1034`.
+
+The successful audit confirms 1,440 candidate keys, zero intersections
+against the recorded pool/receiver/actual-edge tables, and the documented
+operation-spectrum exclusions. Its own report explicitly leaves
+undocumented four-odd-cycle operations, the complete external-source
+universe, and arbitrary-n mass bounds unproved. This run is Python-only;
+no Lean execution is claimed.
+
+### 53.5 Issues and remaining theorem boundary
+
+Claude issues #53–#62 were read without replies or state changes. They
+contain additional independent checker/CI findings; in particular, the
+negative-control and stale-run concerns in #59–#62 must not be hidden by
+the successful §52 workflow. This checkpoint does not claim those findings
+are fixed.
+
+The 1,440/43 restoration result, the per-column unknown-external-flow
+bound, and the arbitrary-n Narayanan inequality remain OPEN. No Lean
+formalization or Lean run was performed. No main, CRIM, Draft PR #5,
+R63, or email action was performed.
