@@ -7501,3 +7501,141 @@ performed. The finite (1440/43) claim remains scoped to the pinned
 external-flow bounds, and the arbitrary-(n) Narayanan inequality
 remain OPEN. No main, CRIM, Draft PR #5, R63, Claude issue reply/closure,
 or email action was performed.
+
+
+## 63. Cost diagnosis and semantic-preserving R62 verifier optimization — 2026-12-10
+
+### 63.1 Exact canceled run
+
+Starting point is §62 tip
+`ce86f0b1f1a772c9100d4e3f367365955cf49167`. The corrected exact-
+production replay Run
+[48490674208](https://github.com/hang4309/open-math-research/actions/runs/48490674208),
+job `148960504237`, completed as CANCELLED, not failed mathematically.
+Its exact checkout was
+`432d76325d9534515b0b5502ecf39a9f8f5215e2`. Input SHA checks, both
+blob pins and both py_compile steps passed. The main audit ran from
+06:54:41.897 UTC to 07:54:45.763 UTC and was cancelled at the workflow's
+60-minute timeout. It produced no report, edge manifest, final checkout
+receipt or artifact. There was no mathematical rejection diagnostic.
+
+### 63.2 First concrete cost defect: repeated full old-edge key reconstruction
+
+The first directly countable pathological operation was in the candidate
+column loop: for each of 1,440 candidates, the checker rebuilt
+`{physical_key(edge.receiver_key) for edge in old_edges}` over all
+46,080 old recovery edges. This performs
+[
+1440\times46080=66,355,200
+]
+full physical-key normalizations and repeated cycle/matching sorting.
+The same fact was already available from the old-edge target counter.
+The checker now computes `old_receiver_key_set=set(old_by_target)`
+once, then does O(1) membership checks. This is semantics-preserving:
+the set contains the same complete directed physical keys.
+
+A second avoidable scan built the two source IDs for each candidate by
+rescanning all 720 repaired source rows 1,440 times (1,036,800
+source/key membership checks). It is now inverted once into
+`candidate_sources_by_key`, then checked against each target's manifest.
+
+### 63.3 Repeated forward regeneration inside the same-entry verifier
+
+The original positive verifier called the exact production
+`forward_outputs` once for every one of the 2,880 repair edges. It was
+then repeated by the missing-edge and over-capacity negative controls,
+which both traverse the complete edge set. Thus the same
+(source, root-2 rotation, borrowed pair) forward output family was
+regenerated across three full passes; the direction-mismatch negative
+control also entered the verifier.
+
+The checker now records a complete production-output lookup while it
+regenerates all 86 actual I outputs for each of the 720 source rows.
+The joint verifier checks every repair edge against that exact
+production-generated lookup, keyed by source ID, root, complete
+borrowed pair, endpoint order and direction. All complete target keys,
+F edges, source receipts, row sums and candidate capacities are still
+checked. The four negative controls use the same verifier and same
+lookup, so mutations cannot bypass the positive path.
+
+### 63.4 Inverse-slot source-statistics memoization and bounded profile
+
+The expensive inverse-slot loop invokes `source_stats(q,m,e)` for
+each of the 36 slots of each receiver. The function is pure in its full
+directed source arguments. The verifier now wraps that exact production
+function with a bounded `lru_cache(maxsize=200000)`, keyed by the full
+`(Q, matching, retained-even)` tuple. It does not cache by an
+orientation-free key. No slot, source, target, direction or weight is
+removed. Cache hit/miss counts are included in the final report.
+
+A bounded exact-production profiler was added:
+`research/round62_root2_ledger_repair/profile_root2_audit_cost.py`,
+blob `33c4b214c9ae76b418132932c4b78e3d0100dc6e`. It samples 16 old
+receiver columns, 16 candidate columns and 32 source rows from the
+byte-pinned inputs, records raw inverse-slot/source-statistics timings,
+then repeats inverse-slot calls with memoization and checks the SHA-256
+fingerprint of every complete returned slot list is identical. This is
+profiling, not a reduced-coverage proof.
+
+### 63.5 Full checker instrumentation and exact pins
+
+The optimized full checker is
+`research/round62_root2_ledger_repair/audit_root2_repair_ledger.py`,
+blob `a5ffca0b7904c7312d470bd0a267d6aa6cd6267f`.
+It emits stage timings for:
+- input load/index;
+- all 21,600 old receiver inverse ledgers;
+- regenerated old-source output identities and weights;
+- all 720 root-2 source rows and 2,880 edge generation;
+- all 1,440 candidate inverse ledgers;
+- positive joint verification and four negative controls;
+- report and edge serialization.
+
+The exact production module remains blob
+`8414f6f64cd8aa2edad910a9a8df6fc457db40c4`. The full workflow pins
+the exact optimized checker blob and production module blob.
+
+### 63.6 Actual profiling and full-run status
+
+Bounded exact-production profile:
+[Run 48502357407](https://github.com/hang4309/open-math-research/actions/runs/48502357407),
+job `148999527135`, trigger/checkout SHA
+`8d59c8907b6aa6af05e5605a7bde107b42ddf13c`. At this handoff update
+it remains QUEUED; no measured timing report or artifact is claimed.
+
+Optimized exact-production full replay:
+[Run 48502629623](https://github.com/hang4309/open-math-research/actions/runs/48502629623),
+job `149000455180`, trigger/checkout SHA
+`bb14b7ccf53386cf9d3266f766020cce1a1e2daf`. At this handoff update
+it remains QUEUED; no success, report, 2,880-edge manifest or artifact
+is claimed.
+
+The intermediate full runs on checker revisions
+`f1b0dde79a17de58794dc42f237f1edccbf0fd59`,
+`23bc1e7472af4200342d8a5aac6488e61d4d3567`, and
+`008311d488bc1d60d5b75f8f22cb73eceb4b1484` are not used as evidence:
+their workflow checker pin was stale. The pushes automatically queued
+the repository's existing round 45–60/R61 workflows; none was manually
+dispatched or rerun. The branch had 99 queued Actions runs at this
+checkpoint, so runner scheduling is also delaying the narrow profile
+and final replay.
+
+### 63.7 Scope and next step
+
+No §55–60 audit was rerun. The optimization does not reduce coverage:
+the full old edge set, all 21,600 old columns, all 5,760 source rows,
+all 2,880 proposed repair edges, all 1,440 candidate columns, and all
+four same-entry negative controls remain required. No timeout increase
+or hard-coded result was introduced.
+
+Wait for the bounded profile's measured cache hit ratio and stage costs,
+then inspect the final exact-SHA full run's actual stage logs. Only after
+the full run succeeds and its report/edge manifest are independently
+downloaded and rehashed may the historical 11,520-row source search
+begin. Until then the finite repair is not newly CI-verified.
+
+No Lean formalization or Lean run was performed. The finite
+(1440/43) result remains scoped to the 5,760-row generated population;
+historical external coverage, unknown external-flow bounds, and the
+arbitrary-(n) theorem remain OPEN. No main, CRIM, Draft PR #5, R63,
+Claude issue reply/closure, or email action was performed.
