@@ -7341,7 +7341,7 @@ the stored `capacity_pass` flag. It is intended to emit the complete
 ### 61.3 Narrow exact-SHA workflow and current state
 
 Workflow:
-`.github/workflows/narayanan-r62-root2-ledger-repair.yml`,
+the dedicated root-2 ledger-repair workflow,
 blob `f8727eab013690da9b927f33e6675f152ccfd605`.
 
 The corrected narrow run is
@@ -7635,7 +7635,7 @@ On the same bb14b7c push, seven unrelated legacy workflow runs failed:
 48502629639, and 48502629674. The research-verification run
 48502629618 and the R61 notation job inside 48502629712 explicitly
 failed because notation_lint found the single unregistered token
-root2 in the workflow-path prose line. The R61 Lean and symbolic jobs
+root-2 in the workflow-path prose line. The R61 Lean and symbolic jobs
 in 48502629712 succeeded. The other five failed runs are not used as
 evidence for this R62 audit; their failures are not attributed to the
 notation token without a separate diagnosis. No legacy workflow was
