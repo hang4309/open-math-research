@@ -7691,7 +7691,7 @@ The current closure source
 (audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py,
 blob 46fe363dbb82f9f6eeca1fba69e0a64a80b9da00) has a top-level
 30-versus-19 POOL_SPECS assertion, as documented in the README. The
-README also records that changing the loop to the 19 positive-weight
+Issue #48 also records that changing the loop to the 19 positive-weight
 roots exposes a second failure: the eight OPEN seed rows return zero
 selected pool hits rather than four. The original 24,493-byte source
 (SHA-256 7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328)
@@ -7777,6 +7777,16 @@ The per-receiver qualified inverse weight is therefore exactly
 8(1/20)+2(1/86)=91/215, matching the candidate H ledger. The 720
 internal C14 source IDs are all present in the fixed-point source rows;
 the independent artifact check confirms this membership.
+
+The 720 C14 source keys were also cross-matched against the exact-
+production Run 48502629623 artifact 16382760970. Using the complete
+directed source key with rotation-only normalization, all 720 inverse
+source IDs and keys match the 720 distinct source IDs in the 2,880-edge
+repair manifest: 720/720 key matches, zero ID mismatches, zero missing
+keys on either side, and exactly four repair edges per source ID. This
+cross-artifact match confirms that the active-P_s C14 class is inside
+the pinned 5,760-row population used by the exact-production repair,
+not an additional external source class.
 
 ### 64.3 Exact exclusion proved, and its limit
 
