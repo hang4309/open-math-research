@@ -6573,3 +6573,150 @@ remain the §55 ROUND21-I/T10 allocation only. The globally accepted
 (2801/20210), and the arbitrary-n Narayanan inequality remain OPEN.
 No Lean formalization or Lean run was performed. No main, CRIM, Draft
 PR #5, R63, issue reply/closure, or email action was performed.
+
+
+## 57. Actual T10 withdrawal/recovery map source-domain closure — 2026-12-10
+
+### 57.1 Exact continuation
+
+Starting branch HEAD was
+`c89285a8dfbcfea8b7ad30c13f29acfbaeb4b090`. The §55 ROUND21-I
+candidate audit and §56 documented non-I structural exclusions are
+retained and not rerun. This checkpoint derives the source-domain
+constraints of the actual T10 withdrawal and R52 recovery map; it is
+not a new enumeration of I inverse slots.
+
+The pinned receiver input is the same previously sealed
+`r62-zero-root-pairing.json`, SHA-256
+`9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+
+### 57.2 Actual map definitions force a five-odd, empty-path source
+
+The actual source-to-pool withdrawal/recovery code is
+`research/round62_one_column/r62_t10_independent_fixed_point.py`,
+blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`.
+Its forward I operation retains every old odd cycle, releases one
+vertex of one operated odd cycle Q, borrows one matching domino, and
+creates the new even cycle from Q minus the released vertex plus that
+domino. The source objects in this T10 map are full-cover objects with
+empty residual path.
+
+Consequently, for a complete receiver with four retained satellite C5s,
+two even cycles C4+C14, and two remaining dominoes, any source in this
+actual I recovery map must have:
+- all four C5s unchanged, plus the operated odd cycle Q: exactly five
+  odd cycles in the source;
+- source matching size three: the receiver's two dominoes plus the
+  borrowed domino;
+- empty residual path;
+- exactly one old even cycle retained, with the other receiver even
+  cycle being the newly created I output;
+- (|Q|=|R|-1), where R is the designated new even cycle.
+
+There are only two source *shapes* at this level:
+1. designate C4 as the new I cycle: (|Q|=3), retain C14;
+2. designate C14 as the new I cycle: (|Q|=13), retain C4.
+
+This is a direct invariant of the implemented I map, not a claim about
+other mathematical transformations. In particular, a three-odd source
+cannot be a source row of this actual recovery map, and a source with a
+nonempty residual path cannot be an input row of this full-cover map.
+
+For a particular designated root v and borrowed pair {a,b}, the actual
+I edge still requires one of the two F attachment patterns:
+[
+F(operatorname{pred}_Q(v),a)land F(b,operatorname{succ}_Q(v)),
+quad	ext{or}quad
+F(operatorname{pred}_Q(v),b)land F(a,operatorname{succ}_Q(v)).
+]
+Each legal attachment has its two directed output orientations. This
+section records the necessary edge condition; it does not rerun the
+previous I incidence audit.
+
+### 57.3 The additional positive T10 withdrawal gate
+
+The actual positive R25 selector is derived from the fixed root/deletion
+signature table in
+`research/round62_zero_root_pairing/r62_pairing_primitives.py`,
+blob `02ef6b913ac69f7e164c58ea49c86c3eb99bae70`.
+For the T10 component, the selected signature is:
+- selected R25 root 10;
+- support (T=(0,8,7,9,10));
+- per-direction weight (1/2);
+- the selected borrowed pair is the third, ordinary-endpoint matching
+  pair, leaving residual matching ({(0,8),(7,9)}).
+
+The two endpoint attachment orders and two directed even-cycle
+orientations give four distinct physical R25 pool keys. On the closed
+T10 component (ho_t=1) at each, so the source withdrawal is
+[
+ell_s=sum_{tin P_s}ho_t f_{st}=4f_s.
+]
+This is one source-row withdrawal, not four separate row balances.
+
+The actual R52 recovery policy in the same generator is:
+- for (|Q|=3), choose the designated core matching pair and use its
+  four legal I outputs;
+- for (|Q|=13), use every ordinary root whose two cyclic neighbours
+  are ordinary, and every matching pair; each root/pair contributes
+  the two endpoint orders and two output directions;
+- if no such ordinary root exists, the code emits no recovery edge.
+  The source loss is then not silently treated as restored.
+
+For each source, the edge allocation is the actual (ell_s) divided
+by its number of generated recovery edges. Thus any proposed competitor
+to a *specific recovery receiver* must match the complete target key,
+the selected root, the borrowed matching pair, both F attachment edges,
+and the direction. It must also be charged against that receiver's
+actual H/S0/SK/SW ledger. A same-shape source is not by itself a
+same-key competitor.
+
+### 57.4 Reproducible source-domain contract and exact-SHA run
+
+New checker:
+`research/round62_t10_map_domain/audit_t10_map_source_domain.py`,
+blob `pending-readback`.
+
+New workflow:
+`.github/workflows/narayanan-r62-t10-map-domain.yml`.
+
+It reads only the pinned 1,440-key receiver manifest, checks complete
+key uniqueness and the four-C5/C4+C14/two-domino profile, and derives
+the two necessary R52-I source shapes above. It does not enumerate
+inverse I slots or repeat §55/§56. Its output distinguishes the
+implemented five-odd/empty-path source domain from hypothetical
+unimplemented operations.
+
+Exact-SHA run
+[48472532691](https://github.com/hang4309/open-math-research/actions/runs/48472532691),
+job `148900048732`, trigger SHA
+`4b1df4d88fe71e9c55239faab178f03dd4e6413c`. At this handoff write
+the run was QUEUED; no execution log or artifact is claimed. Update
+after the actual job and independently rehashed artifact are read.
+
+### 57.5 First remaining branch and exact scope distinction
+
+The implemented T10 recovery map has a closed source domain: five odd
+cycles, empty residual path, the stated matching/even-skeleton normal
+form, the positive T10 R25 selector, and the R52 I recovery policy.
+This proves only what the current algorithm itself can produce.
+
+It does not prove that every conceivable non-I construction is
+impossible. The documented three-odd S split is already excluded by
+§56's actual root-to-target-C5 F-edge test. A different, undocumented
+three-odd transformation has no production definition in the
+repository, so no F-edge predicate, source weight, or inverse rule can
+be derived for it. Likewise, a nonempty-residual-path operation that
+consumes or rearranges the old path is not defined by the current T10
+map and remains unclassified.
+
+Therefore the first remaining branch is an explicitly defined
+three-odd or nonempty-path non-I production rule, if one is to be
+introduced; absent such a definition, it is not valid to infer zero
+same-key traffic. The unknown external mass remains unknown.
+
+The per-column unknown external-flow bound (2801/20210), globally
+accepted (1440/43) restoration, and arbitrary-n Narayanan inequality
+remain OPEN. No Lean formalization or Lean run was performed. No main,
+CRIM, Draft PR #5, R63, issue reply/closure, or email action was
+performed.
