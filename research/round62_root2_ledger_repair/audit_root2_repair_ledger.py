@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile the 720 zero-exit R21 rows with a root-2 finite row repair."""
-import hashlib, json, sys
+import copy, hashlib, json, sys
 from collections import Counter, defaultdict
 from fractions import Fraction as Q
 from pathlib import Path
@@ -16,6 +16,162 @@ PRODUCTION_BLOB = "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
 def need(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def edge_identity(edge):
+    op = edge["operation"]
+    return (edge["source_id"], core.physical_key(edge["target_key"]),
+            op["root"], repr(op["borrowed_pair"]),
+            op["endpoint_order"], op["directed_output_direction"])
+
+def verify_joint_repair(new_edges, old_edges, fixed, source_rows, zero_ids,
+                        candidates, source_candidate_keys, old_by_source,
+                        old_by_target, candidate_base_load):
+    """Single positive/negative verifier for source rows, directed edges and columns."""
+    need(len(old_edges) == 46080, "old R52 table edge count changed")
+    old_mass = sum((Q(x["per_exit_restore"]) for x in old_edges), Q(0))
+    need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
+         "old R52 table mass changed")
+    need(all(old_by_source[sid] == Q(source_rows[sid]["source_loss"])
+             for sid in set(source_rows) - zero_ids),
+         "old source row restoration changed")
+    need(all(old_by_source[sid] == 0 for sid in zero_ids),
+         "zero-exit source already has old recovery mass")
+    need(all(old_by_target[k] == 0 for k in candidates),
+         "candidate key already has old recovery flow")
+
+    identities = [edge_identity(x) for x in new_edges]
+    need(len(identities) == len(set(identities)),
+         "duplicate repair edge booking")
+
+    source_increment = defaultdict(Q)
+    target_increment = defaultdict(Q)
+    target_sources = defaultdict(set)
+    target_edge_count = Counter()
+    source_edge_count = Counter()
+
+    for edge in new_edges:
+        sid = edge["source_id"]
+        need(sid in zero_ids, f"repair edge source {sid} is not a zero-exit source")
+        source = source_rows[sid]
+        op = edge["operation"]
+        need(edge["source_key"] == source["source_key"],
+             f"repair edge source-key receipt mismatch for {sid}")
+        q = tuple(map(core.freeze, source["source_key"]["Q"]))
+        matching = tuple(tuple(map(core.freeze, p)) for p in source["source_key"]["matching"])
+        retained_even = tuple(tuple(map(core.freeze, c)) for c in source["source_key"]["retained_even"])
+        rooted_q = tuple(map(core.freeze, op["rooted_Q"]))
+        need(rooted_q[0] == 2 and rooted_q in
+             {q[i:] + q[:i] for i in range(len(q))},
+             f"repair edge root/rotation mismatch for {sid}")
+        borrowed = tuple(tuple(map(core.freeze, p)) for p in [op["borrowed_pair"]])[0]
+        need(core.pair_key(borrowed) in {core.pair_key(p) for p in matching},
+             f"repair edge borrowed pair is not in source matching for {sid}")
+        ep = op["endpoint_order"]
+        dr = op["directed_output_direction"]
+        need(ep in (0, 1) and dr in (0, 1),
+             f"repair edge endpoint/direction code invalid for {sid}")
+        outputs = core.forward_outputs(rooted_q, matching, core.SATELLITES,
+                                       retained_even, borrowed)
+        matches = [x for x in outputs if x[1] == ep and x[2] == dr]
+        need(len(matches) == 1,
+             f"repair edge has no unique production forward output for {sid}")
+        actual_key, _, _, directed = matches[0]
+        supplied_key = core.physical_key(edge["target_key"])
+        need(actual_key == supplied_key,
+             f"repair edge directed output does not match complete target key for {sid}")
+        need(all(core.F(directed[j], directed[(j+1) % len(directed)])
+                 for j in range(len(directed))),
+             f"repair edge has a non-F directed cycle for {sid}")
+        need(all(all(core.F(c[j], c[(j+1) % len(c)]) for j in range(len(c)))
+                 for c in core.SATELLITES),
+             f"repair edge retained satellite is not F-legal for {sid}")
+        need(all(core.F(a, b) for a, b in matching
+                 if core.pair_key((a, b)) != core.pair_key(borrowed)),
+             f"repair edge residual matching is not F-legal for {sid}")
+        need(supplied_key in candidates,
+             f"repair edge target is not one of the 1,440 complete candidate keys")
+        need(Q(edge["baseline_edge_weight"]) == Q(1, 86),
+             f"repair edge baseline weight changed for {sid}")
+        increment = Q(edge["repair_increment"])
+        need(increment > 0, f"repair edge has nonpositive increment for {sid}")
+        need(Q(edge["final_same_source_edge_weight"]) ==
+             Q(edge["baseline_edge_weight"]) + increment,
+             f"repair edge final same-source weight receipt mismatch for {sid}")
+        source_increment[sid] += increment
+        target_increment[supplied_key] += increment
+        target_sources[supplied_key].add(sid)
+        target_edge_count[supplied_key] += 1
+        source_edge_count[sid] += 1
+
+    # Check target capacities before exact edge-weight assertions so the
+    # over-capacity mutation exercises the actual column guard.
+    for key, target_row in candidates.items():
+        need(target_sources[key] == set(target_row["source_ids"])
+             and len(target_sources[key]) == 2,
+             "candidate target does not receive exactly its two manifest source rows")
+        need(target_edge_count[key] == 2,
+             "candidate target repair edge count is not two")
+        final_load = candidate_base_load[key] + target_increment[key]
+        need(final_load <= 1,
+             f"candidate column over capacity: {final_load}")
+        need(target_increment[key] == Q(1, 43),
+             "candidate column repair increment is not 1/43")
+
+    for sid in zero_ids:
+        need(source_edge_count[sid] == 4,
+             f"repair source row {sid} does not have four distinct outputs")
+        need(source_increment[sid] == Q(source_rows[sid]["source_loss"]) == Q(2, 43),
+             f"repair source row {sid} does not receive exactly its withdrawn loss")
+        need(Q(82, 86) + source_increment[sid] == 1,
+             f"repair source row {sid} is not conserved to one")
+
+    need(len(new_edges) == 2880, "root-2 repair edge count changed")
+    need(len(target_increment) == 1440, "root-2 repair misses candidate columns")
+    need(sum(source_increment.values(), Q(0)) == Q(1440, 43),
+         "root-2 repair total mass is not 1440/43")
+    return {
+        "verified_edges": len(new_edges),
+        "verified_sources": len(source_increment),
+        "verified_candidate_columns": len(target_increment),
+        "repair_mass": str(sum(source_increment.values(), Q(0))),
+        "all_source_rows_conserved": True,
+        "all_candidate_columns_within_capacity": True,
+    }
+
+def run_same_entry_negative_controls(new_edges, old_edges, fixed, source_rows,
+                                     zero_ids, candidates, source_candidate_keys,
+                                     old_by_source, old_by_target, candidate_base_load):
+    controls = {}
+    def rejected(name, mutated, expected):
+        try:
+            verify_joint_repair(mutated, old_edges, fixed, source_rows, zero_ids,
+                                candidates, source_candidate_keys, old_by_source,
+                                old_by_target, candidate_base_load)
+        except ValueError as exc:
+            need(expected in str(exc),
+                 f"{name} rejected for wrong reason: {exc}")
+            controls[name] = {"rejected": True, "diagnostic": str(exc)}
+            return
+        raise ValueError(f"negative control {name} unexpectedly accepted")
+
+    rejected("missing_edge", new_edges[:-1], "does not have four distinct outputs")
+
+    wrong_direction = copy.deepcopy(new_edges)
+    wrong_direction[0]["operation"]["directed_output_direction"] = (
+        1 - wrong_direction[0]["operation"]["directed_output_direction"])
+    rejected("direction_mismatch", wrong_direction,
+             "directed output does not match complete target key")
+
+    duplicate_booking = copy.deepcopy(new_edges)
+    duplicate_booking.append(copy.deepcopy(new_edges[0]))
+    rejected("duplicate_booking", duplicate_booking, "duplicate repair edge booking")
+
+    over_capacity = copy.deepcopy(new_edges)
+    over_capacity[0]["repair_increment"] = str(Q(1, 86) + Q(1, 5))
+    over_capacity[0]["final_same_source_edge_weight"] = str(Q(1, 86) + Q(1, 86) + Q(1, 5))
+    rejected("over_capacity", over_capacity, "candidate column over capacity")
+    return controls
 
 def main(fixed_path, structural_path, report_path, edge_path):
     fixed_raw = Path(fixed_path).read_bytes()
@@ -85,6 +241,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
     source_final_row_mass = {}
     pool_withdrawal = defaultdict(Q)
     candidate_increment = defaultdict(Q)
+    candidate_base_load = {}
 
     for zero in zero_rows:
         sid = zero["source_id"]
@@ -281,11 +438,20 @@ def main(fixed_path, structural_path, report_path, edge_path):
              "candidate original H does not include short and long rows exactly once")
         # H_long remains in the original baseline. It is not removed or re-added.
         baseline = Q(target_row["H"]) + Q(target_row["S0"]) + Q(target_row["SK"])
+        candidate_base_load[key] = baseline
         final = baseline + candidate_increment[key]
         need(final == Q(17409, 20210) and final <= 1,
              "candidate final load after root-2 repair exceeds capacity")
         need(Q(1) - final == Q(2801, 20210),
              "candidate post-repair residual is not 2801/20210")
+
+    # The same verifier validates the positive ledger and all four negative controls.
+    joint_verification = verify_joint_repair(
+        new_edges, old_edges, fixed, source_rows, zero_ids, candidates,
+        source_candidate_keys, old_by_source, old_by_target, candidate_base_load)
+    negative_controls = run_same_entry_negative_controls(
+        new_edges, old_edges, fixed, source_rows, zero_ids, candidates,
+        source_candidate_keys, old_by_source, old_by_target, candidate_base_load)
 
     # Existing R52 recovery table is preserved verbatim; it is not counted again.
     old_mass = sum((Q(x["per_exit_restore"]) for x in old_edges), Q(0))
@@ -386,6 +552,8 @@ def main(fixed_path, structural_path, report_path, edge_path):
             "P_s_keys_are_already_rho1_replaced": True,
             "P_s_keys_are_not_withdrawn_a_second_time": True,
         },
+        "same_entry_joint_verification": joint_verification,
+        "same_entry_negative_controls": negative_controls,
         "root2_repair_edges": {
             "count": len(new_edges),
             "unique_complete_directed_candidate_keys": len(candidates),
