@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "round62_one_column
 import r62_t10_independent_fixed_point as prod
 
 FIXED_SHA = "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
-SUMMARY_SHA = "77d8ee5779d88edc5947e7089df49c5f3d347db5"
+SUMMARY_GIT_BLOB_SHA1 = "77d8ee5779d88edc5947e7089df49c5f3d347db5"
 PRODUCTION_MODULE_BLOB = "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
 
 # Q is disjoint from M and E.  E is a 14-cycle whose consecutive edges are
@@ -265,8 +265,11 @@ def main(fixed_path: str, report_path: str) -> None:
 
     summary_path = Path("audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json")
     summary_raw = summary_path.read_bytes()
-    summary_sha = hashlib.sha256(summary_raw).hexdigest()
-    need(summary_sha == SUMMARY_SHA, "historical aggregate summary blob bytes changed")
+    summary_blob_sha1 = hashlib.sha1(
+        b"blob " + str(len(summary_raw)).encode("ascii") + b"\\0" + summary_raw
+    ).hexdigest()
+    need(summary_blob_sha1 == SUMMARY_GIT_BLOB_SHA1,
+         "historical aggregate summary Git blob SHA-1 mismatch")
     historical_summary = json.loads(summary_raw)
 
     q, m, e = SOURCE_Q, SOURCE_M, RETAINED_EVEN
@@ -334,7 +337,7 @@ def main(fixed_path: str, report_path: str) -> None:
         },
         "historical_aggregate": {
             "path": str(summary_path),
-            "git_blob_sha": SUMMARY_SHA,
+            "git_blob_sha1": SUMMARY_GIT_BLOB_SHA1,
             "status": historical_summary["status"],
             "reported_external_pool_affected_source_rows":
                 historical_summary["external_pool_affected_sources"],
