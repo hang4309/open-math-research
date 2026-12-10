@@ -29,7 +29,7 @@ jobs:
           test "$(git rev-parse HEAD:research/round62_one_column/r62_t10_independent_fixed_point.py)" = \
             "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
           test "$(git rev-parse HEAD:research/round62_root2_ledger_repair/profile_root2_audit_cost.py)" = \
-            "b371c89274153b5c4bbffb62d3e4cedec9dd0022"
+            "33c4b214c9ae76b418132932c4b78e3d0100dc6e"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
