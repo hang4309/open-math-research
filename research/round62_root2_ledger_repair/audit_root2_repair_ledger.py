@@ -60,6 +60,9 @@ def main(fixed_path, structural_path, report_path, edge_path):
         need(sig not in old_edge_signatures, "duplicate old recovery edge identity")
         old_edge_signatures.add(sig)
     need(len(old_edges) == 46080, "old recovery edge count changed")
+    need(len(fixed["receiver_columns"]) == 21600
+         and all(x["capacity_pass"] for x in fixed["receiver_columns"]),
+         "an existing R52 receiver column is not capacity-feasible")
     need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
          "old recovery mass differs from fixed-point receipt")
 
@@ -121,6 +124,8 @@ def main(fixed_path, structural_path, report_path, edge_path):
                         "directed_even": directed,
                     })
         need(len(outputs) == 86, f"source {sid}: expected 86 actual I outputs")
+        need(Q(len(outputs)) * Q(row["f_s"]) == 1,
+             f"source {sid}: original normalized I row does not sum to one")
         output_keys = [x["key"] for x in outputs]
         need(len(set(output_keys)) == 86, f"source {sid}: duplicate full directed I output")
         source_output_keys[sid] = set(output_keys)
@@ -150,6 +155,9 @@ def main(fixed_path, structural_path, report_path, edge_path):
              f"source {sid}: root-2 repair does not use the selected T10 domino")
         need(not (repair_keys & recorded_pool_keys),
              f"source {sid}: repair outputs overlap the already-withdrawn R25 pool keys")
+        need({(x["endpoint_order"], x["direction"]) for x in repair_hits} ==
+             {(0, 0), (0, 1), (1, 0), (1, 1)},
+             f"source {sid}: root-2 repair does not contain both endpoint orders and both directions")
         source_candidate_keys[sid] = repair_keys
         source_pool_keys[sid] = recorded_pool_keys
 
@@ -196,11 +204,18 @@ def main(fixed_path, structural_path, report_path, edge_path):
 
         # The four P_s edges were already removed by the R25 pool withdrawal (rho=1).
         # Do not subtract them a second time. Their loss is exactly the row deficit.
+        source_loss_from_pools = Q(0)
         for pkey in recorded_pool_keys:
             pool = pool_rows[pkey]
-            need(Q(pool["rho_t"]) == 1 and Q(pool["post_withdrawal_load"]) == 1,
+            need(Q(pool["rho_t"]) == 1 and Q(pool["h_t"]) == 1
+                 and Q(pool["post_withdrawal_load"]) == 1,
                  f"source {sid}: P_s pool is not already closed by its R25 replacement")
+            need(Q(pool["H_t"]) + Q(pool["S0"]) + Q(pool["SK"]) + Q(pool["SW"]) == 1,
+                 f"source {sid}: P_s pool original column ledger does not sum to one")
+            source_loss_from_pools += Q(pool["rho_t"]) * Q(row["f_s"])
             pool_withdrawal[pkey] += Q(1, 86)
+        need(source_loss_from_pools == Q(row["source_loss"]) == Q(2, 43),
+             f"source {sid}: pool withdrawal does not equal its row deficit")
 
         need(len(outputs) - len(recorded_pool_keys) == 82,
              f"source {sid}: post-pool row has wrong number of surviving old edges")
