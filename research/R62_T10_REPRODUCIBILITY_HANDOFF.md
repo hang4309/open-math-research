@@ -7701,8 +7701,15 @@ are not present as byte-verifiable files in this branch.
 
 The read-only blocker script
 (audit/narayanan01/r62_full_t10/reproduce_r62_t10_blockers.py,
-blob 23f7708ba72b614cf68cbba4a3ab3bb2c3f4531d) documents the exact
-unit discrepancy: 129,600 total pool-affected inverse incidences minus
+blob 23f7708ba72b614cf68cbba4a3ab3bb2c3f4531d) was itself executed in
+Run 47819912500, job 146631455891, on exact checkout
+c39e6849277541975c77897e8462c6b244624591. The job completed SUCCESS
+as a blocker reproduction, not as a closure pass. Its actual log reports
+closure_import_blocker=REPRODUCED, row_level_reconciliation=NOT_PROVIDED,
+root10_source_output_hash=NOT_REPRODUCED,
+exact_branch_source_closure=BLOCKED, and
+capacity_certificate_scope=WITHDRAWN_FROM_GLOBAL_CLAIM. It records the
+following unit discrepancy: 129,600 total pool-affected inverse incidences minus
 25,920 external incidences gives 103,680 internal inverse incidences;
 the withdrawn certificate records 92,160 source-to-receiver recovery
 edges, leaving a difference of 11,520. It separately reports 11,520
@@ -7786,7 +7793,9 @@ repair manifest: 720/720 key matches, zero ID mismatches, zero missing
 keys on either side, and exactly four repair edges per source ID. This
 cross-artifact match confirms that the active-P_s C14 class is inside
 the pinned 5,760-row population used by the exact-production repair,
-not an additional external source class.
+not an additional external source class. The exact-production report has
+2,880 repair edges, all with increment 1/86; each of the 720 matched
+source IDs has exactly four exits, conserving its 2/43 source loss.
 
 ### 64.3 Exact exclusion proved, and its limit
 
