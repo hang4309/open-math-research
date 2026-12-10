@@ -6741,3 +6741,167 @@ job `148900048732`, trigger SHA
 QUEUED; no remote success or artifact is claimed. The local report is
 not substituted for CI. The earlier actual related CI remains §56 Run
 `48470183195`, which verified the documented non-I exclusions.
+
+
+## 58. Recomputed actual allocator flow into the 1,440 root-2 keys — 2026-12-10
+
+### 58.1 Exact inputs and production-code pin
+
+This continuation starts from §57 tip
+`52c5815d888ecb1ddc4a07af266bc470ff099d59`. No §55–57 audit was
+rerun. Inputs are the already sealed artifacts:
+- actual fixed-point JSON SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- 1,440 structural candidate JSON SHA-256
+  `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+
+The production allocator source is
+`research/round62_one_column/r62_t10_independent_fixed_point.py`,
+Git blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`. The new audit
+imports that exact module and re-executes its two recovery branches;
+it does not use `existing_actual_Delta`, the stored candidate-edge
+intersection flag, or the stored `actual_recovery_edges` as the source
+of its candidate-flow conclusion.
+
+### 58.2 Unique actual production entries and weights
+
+The actual R62 fixed-point allocator has these recovery entries:
+
+1. **Short-core entry.** For a source with `|Q|=3`, require exactly two
+   all-core matching pairs, choose the canonical minimum pair, root at
+   `Q[0]`, and generate the two endpoint attachment orders and two
+   directed output orientations. It writes the complete target physical
+   key (root, all four retained satellite C5s, retained even cycle, new
+   directed even cycle, and residual matching). The source's one loss
+   `ell_s` is divided over its four outputs, so each edge is
+   `ell_s/4`.
+
+2. **Long-ordinary entry.** For `|Q|=13`, use every ordinary vertex
+   whose two cyclic neighbours are ordinary, and every matching pair.
+   Each eligible root/pair generates both endpoint orders and both
+   directions. The source's one loss is divided by its complete number
+   of generated outputs.
+
+3. **Zero-ordinary-root entry.** If a long source has no eligible ordinary
+   root, the actual code emits no recovery edge. Its positive source loss
+   remains open; no synthetic core-root edge is silently inserted.
+
+For every source, the audit recomputes its pool withdrawal from the pinned
+pool rows:
+`ell_s = sum_{p in P_s} rho_p * f_s`.
+It then rebuilds the exact target keys and edge weights from the production
+branches and compares them with the stored edge receipts.
+
+### 58.3 Recomputed actual allocator census and complete receiver reconciliation
+
+The deterministic reconstruction gives:
+- 5,760 unique source rows;
+- exit-count histogram: 2,880 sources with 4 exits, 1,440 with 12,
+  720 with 24, and 720 with zero exits;
+- 46,080 positive recovery edges: 11,520 `short-core` and
+  34,560 `long-ordinary`;
+- short-core roots are all core root 10; long-ordinary roots are
+  ordinary vertices o5 through o9;
+- the 720 zero-exit sources are exactly the sealed zero-ordinary-root
+  long rows;
+- total source loss recomputed: `1800720/3311`;
+- actual positive restoration recomputed: `1689840/3311`;
+- zero-exit open mass recomputed: `1440/43`.
+
+The rebuilt edge multiset (source ID, operation kind, root, borrowed
+pair, endpoint order, direction, and complete directed receiver key)
+equals the stored 46,080-edge multiset exactly. Every stored positive
+per-exit weight equals `ell_s / generated_exit_count`. The audit also
+recomputes `Delta_t` and incoming edge count for all 21,600 actual
+receiver columns; both match the fixed-point receiver ledger exactly.
+
+### 58.4 Result for the 1,440 candidate keys: actual versus proposed flow
+
+All 1,440 candidate keys have core singleton root 2 and matching
+`{(0,8),(7,9)}). The recomputed fixed allocator has:
+- zero positive edge records whose complete receiver key is one of the
+  1,440 candidates;
+- zero actual positive inflow per candidate key;
+- zero actual positive inflow in total over the candidate set.
+
+This is not inferred from a stored zero-Delta field. It follows from
+rebuilding all 46,080 production outputs. The only actual production
+roots are core root 10 in the short branch and ordinary roots in the
+long branch; no candidate root-2 key is emitted. The 720 source IDs
+attached to the candidate manifest are precisely the zero-exit long
+sources, so the fixed long-ordinary branch emits no edge for them.
+
+The proposed root-2 repair is a different edge family and is not present
+in the fixed allocator's 46,080 records. Its proposed arithmetic remains:
+two zero-exit source rows per candidate, each with loss `2/43`,
+each assigning `pi=1/4` to that candidate, hence `1/86` per source
+and `1/43` per candidate. This is a proposed new allocation, not an
+already-booked actual flow.
+
+The exact candidate column ledger is
+`H=91/215`, `S0=12/47`, `SK=15/94`,
+`SW=3271/20210`. After the proposed `1/43`, the arithmetic remainder
+is `2801/20210`. With the current fixed allocator's recomputed inflow
+zero, the candidate's current booked recovery increment is zero; the
+proposed `1/43` must be kept separate.
+
+### 58.5 First remaining allocation entry: ROUND36 residual redistribution
+
+This closes the positive-flow coverage of the **implemented fixed R62
+recovery allocator** and the proposed root-2 repair's bookkeeping
+distinction. It does not close every allocation permitted by the broader
+ROUND36 residual network.
+
+ROUND36 §§2–3 defines a separate residual-flow mechanism on selected old
+rows and allowed old source-to-column edges, with reverse capacities
+`f_st`, forward ceilings `u_st-f_st`, and one residual capacity
+`r_t` per target column. That mechanism is not an extra list of
+positive edges in the fixed-point generator and has no completed
+1,440-column R36 flow/cut certificate in this checkpoint.
+
+For the candidate keys, the known qualified inverse relation has the
+already established 8 short C4 slots and 2 long C14 slots. The short
+sources have empty selected-pool sets; the two long sources are the
+paired zero-root rows. This identifies the known R21 row identities
+that can directly meet these columns. It does not by itself bound
+rerouting through those rows or intermediate columns under an arbitrary
+R36 residual flow. Nor does it exclude an unlisted non-I production
+mechanism.
+
+Thus the first remaining entry is the actual R36 residual-flow allocation
+on this selected row/column relation: it needs a concrete flow and
+receiver receipts, or a cut certificate that bounds its net increment
+at each of the 1,440 keys. The broader unknown non-I source family
+remains separately unclassified. No unknown traffic is assigned zero.
+
+### 58.6 Executable checkpoint and remote CI state
+
+New checker:
+`research/round62_actual_allocator_audit/audit_r62_actual_allocator_coverage.py`,
+blob `5fb53214d746ca6a33793d13a994426be18e2df3`.
+
+New exact-SHA workflow:
+`.github/workflows/narayanan-r62-actual-allocator-audit.yml`,
+blob `8c389e8dde331ef9639c025638b36fdba517e34c`.
+
+The local deterministic reconstruction against the two pinned JSON inputs
+passed. Its local report SHA-256 is
+`40d3ff3f014a994699f58bda3050096ceb25cf5aaef2cc847bf7d05e59f75733`.
+The local prototype used the same F and forward-output definitions as the
+pinned production module; the exact committed script is separately
+scheduled below.
+
+The corrected workflow run is
+[48475824200](https://github.com/hang4309/open-math-research/actions/runs/48475824200),
+job `148911009289`, trigger SHA
+`f6d2b29b228926fae398fe1a24f2da257e03cb24`. At this handoff update it
+is QUEUED; no remote execution log, report artifact, or artifact digest
+is claimed. The preceding workflow-file commit
+`41cb7c97d2c887ce1c16bac0cf20d1f552f59599` had an escaping defect in
+GitHub expression literals and is superseded by the corrected workflow
+blob above. Do not use its run as evidence.
+
+No Lean formalization or Lean run was performed. The unknown external
+flow bound `2801/20210`, global `1440/43) restoration, and arbitrary-n
+Narayanan inequality remain OPEN. No main, CRIM, Draft PR #5, R63,
+issue reply/closure, or email action was performed.
