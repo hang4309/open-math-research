@@ -6523,11 +6523,33 @@ families separately; it does not convert the static
 
 The exact-SHA run is
 [48470183195](https://github.com/hang4309/open-math-research/actions/runs/48470183195),
-job `148892140958`, trigger SHA
-`7651e4ac4e708bb0e9059a38c7dbeecb5a747aa2`. At this HANDOFF write it
-was still QUEUED; no execution log, report, artifact, or artifact hash is
-claimed. Update this section after the completed job log and artifact are
-read and independently rehashed.
+job `148892140958`: SUCCESS. Trigger SHA and actual checkout SHA both
+equal `7651e4ac4e708bb0e9059a38c7dbeecb5a747aa2`. The actual job log
+confirms pinned input download/hash, Python 3.12.16, both py_compile
+steps, the all-1,440-key F-predicate reconstruction, exact checkout-SHA
+equality, and artifact upload.
+
+The successful report records zero S inverse candidates, zero C inverse
+candidates, zero P-triangle candidates, zero triangle-split candidates,
+and zero zero-domino inverse candidates across all 1,440 keys. Every key
+has zero root-F-neighbors in its four target odd cycles. Every zero-domino
+support U has induced F-degree multiset `(0,1,1,2,2)`. The reconstructed
+F graph is 43 vertices, 232 edges, one component.
+
+Artifact `16365074797` was downloaded and independently rehashed:
+- ZIP: 69,128 bytes, SHA-256
+  `64d23eb169ff69cea8add86b310538bd2f88c7080f3a4966e7b0be4a09807a0f`;
+- JSON: 961,587 bytes, SHA-256
+  `f2a20e0ea49dc65124fb478652d5ab8ad90bea537ac926451bb630ec0fdeb98d`;
+- log: 5,726 bytes, SHA-256
+  `6bc7e2a17ced3c597e87115563d554a573e3637630335693a49d3d6024d4924d`;
+- SHA receipt: 108 bytes, SHA-256
+  `845fefd2ba876eafb452aafd48dc62640f9b46a7e5f5f11c9659d9affef9157b`.
+
+This is a Python structural audit, not a Lean run. It validates the
+necessary local inverse predicates of the documented S/C/P, zero-domino
+and triangle-split definitions; the modern A/B/P/J and MAIN exclusions
+use their separately cited analytic output-spectrum definitions.
 
 ### 56.5 First remaining branch and theorem boundary
 
