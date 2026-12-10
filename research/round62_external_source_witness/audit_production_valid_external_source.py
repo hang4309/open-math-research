@@ -266,7 +266,7 @@ def main(fixed_path: str, report_path: str) -> None:
     summary_path = Path("audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json")
     summary_raw = summary_path.read_bytes()
     summary_blob_sha1 = hashlib.sha1(
-        b"blob " + str(len(summary_raw)).encode("ascii") + b"\\0" + summary_raw
+        b"blob " + str(len(summary_raw)).encode("ascii") + b"\0" + summary_raw
     ).hexdigest()
     need(summary_blob_sha1 == SUMMARY_GIT_BLOB_SHA1,
          "historical aggregate summary Git blob SHA-1 mismatch")
