@@ -1,0 +1,52 @@
+{
+  "status": "LOCAL_INDEPENDENT_ROOT2_REPAIR_REPLAY_PASSED",
+  "branch": "narayanan-01-20261201",
+  "starting_head": "6869864e4891a40515abe266cc0b4be9839015cb",
+  "production_allocator_blob": "8414f6f64cd8aa2edad910a9a8df6fc457db40c4",
+  "inputs": {
+    "fixed_point_json_sha256": "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78",
+    "candidate_json_sha256": "9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb",
+    "r36_artifact_id": 16369797164,
+    "r36_artifact_zip_bytes": 570076,
+    "r36_artifact_zip_sha256": "6c91d4a41c36e84e61052154bbdd133ebe2e04d550a242f7b2bbc40fc6d5ed20"
+  },
+  "repair": {
+    "zero_exit_r21_rows": 720,
+    "directed_i_outputs_per_row": 86,
+    "withdrawn_r25_pool_outputs_per_row": 4,
+    "new_root2_outputs_per_row": 4,
+    "new_root2_edges": 2880,
+    "new_edge_weight": "1/86",
+    "source_deficit_per_row": "2/43",
+    "total_repaired_mass": "1440/43",
+    "candidate_keys": 1440,
+    "new_inflow_per_candidate": "1/43",
+    "candidate_final_load": "17409/20210",
+    "candidate_remaining_capacity": "2801/20210",
+    "source_rows_per_candidate": 2,
+    "source_directions_per_group": 2,
+    "groups": 360
+  },
+  "row_and_column_reconciliation": {
+    "post_pool_row_mass_per_repaired_source": "82/86",
+    "post_repair_row_mass_per_repaired_source": "82/86+4/86=1",
+    "old_r52_edges_unchanged": 46080,
+    "old_r52_restoration": "1689840/3311",
+    "old_r52_restored_rows": 5040,
+    "new_root2_restoration": "1440/43",
+    "total_source_loss": "1800720/3311",
+    "combined_restoration": "1800720/3311",
+    "all_5760_rows_restored_once": true,
+    "all_old_receiver_columns_remain_capacity_pass": true,
+    "candidate_keys_have_zero_old_r52_edges": true,
+    "r25_pool_keys_already_closed_and_not_withdrawn_again": true
+  },
+  "local_prototype_outputs": {
+    "report_sha256": "193397fefd6119597433cc6d84be127a500ff2fd88513a6fda5fc0c1fe240c65",
+    "edge_manifest_sha256": "2cd7a46140527412170cd99650f3f59aa6ad389ce2cf01a612a7c980027d3da9",
+    "edge_manifest_bytes": 2606400
+  },
+  "scope": "The exact 5,760-row reachable fixed-point population only. This does not cover the historical external 11,520 source rows, undocumented non-I constructions, or arbitrary n.",
+  "remote_ci": "NOT_RUN_FOR_THIS_CHECKPOINT; GitHub Actions [skip ci] is used on the handoff/receipt commit to avoid triggering the repository's broad legacy workflow set. The local replay used byte-pinned artifacts and a local mirror of the committed production primitives.",
+  "lean": "NOT_RUN"
+}
