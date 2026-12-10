@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile the 720 zero-exit R21 rows with a root-2 finite row repair."""
-import copy, hashlib, json, sys
+import copy, hashlib, json, sys, time
 from functools import lru_cache
 from collections import Counter, defaultdict
 from fractions import Fraction as Q
@@ -253,6 +253,16 @@ def regenerate_all_old_source_outputs(source_rows):
     return expected, counts, per_exit
 
 def main(fixed_path, structural_path, report_path, edge_path):
+    stage_started = time.perf_counter()
+    stage_last = stage_started
+    stage_timings = {}
+    def mark_stage(name):
+        nonlocal stage_last
+        now = time.perf_counter()
+        stage_timings[name] = round(now - stage_last, 6)
+        print(f"R62_STAGE {name} seconds={stage_timings[name]}", flush=True)
+        stage_last = now
+
     fixed_raw = Path(fixed_path).read_bytes()
     structural_raw = Path(structural_path).read_bytes()
     fixed_sha = hashlib.sha256(fixed_raw).hexdigest()
@@ -280,6 +290,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
     zero_ids = {x["source_id"] for x in zero_rows}
     need(len(zero_ids) == 720, "zero-exit source IDs are not unique")
     signatures, _ = core.derive_positive_root_signatures()
+    mark_stage("input_load_and_index")
 
     old_edges = fixed["actual_recovery_edges"]
     old_by_target = Counter(core.physical_key(x["receiver_key"]) for x in old_edges)
@@ -344,6 +355,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
         old_columns_recomputed += 1
     need(old_columns_recomputed == 21600,
          "not all 21,600 old receiver columns were independently rebuilt")
+    mark_stage("old_21600_receiver_inverse_ledgers")
     # Serialized source_rows intentionally omit in-memory recovery_edge_count
     # and per_exit_restore. Regenerate both from the exact production rules.
     expected_old_by_source, expected_old_counts, expected_old_per_exit = (
@@ -380,6 +392,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
                  f"old R52 regenerated source row {sid} does not conserve its loss")
     need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
          "old recovery mass differs from fixed-point receipt")
+    mark_stage("old_5040_source_output_replay")
 
     need(len(zero_ids) == 720 and not (zero_ids & set(old_by_source)),
          "a zero-exit row already has old recovery flow")
@@ -544,6 +557,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
         final_mass = Q(82, 86) + Q(4, 86)
         need(final_mass == 1, f"source {sid}: row is not restored to one")
         source_final_row_mass[sid] = final_mass
+    mark_stage("720_root2_source_rebuild_and_edge_generation")
 
     need(len(new_edges) == 2880, "new root-2 repair edge count changed")
     need(len(source_candidate_keys) == 720, "not all zero-exit rows were repaired")
@@ -615,6 +629,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
              "candidate final load after root-2 repair exceeds capacity")
         need(Q(1) - final == Q(2801, 20210),
              "candidate post-repair residual is not 2801/20210")
+    mark_stage("1440_candidate_inverse_ledgers")
 
     # The same verifier validates the positive ledger and all four negative controls.
     joint_verification = verify_joint_repair(
@@ -625,6 +640,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
         new_edges, old_edges, fixed, source_rows, zero_ids, candidates,
         source_candidate_keys, old_by_source, old_by_target, candidate_base_load,
         production_lookup)
+    mark_stage("joint_verifier_and_four_negative_controls")
 
     # Existing R52 recovery table is preserved verbatim; it is not counted again.
     old_mass = sum((Q(x["per_exit_restore"]) for x in old_edges), Q(0))
@@ -731,6 +747,8 @@ def main(fixed_path, structural_path, report_path, edge_path):
         "same_entry_joint_verification": joint_verification,
         "same_entry_negative_controls": negative_controls,
         "performance": {
+            "stage_seconds": stage_timings,
+            "total_seconds_before_serialization": round(time.perf_counter() - stage_started, 6),
             "source_stats_cache": core.source_stats.cache_info()._asdict(),
             "old_receiver_key_set_precomputed_once": True,
             "candidate_source_incidence_reversed_once": True,
@@ -777,6 +795,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
     Path(edge_path).write_text("".join(
         json.dumps(x, sort_keys=True, separators=(",", ":")) + "\n" for x in new_edges
     ))
+    mark_stage("report_and_2880_edge_serialization")
     print(json.dumps({k: v for k, v in report.items() if k != "new_edges"},
                      indent=2, sort_keys=True))
 
