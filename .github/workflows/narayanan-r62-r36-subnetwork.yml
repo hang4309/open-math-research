@@ -1,0 +1,95 @@
+name: Narayanan R62 ROUND36 candidate residual subnetwork
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+    paths:
+      - research/round62_r36_subnetwork/audit_r36_candidate_subnetwork.py
+      - .github/workflows/narayanan-r62-r36-subnetwork.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  r36-candidate-subnetwork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+
+      - name: Verify production allocator source blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:research/round62_one_column/r62_t10_independent_fixed_point.py)" = \
+            "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download pinned fixed-point and candidate inputs
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed /tmp/r62-structure
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          gh run download 48295763957 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-zero-root-pairing-28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c \
+            --dir /tmp/r62-structure
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+          test "$(sha256sum /tmp/r62-structure/r62-zero-root-pairing.json | cut -d' ' -f1)" = \
+            "9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb"
+
+      - name: Compile production primitives and R36 auditor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_one_column/r62_t10_independent_fixed_point.py
+          python -I -m py_compile research/round62_r36_subnetwork/audit_r36_candidate_subnetwork.py
+
+      - name: Reconstruct reverse-reachable R36 relation and weighted cuts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_r36_subnetwork/audit_r36_candidate_subnetwork.py \
+            /tmp/r62-fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-structure/r62-zero-root-pairing.json \
+            /tmp/r62-r36-candidate-report.json \
+            /tmp/r62-r36-old-edges.jsonl | tee /tmp/r62-r36-candidate.log
+          sha256sum /tmp/r62-r36-candidate-report.json | tee /tmp/r62-r36-candidate-report.sha256
+          sha256sum /tmp/r62-r36-old-edges.jsonl | tee /tmp/r62-r36-old-edges.sha256
+
+      - name: Verify exact checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+
+      - name: Upload R36 candidate subnetwork evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-r36-candidate-subnetwork-\${{ github.sha }}
+          path: |
+            /tmp/r62-r36-candidate-report.json
+            /tmp/r62-r36-old-edges.jsonl
+            /tmp/r62-r36-candidate.log
+            /tmp/r62-r36-candidate-report.sha256
+            /tmp/r62-r36-old-edges.sha256
+          if-no-files-found: error
+          compression-level: 6
