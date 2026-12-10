@@ -227,7 +227,7 @@ def main(fixed_path, structural_path, output_path):
     reverse_pairs=set()
     for ident in source_records:
         qkey=ident[0]
-        reverse=core.cycle_key((qkey[0],)+tuple(reversed(qkey[1:])))
+        reverse=core.cycle_key(tuple(reversed(qkey)))
         reverse_ident=(reverse,ident[1],ident[2],ident[3])
         need(reverse_ident in source_records,"directed source lacks opposite-orientation partner")
         reverse_pairs.add(tuple(sorted((repr(ident),repr(reverse_ident)))))
