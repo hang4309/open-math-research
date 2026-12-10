@@ -15,6 +15,8 @@ import sys
 from fractions import Fraction as Q
 from pathlib import Path
 
+# python -I omits the repository root and script directory from sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "round62_one_column"))
 import r62_t10_independent_fixed_point as prod
 
 FIXED_SHA = "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
