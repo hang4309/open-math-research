@@ -7277,3 +7277,121 @@ No Lean formalization or Lean run was performed. No historical external
 11,520-row closure, unknown non-I operation bound, or arbitrary-(n)
 Narayanan inequality is claimed. No main, CRIM, Draft PR #5, R63,
 issue reply/closure, or email action was performed.
+
+
+## 61. Exact-production CI for the 5,760-row root-2 finite repair — 2026-12-10
+
+### 61.1 Starting point and exact source pins
+
+This continuation starts from the §60 handoff tip
+`85ddfc15398c54a1c47d028a06e5dab2f3b20646`. No §55–59 audit or
+historical fixed-point generation was rerun.
+
+The actual production allocator module is pinned by Git blob
+`8414f6f64cd8aa2edad910a9a8df6fc457db40c4`:
+`research/round62_one_column/r62_t10_independent_fixed_point.py`.
+
+The strengthened exact-data verifier is
+`research/round62_root2_ledger_repair/audit_root2_repair_ledger.py`,
+blob `6f4969ae34b28a2c9abc8cebc682e0cba38e0248`. It imports the
+production module from the exact checkout; the previous local mirror
+receipt in §60 is not treated as evidence for this checkpoint.
+
+Pinned inputs are the already existing immutable artifacts:
+- fixed-point artifact `16073620534`, from Run `47847555674`,
+  member SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- candidate artifact `16280166914`, from Run `48295763957`,
+  member SHA-256
+  `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+
+### 61.2 What the exact-production checker now does
+
+The checker is run only after the workflow verifies both Git blobs and
+both input member SHA-256 values. It uses the checked-out production
+module's actual `F`, `forward_outputs`, `positive_pool_outputs`,
+`derive_positive_root_signatures`, `inverse_slots`, and physical-key
+normalization.
+
+It independently:
+1. checks every old R52 edge source key, source weight receipt, and
+   per-source allocation count;
+2. rebuilds the actual old-edge `Delta_t) and incoming-edge count from
+   all 46,080 stored old recovery edges;
+3. recomputes the inverse-slot H/S0/SK/SW ledger for all 21,600 old
+   receiver columns, and checks the reconstructed Delta, final load,
+   remaining margin, and capacity against the source records;
+4. recomputes the candidate H/S0/SK/SW ledger from all 36 inverse slots
+   for each of the 1,440 new candidate keys;
+5. regenerates all 86 F-legal directed I outputs for each of the 720
+   zero-exit sources using the exact production forward operation;
+6. replays the actual positive R25 selector and verifies its four
+   already-withdrawn P_s pool keys, root 10, support T, direction weight,
+   (ho=1), and no second withdrawal;
+7. selects the four root-2 outputs, verifies both endpoint orders and
+   both directions, every F edge, complete target physical key, and
+   their existing baseline weight (1/86);
+8. adds exactly one (1/86) repair increment to each of those four
+   existing source-target edges, checks every source row sums to one,
+   every candidate receives exactly two source contributions (1/43),
+   and every candidate column remains at or below capacity.
+
+The same `verify_joint_repair` entrypoint is used for the positive
+reconciliation and four mutation controls:
+- remove one repair edge;
+- flip one output direction while keeping its old target key;
+- duplicate-book one repair edge;
+- raise one repair increment enough to exceed the target column capacity.
+
+The corrected verifier checks the full old receiver ledger, not merely
+the stored `capacity_pass` flag. It is intended to emit the complete
+2,880-edge JSONL plus a report with per-source and per-column checks.
+
+### 61.3 Narrow exact-SHA workflow and current state
+
+Workflow:
+`.github/workflows/narayanan-r62-root2-ledger-repair.yml`,
+blob `f8727eab013690da9b927f33e6675f152ccfd605`.
+
+The corrected narrow run is
+[48488510343](https://github.com/hang4309/open-math-research/actions/runs/48488510343),
+job `148953308537`, exact trigger/checkout SHA
+`886d221afc1950fcbf8f7d25c287e985ccb78233`. At this HANDOFF write
+it is QUEUED. There is no execution log, report, repair-edge manifest,
+or remote artifact digest yet. No CI success is claimed.
+
+Two earlier narrow runs are not evidence:
+- Run `48488113035`, job `148951976616`, checked the earlier
+  verifier blob `568cf6e26773daf96bf9c124a3fe04644ca89b1b`; its
+  missing-edge negative-control diagnostic was subsequently corrected.
+- Run `48488494033` was automatically triggered at an intermediate
+  commit where the workflow's checker-blob pin lagged the checker update;
+  it is a stale-pin preflight, not a validation result.
+
+The pushes automatically queued some pre-existing round 45–60/R61
+workflows through their existing push triggers. They were not manually
+dispatched or rerun and are not evidence for this finite-repair audit.
+No historical round was used as a substitute for this exact-SHA run.
+The final HANDOFF commit uses `[skip ci]` to avoid another broad push
+trigger.
+
+### 61.4 Scope boundary and next step
+
+Until Run `48488510343` completes and its actual job log and uploaded
+report/edge manifest are independently read and rehashed, the 5,760-row
+finite repair remains locally/structurally specified, not newly
+CI-verified. The prior §60 local mirror result is not upgraded.
+
+If the exact-production run passes, the next task is the first
+source-by-source audit of the historical additional 11,520 external
+rows: recover the first complete normalized source key, its actual
+production entry, direction, F-legal outputs, and positive weight, then
+test whether it can hit one of the same 1,440 complete candidate keys.
+Do not infer zero external traffic from this finite 5,760-row result.
+
+The finite (1440/43) closure remains scoped to the pinned 5,760-row
+reachable population. Historical 11,520-row coverage, the global
+unknown-flow bound (2801/20210), and the arbitrary-(n) Narayanan
+inequality remain OPEN. No Lean formalization or Lean run was performed.
+No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
+was performed.
