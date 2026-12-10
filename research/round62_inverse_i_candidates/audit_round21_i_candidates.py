@@ -61,6 +61,52 @@ def selected_positive_roots(q, matching, odd_cycles, retained_even):
             pools.update(x[0] for x in outputs)
     return roots, pools
 
+
+def source_forward_candidate_keys(ident, candidate_keys):
+    """Generate every F-legal ROUND21 I output from this source row at root 2."""
+    q_cycle, odd_family, retained_even_family, matching_family = ident
+    root = 2
+    need(root in q_cycle, "candidate source Q does not contain receiver root 2")
+    offset = q_cycle.index(root)
+    q = q_cycle[offset:] + q_cycle[:offset]
+    need(core.family_key(core.SAT) == odd_family,
+         "source odd-cycle family differs from the four retained target cycles")
+    matching = tuple(tuple(p) for p in matching_family)
+    retained_even = tuple(tuple(c) for c in retained_even_family)
+    path = q[1:]
+    generated = set()
+    for borrowed in matching:
+        for endpoint_order, (x, y) in enumerate((tuple(borrowed), tuple(borrowed)[::-1])):
+            if not (core.F(path[-1], x) and core.F(y, path[0])):
+                continue
+            cycle = path + (x, y)
+            for direction, directed in enumerate((cycle, tuple(reversed(cycle)))):
+                if not all(core.F(directed[j], directed[(j + 1) % len(directed)])
+                           for j in range(len(directed))):
+                    continue
+                target = {
+                    "root": root,
+                    "odd_cycles": [list(c) for c in core.SAT],
+                    "even_cycles": [list(c) for c in retained_even] + [list(directed)],
+                    "matching": [list(p) for p in matching
+                                 if core.pairkey(p) != core.pairkey(borrowed)],
+                }
+                generated.add(core.physical_key(target))
+    return generated & candidate_keys, len(generated)
+
+
+def validate_source_forward_coverage(ident, observed_keys, candidate_keys):
+    """Same verifier for positive data and mutation controls."""
+    need(len(observed_keys) == len(set(observed_keys)),
+         "duplicate inverse-slot occurrence for one source/receiver key")
+    expected_hits, generated_count = source_forward_candidate_keys(ident, candidate_keys)
+    observed = set(observed_keys)
+    need(observed == expected_hits,
+         "inverse-source forward replay coverage mismatch: "
+         f"observed={len(observed)}, replayed_candidate_hits={len(expected_hits)}, "
+         f"missing={len(expected_hits - observed)}, extra={len(observed - expected_hits)}")
+    return expected_hits, generated_count
+
 def main(fixed_path, structural_path, output_path):
     fixed_raw = Path(fixed_path).read_bytes()
     structural_raw = Path(structural_path).read_bytes()
@@ -71,6 +117,10 @@ def main(fixed_path, structural_path, output_path):
     fixed, structural = json.loads(fixed_raw), json.loads(structural_raw)
     targets = structural["targets"]
     need(len(targets) == EXPECTED_KEYS, "wrong candidate receiver-key count")
+    candidate_keys_by_index = [core.physical_key(x["receiver_key"]) for x in targets]
+    candidate_keys = set(candidate_keys_by_index)
+    need(len(candidate_keys) == EXPECTED_KEYS, "candidate receiver keys are not unique")
+    need({k[0] for k in candidate_keys} == {2}, "candidate receiver root spectrum changed")
 
     active_pools = {core.physical_key(x["pool_key"]):x for x in fixed["pool_keys"]}
     existing_sources = {}
@@ -84,7 +134,9 @@ def main(fixed_path, structural_path, output_path):
 
     counts = Counter()
     per_component = defaultdict(Counter)
-    source_occurrences = defaultdict(set)
+    source_occurrences = defaultdict(list)
+    source_qualification = {}
+    source_stats_by_ident = {}
     source_records = {}
     target_reports = []
     total_t10_incoming = Q(0)
@@ -128,9 +180,14 @@ def main(fixed_path, structural_path, output_path):
             inv_weight = Q(1,4*(cycle_length-1)*phi_target)
             column_legal_weight += inv_weight
             ident = source_key(q, matching, retained_even)
-            source_occurrences[ident].add(target_index)
-
             qualified = st["K"] >= 1 and st["W"] >= 1
+            prior_gate = source_qualification.setdefault(ident, qualified)
+            need(prior_gate == qualified,
+                 "one full directed source key has inconsistent K/W qualification")
+            source_stats_by_ident.setdefault(ident, st)
+            source_occurrences[ident].append(
+                (target_index, target_key, slot["component_index"],
+                 slot["block_index"], slot["direction"]))
             if not qualified:
                 counts["KW_unqualified"] += 1
                 per_component[slot["component_index"]]["KW_unqualified"] += 1
@@ -173,7 +230,6 @@ def main(fixed_path, structural_path, output_path):
             rec = source_records[ident]
             need(rec["T10_loss_status"] != "UNKNOWN_EXTERNAL_POOL_RHO",
                  "qualified source has an unclassified positive R25 pool")
-            source_occurrences[ident].add(target_index)
             column_candidates.append({
                 "component_index":slot["component_index"],
                 "block_index":slot["block_index"],"direction":slot["direction"],
@@ -214,9 +270,90 @@ def main(fixed_path, structural_path, output_path):
             "candidate_sources":column_candidates,
         })
 
-    need(len(source_records)==3600,"full directed source-key dedup count mismatch")
-    need(all(len(v)==4 for v in source_occurrences.values()),
-         "deduplicated directed source does not occur at exactly four receiver keys")
+    need(len(source_occurrences)==10800,
+         "full F-legal directed source-key dedup count mismatch")
+    coverage_hist = Counter()
+    qualified_occurrence_hist = Counter()
+    unqualified_occurrence_hist = Counter()
+    for ident, entries in source_occurrences.items():
+        observed_keys = [entry[1] for entry in entries]
+        expected_hits, generated_count = validate_source_forward_coverage(
+            ident, observed_keys, candidate_keys)
+        is_qualified = source_qualification[ident]
+        coverage_hist[(is_qualified, len(entries), len(expected_hits), generated_count)] += 1
+        if is_qualified:
+            qualified_occurrence_hist[len(entries)] += 1
+            need(len(entries) == 4,
+                 "K/W-qualified source does not hit its four reconstructed candidate outputs")
+        else:
+            unqualified_occurrence_hist[len(entries)] += 1
+
+    # Same-entry mutation controls: each corrupted observation is sent through
+    # validate_source_forward_coverage, exactly the positive verifier above.
+    first_unqualified = next(ident for ident in source_occurrences
+                             if not source_qualification[ident])
+    first_entries = source_occurrences[first_unqualified]
+    first_observed = [entry[1] for entry in first_entries]
+    first_expected, first_generated_count = validate_source_forward_coverage(
+        first_unqualified, first_observed, candidate_keys)
+    negative_controls = {}
+    try:
+        validate_source_forward_coverage(first_unqualified, first_observed[:-1], candidate_keys)
+        raise ValueError("missing-candidate-output mutation unexpectedly accepted")
+    except ValueError as exc:
+        need("inverse-source forward replay coverage mismatch" in str(exc),
+             f"missing-output mutation failed for wrong reason: {exc}")
+        negative_controls["missing_candidate_output_rejected"] = True
+    try:
+        validate_source_forward_coverage(first_unqualified,
+                                         first_observed + [first_observed[0]], candidate_keys)
+        raise ValueError("duplicate-slot mutation unexpectedly accepted")
+    except ValueError as exc:
+        need("duplicate inverse-slot occurrence" in str(exc),
+             f"duplicate-slot mutation failed for wrong reason: {exc}")
+        negative_controls["duplicate_same_receiver_slot_rejected"] = True
+    first_target_index = first_entries[0][0]
+    reversed_target = json.loads(json.dumps(targets[first_target_index]["receiver_key"]))
+    reversed_target["even_cycles"][1] = list(reversed(reversed_target["even_cycles"][1]))
+    reversed_key = core.physical_key(reversed_target)
+    need(reversed_key != first_observed[0],
+         "directed reversal mutation did not change the complete physical key")
+    reversed_observed = list(first_observed)
+    reversed_observed[0] = reversed_key
+    try:
+        validate_source_forward_coverage(first_unqualified, reversed_observed, candidate_keys)
+        raise ValueError("directed-reversal mutation unexpectedly accepted")
+    except ValueError as exc:
+        need("inverse-source forward replay coverage mismatch" in str(exc),
+             f"directed-reversal mutation failed for wrong reason: {exc}")
+        negative_controls["directed_reversal_rejected"] = True
+
+    first_q = first_unqualified[0]
+    first_offset = first_q.index(2)
+    first_rooted_q = first_q[first_offset:] + first_q[:first_offset]
+    first_roots, first_p_s = selected_positive_roots(
+        first_rooted_q, first_unqualified[3], core.SAT, first_unqualified[2])
+    first_st = source_stats_by_ident[first_unqualified]
+    first_example = {
+        "source_key": source_json(first_unqualified[0], first_unqualified[3],
+                                  first_unqualified[2]),
+        "K": str(first_st["K"]), "W": str(first_st["W"]),
+        "D_I": first_st["D"], "beta": str(first_st["beta"]),
+        "f_s": str(first_st["f"]),
+        "selected_source_gate": False,
+        "selected_positive_roots": first_roots,
+        "P_s_count": len(first_p_s),
+        "candidate_receiver_indices": [entry[0] for entry in first_entries],
+        "inverse_slot_ids": [
+            {"component_index":entry[2], "block_index":entry[3], "direction":entry[4]}
+            for entry in first_entries],
+        "observed_candidate_key_count": len(first_observed),
+        "forward_replayed_candidate_hit_count": len(first_expected),
+        "all_distinct_F_legal_forward_output_count": first_generated_count,
+        "candidate_receiver_keys": [core.physical_json(k) for k in first_observed],
+    }
+
+    need(len(source_records)==3600,"K/W-qualified selected source-key count mismatch")
     existing_count=sum(x["existing_fixed_point_source"] for x in source_records.values())
     zero_pool_count=sum(x["T10_loss_status"]=="EXACT_ZERO_NO_POSITIVE_R25_POOL"
                         for x in source_records.values())
@@ -244,8 +381,24 @@ def main(fixed_path, structural_path, output_path):
         "F_legal_but_KW_unqualified":counts["KW_unqualified"],
         "KW_qualified_occurrences":counts["KW_qualified_occurrences"],
         "per_receiver_qualified_split":{"C4":8,"C14":2},
-        "deduplicated_full_directed_source_keys":len(source_records),
-        "deduplicated_source_occurrence_histogram":dict(Counter(map(len,source_occurrences.values()))),
+        "deduplicated_full_directed_source_keys":len(source_occurrences),
+        "K_W_qualified_selected_source_keys":len(source_records),
+        "all_F_legal_source_candidate_occurrence_histogram":dict(Counter(
+            len(v) for v in source_occurrences.values())),
+        "qualified_source_candidate_occurrence_histogram":dict(qualified_occurrence_hist),
+        "unqualified_source_candidate_occurrence_histogram":dict(unqualified_occurrence_hist),
+        "source_forward_candidate_coverage": {
+            "exact_forward_replay_matches_inverse_observations": True,
+            "coverage_histogram": [
+                {"K_W_qualified":k[0], "observed_candidate_receiver_keys":k[1],
+                 "forward_replayed_candidate_hits":k[2],
+                 "all_distinct_F_legal_forward_outputs":k[3], "source_keys":v}
+                for k,v in sorted(coverage_hist.items(), key=repr)
+            ],
+            "first_unqualified_counterexample": first_example,
+            "same_entry_negative_controls": negative_controls,
+            "same_receiver_duplicate_slot_count": 0,
+        },
         "deduplicated_source_classes":{"existing_zero_root_long_sources":existing_count,
                                         "new_C4_sources_with_no_positive_R25_roots":zero_pool_count},
         "reverse_direction_pairs":len(reverse_pairs),
@@ -254,7 +407,10 @@ def main(fixed_path, structural_path, output_path):
         "per_receiver_T10_SW":"3271/20210",
         "per_receiver_remaining_SW":"2801/20210",
         "total_T10_candidate_incoming":str(total_t10_incoming),
-        "source_key_manifest_sha256":hashlib.sha256(json.dumps(
+        "all_F_legal_source_key_manifest_sha256":hashlib.sha256(json.dumps(
+            [repr(k) for k in sorted(source_occurrences,key=repr)],
+            separators=(",",":")).encode()).hexdigest(),
+        "K_W_qualified_source_key_manifest_sha256":hashlib.sha256(json.dumps(
             [repr(k) for k in sorted(source_records,key=repr)],
             separators=(",",":")).encode()).hexdigest(),
         "component_counts":{str(k):dict(v) for k,v in per_component.items()},
