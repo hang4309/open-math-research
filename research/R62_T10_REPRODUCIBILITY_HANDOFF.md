@@ -6117,3 +6117,115 @@ The 1,440/43 restoration result, the per-column unknown-external-flow
 bound, and the arbitrary-n Narayanan inequality remain OPEN. No Lean
 formalization or Lean run was performed. No main, CRIM, Draft PR #5,
 R63, or email action was performed.
+
+
+## 54. Actual ROUND21 I inverse candidates and T10 source weights — 2026-12-10
+
+### 54.1 Exact inputs and executable checkpoint
+
+Starting branch HEAD was
+`62c41ab6a34e1f77375b9d680bb4f30eee7453a1`; this checkpoint is committed
+only on `narayanan-01-20261201`.
+
+New executable:
+`research/round62_inverse_i_candidates/audit_round21_i_candidates.py`.
+
+Dedicated workflow:
+`.github/workflows/narayanan-r62-inverse-i-candidates.yml`.
+Its path filter names only this auditor and its own workflow. It does not
+edit or rerun the §50/§51 structural generator or the §49 mutation suite.
+
+Pinned inputs:
+- fixed-point JSON SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- structural 1,440-target JSON SHA-256
+  `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+
+The auditor imports the committed pure graph/inverse-slot primitives, but
+independently rebuilds full directed source identities, R25 positive-root
+selection, forward I outputs, and T10 source losses. Directed cycle reversal
+is distinct; only rotation is normalized. It retains the full Q, four
+satellite odd cycles, retained even family, matching, and direction.
+
+### 54.2 Local deterministic reconstruction result
+
+A local CPython run on the two pinned inputs produced:
+
+- 1,440 complete receiver keys;
+- 51,840 formal inverse identities;
+- 558,720 directed Q-edge F checks;
+- 28,800 F-legal inverse identities;
+- all 28,800 F-legal candidates had exactly one forward replay to their
+  original complete directed receiver key;
+- 14,400 occurrences passed the T10 source gate (Kge1,Wge1);
+- 3,600 distinct full directed source keys after rotation-only
+  normalization, each occurring at exactly four receiver keys;
+- 1,800 opposite-direction source pairs, with reversal kept distinct.
+
+Per receiver key, the 20 F-legal inverse identities split as follows:
+- 8 C4 inverses, all (K=65/47, W=65/47, D_I=20, f_s=1/20);
+- 12 C14 inverses, of which 2 pass (Kge1), and 10 fail that gate.
+  The two passing C14 inverses have
+  (K=51/47, W=129/94, D_I=86, f_s=1/86).
+
+The 3,600 selected directed source keys split into:
+- 2,880 C4-source keys with no positive R25 root signature, hence
+  (P_s=arnothing) and exact T10 source loss (0);
+- 720 C14-source keys, exactly matching the sealed zero-ordinary-root
+  source rows. Each has one selected positive R25 root, four distinct
+  active (P_s) pool targets, (f_s=1/86), and reconstructed source loss
+  (4(1/86)=2/43). All four pool targets are in the pinned active pool
+  universe and have recorded (ho_t=1); no unknown pool (ho) occurs
+  for these selected sources.
+
+For the ROUND21 inverse-I column lemma, the weight uses
+(Phi(E_t)) of the complete target even family (C4+C14), not only
+the retained source even family. The exact per-column sum over all 20
+F-legal I inverses, including the 10 sources failing the selected-source
+K gate, is (35/47<1).
+
+For the T10 proposed core-root-2 restoration allocation, the 720 positive
+loss sources each split their (2/43) loss over their four actual forward
+outputs with (pi=1/4). Thus each source contributes (1/86) to each
+of its four targets. Each receiver key has exactly two opposite-direction
+positive-loss sources, so the reconstructed T10 candidate incoming mass
+is (1/43) per key, and the 1,440-key total is (1440/43).
+The 8 C4 inverses per key contribute zero T10 loss because their exact
+positive-R25 selector produces no pool targets. The exact per-key slack
+comparison is
+(SW-1/43=3271/20210-1/43=2801/20210).
+
+This is an operation-family result for ROUND21 I and the T10 selected
+positive-R25 source rule. It does not establish the completeness of every
+four-odd-cycle operation. The 10 C14 inverse identities failing (Kge1)
+remain in the ROUND21 inverse load bound but are not selected T10 source
+rows. The 1,440/43 restoration result is still not globally closed.
+
+### 54.3 Exact-SHA workflow state at this handoff write
+
+The new exact-SHA workflow was automatically triggered:
+[Run 48465803582](https://github.com/hang4309/open-math-research/actions/runs/48465803582),
+job `148877390501`, trigger SHA
+`36544e8a6b531e5aac746eda1374ad1a79f403b4`.
+At the time of this handoff write, the run/job was still QUEUED and had
+not produced execution logs, a report artifact, or an artifact digest.
+Therefore the numerical result in §54.2 is local deterministic evidence
+only; no dedicated CI success is claimed. Update this section only after
+reading the completed exact-SHA job log, artifact list, downloading the
+artifact, and independently rehashing it.
+
+The push also queued unrelated historical workflows through their existing
+branch/path triggers. They were not manually dispatched, rerun, or used as
+evidence for this checkpoint; no cancellation was issued.
+
+### 54.4 Issues and remaining boundary
+
+The current open Claude issue list ends at #62; issues #53–#62 remain open
+and have zero comments in the latest issue snapshots. No issue was replied
+to or closed.
+
+No Lean formalization or Lean run was performed. The external mass of any
+undocumented non-I four-odd-cycle operation remains unknown. The
+per-column unknown external-flow bound, the globally accepted (1440/43)
+restoration, and the arbitrary-n Narayanan inequality remain OPEN.
+No main, CRIM, Draft PR #5, or R63 changes were made; no mail was accessed.
