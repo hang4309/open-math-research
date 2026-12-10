@@ -97,6 +97,21 @@ def main(fixed_path, structural_path, report_path, edge_manifest_path):
     need(all(len(v) == 8 for v in candidate_source_incidence.values()),
          "each candidate must have eight selected short old rows")
 
+    # Verify these selected short rows have no positive R25 selector root.
+    signatures, _ = core.derive_positive_root_signatures()
+    for sk, source in selected.items():
+        q, m = source["Q"], source["M"]
+        positive_roots = []
+        for i, root in enumerate(q):
+            for pair in m:
+                residual = core.matching_key(
+                    p for p in m if core.pair_key(p) != core.pair_key(pair))
+                hit = signatures.get((root, residual))
+                if hit is not None:
+                    positive_roots.append((i, root, pair, hit))
+        need(not positive_roots,
+             "selected short old row unexpectedly has a positive R25 pool root")
+
     # The 720 long rows are frozen baseline rows and proposed repair sources,
     # not members of the old selected-row set S.
     fixed_by_id = {x["source_id"]: x for x in fixed["source_rows"]}
