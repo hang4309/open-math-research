@@ -6229,3 +6229,149 @@ undocumented non-I four-odd-cycle operation remains unknown. The
 per-column unknown external-flow bound, the globally accepted (1440/43)
 restoration, and the arbitrary-n Narayanan inequality remain OPEN.
 No main, CRIM, Draft PR #5, or R63 changes were made; no mail was accessed.
+
+
+## 55. Correct inverse-source candidate multiplicity by actual forward replay — 2026-12-10
+
+### 55.1 Original exact-SHA failure and pinned inputs
+
+This continuation began from the previously verified handoff tip
+`6324b81083829406d12b6fd664c23edd412d22dc`. The branch remains
+`narayanan-01-20261201`.
+
+The first dedicated candidate audit
+[Run 48465803582](https://github.com/hang4309/open-math-research/actions/runs/48465803582),
+job `148877390501`, ran on exact checkout/trigger SHA
+`36544e8a6b531e5aac746eda1374ad1a79f403b4`. Checkout, Python 3.12.16,
+both pinned input downloads, and both py_compile steps succeeded. The
+reconstruction step then exited 1 with the exact final diagnostic:
+
+`R62_ROUND21_I_CANDIDATE_REJECT: deduplicated directed source does not occur at exactly four receiver keys`.
+
+The final checkout-SHA and artifact-upload steps were skipped. The Actions
+artifact list has zero artifacts. This failure is retained as a real
+checker failure; it is not a Lean failure and is not evidence against the
+source/column arithmetic by itself.
+
+The independently downloaded inputs were:
+- fixed-point JSON: 326,372,621 bytes, SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- structural receiver JSON: 3,038,483 bytes, SHA-256
+  `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+
+### 55.2 First counterexample in the original assertion iteration order
+
+An independent local reconstruction of all 1,440 candidate receiver keys,
+using the same two byte-pinned inputs and the committed F/inverse-slot
+definitions, found 28,800 F-legal inverse identities and 10,800 distinct
+full directed source-row keys. Within one receiver key, no source key had
+a repeated inverse slot.
+
+The first source key in the original dictionary/insertion order that
+violates the universal four-receiver assertion is:
+
+- directed Q cycle, rotation-normalized only:
+  `(o10, 2, o7, o6, 11, o4, 6, 5, 4, 3, o9, o8, 1)`;
+- retained odd-cycle family: the four sealed satellite C5 cycles;
+- retained even cycle: `(o0,o1,o2,o3)`;
+- matching:
+  `{(o5,10),(0,8),(7,9)}`;
+- inverse operation root: `2`;
+- R21 statistics: `D_I=70`, `beta=3/188`,
+  `K=42/47`, `W=105/94`, `f_s=1/70`.
+
+This source has one positive R25 signature at root 10 (support T, weight
+1/2), but it fails the selected-source gate because
+`K=42/47<1`. It is therefore not one of the K/W-qualified T10 source
+rows used in the proposed restoration allocation.
+
+Its two distinct candidate receiver hits are exactly:
+- receiver index 0, inverse slot `(component=1, block=1, direction=0)`;
+- receiver index 1, inverse slot `(component=1, block=12, direction=1)`.
+
+Their complete receiver keys are:
+
+```json
+{"root":2,"odd_cycles":[[1000,1001,1002,1003,1004],[1005,1006,1007,1008,1009],[1010,1011,1012,1013,1014],[1015,1016,1017,1018,1019]],"even_cycles":[[["o",0],["o",1],["o",2],["o",3]],[["o",10],["o",5],10,["o",7],["o",6],11,["o",4],6,5,4,3,["o",9],["o",8],1]],"matching":[[0,8],[7,9]]}
+{"root":2,"odd_cycles":[[1000,1001,1002,1003,1004],[1005,1006,1007,1008,1009],[1010,1011,1012,1013,1014],[1015,1016,1017,1018,1019]],"even_cycles":[[["o",0],["o",1],["o",2],["o",3]],[["o",10],1,["o",8],["o",9],3,4,5,6,["o",4],11,["o",6],["o",7],10,["o",5]]],"matching":[[0,8],[7,9]]}
+```
+
+For this source, the actual ROUND21 I forward replay has 12 distinct
+F-legal full outputs across its three matching-pair choices, but exactly
+two of those outputs lie in the finite 1,440-key candidate receiver
+universe. The two observed inverse hits equal that independently
+reconstructed intersection. This is neither a duplicate inverse slot nor
+a missing forward output; it is a source whose candidate-universe
+intersection has size two.
+
+### 55.3 Correct finite statement and replacement verifier
+
+The universal statement
+
+`every F-legal inverse source occurs at exactly four candidate receiver keys`
+
+is false and is withdrawn.
+
+The replacement is a stronger, source-by-source identity:
+
+`observed inverse receiver keys(s) = independently generated F-legal ROUND21 I outputs(s) intersect the pinned candidate receiver-key universe`.
+
+It preserves complete directed physical keys; cycle rotation alone is
+normalized, and reversal remains distinct. The verifier separately rejects
+duplicate occurrences of the same source/receiver slot. It does not impose
+a fixed candidate-hit count on K/W-unqualified inverse sources.
+
+The local deterministic census is:
+- 10,800 distinct F-legal directed source-row keys;
+- 7,200 K/W-unqualified keys: each has 2 candidate receiver hits, while
+  its full forward replay has 12 distinct F-legal outputs;
+- 3,600 K/W-qualified selected keys: each has 4 candidate receiver hits;
+  among these, 2,880 C4 sources have 12 distinct full forward outputs,
+  and 720 C14 sources have 4;
+- all 10,800 observed inverse-hit sets exactly equal their independently
+  generated forward-output intersection with the 1,440-key candidate set;
+- no duplicate same-source/same-receiver inverse slot was found.
+
+The selected-source four-hit statement therefore remains valid for the
+3,600 K/W-qualified rows, but not for every F-legal inverse source. The
+first counterexample is unqualified (`K=42/47`) and does not enter the
+T10 selected-source set. The per-column candidate incoming calculation
+`1/43` and its finite 1,440-column sum `1440/43` are not refuted by
+this counterexample. They remain conditional finite-audit results, not
+a globally closed restoration theorem.
+
+The executable auditor was corrected in
+`research/round62_inverse_i_candidates/audit_round21_i_candidates.py`:
+- commit `4ef919aab57348db88fea8f785bb11a81a7b2bdb` introduced
+  forward-output reconstruction, exact candidate-set intersection, and
+  same-verifier negative controls;
+- its first run, Run `48468287702`, failed in the direction-mutation
+  control because reversing the first target maps exactly to the other
+  observed opposite-direction target. The positive coverage calculation
+  had completed; the control expected the wrong rejection reason. No
+  artifact was uploaded.
+- commit `afc00a0f07e18795e5cc0a0913e71d8133957afe` corrected this
+  negative control: reversal now deliberately merges two distinct
+  directed outputs and must be rejected by the same verifier's duplicate
+  source/receiver guard. The other controls remove a candidate output and
+  duplicate an inverse slot, each through that same verifier entrypoint.
+
+### 55.4 Exact-SHA verification pending at this checkpoint
+
+The corrected exact-SHA workflow is
+`.github/workflows/narayanan-r62-inverse-i-candidates.yml`.
+Run [48468540499](https://github.com/hang4309/open-math-research/actions/runs/48468540499),
+job `148886654882`, is executing on exact trigger SHA
+`afc00a0f07e18795e5cc0a0913e71d8133957afe`. At this handoff write,
+checkout, both input SHA checks, and py_compile have succeeded; the full
+reconstruction step is still IN_PROGRESS. No final result, uploaded
+artifact, or artifact SHA is claimed yet. Update this section only after
+reading the completed job log and artifact, downloading it, and
+independently rehashing it.
+
+The prior failed runs are preserved. No Lean formalization or Lean run
+was performed. Undocumented non-I four-odd-cycle operations, the
+per-column unknown external-flow bound `2801/20210`, globally closed
+`1440/43) restoration, and the arbitrary-n Narayanan inequality remain
+OPEN. No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
+was performed.
