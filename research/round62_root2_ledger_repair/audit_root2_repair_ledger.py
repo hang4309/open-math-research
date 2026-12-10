@@ -96,6 +96,13 @@ def main(fixed_path, structural_path, report_path, edge_path):
              f"source {sid}: beta/W differs from f_st")
         need(Q(row["K"]) >= 1 and Q(row["W"]) >= 1,
              f"source {sid}: original R21 qualification failed")
+        need(all(core.F(q[i], q[(i + 1) % len(q)]) for i in range(len(q))),
+             f"source {sid}: source Q has a non-F directed edge")
+        need(all(core.F(a, b) for a, b in matching),
+             f"source {sid}: source matching has a non-F edge")
+        need(all(all(core.F(c[j], c[(j + 1) % len(c)]) for j in range(len(c)))
+                 for c in retained_even),
+             f"source {sid}: retained even cycle has a non-F edge")
         need(Q(row["source_loss"]) == Q(2, 43) and row["P_s_count"] == 4,
              f"source {sid}: withdrawal loss changed")
         need(zero["actual_recovery_edges"] == 0,
@@ -216,15 +223,44 @@ def main(fixed_path, structural_path, report_path, edge_path):
              "candidate key already has an old R52 recovery edge")
         need(key not in {core.physical_key(x["receiver_key"]) for x in old_edges},
              "candidate key collides with an old recovery target")
-        need(Q(target_row["H"]) == Q(91, 215)
-             and Q(target_row["S0"]) == Q(12, 47)
-             and Q(target_row["SK"]) == Q(15, 94)
-             and Q(target_row["SW"]) == Q(3271, 20210),
-             "candidate original H/S0/SK/SW ledger changed")
-        H_short = Q(2, 5)
-        H_long = Q(1, 43)
-        need(H_short + H_long == Q(target_row["H"]),
-             "candidate original H does not include short and frozen long rows exactly once")
+        slots = core.inverse_slots(target_row["receiver_key"])
+        qualified = [x for x in slots if x["K_W_qualified"]]
+        H_calc = sum((x["beta"] / x["W"] for x in qualified), Q(0))
+        S0_calc = sum((x["beta"] for x in slots if not x["endpoint_legal"]), Q(0))
+        SK_calc = sum((x["beta"] for x in slots
+                       if x["endpoint_legal"] and not x["K_W_qualified"]), Q(0))
+        SW_calc = sum((x["beta"] * (1 - 1 / x["W"])
+                       for x in qualified), Q(0))
+        short_slots = [x for x in qualified if len(x["Q"]) == 3]
+        long_slots = [x for x in qualified if len(x["Q"]) == 13]
+        H_short = sum((x["f_s"] for x in short_slots), Q(0))
+        H_long = sum((x["f_s"] for x in long_slots), Q(0))
+        need((len(slots), len(qualified), len(short_slots), len(long_slots)) ==
+             (36, 10, 8, 2), "candidate inverse-slot profile changed")
+        need((H_calc, S0_calc, SK_calc, SW_calc) ==
+             (Q(91, 215), Q(12, 47), Q(15, 94), Q(3271, 20210)),
+             "recomputed candidate H/S0/SK/SW ledger changed")
+        need((H_calc, S0_calc, SK_calc, SW_calc) ==
+             (Q(target_row["H"]), Q(target_row["S0"]),
+              Q(target_row["SK"]), Q(target_row["SW"])),
+             "stored candidate ledger differs from recomputed inverse slots")
+        long_slot_keys = {
+            core.source_key(x["Q"], x["matching"], x["retained_even"])
+            for x in long_slots
+        }
+        manifest_long_keys = {
+            core.source_key(
+                tuple(map(core.freeze, source_rows[sid]["source_key"]["Q"])),
+                tuple(tuple(map(core.freeze, p)) for p in source_rows[sid]["source_key"]["matching"]),
+                tuple(tuple(map(core.freeze, c)) for c in source_rows[sid]["source_key"]["retained_even"])
+            )
+            for sid in target_row["source_ids"]
+        }
+        need(long_slot_keys == manifest_long_keys,
+             "the two frozen-long H contributions are not exactly the manifest source rows")
+        need(H_short == Q(2, 5) and H_long == Q(1, 43)
+             and H_short + H_long == H_calc,
+             "candidate original H does not include short and long rows exactly once")
         # H_long remains in the original baseline. It is not removed or re-added.
         baseline = Q(target_row["H"]) + Q(target_row["S0"]) + Q(target_row["SK"])
         final = baseline + candidate_increment[key]
