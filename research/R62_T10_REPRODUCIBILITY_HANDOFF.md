@@ -7768,15 +7768,15 @@ Every candidate receiver has exactly 10 qualified inverse incidences:
    positive-weight ROUND21-I incoming sources, but they are not
    pool-affected sources. The count 11,520 here is incidences, not
    the historical 11,520 distinct external pool-affected source rows.
-2. 720 C14 source keys, all already present in the sealed 5,760-row
-   fixed-point source table. Each has four selected active P_s pool
-   keys, f_s=1/86, and source loss 2/43. These are internal seed
-   sources, not external sources.
+2. 720 C14 source keys, each with four selected active P_s pool keys,
+   f_s=1/86, and source loss 2/43. Their membership in the pinned
+   5,760-row repair input is confirmed by the full-key cross-artifact
+   match below; they are not additional rows outside that input.
 
 The per-receiver qualified inverse weight is therefore exactly
-8(1/20)+2(1/86)=91/215, matching the candidate H ledger. The 720
-internal C14 source IDs are all present in the fixed-point source rows;
-the independent artifact check confirms this membership.
+8(1/20)+2(1/86)=91/215, matching the candidate H ledger. The 720 C14 source IDs are present in the exact-production repair
+manifest; the cross-artifact match below confirms membership by full
+source key, not ID alone.
 
 The 720 C14 source keys were also cross-matched against the exact-
 production Run 48502629623 artifact 16382760970. Using the complete
@@ -7792,16 +7792,17 @@ not an additional external source class.
 
 This is the exact ROUND21-I conclusion for the 1,440 candidate keys:
 
-Unconditionally, under the actual ROUND21-I inverse relation, no
-non-seed qualified source with a nonempty selected R25 pool set can
-produce any of these candidate keys. Every possible same-key source
+Under the actual ROUND21-I inverse relation and the pinned 5,760-row
+population boundary used by Run 48502629623, no qualified source
+outside that input with a nonempty selected R25 pool set can produce
+any of these candidate keys. Every possible same-key source
 must occur in the candidate's complete 36-slot inverse list. Across
 all 1,440 keys, the only non-seed qualified source class consists of
-2,880 C4 source keys with empty P_s and zero R25 pool loss. The other
-720 qualified source keys with nonempty P_s are already members of the
-sealed 5,760-row seed source table. Thus the candidate inverse census
-excludes every external pool-affected source from same-key ROUND21-I
-collisions on this 1,440-key target set.
+2,880 C4 source keys with empty P_s and zero R25 pool loss. The other 720 qualified source keys with nonempty P_s are exactly the
+720 source rows matched to the pinned 5,760-row repair input by full
+source key. Thus, relative to the pinned 5,760-row population boundary, the
+candidate inverse census excludes every external pool-affected source
+from same-key ROUND21-I collisions on this 1,440-key target set.
 
 Applying that result to the historical 11,520 count is conditional:
 if those reported rows are in fact external pool-affected ROUND21-I
