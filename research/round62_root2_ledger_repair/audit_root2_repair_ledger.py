@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Reconcile the 720 zero-exit R21 rows with a root-2 finite row repair."""
+import hashlib, json, sys
+from collections import Counter, defaultdict
+from fractions import Fraction as Q
+from pathlib import Path
+
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[1] / "round62_one_column"))
+import r62_t10_independent_fixed_point as core
+
+FIXED_SHA = "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+STRUCT_SHA = "9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb"
+PRODUCTION_BLOB = "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def main(fixed_path, structural_path, report_path, edge_path):
+    fixed_raw = Path(fixed_path).read_bytes()
+    structural_raw = Path(structural_path).read_bytes()
+    fixed_sha = hashlib.sha256(fixed_raw).hexdigest()
+    structural_sha = hashlib.sha256(structural_raw).hexdigest()
+    need(fixed_sha == FIXED_SHA, "fixed-point input SHA mismatch")
+    need(structural_sha == STRUCT_SHA, "candidate input SHA mismatch")
+    fixed = json.loads(fixed_raw)
+    structural = json.loads(structural_raw)
+
+    candidates = {}
+    source_ids_by_target = {}
+    for row in structural["targets"]:
+        key = core.physical_key(row["receiver_key"])
+        need(key not in candidates, "duplicate complete candidate key")
+        candidates[key] = row
+        source_ids_by_target[key] = set(row["source_ids"])
+    need(len(candidates) == 1440, "candidate target count changed")
+
+    source_rows = {x["source_id"]: x for x in fixed["source_rows"]}
+    pool_keys = {x["pool_id"]: core.physical_key(x["pool_key"])
+                 for x in fixed["pool_keys"]}
+    pool_rows = {core.physical_key(x["pool_key"]): x for x in fixed["pool_keys"]}
+    zero_rows = fixed["zero_ordinary_root_long_rows"]["rows"]
+    need(len(zero_rows) == 720, "zero-exit source count changed")
+    signatures, _ = core.derive_positive_root_signatures()
+
+    old_edges = fixed["actual_recovery_edges"]
+    old_by_target = Counter(core.physical_key(x["receiver_key"]) for x in old_edges)
+    old_by_source = defaultdict(Q)
+    old_edge_signatures = set()
+    old_mass = Q(0)
+    for edge in old_edges:
+        sid = edge["source_id"]
+        old_by_source[sid] += Q(edge["per_exit_restore"])
+        old_mass += Q(edge["per_exit_restore"])
+        op = edge["operation"]
+        sig = (sid, core.physical_key(edge["receiver_key"]), op["kind"],
+               repr(op["root"]), repr(op["borrowed_pair"]),
+               op["endpoint_order"], op["directed_output_direction"])
+        need(sig not in old_edge_signatures, "duplicate old recovery edge identity")
+        old_edge_signatures.add(sig)
+    need(len(old_edges) == 46080, "old recovery edge count changed")
+    need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
+         "old recovery mass differs from fixed-point receipt")
+
+    zero_ids = {x["source_id"] for x in zero_rows}
+    need(len(zero_ids) == 720 and not (zero_ids & set(old_by_source)),
+         "a zero-exit row already has old recovery flow")
+    all_sources = set(source_rows)
+    need(all_sources == set(old_by_source) | zero_ids,
+         "source rows are not partitioned into already-restored and zero-exit cohorts")
+    for sid in all_sources - zero_ids:
+        need(old_by_source[sid] == Q(source_rows[sid]["source_loss"]),
+             f"already-restored source {sid} does not have exactly one old recovery allocation")
+    for sid in zero_ids:
+        need(old_by_source[sid] == 0, "zero-exit source has an old recovery allocation")
+
+    new_edges = []
+    source_candidate_keys = {}
+    source_pool_keys = {}
+    source_output_keys = {}
+    source_final_row_mass = {}
+    pool_withdrawal = defaultdict(Q)
+    candidate_increment = defaultdict(Q)
+
+    for zero in zero_rows:
+        sid = zero["source_id"]
+        row = source_rows[sid]
+        source = row["source_key"]
+        q = tuple(map(core.freeze, source["Q"]))
+        matching = tuple(tuple(map(core.freeze, p)) for p in source["matching"])
+        retained_even = tuple(tuple(map(core.freeze, c)) for c in source["retained_even"])
+        need(len(q) == 13 and row["D_I"] == 86, f"source {sid}: wrong long-row degree")
+        need(Q(row["f_s"]) == Q(1, 86), f"source {sid}: f_st changed")
+        need(Q(row["beta"]) / Q(row["W"]) == Q(1, 86),
+             f"source {sid}: beta/W differs from f_st")
+        need(Q(row["K"]) >= 1 and Q(row["W"]) >= 1,
+             f"source {sid}: original R21 qualification failed")
+        need(Q(row["source_loss"]) == Q(2, 43) and row["P_s_count"] == 4,
+             f"source {sid}: withdrawal loss changed")
+        need(zero["actual_recovery_edges"] == 0,
+             f"source {sid}: stored old recovery edge count is nonzero")
+
+        # Rebuild all 86 F-legal directed I outputs, not just the four repair outputs.
+        outputs = []
+        for i in range(len(q)):
+            rooted_q = q[i:] + q[:i]
+            for pair in matching:
+                for target, endpoint_order, direction, directed in core.forward_outputs(
+                        rooted_q, matching, core.SATELLITES, retained_even, pair):
+                    outputs.append({
+                        "key": target, "rooted_Q": rooted_q, "borrowed_pair": pair,
+                        "endpoint_order": endpoint_order, "direction": direction,
+                        "directed_even": directed,
+                    })
+        need(len(outputs) == 86, f"source {sid}: expected 86 actual I outputs")
+        output_keys = [x["key"] for x in outputs]
+        need(len(set(output_keys)) == 86, f"source {sid}: duplicate full directed I output")
+        source_output_keys[sid] = set(output_keys)
+
+        # Verify the four already-withdrawn R25 pool keys from the actual selector.
+        actual_pool_hits, selected_roots = core.positive_pool_outputs(
+            q, matching, core.SATELLITES, retained_even, signatures)
+        recorded_pool_keys = {pool_keys[i] for i in row["P_s_pool_ids"]}
+        need(len(recorded_pool_keys) == 4 and set(actual_pool_hits) == recorded_pool_keys,
+             f"source {sid}: R25 P_s does not equal the recomputed positive-root outputs")
+        need(len(selected_roots) == 1 and selected_roots[0]["root"] == 10
+             and selected_roots[0]["support"] == "T"
+             and Q(selected_roots[0]["per_direction_weight"]) == Q(1, 2),
+             f"source {sid}: selected T10 R25 signature changed")
+        selected_pair = core.pair_key(selected_roots[0]["borrowed_pair"])
+        need(recorded_pool_keys.issubset(set(output_keys)),
+             f"source {sid}: a withdrawn P_s key is not an actual F-legal I output")
+
+        # The candidate targets are actual root-2 outputs of the same full directed source row.
+        repair_hits = [x for x in outputs if x["key"] in candidates]
+        repair_keys = {x["key"] for x in repair_hits}
+        need(len(repair_hits) == 4 and len(repair_keys) == 4,
+             f"source {sid}: root-2 repair does not have four distinct candidate outputs")
+        need(all(x["rooted_Q"][0] == 2 for x in repair_hits),
+             f"source {sid}: candidate output was not produced at root 2")
+        need(all(core.pair_key(x["borrowed_pair"]) == selected_pair for x in repair_hits),
+             f"source {sid}: root-2 repair does not use the selected T10 domino")
+        need(not (repair_keys & recorded_pool_keys),
+             f"source {sid}: repair outputs overlap the already-withdrawn R25 pool keys")
+        source_candidate_keys[sid] = repair_keys
+        source_pool_keys[sid] = recorded_pool_keys
+
+        # Check each complete directed output's F edges and the complete target key.
+        for x in repair_hits:
+            target_json = core.key_json(x["key"])
+            directed = x["directed_even"]
+            need(all(core.F(directed[j], directed[(j + 1) % len(directed)])
+                     for j in range(len(directed))),
+                 f"source {sid}: candidate even cycle contains a non-F edge")
+            need(all(all(core.F(c[j], c[(j + 1) % len(c)]) for j in range(len(c)))
+                     for c in core.SATELLITES),
+                 f"source {sid}: retained satellite cycle contains a non-F edge")
+            need(all(core.F(a, b) for a, b in matching
+                     if core.pair_key((a, b)) != core.pair_key(x["borrowed_pair"])),
+                 f"source {sid}: residual matching contains a non-F edge")
+            need(target_json["root"] == 2, f"source {sid}: full target root is not 2")
+            need(core.physical_key(target_json) == x["key"],
+                 f"source {sid}: serialized full directed target key changed")
+
+            # The old candidate edge of this same row already contributes 1/86 to H.
+            # The new repair adds exactly one further 1/86 to that same legal directed key.
+            new_edges.append({
+                "source_id": sid,
+                "source_key": source,
+                "target_key": target_json,
+                "operation": {
+                    "kind": "root2-long-I-repair",
+                    "root": 2,
+                    "rooted_Q": [list(v) if isinstance(v, tuple) else v for v in x["rooted_Q"]],
+                    "borrowed_pair": [list(v) if isinstance(v, tuple) else v
+                                      for v in x["borrowed_pair"]],
+                    "endpoint_order": x["endpoint_order"],
+                    "directed_output_direction": x["direction"],
+                    "directed_even": [list(v) if isinstance(v, tuple) else v
+                                      for v in directed],
+                },
+                "baseline_edge_weight": "1/86",
+                "repair_increment": "1/86",
+                "final_same_source_edge_weight": "1/43",
+                "source_loss": "2/43",
+            })
+            candidate_increment[x["key"]] += Q(1, 86)
+
+        # The four P_s edges were already removed by the R25 pool withdrawal (rho=1).
+        # Do not subtract them a second time. Their loss is exactly the row deficit.
+        for pkey in recorded_pool_keys:
+            pool = pool_rows[pkey]
+            need(Q(pool["rho_t"]) == 1 and Q(pool["post_withdrawal_load"]) == 1,
+                 f"source {sid}: P_s pool is not already closed by its R25 replacement")
+            pool_withdrawal[pkey] += Q(1, 86)
+
+        need(len(outputs) - len(recorded_pool_keys) == 82,
+             f"source {sid}: post-pool row has wrong number of surviving old edges")
+        final_mass = Q(82, 86) + Q(4, 86)
+        need(final_mass == 1, f"source {sid}: row is not restored to one")
+        source_final_row_mass[sid] = final_mass
+
+    need(len(new_edges) == 2880, "new root-2 repair edge count changed")
+    need(len(source_candidate_keys) == 720, "not all zero-exit rows were repaired")
+    need(len(candidate_increment) == 1440, "repair did not cover all 1,440 candidate keys")
+    need(all(v == Q(1, 43) for v in candidate_increment.values()),
+         "candidate repair increment is not exactly 1/43 per key")
+
+    # Every candidate target is reached by exactly the two source IDs in its manifest.
+    for key, target_row in candidates.items():
+        hits = {sid for sid, keys in source_candidate_keys.items() if key in keys}
+        need(hits == set(target_row["source_ids"]) and len(hits) == 2,
+             "candidate key source incidence differs from the complete manifest")
+        need(old_by_target[key] == 0,
+             "candidate key already has an old R52 recovery edge")
+        need(key not in {core.physical_key(x["receiver_key"]) for x in old_edges},
+             "candidate key collides with an old recovery target")
+        need(Q(target_row["H"]) == Q(91, 215)
+             and Q(target_row["S0"]) == Q(12, 47)
+             and Q(target_row["SK"]) == Q(15, 94)
+             and Q(target_row["SW"]) == Q(3271, 20210),
+             "candidate original H/S0/SK/SW ledger changed")
+        H_short = Q(2, 5)
+        H_long = Q(1, 43)
+        need(H_short + H_long == Q(target_row["H"]),
+             "candidate original H does not include short and frozen long rows exactly once")
+        # H_long remains in the original baseline. It is not removed or re-added.
+        baseline = Q(target_row["H"]) + Q(target_row["S0"]) + Q(target_row["SK"])
+        final = baseline + candidate_increment[key]
+        need(final == Q(17409, 20210) and final <= 1,
+             "candidate final load after root-2 repair exceeds capacity")
+        need(Q(1) - final == Q(2801, 20210),
+             "candidate post-repair residual is not 2801/20210")
+
+    # Existing R52 recovery table is preserved verbatim; it is not counted again.
+    old_mass = sum((Q(x["per_exit_restore"]) for x in old_edges), Q(0))
+    new_mass = sum((Q(x["repair_increment"]) for x in new_edges), Q(0))
+    total_loss = sum((Q(x["source_loss"]) for x in fixed["source_rows"]), Q(0))
+    need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
+         "old R52 recovery mass receipt mismatch")
+    need(new_mass == Q(1440, 43), "new repair mass is not 1440/43")
+    need(old_mass + new_mass == total_loss,
+         "old R52 restoration plus root-2 repair does not close the full generated source cohort")
+    need(total_loss == Q(fixed["mass_reconciliation"]["total_source_loss"]),
+         "source loss total differs from fixed-point receipt")
+    need(all(old_by_source[sid] == Q(source_rows[sid]["source_loss"])
+             for sid in set(source_rows) - zero_ids),
+         "an already-restored source row has an incomplete old R52 allocation")
+    need(all(old_by_source[sid] == 0 for sid in zero_ids),
+         "a zero-exit source was restored twice")
+
+    # Candidate and P_s keys are disjoint from the old R52 receiver table.
+    receiver_keys = {core.physical_key(x["receiver_key"]) for x in fixed["receiver_columns"]}
+    need(not (set(candidates) & receiver_keys),
+         "candidate key unexpectedly occurs in old R52 receiver table")
+    all_pool_keys = set(pool_rows)
+    need(not (set(pool_withdrawal) & receiver_keys),
+         "an already-withdrawn P_s pool key unexpectedly has an old R52 recovery receiver")
+    need(len(pool_withdrawal) == 1440,
+         "P_s pool withdrawal key count changed")
+    need(all(v == Q(2, 86) for v in pool_withdrawal.values()),
+         "each already-closed P_s pool key must contain two cohort withdrawals")
+    need(all(old_by_target[k] == 0 for k in candidates),
+         "old recovery table has a candidate target hit")
+
+    # Source grouping: 360 opposite-direction pairs, same complete candidate set.
+    groups = defaultdict(list)
+    for sid, keys in source_candidate_keys.items():
+        groups[tuple(sorted(repr(k) for k in keys))].append(sid)
+    need(len(groups) == 360 and all(len(v) == 2 for v in groups.values()),
+         "720 source rows do not form 360 opposite-direction groups")
+    for ids in groups.values():
+        a, b = (source_rows[sid] for sid in ids)
+        qa = tuple(map(core.freeze, a["source_key"]["Q"]))
+        qb = tuple(map(core.freeze, b["source_key"]["Q"]))
+        reverse_a = (qa[0],) + tuple(reversed(qa[1:]))
+        reverse_b = (qb[0],) + tuple(reversed(qb[1:]))
+        need(qa[0] == qb[0] and (qa == reverse_b or qb == reverse_a),
+             "paired source Qs are not opposite directed orientations")
+        need(core.matching_key(a["source_key"]["matching"]) ==
+             core.matching_key(b["source_key"]["matching"]),
+             "paired source matchings differ")
+        need(core.cycle_family(a["source_key"]["retained_even"]) ==
+             core.cycle_family(b["source_key"]["retained_even"]),
+             "paired source retained even cycles differ")
+
+    # New repair edge identities are unique and disjoint from the old recovery table.
+    new_sigs = set()
+    for edge in new_edges:
+        op = edge["operation"]
+        sig = (edge["source_id"], core.physical_key(edge["target_key"]),
+               op["root"], repr(op["borrowed_pair"]),
+               op["endpoint_order"], op["directed_output_direction"])
+        need(sig not in new_sigs, "duplicate new repair edge identity")
+        new_sigs.add(sig)
+        need(sig not in old_edge_signatures, "new repair edge duplicates an old recovery edge")
+
+    # Final finite cohort row balance: 5,040 old rows already restored + 720 repaired rows.
+    need(len(all_sources - zero_ids) == 5040, "already-restored source count changed")
+    need(sum((Q(x["source_loss"]) for x in zero_rows), Q(0)) == Q(1440, 43),
+         "720-row missing mass does not equal 1440/43")
+    combined_restoration = old_mass + new_mass
+    need(combined_restoration == Q(1800720, 3311),
+         "combined finite-cohort restoration total changed")
+
+    report = {
+        "status": "ROOT2_REPAIR_RECONCILED_WITH_ORIGINAL_R21_R25_R52_LEDGER",
+        "inputs": {
+            "fixed_point_json_sha256": fixed_sha,
+            "candidate_json_sha256": structural_sha,
+            "production_allocator_blob": PRODUCTION_BLOB,
+        },
+        "old_r52_table": {
+            "unchanged_old_edges": len(old_edges),
+            "old_restored_mass": str(old_mass),
+            "already_restored_source_rows": 5040,
+            "old_edges_to_candidate_keys": 0,
+        },
+        "repaired_720_source_rows": {
+            "rows": 720,
+            "D_I_each": 86,
+            "original_f_st": "1/86",
+            "P_s_pool_edges_withdrawn_before_repair": 4,
+            "P_s_pool_edge_weight_each": "1/86",
+            "post_pool_source_row_mass": "82/86=41/43",
+            "root2_candidate_edges_added": 4,
+            "new_edge_weight_each": "1/86",
+            "source_final_row_mass": "82/86+4/86=1",
+            "source_loss_each": "2/43",
+            "source_loss_total": "1440/43",
+            "P_s_keys_are_already_rho1_replaced": True,
+            "P_s_keys_are_not_withdrawn_a_second_time": True,
+        },
+        "root2_repair_edges": {
+            "count": len(new_edges),
+            "unique_complete_directed_candidate_keys": len(candidates),
+            "sources_per_candidate": 2,
+            "candidate_increment_each": "1/43",
+            "candidate_original_H": "91/215",
+            "candidate_H_short": "2/5",
+            "candidate_H_long_kept_once": "1/43",
+            "candidate_S0": "12/47",
+            "candidate_SK": "15/94",
+            "candidate_SW": "3271/20210",
+            "candidate_final_load": "17409/20210",
+            "candidate_remaining_capacity": "2801/20210",
+            "old_R52_edges_at_candidate_keys": 0,
+            "full_F_edges_direction_matching_key_checked": True,
+        },
+        "finite_generated_population_reconciliation": {
+            "source_rows": 5760,
+            "already_restored_by_old_R52": 5040,
+            "restored_by_new_root2_repair": 720,
+            "total_source_loss": str(total_loss),
+            "old_R52_restoration": str(old_mass),
+            "new_root2_restoration": str(new_mass),
+            "combined_restoration": str(combined_restoration),
+            "all_5760_source_rows_restored_exactly_once": True,
+            "scope": "the pinned 5,760-row reachable fixed-point population only; not the historical 11,520 external rows or arbitrary-n theorem",
+        },
+        "new_edges": new_edges,
+        "not_proved": [
+            "No coverage theorem for source families outside the pinned 5,760-row reachable fixed-point population.",
+            "No bound for unknown non-I external operations outside this explicit root-2 I repair.",
+            "No historical global 1440/43 theorem beyond the exact 720-row cohort.",
+            "No arbitrary-n Narayanan inequality.",
+            "No Lean formalization or Lean execution.",
+        ],
+    }
+    Path(report_path).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    Path(edge_path).write_text("".join(
+        json.dumps(x, sort_keys=True, separators=(",", ":")) + "\n" for x in new_edges
+    ))
+    print(json.dumps({k: v for k, v in report.items() if k != "new_edges"},
+                     indent=2, sort_keys=True))
+
+if __name__ == "__main__":
+    if len(sys.argv) != 5:
+        raise SystemExit("usage: audit_root2_repair_ledger.py fixed.json structural.json report.json repair_edges.jsonl")
+    try:
+        main(*sys.argv[1:])
+    except Exception as exc:
+        print("R62_ROOT2_LEDGER_REPAIR_REJECT: " + str(exc), file=sys.stderr)
+        raise SystemExit(1)
