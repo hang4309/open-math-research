@@ -552,8 +552,14 @@ def main(fixed_path, structural_path, report_path, edge_path):
          "candidate repair increment is not exactly 1/43 per key")
 
     # Every candidate target is reached by exactly the two source IDs in its manifest.
+    candidate_sources_by_key = defaultdict(set)
+    for sid, keys in source_candidate_keys.items():
+        for key in keys:
+            candidate_sources_by_key[key].add(sid)
+    need(len(candidate_sources_by_key) == 1440,
+         "reverse candidate-source incidence does not cover all target keys")
     for key, target_row in candidates.items():
-        hits = {sid for sid, keys in source_candidate_keys.items() if key in keys}
+        hits = candidate_sources_by_key[key]
         need(hits == set(target_row["source_ids"]) and len(hits) == 2,
              "candidate key source incidence differs from the complete manifest")
         need(old_by_target[key] == 0,
@@ -727,6 +733,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
         "performance": {
             "source_stats_cache": core.source_stats.cache_info()._asdict(),
             "old_receiver_key_set_precomputed_once": True,
+            "candidate_source_incidence_reversed_once": True,
             "production_forward_outputs_regenerated_once_per_source": True,
             "negative_controls_reuse_exact_regenerated_output_map": True
         },
