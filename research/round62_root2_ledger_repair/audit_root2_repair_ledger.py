@@ -244,10 +244,13 @@ def main(fixed_path, structural_path, report_path, edge_path):
              (Q(target_row["H"]), Q(target_row["S0"]),
               Q(target_row["SK"]), Q(target_row["SW"])),
              "stored candidate ledger differs from recomputed inverse slots")
-        long_slot_keys = {
-            core.source_key(x["Q"], x["matching"], x["retained_even"])
-            for x in long_slots
-        }
+        long_slot_keys = set()
+        for slot in long_slots:
+            q_long = tuple(map(core.freeze, slot["Q"]))
+            need(10 in q_long, "long inverse source does not contain the selected R25 root 10")
+            q10_index = q_long.index(10)
+            q10 = q_long[q10_index:] + q_long[:q10_index]
+            long_slot_keys.add(core.source_key(q10, slot["matching"], slot["retained_even"]))
         manifest_long_keys = {
             core.source_key(
                 tuple(map(core.freeze, source_rows[sid]["source_key"]["Q"])),
