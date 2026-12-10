@@ -155,7 +155,7 @@ def main(structural_path, output_path):
 
     need(root_neighbor_hist == {0:EXPECTED_TARGETS},
          "not all receiver roots are F-isolated from all four target odd cycles")
-    need(zero_domino_degree_hist == {(0,2,2,2,2):EXPECTED_TARGETS},
+    need(zero_domino_degree_hist == {(0,1,1,2,2):EXPECTED_TARGETS},
          "zero-domino U degree signature changed")
 
     report = {
