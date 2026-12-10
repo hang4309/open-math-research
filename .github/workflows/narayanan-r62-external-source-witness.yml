@@ -1,0 +1,85 @@
+name: Narayanan R62 production-valid external source witness
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+    paths:
+      - research/round62_external_source_witness/audit_production_valid_external_source.py
+      - .github/workflows/narayanan-r62-external-source-witness.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  external-source-witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+
+      - name: Pin the exact production operation module
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:research/round62_one_column/r62_t10_independent_fixed_point.py)" = \
+            "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and hash-check the immutable fixed-point input
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+
+      - name: Compile the pinned production module and witness auditor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_one_column/r62_t10_independent_fixed_point.py
+          python -I -m py_compile research/round62_external_source_witness/audit_production_valid_external_source.py
+
+      - name: Reconstruct one complete external R25/R52 source witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_external_source_witness/audit_production_valid_external_source.py \
+            /tmp/r62-fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-external-source-witness.json | tee /tmp/r62-external-source-witness.log
+          sha256sum /tmp/r62-external-source-witness.json | tee /tmp/r62-external-source-witness.sha256
+          python -I -c 'import json; p=json.load(open("/tmp/r62-external-source-witness.json")); assert p["status"] == "PRODUCTION_VALID_CONSTRUCTED_EXTERNAL_SOURCE_WITNESS"; assert all(p["checks"].values()); assert len(p["same_entry_negative_controls"]) == 4'
+
+      - name: Verify exact checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+
+      - name: Upload minimal external-source witness
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-external-source-witness-\${{ github.sha }}
+          path: |
+            /tmp/r62-external-source-witness.json
+            /tmp/r62-external-source-witness.log
+            /tmp/r62-external-source-witness.sha256
+          if-no-files-found: error
+          compression-level: 6
