@@ -6280,10 +6280,11 @@ violates the universal four-receiver assertion is:
 - R21 statistics: `D_I=70`, `beta=3/188`,
   `K=42/47`, `W=105/94`, `f_s=1/70`.
 
-This source has one positive R25 signature at root 10 (support T, weight
-1/2), but it fails the selected-source gate because
-`K=42/47<1`. It is therefore not one of the K/W-qualified T10 source
-rows used in the proposed restoration allocation.
+This source has no positive R25 root signature:
+`selected_positive_roots=[]` and `P_s_count=0`. It also fails the
+selected-source gate because `K=42/47<1`. It is therefore not one of
+the K/W-qualified T10 source rows used in the proposed restoration
+allocation.
 
 Its two distinct candidate receiver hits are exactly:
 - receiver index 0, inverse slot `(component=1, block=1, direction=0)`;
@@ -6356,22 +6357,61 @@ The executable auditor was corrected in
   source/receiver guard. The other controls remove a candidate output and
   duplicate an inverse slot, each through that same verifier entrypoint.
 
-### 55.4 Exact-SHA verification pending at this checkpoint
+### 55.4 Corrected exact-SHA run and independently rehashed artifact
 
 The corrected exact-SHA workflow is
 `.github/workflows/narayanan-r62-inverse-i-candidates.yml`.
 Run [48468540499](https://github.com/hang4309/open-math-research/actions/runs/48468540499),
-job `148886654882`, is executing on exact trigger SHA
-`afc00a0f07e18795e5cc0a0913e71d8133957afe`. At this handoff write,
-checkout, both input SHA checks, and py_compile have succeeded; the full
-reconstruction step is still IN_PROGRESS. No final result, uploaded
-artifact, or artifact SHA is claimed yet. Update this section only after
-reading the completed job log and artifact, downloading it, and
-independently rehashing it.
+job `148886654882`: SUCCESS. The exact trigger and checkout SHA both
+equal `afc00a0f07e18795e5cc0a0913e71d8133957afe`. The job log confirms
+both pinned input SHA checks, Python 3.12.16, py_compile, the complete
+inverse-source/forward-output coverage audit, all three same-verifier
+negative controls, final checkout-SHA equality, and artifact upload.
 
-The prior failed runs are preserved. No Lean formalization or Lean run
-was performed. Undocumented non-I four-odd-cycle operations, the
-per-column unknown external-flow bound `2801/20210`, globally closed
-`1440/43) restoration, and the arbitrary-n Narayanan inequality remain
-OPEN. No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
-was performed.
+The report records:
+- 1,440 receiver keys; 51,840 formal inverse identities;
+- 558,720 directed Q-edge F checks;
+- 28,800 F-legal inverse identities and 28,800 exact forward roundtrips;
+- 14,400 K/W-qualified inverse occurrences and 3,600 distinct
+  K/W-qualified source keys;
+- 10,800 distinct F-legal directed source-row keys in total;
+- source/receiver forward coverage histogram:
+  7,200 unqualified source keys each have 2 observed candidate hits,
+  matching 2 independently replayed hits from 12 full F-legal outputs;
+  2,880 qualified source keys each have 4 hits from 12 outputs; and
+  720 qualified source keys each have 4 hits from 4 outputs;
+- zero source/receiver coverage mismatches and zero duplicate
+  same-source/same-receiver inverse slots;
+- all three negative controls rejected: missing candidate output,
+  duplicate same-receiver slot, and directed reversal merging two distinct
+  outputs.
+
+The first assertion-order counterexample is confirmed by the CI report:
+`K=42/47`, `W=105/94`, `D_I=70`, `beta=3/188`,
+`f_s=1/70`, `P_s_count=0`, and no positive R25 root. Its two
+candidate hits are receiver indices 0 and 1; its full forward replay has
+12 distinct F-legal outputs, exactly 2 of which lie in the candidate set.
+
+Artifact `16363214852` was downloaded and independently rehashed:
+- ZIP: 232,451 bytes, SHA-256
+  `58d328738512fefe7fc66eec90ea06384270b485af25f14fb022a2cac7e9d712`;
+- JSON: 14,439,604 bytes, SHA-256
+  `19ce7f23ce6e786a1a62719b308c990e0054b61355d08029cf1e8c2594207e0b`;
+- log: 4,330 bytes, SHA-256
+  `d8519dbcefab6d32352bcb605af8d91fb6e7597e07c862eb5ff66ba9e3bc4a74`;
+- SHA receipt: 101 bytes, SHA-256
+  `4c4c01ce106cfd85070262684fb5ed64670b726d06dabf89f14c1d343ec26c0b`.
+
+The preceding Run `48468287702` on
+`4ef919aab57348db88fea8f785bb11a81a7b2bdb` remains recorded as a
+negative-control harness failure: the directed-reversal mutation correctly
+collapsed to the opposite already-observed target, but the test expected a
+different rejection reason. The correction in `afc00a0` tests that exact
+duplicate rejection and the new run passes. Run `48465803582` remains the
+original four-hit assertion failure; neither failed run has an artifact.
+
+No Lean formalization or Lean run was performed. Undocumented non-I
+four-odd-cycle operations, the per-column unknown external-flow bound
+`2801/20210`, globally closed `1440/43` restoration, and the arbitrary-n
+Narayanan inequality remain OPEN. No main, CRIM, Draft PR #5, R63, issue
+reply/closure, or email action was performed.
