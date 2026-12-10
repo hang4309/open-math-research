@@ -86,6 +86,8 @@ def main(fixed_path, structural_path, report_path, edge_manifest_path):
             })
             need(st["D"] == slot["D_I"] and st["f"] == slot["f_s"],
                  "same short source key has inconsistent R21 weights")
+            need(slot["f_s"] == Q(1, 20) and slot["K"] >= 1 and slot["W"] >= 1,
+                 "selected short source does not have the original qualified f_st")
             st["candidate_keys"].add(k)
             candidate_source_incidence[k].add(sk)
 
@@ -124,6 +126,19 @@ def main(fixed_path, structural_path, report_path, edge_manifest_path):
              "frozen long source loss/P_s receipt changed")
         need(row["actual_recovery_edges"] == 0 if "actual_recovery_edges" in row else True,
              "zero-exit source unexpectedly has a recovery edge")
+
+    for pair in group_targets:
+        a, b = (fixed_by_id[sid] for sid in pair)
+        qa = tuple(map(core.freeze, a["source_key"]["Q"]))
+        qb = tuple(map(core.freeze, b["source_key"]["Q"]))
+        need(core.cycle_key(qa) == core.cycle_key(tuple(reversed(qb))),
+             "proposed group rows are not opposite directed Q orientations")
+        need(core.matching_key(a["source_key"]["matching"]) ==
+             core.matching_key(b["source_key"]["matching"]),
+             "opposite group rows have different matching")
+        need(core.cycle_family(a["source_key"]["retained_even"]) ==
+             core.cycle_family(b["source_key"]["retained_even"]),
+             "opposite group rows have different retained even skeleton")
 
     # Generate the complete permitted old relation N(s), including every
     # intermediate physical target column, from the actual forward I rule.
