@@ -6918,3 +6918,180 @@ No Lean formalization or Lean run was performed. The unknown external
 flow bound `2801/20210`, global `1440/43` restoration, and arbitrary-n
 Narayanan inequality remain OPEN. No main, CRIM, Draft PR #5, R63,
 issue reply/closure, or email action was performed.
+
+
+## 59. ROUND36 reverse-reachable residual network for the 1,440 candidate columns — 2026-12-10
+
+### 59.1 Exact continuation and input pins
+
+This checkpoint starts from §58 tip
+`d63231aca8f57ad73b5f076640f62b3188b9c5a1`. It does not rerun
+§55–58 or the fixed allocator audit.
+
+Pinned inputs:
+- fixed-point JSON SHA-256
+  `21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`;
+- 1,440 candidate JSON SHA-256
+  `9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb`.
+
+Production primitive source:
+`research/round62_one_column/r62_t10_independent_fixed_point.py`,
+Git blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`.
+
+### 59.2 Row-set split prevents double counting
+
+The candidate column's complete qualified R21 load is
+[
+H=8(1/20)+2(1/86)=2/5+1/43=91/215.
+]
+The R36 old selected-row set (S) contains only the 2,880 qualified
+short C4 inverse rows:
+- 8 such old rows at each candidate column;
+- each has (D_I=20), original (K,Wge1), and (f_{st}=eta_s/W_s=1/20);
+- each has no positive R25 selector root, hence no T10 pool withdrawal;
+- each old row has four candidate neighbours among its 20 F-legal I outputs.
+
+The two long C14 inverse rows at each candidate are NOT placed in (S).
+They are the 720 zero-ordinary-root rows already recorded in §55/§58:
+- 720 rows, paired into 360 opposite-direction groups;
+- each has source loss (2/43), four proposed restoration targets, and no
+  actual fixed-allocator recovery edge;
+- their existing normalized candidate-column contribution is frozen
+  traffic (2(1/86)=1/43) per candidate.
+
+Thus the candidate's frozen outside traffic is
+[
+h_t=S0+SK+1/43,
+]
+while the selected old row load is (H_S=2/5). The actual R36 residual is
+[
+r_t=1-h_t-H_S=SW=oxed{3271/20210}.
+]
+This split treats the long rows as frozen baseline plus a separate proposed
+restoration demand; they are not counted both as old rerouting rows and
+as new group demand.
+
+### 59.3 Full reverse-reachable old relation
+
+For each selected short source row (s), the auditor generates every
+F-legal ROUND21 I forward output over every Q root, every matching pair,
+both endpoint attachment orders, and both directed output orientations.
+The complete old relation (N(s)) is therefore generated from the
+actual forward rule, not inferred from a cached candidate-incidence table.
+
+Exact local reconstruction:
+- selected old rows: 2,880, all (D_I=20);
+- allowed directed old edges: 57,600;
+- distinct full directed physical target columns, including intermediate
+  columns: 18,720;
+- each candidate key has exactly 8 selected old rows;
+- each selected old row has exactly 4 candidate neighbours;
+- each proposed group reverse-reaches 32 selected old rows. The 2,880
+  short rows overlap across four groups each; this overlap is retained,
+  not treated as private group capacity.
+
+For each legal old edge,
+[
+f_{st}=1/20,qquad u_{st}=1,qquad u_{st}-f_{st}=19/20.
+]
+The reverse arc capacity is the actual normalized old weight (f_{st});
+the forward capacity is the R36 §3.1 unrestricted ceiling on the same
+declared legal relation. The edge relation is separate from the fixed
+allocator's 46,080 recovery edges and from the proposed new group edges.
+
+Canonical local manifests:
+- old-row keys SHA-256:
+  `8d35fab0ab8da4393b282f2edbd3080ef81c19f6a0daaf1322709b6c8da05325`;
+- all 18,720 intermediate/candidate target keys SHA-256:
+  `bfe3490230ba04b26c74d70a040f0f00dd694e51c9f928b8257870b2255cbe15`;
+- 57,600 directed old-edge identities SHA-256:
+  `0e5e3ba00f426f1800ddb4f65977d7640ba362519de4fa8e8f9e07ea880e41ed`.
+
+The R36 cut (36.4) for candidate subsets does not require a fabricated
+outside-column residual. For (Z) contained in the 1,440 candidate keys,
+each selected row has (k_s=|N(s)cap Z|le4), so
+[
+sum_{t
+otin Z}(u_{st}-f_{st})
+=(20-k_s)19/20ge k_s/20=f(s,Z).
+]
+Therefore the exact row-min term is (f(s,Z)). Double counting the eight
+selected old rows at each candidate gives
+[
+sum_{sin S}f(s,Z)=|Z|,2/5.
+]
+Together with (r_t=SW), the candidate-subset cut RHS is
+[
+|Z|left(2/5+3271/20210ight)=|Z|,2271/4042.
+]
+
+### 59.4 Proposed repair demand and explicit feasible R36 flow
+
+The 360 opposite-direction groups partition the 1,440 candidate keys
+into four-key sets (P_g). Their proposed demand is the two frozen
+long-row losses:
+[
+d_g=2(2/43)=4/43.
+]
+For any candidate subset (Z), the number of complete four-key groups
+contained in (Z) is at most (|Z|/4), so
+[
+sum_{g:P_gsubseteq Z}d_gle |Z|/43
+< |Z|,2271/4042.
+]
+The strict cut slack is at least (2177/4042) per candidate key. For
+one complete group, the R36 cut capacity is (4542/2021), against
+demand (4/43).
+
+There is also an explicit joint feasible flow, requiring no old-row
+reroute arcs: send (1/43) from each proposed group to each of its four
+candidate keys, then send that amount through the candidate's residual
+sink arc. This saturates (4/43) per group and (1440/43) in total.
+It is a proposed new allocation, not an edge in the fixed allocator's
+old 46,080-edge table.
+
+After this proposed flow, each candidate sink has exactly
+[
+SW-1/43=oxed{2801/20210}
+]
+remaining. Hence any further net increment that is actually admitted
+through the same R36 candidate-column sink arc is bounded by
+(2801/20210) per candidate.
+
+This is conditional on the same R36 column-capacity model. It does NOT
+prove that every conceivable non-I operation is represented by one of
+these group nodes or that all unknown external traffic must enter through
+this declared relation. The first missing input remains a complete
+production definition for each unclassified non-I operation: its source
+identity, directed target set (P_g), demand, and allowed old-row/column
+incidences. Unknown external traffic is not set to zero.
+
+### 59.5 Executable checkpoint and exact-SHA CI state
+
+New checker:
+`research/round62_r36_subnetwork/audit_r36_candidate_subnetwork.py`,
+blob `7709df4507d7b3d33f121004eaf5a26233b3f6e9`.
+
+New workflow:
+`.github/workflows/narayanan-r62-r36-subnetwork.yml`,
+corrected blob `26601ba33d5cf25abcd9e54abf5854c9e1c6cd0b`.
+
+The local prototype produced the exact row/column/edge counts and
+manifest hashes above. The exact committed checker additionally verifies
+the zero-positive-R25-root condition for all selected short rows and the
+opposite-direction pairing of all 360 frozen long-row groups.
+
+Exact-SHA run:
+[48479949220](https://github.com/hang4309/open-math-research/actions/runs/48479949220),
+job `148924803179`, trigger SHA
+`cdd3e9457f40996efb3eed4843f1b8443d099ddd`. At this handoff write it
+is QUEUED; there is no execution log, report artifact, or artifact digest
+yet. Do not treat the local prototype as the remote CI receipt. Earlier
+runs on workflow revisions with escaped GitHub expressions are not used
+as evidence.
+
+No Lean formalization or Lean run was performed. The unknown non-I
+external-flow bound, global (1440/43) restoration in the presence of
+every external family, and arbitrary-n Narayanan inequality remain OPEN.
+No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action was
+performed.
