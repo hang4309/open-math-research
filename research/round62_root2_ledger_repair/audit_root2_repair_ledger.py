@@ -174,6 +174,80 @@ def run_same_entry_negative_controls(new_edges, old_edges, fixed, source_rows,
     rejected("over_capacity", over_capacity, "candidate column over capacity")
     return controls
 
+
+def normalized_old_identity(edge):
+    op = edge["operation"]
+    return (
+        edge["source_id"],
+        core.physical_key(edge["receiver_key"]),
+        op["kind"],
+        core.freeze(op["root"]),
+        core.matching_key([op["borrowed_pair"]]),
+        op["endpoint_order"],
+        op["directed_output_direction"],
+    )
+
+def regenerate_all_old_source_outputs(source_rows):
+    """Rebuild each serialized source's actual R52 exits from production primitives."""
+    expected = defaultdict(dict)
+    counts = {}
+    per_exit = {}
+    for sid, row in source_rows.items():
+        skey = row["source_key"]
+        q = tuple(map(core.freeze, skey["Q"]))
+        matching = tuple(tuple(map(core.freeze, p)) for p in skey["matching"])
+        retained_even = tuple(tuple(map(core.freeze, c)) for c in skey["retained_even"])
+        ell = Q(row["source_loss"])
+        generated = []
+        if len(q) == 3:
+            core_pairs = [core.pair_key(p) for p in matching
+                          if all(isinstance(v, int) and 0 <= v < 12 for v in p)]
+            need(len(core_pairs) == 2,
+                 f"source {sid}: production short-core matching rule failed")
+            borrowed_key = min(core_pairs, key=lambda p: tuple(map(core.atom, p)))
+            borrowed = next(p for p in matching if core.pair_key(p) == borrowed_key)
+            outputs = core.forward_outputs(q, matching, core.SATELLITES,
+                                            retained_even, borrowed)
+            need(len(outputs) == 4,
+                 f"source {sid}: production short-core exit count changed")
+            for target, endpoint_order, direction, directed in outputs:
+                generated.append(("short-core", q[0], borrowed, endpoint_order,
+                                  direction, target, directed))
+        elif len(q) == 13:
+            roots = []
+            for i, v in enumerate(q):
+                if (isinstance(v, tuple) and v and v[0] == "o"
+                    and isinstance(q[i-1], tuple) and q[i-1] and q[i-1][0] == "o"
+                    and isinstance(q[(i+1) % len(q)], tuple)
+                    and q[(i+1) % len(q)] and q[(i+1) % len(q)][0] == "o"):
+                    roots.append((i, v))
+            for i, root in roots:
+                qrot = q[i:] + q[:i]
+                for pair in matching:
+                    outputs = core.forward_outputs(qrot, matching, core.SATELLITES,
+                                                    retained_even, pair)
+                    need(len(outputs) == 4,
+                         f"source {sid}: production long-ordinary exit count changed")
+                    for target, endpoint_order, direction, directed in outputs:
+                        generated.append(("long-ordinary", root, pair, endpoint_order,
+                                          direction, target, directed))
+        else:
+            raise ValueError(f"source {sid}: unsupported production Q length {len(q)}")
+        keys = []
+        for kind, root, pair, ep, dr, target, directed in generated:
+            key = (
+                sid, core.physical_key(core.key_json(target)), kind,
+                core.freeze(root), core.matching_key([pair]), ep, dr,
+            )
+            need(key not in expected[sid], f"source {sid}: duplicate production output identity")
+            expected[sid][key] = (ell / len(generated), target, directed)
+            keys.append(key)
+        counts[sid] = len(generated)
+        need(counts[sid] > 0 or (len(q) == 13),
+             f"source {sid}: no production exits outside the long zero-root branch")
+        per_exit[sid] = ell / len(generated) if generated else Q(0)
+    return expected, counts, per_exit
+
 def main(fixed_path, structural_path, report_path, edge_path):
     fixed_raw = Path(fixed_path).read_bytes()
     structural_raw = Path(structural_path).read_bytes()
@@ -263,13 +337,36 @@ def main(fixed_path, structural_path, report_path, edge_path):
         old_columns_recomputed += 1
     need(old_columns_recomputed == 21600,
          "not all 21,600 old receiver columns were independently rebuilt")
-    for sid, source in source_rows.items():
-        if sid in old_by_source:
-            need(old_edge_count_by_source[sid] == source["recovery_edge_count"],
-                 f"old R52 edge count differs from source row {sid}")
-            need(Q(source["per_exit_restore"]) ==
-                 Q(source["source_loss"]) / old_edge_count_by_source[sid],
-                 f"old R52 per-exit weight differs from source row {sid}")
+    # Serialized source_rows intentionally omit in-memory recovery_edge_count
+    # and per_exit_restore. Regenerate both from the exact production rules.
+    expected_old_by_source, expected_old_counts, expected_old_per_exit = (
+        regenerate_all_old_source_outputs(source_rows))
+    actual_old_by_source = defaultdict(dict)
+    for edge in old_edges:
+        sid = edge["source_id"]
+        identity = normalized_old_identity(edge)
+        need(identity not in actual_old_by_source[sid],
+             f"duplicate actual old edge identity for source {sid}")
+        actual_old_by_source[sid][identity] = Q(edge["per_exit_restore"])
+        need(Q(edge["per_exit_restore"]) == expected_old_per_exit[sid],
+             f"old R52 per-exit weight differs from regenerated production weight for {sid}")
+        need(edge["edge_index_within_source"] < expected_old_counts[sid],
+             f"old R52 edge index exceeds regenerated source exits for {sid}")
+    for sid in source_rows:
+        actual = actual_old_by_source.get(sid, {})
+        expected = expected_old_by_source[sid]
+        if sid in zero_ids:
+            need(not actual and expected == {},
+                 f"zero-exit source {sid} unexpectedly has actual or regenerated R52 edges")
+        else:
+            need(set(actual) == set(expected),
+                 f"old R52 full edge identities differ from regenerated production outputs for {sid}")
+            need(len(actual) == expected_old_counts[sid],
+                 f"old R52 edge count differs from regenerated production outputs for {sid}")
+            need(set(actual.values()) == {expected_old_per_exit[sid]},
+                 f"old R52 per-exit weights are not uniform production weights for {sid}")
+            need(old_by_source[sid] == Q(source_rows[sid]["source_loss"]),
+                 f"old R52 regenerated source row {sid} does not conserve its loss")
     need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
          "old recovery mass differs from fixed-point receipt")
 
@@ -587,6 +684,8 @@ def main(fixed_path, structural_path, report_path, edge_path):
             "independently_recomputed_old_receiver_columns": old_columns_recomputed,
             "old_restored_mass": str(old_mass),
             "already_restored_source_rows": 5040,
+            "regenerated_old_source_exit_counts": dict(Counter(str(v) for sid, v in expected_old_counts.items() if sid not in zero_ids)),
+            "old_source_rows_rebuilt_from_production": len(source_rows),
             "old_edges_to_candidate_keys": 0,
         },
         "repaired_720_source_rows": {
