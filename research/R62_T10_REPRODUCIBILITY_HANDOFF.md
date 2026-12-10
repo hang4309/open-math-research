@@ -7395,3 +7395,109 @@ unknown-flow bound (2801/20210), and the arbitrary-(n) Narayanan
 inequality remain OPEN. No Lean formalization or Lean run was performed.
 No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
 was performed.
+
+
+## 62. Correct serialized-source recovery contract after exact-production CI failure — 2026-12-10
+
+### 62.1 Preserved failed run and precise cause
+
+Starting point was §61 tip
+`43c8d0e6e05567cc3b6e663e6b9f993cf48566cd`. The requested narrow
+production replay Run
+`48488510343`, job `148953308537`, actually FAILED on exact checkout
+`886d221afc1950fcbf8f7d25c287e985ccb78233`. Its actual log confirms:
+both fixed input member SHA checks passed, the production module and
+checker py_compile passed, and the main audit failed at
+2026-12-10 06:40:35 UTC with
+`R62_ROOT2_LEDGER_REPAIR_REJECT: 'recovery_edge_count'`. The report,
+edge manifest, final SHA receipt, and artifact upload were skipped.
+No artifact exists for that failed run.
+
+The root cause was a schema mismatch, not a mathematical counterexample:
+`recovery_edge_count` and `per_exit_restore` are transient fields
+written into the in-memory `source_map` at production module lines
+463–463, but they are intentionally absent from serialized
+`fixed_point.source_rows` (the serialized source row schema is emitted
+earlier with source identity, D_I/K/W/beta/f_s/P_s/source_loss only).
+The actual serialized per-exit weights live on each member of
+`actual_recovery_edges`. The checker had incorrectly attempted to read
+the transient in-memory fields from serialized rows.
+
+### 62.2 Corrected source reconstruction
+
+The checker now removes that invalid dependency. It regenerates every
+source row's actual R52 output family directly from the checked-out
+production module:
+- `|Q|=3`: production canonical core-pair selection and its four
+  short-core outputs;
+- `|Q|=13`: the exact ordinary-root eligibility test, every eligible
+  root, every matching pair, and the four forward outputs per root/pair;
+- zero eligible ordinary roots: the production empty-output branch.
+
+For each serialized source, the regenerated output count and per-exit
+weight are computed as
+[
+N_s=|operatorname{Outputs}_{m production}(s)|,qquad
+p_s=ell_s/N_s
+]
+(with (N_s=0) only for the exact long zero-root cohort). The checker
+then compares the regenerated full directed identity set
+(source ID, complete target physical key, operation kind, root, borrowed
+pair, endpoint order, direction) against the 46,080 actual edge records.
+It checks every serialized edge's `per_exit_restore` against the
+independently regenerated (p_s), checks edge-index completeness, and
+checks source-row sums against the source's actual `source_loss`.
+No missing field is replaced by a default, and no count is compared to
+itself.
+
+The four same-entry negative controls remain: missing edge, wrong
+direction, duplicate booking, and over-capacity mutation. The corrected
+missing-edge test expects the actual receiver-source-incidence diagnostic.
+The same `verify_joint_repair` positive verifier remains the entrypoint
+for all four mutations.
+
+### 62.3 Corrected exact-SHA run
+
+Corrected checker blob:
+`c12d2efedaae089e19b7a721838a73b5f4632791`.
+
+Production module blob remains:
+`8414f6f64cd8aa2edad910a9a8df6fc457db40c4`.
+
+Workflow blob:
+`16863bbec74aef7ec7718075ca562430cad19dbd`.
+
+The corrected workflow run is
+[48490674208](https://github.com/hang4309/open-math-research/actions/runs/48490674208),
+job `148960504237`, trigger/checkout SHA
+`432d76325d9534515b0b5502ecf39a9f8f5215e2`. At this HANDOFF write
+it is QUEUED; no run log, generated report, 2,880-edge manifest, or
+artifact digest is yet available. No green result is claimed.
+
+Intermediate runs are preserved and not treated as success:
+- Run `48490534196`, job `148960057193`, failed at the workflow
+  preflight because it pinned the prior checker blob
+  `6f4969ae34b28a2c9abc8cebc682e0cba38e0248`, while the checkout
+  already contained the newer checker.
+- Run `48490592401`, job `148960241677`, was queued on the
+  intermediate checker/workflow commit `61082e08149629a67e7550812209d96592b7734c`;
+  it is not the final corrected workflow run.
+- Run `48488510343` remains the actual serialized-field KeyError failure
+  described above.
+
+The final HANDOFF commit uses `[skip ci]`; it does not replace or alter
+the exact checkout SHA of Run `48490674208`.
+
+### 62.4 Scope boundary
+
+Until Run `48490674208` completes, the 5,760-row finite repair is not
+newly verified against the corrected exact-production source-row
+reconstruction. Do not proceed to historical external 11,520-row
+source search before that run's actual job log and artifact are checked.
+
+No §55–59 audit was rerun. No Lean formalization or Lean run was
+performed. The finite (1440/43) claim remains scoped to the pinned
+5,760-row population; historical external-source coverage, unknown
+external-flow bounds, and the arbitrary-(n) Narayanan inequality
+remain OPEN. No main, CRIM, Draft PR #5, R63, Claude issue reply/closure,
+or email action was performed.
