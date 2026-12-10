@@ -20,7 +20,7 @@ jobs:
       - name: Checkout exact profiling commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Pin exact production module and profiler
         shell: bash
@@ -38,7 +38,7 @@ jobs:
 
       - name: Download pinned inputs
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -71,14 +71,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "trigger_sha=${GITHUB_SHA}"
           echo "checkout_sha=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
 
       - name: Upload bounded profile
         uses: actions/upload-artifact@v4
         with:
-          name: narayanan-r62-root2-cost-profile-\${{ github.sha }}
+          name: narayanan-r62-root2-cost-profile-${{ github.sha }}
           path: |
             /tmp/r62-root2-cost-profile.json
             /tmp/r62-root2-cost-profile.log
