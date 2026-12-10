@@ -177,6 +177,14 @@ def main(structural_path, output_path):
         "zero_domino_U_induced_F_degree_histogram":{
             str(k):v for k,v in zero_domino_degree_hist.items()
         },
+        "rule_definition_sources":[
+            {"path":"research/NARAYANAN_01_ODD_SPLIT.md","git_blob":"8c2bec5b2f28e9750a59b0be3bc84b03aca13799","sections":"§1–§2","role":"exact forward S split and inverse chord requirements"},
+            {"path":"research/NARAYANAN_01_TWO_ODD_JOINT_HALL.md","git_blob":"05d39e2b384a2c223f54f93a5863ff73e37e2924","sections":"§3.1–§3.3","role":"exact S/C/P forward and inverse definitions"},
+            {"path":"research/NARAYANAN_01_ROUND21.md","git_blob":"19260901ddc733f77dd0a740e355150d3c842230","sections":"§4–§5","role":"I inverse family and old/modern source spectrum"},
+            {"path":"research/NARAYANAN_01_ROUND20.md","git_blob":"1993846031517a0ca656bd88453bee06e1e830e9","sections":"§5.1–§5.2","role":"old S/C/P, modern A/B/P/J, and MAIN output spectra"},
+            {"path":"research/NARAYANAN_01_ROUND25.md","git_blob":"0f0c3670d2ac65a765c0121f3f8a4dfe87eb545a","sections":"§2–§3","role":"zero-domino deletion, triangle-split exclusion, and I overlap"},
+            {"path":"research/NARAYANAN_01_ROUND36.md","git_blob":"29c2429ae0dff6cbba9ce55417f9c1212d3ed87c","sections":"§2–§3","role":"residual relay is redistribution on existing actual edges, not a new production operation"}
+        ],
         "documented_rule_inventory":[
             {"rule":"old S odd-cycle split","source_domain":"one-odd S rule; its local split inverse also applies to any proposed multi-odd extension","inverse_requirement":"root F-adjacent to one endpoint on each of two target odd cycles","result":"EXCLUDED: root 2 has no F-neighbor in any of the four target C5s"},
             {"rule":"old C even-cycle contraction","source_domain":"one-odd C rule; local inverse inserts singleton root into an edge of a target odd cycle","inverse_requirement":"root F-adjacent to both endpoints of a target odd-cycle edge","result":"EXCLUDED: no root-to-target-odd-cycle F edge"},
