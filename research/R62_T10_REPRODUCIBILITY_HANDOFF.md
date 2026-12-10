@@ -7867,3 +7867,249 @@ so no full-repository lint exit code is claimed. No Lean formalization or Lean r
 
 No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
 was performed.
+
+
+## 65. Historical external-source recovery and one positive-flow witness — 2026-12-10
+
+### 65.1 Exact historical-source search and byte-level result
+
+This continuation started from the user-specified checkpoint
+5b6681ee98dddc49d28172447bb93c3f556ee07e. The branch remains
+narayanan-01-20261201. Claude issues #48, #63, #64, and #65 were read
+read-only, including comments; all four remain open with zero comments.
+The latest open issue scan still ends at #65. No newer issue was found.
+No issue was replied to or closed.
+
+The historical manifest at commit
+66f483338c60834a12b191c37b06f1082704cba2 has Git blob SHA-1
+2dd0697318d1d861460adc9ed765cf9c61f716ea. It records:
+- original Python closure source: 24,493 bytes, SHA-256
+  7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328;
+- normalized Python source: 24,527 bytes, SHA-256
+  12f7f66736881d3959fa441966b27350cdfd19246c69ab57a402cd8e747c7867,
+  historical Git blob SHA-1
+  71976441bccb1d4dfdc9e30d4acf34732d86e224;
+- original C++ source: 6,817 bytes, SHA-256
+  0d6b350fc89ce7a279e6881cd852d0492cbfb0bfbfcfc92329dfd6992e967f93;
+- independent verifier: 5,888 bytes, SHA-256
+  e718e6ffa4cf004fc9d8da2b34206b40083685288b6136f3bdde96cf847d88f7.
+
+The manifest also identifies two local evidence archives:
+- r62-t10-normalized-replay-evidence.zip: 5,363,070 bytes,
+  SHA-256
+  43059645a117ef65c309de08a746e01298056037a5743d2e4db7462d79f44a30;
+- r62-t10-normalized-and-external-audit.zip: 5,367,602 bytes,
+  SHA-256
+  a9e67f60148e19ee3b3466f32d5fd1d4f79274d7c04f59cff99f4fa2763578bd.
+
+Neither archive nor either exact Python source byte sequence was found
+in the authorized repository history or available GitHub Actions
+artifacts. The current committed closure file is a different object:
+audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py,
+Git blob 46fe363dbb82f9f6eeca1fba69e0a64a80b9da00, 20,347 bytes.
+The adjacent README, blob
+42274d7c51b09a58a6e0f6a094fec2569621caed, explicitly marks the
+historical closure outputs WITHDRAWN and NOT REPRODUCIBLE from the
+committed branch source. It records the import-time 30-signature versus
+19-signature assertion and the second seed replay failure after the
+obvious loop restriction: eight OPEN seed rows yield zero selected pool
+hits rather than four. No old source was silently substituted.
+
+The historical Run 47759848167, Artifact 16033692170, was
+independently downloaded and inspected: ZIP 40,604 bytes, SHA-256
+2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0;
+its all_pool_source_rows.json member is 1,572,427 bytes,
+SHA-256
+f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3.
+It contains 44 deduplicated source rows (32 long, 12 short, 8 OPEN),
+not the historical 11,520 external rows and not a 44,640 receiver-key
+manifest. The blocker reproduction Run 47819912500, job
+146631455891, completed SUCCESS only because it reproduced the
+documented blockers: row_level_reconciliation=NOT_PROVIDED,
+root10_source_output_hash=NOT_REPRODUCED, and
+exact_branch_source_closure=BLOCKED. It is not a closure PASS.
+
+The committed external-competition auditor
+research/round62_zero_root_pairing/audit_r62_external_competition.py,
+blob e50fd4561c96c9db20a693e31abc29d5dd08b404, is the bounded
+1,440-candidate comparison described in §64. It compares complete
+candidate keys against the pinned 5,760-source/21,600-receiver/46,080-edge
+component and applies the documented family-spectrum exclusions. It is
+not the missing 44,640-column historical scanner and does not emit the
+11,520 external source rows.
+
+### 65.2 Three distinct meanings of 11,520
+
+Do not merge these counts:
+
+1. **Historical external source rows:** the aggregate
+   external_receiver_competition_summary.json, Git blob
+   77d8ee5779d88edc5947e7089df49c5f3d347db5, reports 11,520 distinct
+   external pool-affected source rows and 25,920 external
+   pool-affected inverse incidences. It contains no source IDs or
+   complete directed source keys; this remains an aggregate claim,
+   not a reconstructed row set.
+2. **Internal incidence/edge discrepancy:** 129,600 total
+   pool-affected inverse incidences minus 25,920 external inverse
+   incidences gives 103,680 internal inverse incidences. The withdrawn
+   certificate records 92,160 source-to-receiver recovery edges.
+   Their numerical difference is 11,520, but the units are
+   inverse incidences versus recovery edges, not source rows.
+3. **§64 candidate incidence count:** 2,880 distinct C4 inverse
+   source keys, each incident to four candidate receiver keys, give
+   11,520 source-to-candidate incidences. These are not the historical
+   11,520 external pool-affected source rows.
+
+The aggregate's 518,400 selected-support hits are also not source rows:
+they count inverse-incidence × pool-hit pairs (four pool hits per
+pool-affected inverse incidence), split as T=472,320 and V=46,080.
+The historical summary explicitly leaves complete P_s sets, row losses,
+recovery exits, and shared receiver increments unassembled.
+
+### 65.3 Minimal positive-flow source outside the sealed component
+
+A constructed, production-shaped source was independently replayed
+locally against the pinned fixed-point input using the available mirror
+primitive file. It is a valid source under the F relation and the
+R21/R25/R52 operation formulas; it is not claimed to be a historical
+row. The exact input provenance is Run 47847555674, Artifact
+16073620534, member SHA-256
+21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78
+(326,372,621 bytes). The exact production module inspected at that
+run's checkout 5c57a7a4251db2e25943a589c315cf29c90691c8 is
+research/round62_one_column/r62_t10_independent_fixed_point.py,
+Git blob 8414f6f64cd8aa2edad910a9a8df6fc457db40c4.
+
+The constructed source is:
+- directed odd cycle Q=(10,o_5,o_10);
+- matching M={(0,8),(7,9),(o_1,o_2)};
+- retained directed even 14-cycle
+  E=(o_0,1,o_3,2,o_4,3,o_6,4,o_7,5,o_8,6,o_9,11).
+
+Every Q, matching, and E edge is F-legal; Q, M, and E have pairwise
+disjoint vertex supports. The source statistics are
+D_I=28, beta=13/188, K=W=91/47, and f_s=1/28.
+
+The actual positive R25 signature is support T at vertex 10, borrowing
+(o_1,o_2) with per-direction root weight 1/2. The opposite directed
+source Q produces exactly the same four complete directed P_s pool
+keys. For each of the four keys, the two directions derive h_t=1;
+the recomputed 36-slot pool ledger is:
+- qualified inverse slots: 8;
+- H=2/7, S0=15/47, SK=6/47, SW=88/329;
+- rho_t=max(0,H+h_t-1)/H=1.
+
+Thus the source has four active P_s pool keys and exact positive loss
+ell_s=f_s*sum(rho_t)=1/7. All four pool keys are disjoint from the
+pinned 1,440-pool component, and the source key is absent from the
+pinned 5,760 source rows.
+
+The actual R52 short-core branch has exactly two core matching pairs,
+(0,8) and (7,9). Its canonical selected borrowed pair is (0,8).
+The production-shaped forward operation yields four distinct complete
+directed receiver keys, all outside the pinned 21,600 receiver columns.
+Each receives 1/28. Every receiver inverse ledger has 36 formal
+slots and 12 qualified slots:
+- H=255271/1081080, S0=28/47, SK=0;
+- SW=8542783/50810760;
+- available after S0/SK is 19/47;
+- final load after this source's increment is 41983/154440;
+- remaining margin is 961159/7258680 > 0.
+
+The four R25 pool C4 cycles are respectively
+(o_1,o_10,o_5,o_2),
+(o_1,o_2,o_10,o_5),
+(o_1,o_2,o_5,o_10), and
+(o_1,o_5,o_10,o_2);
+each target also contains the same four satellite C5s, the directed E
+cycle above, root 10, and matching {(0,8),(7,9)}.
+
+The four R52 receiver C4 cycles are respectively
+(o_5,o_10,0,8),
+(8,0,o_10,o_5),
+(o_5,o_10,8,0), and
+(0,8,o_10,o_5);
+each target also contains the same four satellite C5s and E cycle,
+root 10, and matching {(7,9),(o_1,o_2)}. This records the complete
+directed physical-key family, not merely a cycle-length profile.
+
+This is a constructed positive-flow witness outside the sealed
+5,760-source/1,440-pool component. It demonstrates that positive
+external R25 withdrawal is possible under the operation definitions;
+it does not identify the constructed source as a member of the
+historical 11,520-row set or prove that its four R52 receivers belong
+to the withdrawn historical 44,640-column universe. Both historical
+memberships remain UNKNOWN without the missing manifests.
+
+The local mirror replay report is
+/mnt/data/r62_external_audit/local_witness_report.json, 18,321 bytes,
+SHA-256
+6a593eb19942455a8f2d2ec0970a85d542552549095040256bb471b0c7fcafa6.
+Its primitive mirror file SHA-256 is
+dce1d763959fd402a353bfad271f42f4fab2830f621712ae7636575eb99546a2.
+This is a local mirror replay, not an exact-production module run,
+not a GitHub Actions artifact, and not a clean-clone repository receipt.
+Its four same-entry controls rejected: wrong reverse direction, wrong
+R25 borrowed pair, missing P_s key, and wrong directed R52 receiver
+orientation. Do not promote this local report to a production-CI PASS.
+
+### 65.4 Narrow production auditor and exact failure boundary
+
+A narrow exact-production auditor was added:
+research/round62_external_source_witness/audit_production_valid_external_source.py,
+current Git blob dacd375222499052e7ec0233b95c690496bb53a8.
+It imports the exact production module blob above, pins the fixed input
+SHA, recomputes P_s, both directions' h_t, pool rho, source loss, all
+four R52 exits and receiver ledgers, and routes four mutations through
+the same verify_witness entrypoint. Its workflow is
+.github/workflows/narayanan-r62-external-source-witness.yml,
+blob a158c0e547f7ade38939cfd6845a108e7648d358, with a path filter
+for only this auditor and workflow.
+
+Exact-production Run 48536657266, job 149117672507, checked out
+dc6e38689e51caaedad37720b9e67dbaa31d7824. The production module blob
+pin passed, the 326,372,621-byte fixed input download and SHA check
+passed, and both py_compile steps passed. The audit then stopped before
+the witness calculation at the historical-summary Git-blob check:
+the script had encoded the Git blob header terminator as two literal
+characters, backslash followed by zero, instead of a NUL byte. This is
+a reproducible implementation failure, not a mathematical rejection.
+The code was corrected in the current branch commit
+7621e2365d7c7a8cb0a998f6d02837ff7bca4109 to use the actual NUL byte
+in the Git blob SHA-1 preimage. That corrected script has not been
+rerun; no exact-production witness artifact or CI PASS is claimed.
+
+The push that produced dc6e386 automatically triggered 17 legacy
+round-45–61/research workflows in addition to the narrow witness job.
+This was an automatic push side effect, not a manual dispatch or a
+deliberate rerun of closed tests. Those legacy jobs later completed
+SUCCESS, but none is used as evidence for this external-source witness.
+The narrow witness job itself FAILED at the SHA gate described above.
+No further non-skip push was made after that fan-out; the correction
+commit uses [skip ci].
+
+### 65.5 Remaining missing inputs and next step
+
+The remaining missing inputs are concrete:
+1. the byte-exact 24,493-byte or 24,527-byte original closure source;
+2. the original global external-scan program and its invocation/input
+   manifest;
+3. all 44,640 complete directed receiver keys (or exact generator inputs);
+4. all 11,520 historical external source IDs and full directed
+   (Q,M,E) keys;
+5. each external source's complete selected P_s set, each pool's
+   recomputed H/S0/SK/SW/h/rho, and the source's exact weighted loss;
+6. all production R52 recovery exits, complete directed receiver keys,
+   per-exit increments, and row-by-row reconciliation of the
+   103,680-versus-92,160 discrepancy.
+
+The next step is to recover the original evidence archive or reconstruct
+the missing receiver/source manifests from a separately verified
+generator. Then run the committed narrow auditor on the exact production
+module without triggering the broad legacy workflow set. Until that is
+possible, the 11,520 historical source-row count remains aggregate-only,
+the 44,640 receiver universe remains unverified, and no global
+external-flow or capacity bound is claimed.
+
+No Lean formalization or Lean run was performed. No main, CRIM, Draft
+PR #5, R63, issue reply/closure, or email action was performed.
