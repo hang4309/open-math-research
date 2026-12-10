@@ -1,0 +1,105 @@
+name: Narayanan R62 root-2 finite repair exact production replay
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+    paths:
+      - research/round62_root2_ledger_repair/audit_root2_repair_ledger.py
+      - .github/workflows/narayanan-r62-root2-ledger-repair.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  root2-finite-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+
+      - name: Pin the actual production allocator and checker blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:research/round62_one_column/r62_t10_independent_fixed_point.py)" = \
+            "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
+          test "$(git rev-parse HEAD:research/round62_root2_ledger_repair/audit_root2_repair_ledger.py)" = \
+            "568cf6e26773daf96bf9c124a3fe04644ca89b1b"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download exact fixed-point and candidate manifests
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r62-fixed /tmp/r62-candidates
+          gh run download 47847555674 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8 \
+            --dir /tmp/r62-fixed
+          gh run download 48295763957 \
+            --repo hang4309/open-math-research \
+            --name narayanan-r62-zero-root-pairing-28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c \
+            --dir /tmp/r62-candidates
+          test "$(sha256sum /tmp/r62-fixed/r62-t10-independent-fixed-point.json | cut -d' ' -f1)" = \
+            "21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78"
+          test "$(sha256sum /tmp/r62-candidates/r62-zero-root-pairing.json | cut -d' ' -f1)" = \
+            "9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb"
+
+      - name: Compile exact production module and repair verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m py_compile research/round62_one_column/r62_t10_independent_fixed_point.py
+          python -I -m py_compile research/round62_root2_ledger_repair/audit_root2_repair_ledger.py
+
+      - name: Recompute 2,880 repair edges and reconcile all source/column ledgers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I research/round62_root2_ledger_repair/audit_root2_repair_ledger.py \
+            /tmp/r62-fixed/r62-t10-independent-fixed-point.json \
+            /tmp/r62-candidates/r62-zero-root-pairing.json \
+            /tmp/r62-root2-repair-report.json \
+            /tmp/r62-root2-repair-edges.jsonl | tee /tmp/r62-root2-repair.log
+          sha256sum /tmp/r62-root2-repair-report.json | tee /tmp/r62-root2-repair-report.sha256
+          sha256sum /tmp/r62-root2-repair-edges.jsonl | tee /tmp/r62-root2-repair-edges.sha256
+          test "$(wc -l < /tmp/r62-root2-repair-edges.jsonl)" -eq 2880
+          grep -q '"all_source_rows_conserved": true' /tmp/r62-root2-repair-report.json
+          grep -q '"all_candidate_columns_within_capacity": true' /tmp/r62-root2-repair-report.json
+          grep -q '"over_capacity"' /tmp/r62-root2-repair-report.json
+          grep -q '"direction_mismatch"' /tmp/r62-root2-repair-report.json
+          grep -q '"duplicate_booking"' /tmp/r62-root2-repair-report.json
+          grep -q '"missing_edge"' /tmp/r62-root2-repair-report.json
+
+      - name: Verify exact checkout SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+
+      - name: Upload exact-production repair evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: narayanan-r62-root2-finite-repair-\${{ github.sha }}
+          path: |
+            /tmp/r62-root2-repair-report.json
+            /tmp/r62-root2-repair-edges.jsonl
+            /tmp/r62-root2-repair.log
+            /tmp/r62-root2-repair-report.sha256
+            /tmp/r62-root2-repair-edges.sha256
+          if-no-files-found: error
+          compression-level: 6
