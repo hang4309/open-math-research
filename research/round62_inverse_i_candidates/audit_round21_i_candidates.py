@@ -316,17 +316,17 @@ def main(fixed_path, structural_path, output_path):
     reversed_target = json.loads(json.dumps(targets[first_target_index]["receiver_key"]))
     reversed_target["even_cycles"][1] = list(reversed(reversed_target["even_cycles"][1]))
     reversed_key = core.physical_key(reversed_target)
-    need(reversed_key != first_observed[0],
-         "directed reversal mutation did not change the complete physical key")
+    need(reversed_key != first_observed[0] and reversed_key in first_observed,
+         "directed reversal did not map to the opposite distinct receiver key")
     reversed_observed = list(first_observed)
     reversed_observed[0] = reversed_key
     try:
         validate_source_forward_coverage(first_unqualified, reversed_observed, candidate_keys)
         raise ValueError("directed-reversal mutation unexpectedly accepted")
     except ValueError as exc:
-        need("inverse-source forward replay coverage mismatch" in str(exc),
+        need("duplicate inverse-slot occurrence" in str(exc),
              f"directed-reversal mutation failed for wrong reason: {exc}")
-        negative_controls["directed_reversal_rejected"] = True
+        negative_controls["directed_reversal_merges_distinct_outputs_rejected"] = True
 
     first_q = first_unqualified[0]
     first_offset = first_q.index(2)
