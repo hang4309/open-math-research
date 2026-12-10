@@ -6884,22 +6884,35 @@ New exact-SHA workflow:
 `.github/workflows/narayanan-r62-actual-allocator-audit.yml`,
 blob `8c389e8dde331ef9639c025638b36fdba517e34c`.
 
-The local deterministic reconstruction against the two pinned JSON inputs
-passed. Its local report SHA-256 is
-`40d3ff3f014a994699f58bda3050096ceb25cf5aaef2cc847bf7d05e59f75733`.
-The local prototype used the same F and forward-output definitions as the
-pinned production module; the exact committed script is separately
-scheduled below.
+The local deterministic reconstruction against the two pinned JSON
+inputs passed. The corrected exact-SHA workflow also completed:
+[Run 48475824200](https://github.com/hang4309/open-math-research/actions/runs/48475824200),
+job `148911009289`, SUCCESS. The exact trigger and checkout SHA both
+equal `f6d2b29b228926fae398fe1a24f2da257e03cb24`. The actual log confirms
+the production allocator blob check, pinned input downloads, Python
+3.12.16 compilation, full source/edge recomputation, all 21,600 receiver
+Delta/count reconciliations, final checkout-SHA equality, and artifact
+upload.
 
-The corrected workflow run is
-[48475824200](https://github.com/hang4309/open-math-research/actions/runs/48475824200),
-job `148911009289`, trigger SHA
-`f6d2b29b228926fae398fe1a24f2da257e03cb24`. At this handoff update it
-is QUEUED; no remote execution log, report artifact, or artifact digest
-is claimed. The preceding workflow-file commit
+Artifact `16368142322` was downloaded and independently rehashed:
+- ZIP: 3,226 bytes, SHA-256
+  `2dcaa1c1d7e1d103616f204cc51da467d462a9d864e5311d0c5cf7ad463670c0`;
+- JSON: 3,463 bytes, SHA-256
+  `4a7f3d7efa383970cf5279a6d953e3ffba87ad6056e91ba0a2f2488a486f1882`;
+- log: 3,057 bytes, SHA-256
+  `38dc48b78cea428d31eeba0d72de3dc4f7c8cd189e668c4a3bfbb636cc2cac4f`;
+- SHA receipt: 106 bytes, SHA-256
+  `0990919c748bbfc469e3a31c3b5e5ff06ec421e922872c9e1a5a71b538d4a1fb`.
+
+The uploaded report independently states 46,080 recomputed positive
+edges, exact stored identity/weight equality, 21,600 receiver reconciliations,
+zero actual hits in the 1,440 candidate keys, and separates the proposed
+`1/43` repair from the actual allocator's zero booked inflow.
+
+The preceding workflow-file commit
 `41cb7c97d2c887ce1c16bac0cf20d1f552f59599` had an escaping defect in
 GitHub expression literals and is superseded by the corrected workflow
-blob above. Do not use its run as evidence.
+blob above. Its run is not used as evidence.
 
 No Lean formalization or Lean run was performed. The unknown external
 flow bound `2801/20210`, global `1440/43) restoration, and arbitrary-n
