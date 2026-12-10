@@ -273,6 +273,8 @@ def main(fixed_path, structural_path, report_path, edge_path):
     pool_rows = {core.physical_key(x["pool_key"]): x for x in fixed["pool_keys"]}
     zero_rows = fixed["zero_ordinary_root_long_rows"]["rows"]
     need(len(zero_rows) == 720, "zero-exit source count changed")
+    zero_ids = {x["source_id"] for x in zero_rows}
+    need(len(zero_ids) == 720, "zero-exit source IDs are not unique")
     signatures, _ = core.derive_positive_root_signatures()
 
     old_edges = fixed["actual_recovery_edges"]
@@ -342,12 +344,14 @@ def main(fixed_path, structural_path, report_path, edge_path):
     expected_old_by_source, expected_old_counts, expected_old_per_exit = (
         regenerate_all_old_source_outputs(source_rows))
     actual_old_by_source = defaultdict(dict)
+    actual_old_indices = defaultdict(set)
     for edge in old_edges:
         sid = edge["source_id"]
         identity = normalized_old_identity(edge)
         need(identity not in actual_old_by_source[sid],
              f"duplicate actual old edge identity for source {sid}")
         actual_old_by_source[sid][identity] = Q(edge["per_exit_restore"])
+        actual_old_indices[sid].add(edge["edge_index_within_source"])
         need(Q(edge["per_exit_restore"]) == expected_old_per_exit[sid],
              f"old R52 per-exit weight differs from regenerated production weight for {sid}")
         need(edge["edge_index_within_source"] < expected_old_counts[sid],
@@ -363,6 +367,8 @@ def main(fixed_path, structural_path, report_path, edge_path):
                  f"old R52 full edge identities differ from regenerated production outputs for {sid}")
             need(len(actual) == expected_old_counts[sid],
                  f"old R52 edge count differs from regenerated production outputs for {sid}")
+            need(actual_old_indices[sid] == set(range(expected_old_counts[sid])),
+                 f"old R52 edge indices are not a complete production enumeration for {sid}")
             need(set(actual.values()) == {expected_old_per_exit[sid]},
                  f"old R52 per-exit weights are not uniform production weights for {sid}")
             need(old_by_source[sid] == Q(source_rows[sid]["source_loss"]),
@@ -370,7 +376,6 @@ def main(fixed_path, structural_path, report_path, edge_path):
     need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
          "old recovery mass differs from fixed-point receipt")
 
-    zero_ids = {x["source_id"] for x in zero_rows}
     need(len(zero_ids) == 720 and not (zero_ids & set(old_by_source)),
          "a zero-exit row already has old recovery flow")
     all_sources = set(source_rows)
