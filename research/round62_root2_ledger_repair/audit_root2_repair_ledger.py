@@ -155,7 +155,8 @@ def run_same_entry_negative_controls(new_edges, old_edges, fixed, source_rows,
             return
         raise ValueError(f"negative control {name} unexpectedly accepted")
 
-    rejected("missing_edge", new_edges[:-1], "does not have four distinct outputs")
+    rejected("missing_edge", new_edges[:-1],
+             "candidate target does not receive exactly its two manifest source rows")
 
     wrong_direction = copy.deepcopy(new_edges)
     wrong_direction[0]["operation"]["directed_output_direction"] = (
@@ -202,13 +203,23 @@ def main(fixed_path, structural_path, report_path, edge_path):
 
     old_edges = fixed["actual_recovery_edges"]
     old_by_target = Counter(core.physical_key(x["receiver_key"]) for x in old_edges)
+    old_delta_by_target = defaultdict(Q)
     old_by_source = defaultdict(Q)
     old_edge_signatures = set()
     old_mass = Q(0)
+    old_edge_count_by_source = Counter()
     for edge in old_edges:
         sid = edge["source_id"]
+        source = source_rows[sid]
+        need(edge["source_key"] == source["source_key"],
+             f"old R52 edge source-key receipt mismatch for {sid}")
+        need(Q(edge["source_f_s"]) == Q(source["f_s"])
+             and Q(edge["source_loss"]) == Q(source["source_loss"]),
+             f"old R52 edge source-weight receipt mismatch for {sid}")
         old_by_source[sid] += Q(edge["per_exit_restore"])
         old_mass += Q(edge["per_exit_restore"])
+        old_edge_count_by_source[sid] += 1
+        old_delta_by_target[core.physical_key(edge["receiver_key"])] += Q(edge["per_exit_restore"])
         op = edge["operation"]
         sig = (sid, core.physical_key(edge["receiver_key"]), op["kind"],
                repr(op["root"]), repr(op["borrowed_pair"]),
@@ -216,9 +227,49 @@ def main(fixed_path, structural_path, report_path, edge_path):
         need(sig not in old_edge_signatures, "duplicate old recovery edge identity")
         old_edge_signatures.add(sig)
     need(len(old_edges) == 46080, "old recovery edge count changed")
-    need(len(fixed["receiver_columns"]) == 21600
-         and all(x["capacity_pass"] for x in fixed["receiver_columns"]),
-         "an existing R52 receiver column is not capacity-feasible")
+    receiver_by_key = {}
+    for receiver in fixed["receiver_columns"]:
+        key = core.physical_key(receiver["receiver_key"])
+        need(key not in receiver_by_key, "duplicate old receiver column key")
+        receiver_by_key[key] = receiver
+    need(len(receiver_by_key) == 21600 and set(receiver_by_key) == set(old_delta_by_target),
+         "old receiver columns do not equal the actual old-edge target set")
+    old_columns_recomputed = 0
+    for key, receiver in receiver_by_key.items():
+        slots = core.inverse_slots(receiver["receiver_key"])
+        qualified = [x for x in slots if x["K_W_qualified"]]
+        H_old = sum((x["beta"] / x["W"] for x in qualified), Q(0))
+        S0_old = sum((x["beta"] for x in slots if not x["endpoint_legal"]), Q(0))
+        SK_old = sum((x["beta"] for x in slots
+                      if x["endpoint_legal"] and not x["K_W_qualified"]), Q(0))
+        SW_old = sum((x["beta"] * (1 - 1 / x["W"]) for x in qualified), Q(0))
+        need(H_old + S0_old + SK_old + SW_old == 1,
+             "recomputed old receiver inverse ledger does not sum to one")
+        delta_old = old_delta_by_target[key]
+        available_old = 1 - S0_old - SK_old
+        final_old = H_old + delta_old
+        margin_old = available_old - final_old
+        need((H_old, S0_old, SK_old, SW_old, delta_old,
+              available_old, final_old, margin_old) ==
+             (Q(receiver["H_t"]), Q(receiver["S0"]), Q(receiver["SK"]),
+              Q(receiver["SW"]), Q(receiver["Delta_t"]),
+              Q(receiver["available_after_S0_SK"]), Q(receiver["final_load"]),
+              Q(receiver["remaining_margin"])),
+             "old receiver ledger differs from independently rebuilt inverse slots and edge sums")
+        need(receiver["incoming_recovery_edges"] == old_by_target[key],
+             "old receiver incoming edge count differs from actual edge records")
+        need(receiver["capacity_pass"] == (margin_old >= 0) and margin_old >= 0,
+             "recomputed old receiver column exceeds capacity")
+        old_columns_recomputed += 1
+    need(old_columns_recomputed == 21600,
+         "not all 21,600 old receiver columns were independently rebuilt")
+    for sid, source in source_rows.items():
+        if sid in old_by_source:
+            need(old_edge_count_by_source[sid] == source["recovery_edge_count"],
+                 f"old R52 edge count differs from source row {sid}")
+            need(Q(source["per_exit_restore"]) ==
+                 Q(source["source_loss"]) / old_edge_count_by_source[sid],
+                 f"old R52 per-exit weight differs from source row {sid}")
     need(old_mass == Q(fixed["mass_reconciliation"]["actual_recovery_mass"]),
          "old recovery mass differs from fixed-point receipt")
 
@@ -533,6 +584,7 @@ def main(fixed_path, structural_path, report_path, edge_path):
         },
         "old_r52_table": {
             "unchanged_old_edges": len(old_edges),
+            "independently_recomputed_old_receiver_columns": old_columns_recomputed,
             "old_restored_mass": str(old_mass),
             "already_restored_source_rows": 5040,
             "old_edges_to_candidate_keys": 0,
