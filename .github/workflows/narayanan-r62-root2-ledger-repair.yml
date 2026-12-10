@@ -21,7 +21,7 @@ jobs:
       - name: Checkout exact triggering commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Pin the actual production allocator and checker blobs
         shell: bash
@@ -39,7 +39,7 @@ jobs:
 
       - name: Download exact fixed-point and candidate manifests
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -87,14 +87,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "trigger_sha=${GITHUB_SHA}"
           echo "checkout_sha=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
 
       - name: Upload exact-production repair evidence
         uses: actions/upload-artifact@v4
         with:
-          name: narayanan-r62-root2-finite-repair-\${{ github.sha }}
+          name: narayanan-r62-root2-finite-repair-${{ github.sha }}
           path: |
             /tmp/r62-root2-repair-report.json
             /tmp/r62-root2-repair-edges.jsonl
