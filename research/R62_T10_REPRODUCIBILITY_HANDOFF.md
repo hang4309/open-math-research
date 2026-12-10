@@ -6720,3 +6720,24 @@ accepted (1440/43) restoration, and arbitrary-n Narayanan inequality
 remain OPEN. No Lean formalization or Lean run was performed. No main,
 CRIM, Draft PR #5, R63, issue reply/closure, or email action was
 performed.
+
+
+### 57.6 Local deterministic execution and current remote CI state
+
+The new checker was independently executed locally against the downloaded
+pinned input. Command:
+`python -I audit_t10_map_source_domain.py r62-zero-root-pairing.json report.json`.
+Python compilation and execution both succeeded. The report confirms
+1,440 unique complete receiver keys and exactly 1,440 instances of each
+derived source *shape*: Q3 + retained C14, and Q13 + retained C4.
+Each shape has five source odd cycles, three matching pairs and an empty
+residual path. The JSON report SHA-256 is
+`04abe742afa17fd7ec7aaf85621088217265caabd863aad35db98f15abf31c4d`.
+
+The exact-SHA remote workflow remains
+[Run 48472532691](https://github.com/hang4309/open-math-research/actions/runs/48472532691),
+job `148900048732`, trigger SHA
+`4b1df4d88fe71e9c55239faab178f03dd4e6413c`. At this update it is still
+QUEUED; no remote success or artifact is claimed. The local report is
+not substituted for CI. The earlier actual related CI remains §56 Run
+`48470183195`, which verified the documented non-I exclusions.
