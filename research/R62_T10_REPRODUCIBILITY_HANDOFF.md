@@ -7848,9 +7848,10 @@ inverse census or the withdrawn 5,760-row local closure.
 The handoff's previously corrupted LaTeX control characters were
 restored in this commit; the root-2 notation-lint trigger was rewritten
 as root-2 prose without changing the lint rule. A direct control-character scan of the updated HANDOFF found zero
-control characters before commit. The full repository
-notation_lint.py was not run in this continuation, so no full-repository
-lint exit code is claimed. No Lean formalization or Lean run was performed.
+control characters. The exact PATTERN from notation_lint.py was applied
+to this HANDOFF alone: zero candidate lines and zero stale exceptions.
+The full repository notation_lint.py was not run in this continuation,
+so no full-repository lint exit code is claimed. No Lean formalization or Lean run was performed.
 
 No main, CRIM, Draft PR #5, R63, issue reply/closure, or email action
 was performed.
