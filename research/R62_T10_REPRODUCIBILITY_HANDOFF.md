@@ -7648,13 +7648,15 @@ against the exact production allocator. This supersedes the queued and
 timeout states in §§61.3 and 62.3, but does not extend the finite result
 to the historical external 11,520 pool-affected sources or arbitrary n.
 
-The next obligation is to identify whether any of the historical external
-pool-affected ROUND21-I sources can hit the 1,440 candidate keys under
+The next obligation is to identify whether any historical external
+pool-affected ROUND21-I source can hit the 1,440 candidate keys under
 the complete directed physical-key relation. The exact candidate inverse
-census is recorded in §64. It excludes that I-family collision on these
-1,440 keys; it does not compute external source losses or prove a global
-external-flow bound. The remaining non-I and full 44,640-column domains
-stay OPEN.
+census is recorded in §64. Relative to the pinned 5,760-row population
+boundary used by the exact-production repair, it excludes same-key
+ROUND21-I collisions from outside sources with nonempty P_s on these
+1,440 keys. The historical 11,520 count remains unverified; this does
+not compute external source losses or prove a global external-flow bound.
+The remaining non-I and full 44,640-column domains stay OPEN.
 
 No Lean formalization or Lean run was performed. No main, CRIM, Draft
 PR #5, R63, issue reply/closure, or email action was performed.
