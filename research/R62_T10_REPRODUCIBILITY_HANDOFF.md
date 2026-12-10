@@ -6915,6 +6915,6 @@ GitHub expression literals and is superseded by the corrected workflow
 blob above. Its run is not used as evidence.
 
 No Lean formalization or Lean run was performed. The unknown external
-flow bound `2801/20210`, global `1440/43) restoration, and arbitrary-n
+flow bound `2801/20210`, global `1440/43` restoration, and arbitrary-n
 Narayanan inequality remain OPEN. No main, CRIM, Draft PR #5, R63,
 issue reply/closure, or email action was performed.
