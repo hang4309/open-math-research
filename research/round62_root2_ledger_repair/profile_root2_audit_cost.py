@@ -42,11 +42,14 @@ def main(fixed_path,struct_path,out_path,sample_n=12,source_n=24):
 
     inverse_calls=0; inverse_seconds=0.0; slots_count=0
     old_times=[]; candidate_times=[]
+    uncached_fingerprints={}
     for label,rows,times in (("old",old_sample,old_times),("candidate",candidate_sample,candidate_times)):
         for row in rows:
             target=row["receiver_key"]
             t=time.perf_counter(); slots=core.inverse_slots(target); elapsed=time.perf_counter()-t
             inverse_calls+=1; inverse_seconds+=elapsed; slots_count+=len(slots); times.append(elapsed)
+            uncached_fingerprints[(label, len(times)-1)] = hashlib.sha256(
+                repr(slots).encode()).hexdigest()
     inverse_profile={
       "calls":inverse_calls,"slots_returned":slots_count,
       "wall_seconds":inverse_seconds,"source_stats_calls":stats_calls,
@@ -88,9 +91,14 @@ def main(fixed_path,struct_path,out_path,sample_n=12,source_n=24):
     cache=lru_cache(maxsize=None)(cache_stats)
     core.source_stats=cache
     cached_calls=0; cached_seconds=0.0; cached_slots=0
-    for row in old_sample+candidate_sample:
-        t=time.perf_counter(); slots=core.inverse_slots(row["receiver_key"])
-        cached_seconds+=time.perf_counter()-t; cached_slots+=len(slots); cached_calls+=1
+    cached_fingerprints={}
+    for label, rows in (("old",old_sample),("candidate",candidate_sample)):
+        for i,row in enumerate(rows):
+            t=time.perf_counter(); slots=core.inverse_slots(row["receiver_key"])
+            cached_seconds+=time.perf_counter()-t; cached_slots+=len(slots); cached_calls+=1
+            cached_fingerprints[(label,i)] = hashlib.sha256(repr(slots).encode()).hexdigest()
+    need(cached_fingerprints == uncached_fingerprints,
+         "memoized inverse_slots changed exact slot outputs")
     info=cache.cache_info()
     report={
       "status":"EXACT_PRODUCTION_BOUNDED_PROFILE",
@@ -107,7 +115,8 @@ def main(fixed_path,struct_path,out_path,sample_n=12,source_n=24):
           "wall_seconds":cached_seconds,"cache_hits":info.hits,
           "cache_misses":info.misses,"unique_source_keys":info.currsize,
           "hit_ratio":(info.hits/(info.hits+info.misses) if info.hits+info.misses else 0),
-          "semantic_note":"The exact production inverse_slots and source_stats functions are used; only the pure source_stats function is memoized by its complete directed source_key."
+          "semantic_outputs_identical":True,
+          "semantic_note":"The exact production inverse_slots and source_stats functions are used; only the pure source_stats function is memoized by its complete directed source_key. Every sample slot object has an identical SHA-256 fingerprint with and without memoization."
       },
       "projection":{
           "old_column_inverse_slots_full_calls":len(receivers),
