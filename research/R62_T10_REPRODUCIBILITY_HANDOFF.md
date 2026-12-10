@@ -8118,3 +8118,185 @@ external-flow or capacity bound is claimed.
 
 No Lean formalization or Lean run was performed. No main, CRIM, Draft
 PR #5, R63, issue reply/closure, or email action was performed.
+
+
+## 66. Exact-artifact root-2 key census and external-source boundary — 2026-12-10
+
+### 66.1 Exact §65.4 production replay status
+
+The branch HEAD at the start of this continuation was
+dc21271dabd8b339a21c1b16b2e35ff81fa34ba5. The handoff blob was
+45dc52382636346651612a68af2848ba3514e8eb. The corrected auditor at
+this HEAD is Git blob dacd375222499052e7ec0233b95c690496bb53a8;
+its pinned production module is Git blob
+8414f6f64cd8aa2edad910a9a8df6fc457db40c4. The summary SHA-1 check
+in the corrected auditor uses an actual NUL byte in the Git blob
+preimage. The earlier Run 48536657266 / job 149117672507 remains the
+only run of that auditor and failed before the witness calculation on
+the prior literal-backslash-zero bug. That job was not rerun.
+
+Artifact 16073620534 from Run 47847555674 was downloaded again.
+The ZIP is 5,675,657 bytes, SHA-256
+936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4.
+Its sole JSON member is 326,372,621 bytes, SHA-256
+21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78.
+
+A clean local execution of the corrected §65.4 auditor was blocked:
+the downloaded fixed input is present in /mnt/data, but the exact
+auditor and full production module were not materialized as local
+source files. The raw GitHub endpoint was inaccessible from the
+container and git ls-remote failed because the container could not
+resolve github.com. The GitHub connector returned the source text for
+inspection, but that did not create byte-identical local source files.
+Therefore no python -I execution of the §65.4 auditor, no py_compile
+of those two exact files, no exit code, no log, and no report SHA-256
+are claimed. Python 3.13.5 is available locally. This is an
+environment/source-materialization blocker, not a witness rejection.
+No workflow was dispatched, no push was made to trigger this auditor,
+and the old dc6e386 job was not rerun. No Lean run occurred.
+
+### 66.2 Exact same-key ROUND21-I census and repair cross-match
+
+The following immutable artifacts were downloaded and their ZIP and
+member hashes independently checked:
+
+- Structural candidate Artifact 16280166914, Run 48295763957:
+  ZIP 101,255 bytes, SHA-256
+  a5b6bb4a659ef500c0d1177012feb4bbb5fa9421a154f65963393a731aab8d0b;
+  JSON member SHA-256
+  9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb.
+- ROUND21-I inverse census Artifact 16363214852, Run 48468540499:
+  ZIP 232,451 bytes, SHA-256
+  58d328738512fefe7fc66eec90ea06384270b485af25f14fb022a2cac7e9d712;
+  JSON member 14,439,604 bytes, SHA-256
+  19ce7f23ce6e786a1a62719b308c990e0054b61355d08029cf1e8c2594207e0b.
+- Root-2 repair Artifact 16382760970, Run 48502629623:
+  ZIP 214,784 bytes, SHA-256
+  4358143f58921880bd75a182f71f890a66c9f090faf02718db45ccbd51ecf536;
+  repair report SHA-256
+  055e5fd621b350d2fdc255719dd77c9d7d77136f9436e04d731bc57e797c160a;
+  2,880-edge JSONL SHA-256
+  2cd7a46140527412170cd99650f3f59aa6ad389ce2cf01a612a7c980027d3da9.
+
+A separate local read-only comparison was run with Python 3.13.5:
+python3 -I /mnt/data/compare_r62_target_source_keys.py
+Exit code: 0. The comparison script is 7,705 bytes,
+SHA-256 29f17199ed800a2f4979c03913f2cce4b4b473cf489106edbbc08336e2e7e004.
+Its stdout log is 1,620 bytes, SHA-256
+af732c7c37566d03acc5c1e5a11b77758902c41108eea5f99e650f1e25edc147.
+This is a local cross-artifact comparison of the pinned JSON data,
+not an execution of the production allocator or the §65.4 auditor.
+
+The full-key comparison normalizes cycle rotation only, keeps reversal
+distinct, and sorts endpoints within matching pairs. For the R52 edge
+source records, the four retained satellite odd cycles are restored
+from the candidate target because the R52 operation preserves them.
+The Q cycle is compared modulo rotation, not reversal. Results:
+
+- All 1,440 structural candidate physical keys equal the 1,440
+  distinct target keys in the root-2 repair edge list; zero missing,
+  zero extra.
+- All 1,440 structural full-key digests match the 1,440 receiver-key
+  digests in the ROUND21-I inverse census.
+- The repair list has 2,880 edges: exactly two incoming repair rows
+  per candidate target and exactly four outputs per source.
+- The 720 positive-root ROUND21-I source keys match the 720 repair
+  source keys after the stated Q-rotation normalization. There are
+  zero missing keys on either side and zero source-ID mismatches.
+  All 720 inverse-census rows are marked existing fixed-point sources.
+- Each of these 720 sources has f_s=1/86, complete source loss 2/43,
+  and four active P_s pool keys. They are existing rows, not 720
+  additional external source rows.
+- The root-2 repair report records 1,440 verified candidate columns,
+  2,880 verified edges, 720 verified sources, source conservation,
+  and all candidate columns within capacity. Its four same-entry
+  controls (direction mismatch, duplicate booking, missing edge,
+  over-capacity) all rejected. It records zero old R52 edges already
+  at these candidate keys.
+
+The complete ROUND21-I inverse census reports 51,840 formal inverse
+identities, 28,800 F-legal identities, 14,400 K/W-qualified
+occurrences, and 3,600 distinct qualified source keys. Each candidate
+column has 20 F-legal inverse identities and 10 qualified identities:
+eight from C4 and two from C14. Of the 3,600 qualified source keys,
+2,880 are C4 sources with D_I=20, K=W=65/47, beta=13/188,
+f_s=1/20, no selected positive R25 root, and P_s empty. The other
+720 are the existing C14 sources described above, with one positive
+T-at-10 root signature and four active P_s keys. The 7,200 remaining
+deduplicated inverse source keys in the artifact are K/W-unqualified;
+they are not admitted positive R21-I source rows.
+
+This is a target-specific result: the known positive ROUND21-I
+traffic at the exact 1,440 repair keys is already accounted for by
+the 720 existing source rows. It is not a new external positive
+source witness. The root-10 constructed source in §65 is a different
+physical-key family and is not used in this comparison.
+
+### 66.3 Operation-level exclusion and exact remaining boundary
+
+The target keys have a singleton root, four retained odd cycles, and
+the C4+C14 even skeleton. The operation-level exclusions in
+ROUND21 §5 and ROUND36 §4 give the following direct spectrum argument:
+
+- Each old one-odd S/C/P source starts with one odd cycle. S can
+  produce at most two odd cycles; C retains at most one while
+  changing an even cycle; P retains the old odd cycle and adds a
+  triangle, again at most two.
+- The recorded modern A/B/P operations also produce at most two odd
+  cycles. MAIN is entirely even. The recorded J family has a
+  different even/2-cycle signature.
+- The recorded ROUND22 triangle-split output has no long even C14.
+  Recorded nonempty-path extensions have path length at least two,
+  unlike the singleton-root target.
+- The structural artifact records the full F graph as connected,
+  with 43 vertices, 232 edges, and one component of size 43.
+  Under the connected-F hypothesis used in ROUND21/ROUND36, the
+  independent-component extension has no eligible component.
+
+These are exclusions derived from the documented operation
+definitions and target structure, not a claim that the earlier
+external auditor's hardcoded numerical spectrum fields are themselves
+a proof. Together with the complete finite inverse-I census, they
+exclude an additional source from the documented operation families
+at these exact target keys.
+
+Still OPEN: an undocumented or genuinely new non-I operation with
+four retained odd cycles and the same C4+C14/matching geometry has
+not been exhaustively enumerated or structurally excluded. No global
+bound for such unclassified traffic follows. The old 11,520 external
+source-row aggregate and 44,640 receiver-column universe remain
+unreconstructed and were not used as inputs here. No inference is
+made from the stored existing_actual_Delta field.
+
+The root-2 repair report also doubles a source-to-target edge from
+1/86 to 1/43 by adding 1/86. Issue #63's question about the rule
+permitting that same-edge increment above f_s remains a separate
+proof obligation; this section does not resolve it or promote the
+finite repair to a global capacity theorem.
+
+### 66.4 Historical archives and next step
+
+A fresh read-only GitHub code search for both historical archive
+filenames and both historical Python SHA-256 values returned no
+matches. The available artifact inventories for Runs 47759848167,
+47847555674, 48295763957, 48300980446, 48468540499, and
+48502629623 contain the artifacts listed above, but neither
+r62-t10-normalized-replay-evidence.zip nor
+r62-t10-normalized-and-external-audit.zip. The byte-exact historical
+24,493-byte and 24,527-byte closure programs and the original global
+external-scan entrypoint remain unavailable.
+
+The next mathematical step is not to reuse the root-10 example or
+the historical 11,520 count. It is to identify any remaining
+documented or proposed non-I operation whose actual definition can
+preserve all four odd cycles and produce the same complete C4+C14
+target key. For each such family, derive its inverse source form and
+positive weight from the operation itself, then either produce one
+same-key source witness or prove its inverse conditions impossible.
+Until unclassified same-spectrum operations are closed, global
+external competition and global receiver capacity remain OPEN.
+
+Issues #48, #63, #64, and #65 were reread read-only, including
+comments; all remain open with zero comments. No newer issue was
+found. No issue reply or closure, no main/CRIM/Draft PR #5 change,
+no R63, no email, no Lean run, and no workflow dispatch occurred.
