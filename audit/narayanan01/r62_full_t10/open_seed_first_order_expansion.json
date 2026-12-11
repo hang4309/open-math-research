@@ -1,0 +1,44 @@
+{
+  "status": "PASS_ONE_BOUNDED_FIRST_ORDER_EXPANSION",
+  "scope": "Exactly one inverse/source expansion from the 16 complete directed seed output targets. The 72 next-layer keys were counted but not recursively expanded. Not the 5,760/1,440/21,600 oracle and not the historical 44,640 receiver domain.",
+  "input": {
+    "artifact": 16033692170,
+    "member": "all_pool_source_rows.json",
+    "sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "executed_local_source": {
+    "path": "/tmp/r62-repair/first_order_expansion.py",
+    "bytes": 3760,
+    "sha256": "eabf288aa84a8ef3cb81911daab95403753362362dc6361c64ab6ba756bcbace",
+    "git_blob": "26bfa5d7f805855bb42c3a9855a390f01b39cfc2",
+    "repository_commit": false
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "command": "python -I first_order_expansion.py --artifact /mnt/data/r62-open-seeds-16033692170.zip --output first_order_expansion.json",
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_bytes": 784,
+    "stdout_sha256": "3808460a33861820a52e75dc151be0c9c3cfeec22310f8209ab294c53062515a",
+    "report_bytes": 732,
+    "report_sha256": "b45c54c54686b8ba719226d9f01a1040510a4b72119d9a387108d6c74b67421a"
+  },
+  "counts": {
+    "seed_pool_keys": 16,
+    "formal_inverse_slots": 576,
+    "qualified_inverse_incidences": 256,
+    "distinct_qualified_source_keys": 104,
+    "source_to_seed_pool_incidence_count": 256,
+    "selected_positive_operation_count_distribution": {
+      "1": 104
+    },
+    "sources_with_nonempty_next_pool_hits": 104,
+    "sources_without_next_pool_hits": 0,
+    "distinct_next_pool_keys": 72,
+    "next_pool_key_support_root_distribution": {
+      "10": 72
+    }
+  },
+  "limitation": "The exploratory expansion script is not committed in this checkpoint. The result is recorded for continuity but is not yet a repository-reproducible certificate."
+}
