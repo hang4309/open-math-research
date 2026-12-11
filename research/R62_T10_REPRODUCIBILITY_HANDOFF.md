@@ -9112,7 +9112,11 @@ definitions. It is not the missing historical external scanner,
 not execution of the historical 24,493/24,527-byte closure generator,
 not a GitHub Actions run, and not Lean.
 
-Issues #48 and #63–#66 were reread read-only, including comments;
-all remain open with zero comments. #66 is the newest issue found.
-No issue reply/closure, no main/CRIM/Draft PR #5 change, no R63,
-no email, no workflow dispatch, and no Lean run occurred.
+Issues #48 and #63–#67 were reread read-only, including comments;
+all remain open with zero comments. #67 is the newest issue found.
+The reconstruction checker and JSON report remain local /mnt/data
+artifacts and are not committed in this checkpoint; the result is
+local exact-rational evidence, not CI. Issue #67's earlier local-only
+script findings are not represented as resolved. No issue reply/closure,
+no main/CRIM/Draft PR #5 change, no R63, no email, no workflow dispatch,
+and no Lean run occurred.
