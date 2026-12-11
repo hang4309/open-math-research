@@ -9190,3 +9190,106 @@ all 192 weighted edges, 96-key multiplicity, conservation, and the
 edge-weight/loss and orientation mutation controls. If the original
 witness payload remains unavailable, leave that full replay explicitly
 OPEN rather than fabricate it.
+
+
+### 70.8 New independent V@10 reconstruction from §70.3 inputs — 2026-12-11
+
+The prior-session terminal target was identified as conversation
+`6b1a7eea-7b08-83ec-b5b1-88d67261e69f`, message
+`3569191d-2a14-43ad-8a49-3a91edf225ab`. A targeted retrieval was attempted
+twice for its three download URLs and displayed filenames. The exact message
+and link targets were not returned in the available prior-context records.
+No URLs or filenames were guessed, and the search was stopped rather than
+expanded into unrelated material. Therefore neither competing historical
+checker/report/log manifest was recovered or rehashed in this pass. The
+12,528/537,878/2,194-byte and 15,528/538,060/2,620-byte inventories remain
+unattributed historical claims; this new reconstruction is not either
+historical original.
+
+A new standalone checker was added:
+`research/round62_external_v_witness/rebuild_v70_7_v_witness.py`
+Git blob: `b2d3e96ceb458d607c2a515acbc2d4f60d233f83`.
+Its local raw-file SHA-256 is
+`331d2fc1632f158a1e6d03b5594ca427ee83471a23fefccce3123117f97866c1`;
+size 12,555 bytes. The checker is a new independent reconstruction, not
+a recovered §70.6 file. It re-enters the committed F graph, six C5 supports
+and positive R50 per-direction weights, R21 source statistics and inverse
+slot rules, and the R52 long-ordinary forward dispatcher. The §70.3 Q/Qrev,
+M, and E are literal checker inputs. The §70.4 summary totals are not used
+as generated outputs or as a source for the edge/key lists.
+
+Actual local command, using Python isolated mode:
+
+    python -I research/round62_external_v_witness/rebuild_v70_7_v_witness.py --artifact /mnt/data/run47847555674_artifact16073620534.zip --output /mnt/data/committed_v70_7_report.json
+
+Exit code: 0. Captured stdout:
+`/mnt/data/committed_v70_7_stdout.log`, 846 bytes,
+SHA-256 `250a9af41848e9d2c825875dc73e19f77b03249c4d4e69f7f403e8cd14abcfe6`.
+Report:
+`/mnt/data/committed_v70_7_report.json`, 86,961 bytes,
+SHA-256 `9880e4aeebc913086f38e9d0dd5dcb401fa99b605b727d8e0b507b2f0e6b4ac9`.
+The committed source's Git blob was compared with the local source via
+the Git blob SHA-1 construction and matches exactly; the run therefore
+executed the exact source committed at this checkpoint. No CI or Lean
+claim is made.
+
+Rule-derived result:
+- Both directed Q rows independently select exactly one positive R25
+  signature: support V, root 10, borrowed pair `(o20,o21)`, weight 1/4.
+- Both rows independently generate the same four distinct complete
+  directed P_s keys. Each pool has 36 formal inverse slots, all 36
+  endpoint-legal and K/W-qualified.
+- Each pool's derived ledger has
+  H=1600058951/3176671680, h=1/2, and
+  rho=11723111/1600058951. Exact partition
+  H+S0+SK+SW=1 is recomputed from the 36 slots.
+- Independently recomputed source statistics are
+  D_I=130, r=8, J=3, A=47/39, beta=3/188,
+  K=93/47, W=195/94, f_s=1/130.
+  Each source loss is 23446222/104003831815.
+- The actual long-ordinary dispatcher selects the eight eligible
+  ordinary roots on each Q direction, all three matching pairs, both
+  endpoint orders and both directed even-cycle orientations. It generates
+  96 records per source, 192 weighted source-to-receiver records total.
+  These produce 96 complete directed receiver keys, each with multiplicity
+  exactly two. Each source's 96 edge weights sum exactly to its loss.
+  Each of the 96 combined receiver increments is
+  11723111/2496091963560; their total is exactly
+  46892444/104003831815, equal to the sum of the two source losses.
+- The fixed Artifact 16073620534 is used only as a finite-domain
+  non-overlap cross-check after generation. Both source keys, all four
+  generated P_s keys, and all 96 generated R52 receiver keys have empty
+  intersection with its sealed 5,760 source rows, 1,440 pool keys, and
+  21,600 receiver columns. This is not a historical-global membership
+  or capacity conclusion.
+
+Same-entry negative controls all rejected:
+1. Alter matching pair endpoint `o21` to `o22`: rejected with
+   `matching does not match §70.3`.
+2. Reverse-direction Q mutation to the wrong orientation:
+   rejected with `reverse Q mismatch`.
+3. Increase one R52 edge weight by 1/100:
+   rejected with `per-source R52 mass conservation`.
+4. Reverse one directed pool even-cycle orientation:
+   rejected with `opposite rows produce different complete directed P_s keys`.
+
+This closes the requested finite two-row V@10 reconstruction as a
+new local exact-rational witness, not the identity or provenance of the
+older local artifacts. The historical 11,520 external source-row
+attribution, global 44,640-column capacity, missing historical scanner,
+and §§65–68 remain OPEN. The sealed fixed-point domain does not contain
+the constructed witness and is not the historical global T10 domain.
+No new example beyond the §70.3 two-row pair was introduced.
+
+Issue #67 and the current open-issue search were read-only; #67 is still
+open with zero comments and no newer issue was returned. No reply or
+closure was made. No old workflow was dispatched, no CI/Lean run was
+started, and main, CRIM, Draft PR #5, and R63 were not touched.
+
+Next obligation: recover the exact original V@10 payload and the two
+historical file triplets from their original storage if they become
+available; compare bytes and hashes before attribution. Separately, the
+new committed checker is now the reproducible finite witness. The next
+mathematical obligation remains the historical 11,520-source attribution
+and full external receiver-flow/capacity audit, not another construction
+of this already-checked two-row example.
