@@ -9982,3 +9982,82 @@ The independently deduplicated source-to-seed incidence list sum is
 one-layer counts remain unchanged. This corrects the implementation
 of the counter; it does not expand the scope or convert this bounded
 result into a historical/global certificate.
+
+### 70.18 Full directed-key comparison attempt: independent diagnostic agrees, exact committed-helper execution blocked — 2026-12-12
+
+Starting branch HEAD was read as `2a77976bcea21b85c276025598736716e82a4a82`. The §70.14 repair
+helper, receipt, §70.17 expansion source/receipt, HANDOFF, Claude #48/#67,
+and the latest related issue list were reread. #48 and #67 remain open;
+neither was replied to or closed.
+
+The same sealed Run-49 input was downloaded again and byte-verified:
+Artifact 16033692170, ZIP 40,604 bytes, SHA-256
+`2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0`;
+member `all_pool_source_rows.json`, 1,572,427 bytes, SHA-256
+`f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
+
+#### Exact requested same-run execution: NOT COMPLETED
+
+The committed §70.14 helper was successfully fetched through the GitHub
+connector and its identity is unchanged: 7,892 bytes, SHA-256
+`d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85`,
+Git blob `4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7`.
+However, the container could not resolve `raw.githubusercontent.com`
+(`curl` exit 6), so those exact committed bytes could not be placed
+into the local execution environment. Consequently the exact committed
+helper was NOT executed in the same process as the independent checker.
+This is the first blocking step. No same-run PASS is claimed.
+
+#### Local full-key diagnostic only
+
+A separate literal reimplementation of the §70.14 key/selector logic
+was compared with an independent §70.13-style replay. This is useful
+diagnostic evidence, but is explicitly NOT a substitute for executing
+the committed helper blob.
+
+Command:
+```sh
+python -I /mnt/data/compare_open_seed_full_keys.py --artifact /mnt/data/r62-open-seeds-16033692170.zip --output /mnt/data/open_seed_full_key_comparison.json
+```
+Python 3.13.5; exit code 0. Script 12,198 bytes, SHA-256
+`e7cd3eb1e6735b95082a09c7e1c257ffb3e0d7aeaf9703bfb7bace89926abaf5`.
+Stdout 7,353 bytes, SHA-256
+`603ce567d1ad7d8107da097d0000bf9b00b3647febe6afa9536cd830d1029783`.
+Stderr 1,064 bytes, SHA-256
+`0858511e5820c11277b4e59e0671df4cdd9fe516812ef658845d63c8649e1dbf`,
+the known spreadsheet-runtime warmup warning. Exit code remained 0.
+Diagnostic JSON 10,034 bytes, SHA-256
+`22dc4aa1a99edc2fb58dd310ecc315d8ca092892f6487e5a19b0048ac1fca8bb`.
+
+Within that separate reimplementation:
+- all 8 OPEN rows produced 4 records each;
+- 32 independent and 32 reimplementation records;
+- 16 distinct complete typed directed keys on each side;
+- all eight rows matched positionally by every field and also matched
+  as full multisets, including multiplicity;
+- no first differing field or key was found;
+- the 16 global repeated keys each had multiplicity 2;
+- both mutation controls were rejected by both local implementations:
+  matching edge (7,9) to (7,8), and retained-C4 reversal.
+
+Normalization retained typed vertex identity, directed Q and even-cycle
+orientation, allowed cycle rotation only, and normalized only undirected
+matching endpoint/pair ordering. Row order, output order, and multiset
+multiplicity were checked separately. These results remain diagnostic
+until the actual committed helper is executed.
+
+#### Gate and next step
+
+The requested condition for the next-layer merge audit has not been met.
+Therefore the 72-key audit was NOT run in this checkpoint. Do not use
+the diagnostic equality to advance it. Next step is to execute the exact
+committed helper blob and the independent checker together from a verified
+repository checkout or equivalent byte-exact runtime, with both negative
+controls on that same run. Only if that succeeds should §70.19 audit the
+72 keys' full source/entry-slot multiplicities and their exact overlap
+with the 16 seeds.
+
+The machine-readable blocker receipt is
+`audit/narayanan01/r62_full_t10/open_seed_full_key_comparison_blocker.json`.
+No old CI was rerun; no Lean, R63, main, CRIM, Draft PR #5, or issue
+mutation occurred.
