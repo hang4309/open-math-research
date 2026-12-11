@@ -9563,3 +9563,119 @@ Issue #67 was reread read-only with comments; it remains open with zero
 comments. The latest open-issue search still returns #67 as newest.
 No issue reply/closure, old CI rerun/dispatch, Lean run, R63, main,
 CRIM, or Draft PR #5 action occurred.
+
+
+### 70.12 Exact 30-versus-19 positive R25 signature audit and receiver TSV recovery result — 2026-12-12
+
+Branch tip was checked through the GitHub Branch API before this work:
+`narayanan-01-20261201` pointed to
+`ea8f97a4e334627b7fa034f17420ef66f07b8f23`, whose parent is
+`32396f16f937cf27fb71389ecc56194514d4978c`.
+
+A targeted historical recovery was performed against the manifest-indicated
+path and adjacent Git trees, not against the two already-excluded workflow
+artifacts:
+- GitHub commit-path history for `receiver_targets.tsv` returned no
+  commits; the exact candidate path
+  `audit/narayanan01/r62_full_t10/receiver_targets.tsv` also returned
+  no commits.
+- Recursive Git trees at the summary-introducing commit
+  `3d58420f2b02641711cf5d7fc3c1981f2ad8d494` and the then-current branch
+  tip `ea8f97a4e334627b7fa034f17420ef66f07b8f23` contain no TSV files
+  and no `receiver_targets.tsv`. Under
+  `audit/narayanan01/r62_full_t10/` the tree contains the closure Python,
+  C++ checker, summaries, manifest and README, but not the receiver TSV
+  or the two named normalized audit archives.
+- The normalized manifest blob
+  `2dd0697318d1d861460adc9ed765cf9c61f716ea` is the only located
+  repository object recording the TSV's 2,979,360-byte size and SHA-256
+  `d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503`.
+  It records metadata only; no corresponding bytes were recovered.
+- The two earlier artifact inventories were not re-searched or reused.
+  No original 44,640-key receiver TSV was reconstructed or mislabelled
+  as the historical file.
+
+The 30-versus-19 defect was isolated against the exact fixed definitions
+in production module blob
+`8414f6f64cd8aa2edad910a9a8df6fc457db40c4` and closure source blob
+`46fe363dbb82f9f6eeca1fba69e0a64a80b9da00`.
+
+The production selector's positive root domain is exactly
+`PER_DIRECTION[name]`; the closure source instead iterates every vertex
+in each of the six five-vertex C5 supports. Exact enumeration of all
+30 support-vertex deletion matchings gives 30 unique (root,matching)
+signatures. Filtering by the production positive R50 direction-weight
+table gives exactly 19 unique positive signatures and 11 distinct
+zero-weight extras, with no overlap and no duplicate signature. The
+extra roots are:
+- T: 0, 7, 8;
+- U: 4, 5, 6;
+- V: 5, 6;
+- W: 7, 9, 10;
+- X1: none;
+- X2: none.
+
+Thus the 11 are not alternate positive supports or matching collisions;
+they are precisely vertices absent from the support's positive
+`PER_DIRECTION` root-weight map. The 19 positive roots are T={9,10},
+U={9,10}, V={7,9,10}, W={6,8}, X1={4,5,9,10,11}, and
+X2={5,7,9,10,11}. This also explains the downstream failure mode:
+the closure loop later indexes `PER_DIRECTION[name][root]` to compute
+pool h, so zero-weight roots are outside the defined domain, not merely
+unwanted extras. The correct source-level domain is to iterate the
+positive-weight root keys, not to relax the assertion to 30.
+
+A minimal independent executable audit was added:
+`audit/narayanan01/r62_full_t10/check_positive_r25_signatures.py`
+Git blob `648ff4ff084de822fd5ca7036a1bc9c917c44c31`.
+The locally executed bytes are byte-identical to this Git blob:
+3,562 bytes, SHA-256
+`f2af32ea56266527aaa295e3239dfa7202d44e93f6886404113a14a7e342927d`,
+Git blob SHA-1
+`648ff4ff084de822fd5ca7036a1bc9c917c44c31`.
+
+Actual command:
+
+    python -I /mnt/data/check_r62_positive_r25_signatures.py
+
+Python 3.13.5; exit code 0. Stdout is 862 bytes, SHA-256
+`00ab38f560c3fc6afc5f1c9a3e63bbcf80f1e918d985f8b8f0a33ac4dfbfd0af`.
+It reports 30 all-root candidates, 19 positive signatures, 11 zero-weight
+signatures, and the per-support extra-root list above. The negative
+control checks all 11 zero-weight signatures are rejected by the
+positive-only selector while all 19 positive signatures are admitted.
+Stderr is 1,064 bytes, SHA-256
+`0858511e5820c11277b4e59e0671df4cdd9fe516812ef658845d63c8649e1dbf`;
+it contains the known Python startup spreadsheet-runtime warmup warning
+(`Element ordering requires an owning element collection`). It did not
+change exit code or stdout.
+
+This checker is deliberately scoped to the R25 signature domain. It does
+not regenerate the 44,640 receiver keys, and its PASS must not be read
+as a T10 closure or historical-source scan result. No assertion in the
+old closure source was changed and no old CI was rerun.
+
+The next blocker after the 30-to-19 domain is also explicit in the
+existing evidence: issue #48 records that changing the closure loop to
+the positive-weight roots makes the eight OPEN seed rows return zero
+selected pool hits rather than the expected four. The current closure
+source's seed replay therefore has a second, independent failure after
+the import-time signature-count defect. The original 24,493/24,527-byte
+closure generator sources and the exact input/archive needed to resolve
+that seed mismatch are still unavailable. The historical receiver TSV
+cannot be regenerated from the present 44-row input without first
+resolving that mismatch and reproducing the exact generator outputs.
+
+No 44,640-column independent reconstruction or identity match was
+claimed. The next concrete obligation is to recover the byte-exact
+historical closure generator and its exact 44-row seed input, then
+resolve the eight OPEN seed rows from the actual R25 operation rules.
+Only after a complete receiver TSV is regenerated should its byte count
+and SHA-256 be compared to the historical
+`d25c38b2...` pin; a mismatch must remain a new reconstruction, not
+the historical file. Then the absent external scan entrypoint and
+11,520 full source-key rows still need recovery.
+
+Issues #48 and #67 were read-only with comments; both remain open with
+zero comments. No issue reply/closure, old CI rerun/dispatch, Lean run,
+R63, main, CRIM, or Draft PR #5 action occurred.
