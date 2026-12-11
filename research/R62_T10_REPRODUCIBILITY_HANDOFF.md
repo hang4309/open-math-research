@@ -9120,3 +9120,73 @@ local exact-rational evidence, not CI. Issue #67's earlier local-only
 script findings are not represented as resolved. No issue reply/closure,
 no main/CRIM/Draft PR #5 change, no R63, no email, no workflow dispatch,
 and no Lean run occurred.
+
+
+### 70.7 Artifact integrity recheck and unresolved original-file conflict — 2026-12-11
+
+The branch file currently read through the branch ref has blob
+`013124c58d88f5fa632cacacd7f94c507f4f3d00`. Commit `4cea5b0ad4358c61e2f1661ac06a7687cc0617b0`
+exists and contains the §70.6 issue-#67 update. The branch search confirms
+that `narayanan-01-20261201` exists; the available branch-search response
+does not expose its tip SHA, so this read does not independently prove that
+4cea5b0 is still the branch tip.
+
+The immutable input was downloaded from Run 47847555674 /
+Artifact 16073620534. GitHub reports 5,675,657 bytes and artifact digest
+`sha256:936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`.
+Independent local SHA-256 of the downloaded ZIP is the same:
+`936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`.
+The ZIP contains exactly one member,
+`r62-t10-independent-fixed-point.json`, uncompressed size
+326,372,621 bytes. Streaming SHA-256 of that member is
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+Parsed top-level counts are 5,760 source rows, 1,440 pool keys,
+23,040 pool inverse incidences, 21,600 receiver columns, and 46,080
+actual recovery-edge records. The artifact explicitly labels its scope
+as a least fixed point reachable from four verified R52 pool seeds,
+not the historical global T10 table.
+
+The conflicting §70.6 local file inventory has NOT been independently
+reproduced. The active runtime contained the downloaded fixed-point ZIP
+but did not contain the claimed checker, JSON report, stdout log, nor
+the older terminal's alternate 15,528 / 538,060 / 2,620-byte files.
+No original bytes for either inventory were recovered from the repository,
+the artifact, or the current runtime. Consequently:
+- 12,528 / 537,878 / 2,194 and their recorded hashes remain historical
+  claims in §70.6, not independently rehashed files in this session;
+- 15,528 / 538,060 / 2,620 and their corresponding old-terminal hashes
+  likewise remain unavailable claims;
+- neither inventory is attributed to an original file, and no rebuilt
+  substitute is represented as the original.
+
+The downloaded fixed-point artifact is not the constructed V@10 witness
+report. It contains its own 5,760-row fixed-point source set and its own
+46,080 recovery edges; it does not provide the missing standalone
+two-row V@10 witness payload or a 96-key/192-edge manifest for the
+constructed source pair in §§70.3–70.4. Therefore the requested
+independent replay of the two directed V rows, four complete P_s keys,
+192 weighted source-to-receiver records, 96 shared directed receiver
+keys, conservation, and same-entry edge-weight/loss plus directed-key
+mutation controls is NOT completed here. In particular, no exit code,
+rejection reason, or SHA is claimed for those absent witness checks.
+A parameterized checker for that full witness must not be synthesized
+from aggregate prose or mistaken for the missing original checker.
+
+The only new independently verified results in this subsection are the
+Run/Artifact identity, ZIP digest, internal JSON member digest, ZIP member
+inventory, and parsed fixed-point counts above. They do not establish
+historical membership of the constructed V sources, global capacity,
+the historical 11,520 source-row attribution, or closure of §§65–68.
+No CI or Lean run was performed for this subsection. Issues #63–#67
+were read-only; #67 has zero comments. No issue reply/closure, R63,
+main, CRIM, or Draft PR #5 action occurred.
+
+Next obligation: recover the exact standalone V@10 witness inputs and
+both competing historical checker/report/log triplets from their original
+storage; compare their bytes and SHA-256 before attribution. Only then
+write and run the parameterized same-entry checker against the fixed
+Artifact 16073620534, including the two directions, four full pool keys,
+all 192 weighted edges, 96-key multiplicity, conservation, and the
+edge-weight/loss and orientation mutation controls. If the original
+witness payload remains unavailable, leave that full replay explicitly
+OPEN rather than fabricate it.
