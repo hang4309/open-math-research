@@ -8852,3 +8852,267 @@ No new workflow, CI, or Lean run was started. Issues #48 and
 #63–#66 remain read-only; #66 is the newest issue and has zero
 comments. No issue reply/closure, main/CRIM/Draft PR #5 change,
 R63, or email action occurred.
+
+
+## 70. Provenance of the historical external-source aggregate and a constructed V@10 positive subfamily — 2026-12-11
+
+### 70.1 Where the 11,520 / 25,920 aggregate first entered Git
+
+The starting branch HEAD was
+ab2cf48cbb48afd0ffa94dbdc6471cb85145ade3. The starting HANDOFF blob
+was ab294d60cc790b74a92560b23dc474b026670535.
+
+The summary file
+audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json
+has Git blob 77d8ee5779d88edc5947e7089df49c5f3d347db5. Its first
+introducing commit is 8d62eb52940d0deb55acb74ffcda0a24ed73cc1b.
+That commit adds the 35-line JSON summary only; it does not add the
+external scanner program, a per-source manifest, or the 44,640-row
+receiver input.
+
+Commit 3d58420f2b02641711cf5d7fc3c1981f2ad8d494 adds the narrative
+scan receipt to HANDOFF. It says the scan read the normalized finite
+T10 receiver TSV, reconstructed 1,607,040 formal inverse slots, applied
+the original K/W qualification and the six selected core-C5
+root/deletion signatures (19 positive signatures), and counted source
+rows outside the 5,760-row T10 component.
+
+The normalized replay manifest is
+audit/narayanan01/r62_full_t10/normalized_replay_manifest.json,
+blob 2dd0697318d1d861460adc9ed765cf9c61f716ea. It records:
+- normalized receiver_targets.tsv: 2,979,360 bytes,
+  SHA-256 d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503;
+- original closure Python source: 24,493 bytes,
+  SHA-256 7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328;
+- normalized closure Python source: 24,527 bytes,
+  SHA-256 12f7f66736881d3959fa441966b27350cdfd19246c69ab57a402cd8e747c7867;
+- normalized closure output: 5,363,070 bytes,
+  SHA-256 43059645a117ef65c309de08a746e01298056037a5743d2e4db7462d79f44a30;
+- separate normalized-and-external audit archive: 5,367,602 bytes,
+  SHA-256 a9e67f60148e19ee3b3466f32d5fd1d4f79274d7c04f59cff99f4fa2763578bd.
+
+The two Python hashes above identify the finite pool-closure generator,
+not the missing external inverse-scan entrypoint. The manifest and
+current repository tree do not contain the external scanner source or
+its command/arguments. The external archive is not present in the
+available workflow artifact inventories and no per-row source list is
+committed. Therefore the exact historical scan implementation and
+its byte-level source-key deduplication cannot be independently
+replayed from the available repository evidence.
+
+### 70.2 Reconstructed historical inclusion predicate and direction convention
+
+The best reproducible reconstruction of the documented scan is:
+
+1. Start from each of the 44,640 complete directed receiver keys in
+   the normalized receiver TSV.
+2. For each even cycle, each adjacent two-vertex block, and both
+   path directions, construct the inverse source (Q,M,E). For a C4+C14
+   receiver this gives 2*4+2*14 = 36 formal inverse slots.
+3. Retain only inverse sources satisfying the actual F endpoint,
+   Q-cycle, matching, disjoint-support, and ROUND21 K>=1, W>=1
+   conditions.
+4. Apply the original R25 positive root/deletion selector. The
+   committed closure generator's six core C5 supports and
+   PER_DIRECTION weights derive 19 distinct positive root/deletion
+   signatures. A selected signature is tested against each root and
+   each borrowed matching pair; the remaining matching must equal
+   the support's deletion matching. The original forward I splice
+   generates the physical P_s pool keys.
+5. Deduplicate complete directed source identities, then classify a
+   pool-affected source as external when its source key is outside the
+   5,760-row seed T10 component.
+
+The committed source-key convention is Q modulo cyclic rotation only,
+with reversal distinct; matching endpoints are unordered within each
+pair; retained even cycles are modulo cyclic rotation only, with
+reversal distinct. This convention is explicit in the committed
+closure source
+audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py
+(blob 46fe363dbb82f9f6eeca1fba69e0a64a80b9da00) and in the current
+inverse-I reconstruction. It is the reproducible convention used
+below. Since the historical external scanner itself is absent, it is
+not possible to prove that the missing scanner used byte-for-byte
+identical normalization.
+
+The aggregate arithmetic must retain its units:
+- 44,640 receiver columns and 1,607,040 formal inverse slots;
+- 809,280 qualified inverse incidences and 249,660 deduplicated
+  qualified source keys;
+- 17,280 distinct pool-affected source keys, split as 5,760 in the
+  seed T10 component and 11,520 outside it;
+- 129,600 pool-affected inverse incidences overall, of which 25,920
+  are external incidences;
+- 472,320 T and 46,080 V selected-support pool-hit incidences,
+  totaling 518,400 = 4*129,600.
+
+The last two support figures count pool hits, not distinct sources
+and not raw inverse incidences. Under the four-output positive I
+operation, dividing by four gives 118,080 T and 11,520 V
+pool-affected inverse incidences. This does not imply 11,520 distinct
+V sources. The external average is 25,920/11,520 = 2.25 inverse
+incidences per distinct external source; no per-source incidence
+distribution is present in the summary.
+
+This predicate is a reconstruction consistent with the committed
+operation definitions and aggregate receipt. It is not a substitute
+for the absent historical scanner or its per-row manifest.
+
+### 70.3 A minimal constructed positive V@10 source pair outside the T10 component
+
+A new two-row directed source subfamily was reconstructed from the
+committed F relation, six-support R25 selector, exact pool ledger,
+and actual R52 long-ordinary dispatch. It is deliberately not the
+previous §65 T@10 example: it uses support V, the V deletion matching,
+a different Q, and a positive but small rho.
+
+The forward source is:
+
+    Q = (10, 0, o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, 11)
+    M = {(5,6), (7,9), (o20,o21)}
+    E = (o12, o13, o14, o15)
+
+The opposite directed row is:
+
+    Qrev = (10, 11, o9, o8, o7, o6, o5, o4, o3, o2, o1, o0, 0)
+    M and E unchanged.
+
+All Q, M, and E supports are pairwise disjoint and every cycle,
+matching, and required forward splice edge is F-legal. The two Q
+directions are distinct source keys; reversal is not merged.
+
+The R25 support is V=(5,6,10,9,7), root 10. Deleting root 10 leaves
+the unique F-perfect matching {(5,6),(7,9)}. The source's selected
+borrowed pair is (o20,o21), leaving exactly that V deletion matching.
+The selector is derived from the six committed C5 supports and their
+per-direction weights; it selects exactly one positive root on each
+directed source row:
+- support V;
+- root 10;
+- borrowed pair (o20,o21);
+- per-direction root weight 1/4.
+
+The exact source statistics are:
+- D_I=130, r=8, J=3;
+- A=47/39, beta=3/188;
+- K=93/47, W=195/94;
+- normalized f_s=1/130.
+
+Both opposite source directions generate the same four complete
+directed R25 pool keys, so each pool receives h=1/4+1/4=1/2.
+For each of the four pool keys, the exact inverse ledger has 36 formal
+and 36 qualified slots, with:
+- H=1600058951/3176671680;
+- rho=11723111/1600058951.
+
+Thus each directed source has a genuinely positive R25 loss:
+
+    ell_s = (1/130) * 4 * (11723111/1600058951)
+          = 23446222/104003831815.
+
+This is not merely a nonempty P_s with zero rho.
+
+### 70.4 Actual R52 positive outputs and shared receiver keys
+
+Each source has Q length 13 and is handled by the actual
+long-ordinary R52 dispatch. For the forward direction the eligible
+ordinary roots are o1 through o8; for the reverse direction they are
+o8 through o1. At each eligible root, all three matching pairs are
+considered, and each root/pair emits two endpoint orders times two
+directed even-cycle orientations.
+
+Therefore each directed source row has 8*3*4 = 96 positive outputs.
+The opposite directed pair has 192 source-to-receiver edge records
+in total, but these collapse to 96 distinct complete directed receiver
+keys, each hit by both source rows. Directional receiver keys are not
+reversed or merged; the repeated key is the same output generated
+independently by the two opposite source rows.
+
+The per-edge weight from either source row is:
+
+    ell_s/96 = 11723111/4992183927120.
+
+Each of the 96 shared receiver keys therefore receives the positive
+combined increment:
+
+    2*ell_s/96 = 11723111/2496091963560.
+
+The two rows' total R52 mass is 46892444/104003831815. The complete
+96-key list and both source-to-key edge records are included in the
+local JSON report. Its receiver-key multiplicity histogram is
+{2: 96}.
+
+This is a constructed positive source subfamily under the original
+operation rules. It is not asserted to be part of the historical
+11,520-row scan.
+
+### 70.5 Non-overlap proof and historical-membership boundary
+
+The original closed T10 component's 5,760-row source normal form is
+recorded in
+research/NARAYANAN_01_R62_T10_STRUCTURAL_LEMMA.md
+(blob 957a47d8c5bbfd4218f2c26c1ff0f91ecd569eae): every row has
+M={(0,8),(7,9),p}. Its 1,440 pool keys have matching
+{(0,8),(7,9)}.
+
+The constructed V source pair instead has
+M={(5,6),(7,9),(o20,o21)} and its four R25 pool keys have matching
+{(5,6),(7,9)}. Hence neither directed source row nor any of its
+four P_s pool keys can belong to that original T10 component. This
+is a structural non-overlap proof from the component normal form,
+not merely a failed lookup in a different artifact.
+
+As a separate cross-check, both source keys are absent from the
+5,760-row least-fixed-point artifact in Run 47847555674 /
+Artifact 16073620534, and all four pool keys are absent from that
+artifact's 1,440 pool keys. That artifact explicitly describes itself
+as a new reachable subpopulation, not the historical global T10 table;
+this lookup is not substituted for the preceding normal-form proof.
+The 96 R52 receiver keys also have zero intersection with that
+artifact's 21,600 receiver keys.
+
+Still UNKNOWN:
+- whether either constructed source row is one of the historical
+  11,520 rows;
+- whether its four P_s keys or 96 R52 receiver keys occur in the
+  historical 44,640-column TSV;
+- whether the missing external scanner used exactly the committed
+  rotation-only/reversal-distinct source-key normalization;
+- the complete historical external P_s sets, row losses, and shared
+  receiver increments.
+
+No global receiver-flow upper bound follows from this two-row
+constructed subfamily. Its 96 shared columns are not identified with
+the root-2 1,440 repair columns, so no comparison with the
+2801/20210 root-2 margin is made.
+
+### 70.6 Local reproduction and exact evidence boundary
+
+The local reconstruction was run with Python 3.13.5:
+
+    python -I /mnt/data/reconstruct_r62_external_V_subfamily.py
+
+Exit code: 0. It checks the fixed-point JSON member SHA-256
+21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78
+from Run 47847555674 / Artifact 16073620534, compares both complete
+directed source keys and all four P_s pool keys against that artifact,
+and recomputes every pool's 36 inverse slots, H, h, rho, source loss,
+and all R52 outputs with exact rational arithmetic.
+
+- Checker: 12,528 bytes, SHA-256
+  48cff51ab6242693f33616a3b208a5ca1cbe205ccf0103b93e2544eed826d232.
+- JSON report: 537,878 bytes, SHA-256
+  22f41eb863e8534a324c84e0668906aa90e3489a2428d3f9bad13b5b31440f96.
+- Captured stdout log: 2,194 bytes, SHA-256
+  922e99bf587b6050057287488995a3a46b9d119cbac02979aeb8e0ff438894a6.
+
+The checker is a local reconstruction of the committed F, source-stat,
+inverse-slot, selector, forward-output, and long-ordinary dispatch
+definitions. It is not the missing historical external scanner,
+not execution of the historical 24,493/24,527-byte closure generator,
+not a GitHub Actions run, and not Lean.
+
+Issues #48 and #63–#66 were reread read-only, including comments;
+all remain open with zero comments. #66 is the newest issue found.
+No issue reply/closure, no main/CRIM/Draft PR #5 change, no R63,
+no email, no workflow dispatch, and no Lean run occurred.
