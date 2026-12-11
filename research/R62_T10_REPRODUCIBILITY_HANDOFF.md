@@ -9679,3 +9679,111 @@ the historical file. Then the absent external scan entrypoint and
 Issues #48 and #67 were read-only with comments; both remain open with
 zero comments. No issue reply/closure, old CI rerun/dispatch, Lean run,
 R63, main, CRIM, or Draft PR #5 action occurred.
+
+
+### 70.13 Eight OPEN seed rows: positive R25 selector replay and the actual second blocker — 2026-12-12
+
+The branch was read before this update. Its HEAD was
+`bd23460fe5350c8bc0e1db12268d6d46f29323a0`; the HANDOFF blob was
+`5864e3237abf87f05405affca6599ee7cdbb028c`. This work did not rerun
+or alter the old closure workflow.
+
+The fixed input was Run 47759848167 / Artifact 16033692170,
+member `all_pool_source_rows.json`, 1,572,427 bytes, SHA-256
+`f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
+The replay requires exactly 44 rows and selects the eight rows whose
+status starts with OPEN. This is the known 44-row seed input only; it
+is not asserted to be the full historical closure input.
+
+The exact production operation definitions were pinned to
+`research/round62_one_column/r62_t10_independent_fixed_point.py`,
+Git blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`. The defective
+closure source was pinned to
+`audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py`,
+Git blob `46fe363dbb82f9f6eeca1fba69e0a64a80b9da00`.
+
+The second blocker is a concrete dictionary key-shape bug in the closure
+source, independent of the 30-versus-19 domain error:
+- `POOL_SPECS` is populated as a flat map with keys
+  `(root, deletion_matching) -> support_name`;
+- `selected_pool_hits` later checks `if root not in POOL_SPECS`
+  and then indexes `POOL_SPECS[root]`, as though it were a nested
+  `root -> deletion_matchings` map;
+- every root is an integer, while every dictionary key is a pair.
+  Thus the membership guard skips every root before the deletion
+  matching or support compatibility is even checked. This deterministically
+  yields zero selected hits for all eight OPEN rows. It is not a Q/M/E
+  parse failure, a reversal-normalization mismatch, or an input-domain
+  discrepancy.
+
+An independent row-level checker was added:
+`audit/narayanan01/r62_full_t10/check_open_seed_r25_selector.py`,
+Git blob `059b8377c48682dab53f0ca82f2d3828e4ecb654`.
+The exact local executed file is 8,247 bytes, SHA-256
+`0731f4d6aea1c24b62263b6c8f62d1e74550b9b4de68bf2179cb178f9d53bbac`;
+its Git blob SHA-1 matches the committed blob exactly. The checker
+independently replays the production F relation, C5 supports,
+`PER_DIRECTION` positive root weights, unique deletion matchings,
+rotation-only Q/E identity and reversal-distinct directions, source
+statistics, positive selector, and actual forward splice. It does not
+import the broken closure module (whose import-time 30!=19 assertion
+remains intact).
+
+Actual command:
+
+    python -I /mnt/data/check_open_seed_r25_committed.py --artifact /mnt/data/r62-open-seeds-16033692170.zip --output /mnt/data/open_seed_r25_committed_report.json
+
+Exit code: 0. Stdout: 853 bytes, SHA-256
+`740067f1276c42b3f1e9c7f1e888bc99162181a767830b7d40f350d206606493`.
+Stderr: 0 bytes (empty). Exact generated JSON report: 14,942 bytes,
+SHA-256 `0d5f00043c30658ee3d60a2e3e60b3e700bdf19322a90ed7e2fcf910444c3829`.
+A compact committed projection removes repeated copies of identical
+full receiver keys while preserving all eight source records and all
+16 unique complete directed output keys:
+`audit/narayanan01/r62_full_t10/open_seed_r25_selector_report.json`,
+9,484 bytes, SHA-256
+`f9ea6e80cf46fb0a8016eaca3053067a3544f7cf081a09c1db184c176a82332e`,
+Git blob `b84d18fcdd10283571c392a59045e2c3b16797cf`.
+
+Actual row-level results:
+- all 8/8 OPEN rows pass Q/M/E disjointness and F-edge checks;
+- all 8/8 have exactly one positive selector: support T, root 10,
+  `PER_DIRECTION[T][10]=1/2`;
+- the selected borrowed pair is `(o7,o8)`; deleting it from M leaves
+  exactly `{(0,8),(7,9)}), the unique T@10 deletion matching;
+- every row generates 4 distinct complete directed forward output keys;
+  32 output records across the 8 rows deduplicate to 16 complete directed
+  keys. There are 8 distinct directed source identities, comprising
+  two Q directions and four retained C4 orientations. Q reversal is
+  not merged, and retained C4 reversal is not merged;
+- the single stored `P_s` entry in each OPEN input row is found among
+  that row's four generated outputs. The 8 stored seed entries are
+  therefore accounted for without replacing them with a hardcoded
+  four-pool result;
+- each row independently recomputes
+  `D_I=86, r=22, J=9, A=47/39, beta=3/188,
+  K=51/47, W=129/94, f_s=1/86`.
+
+Two negative controls use the same `verify` entrypoint and both reject:
+1. Change the core matching edge `(7,9)` to the still-F-legal edge
+   `(7,8)`; rejection:
+   `expected one positive R25 operation`.
+2. Reverse the retained C4 orientation without changing its vertices;
+   rejection:
+   `stored P_s is not generated output`.
+These test both positive-signature matching and directed target identity,
+not merely a separate hardcoded assertion.
+
+This isolates the issue #48 second blocker: the eight OPEN rows are
+genuine positive T@10 R25 sources under the pinned production rule.
+The zero-hit result comes from the closure helper's flat-map/nested-map
+lookup mismatch. The diagnostic does not patch that closure source,
+does not certify the 5,760-row closure, does not reconstruct the
+44,640-column historical receiver domain, and does not establish
+global external flow/capacity. The original 24,493/24,527-byte
+closure generator and its historical output identity remain separate
+unresolved questions.
+
+Issue #48 and #67 were read-only with comments; both remain open with
+zero comments. No issue reply/closure, old CI rerun/dispatch, Lean run,
+R63, main, CRIM, or Draft PR #5 action occurred.
