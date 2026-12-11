@@ -9924,3 +9924,35 @@ not recreate or validate the historical 44,640-column scan. Historical
 generator, archives, and receiver TSV remain unrecovered and unchanged.
 No old CI, Lean, R63, main, CRIM, Draft PR #5, or Claude issue mutation
 was performed.
+
+### 70.16 First-order expansion source committed and rerun identity pinned — 2026-12-12
+
+The §70.15 exploratory result is now backed by a committed, exact-source
+replay. The committed entrypoint
+`audit/narayanan01/r62_full_t10/expand_open_seed_first_order.py`
+was fetched back from the branch and its Git blob matches the locally
+executed source: 3,049 bytes, SHA-256
+`41935a1393439962d2e199c890d4973cd486642bbc3e9c901dde5ce107f028a8`,
+Git blob `4e488bb96e60df0cc34ba469fc23e61a37a35519`.
+The script imports the §70.14 committed repair module, reconstructs the
+16 seed keys directly from Artifact 16033692170, and does not depend on
+a local intermediate report.
+
+Exact rerun: Python 3.13.5, exit code 0, stderr 0 bytes
+(SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`).
+Stdout 784 bytes, SHA-256
+`a87fe7f0082d05481e39dd21281c5eb176e6933caf440616f1a4f04163602079`.
+Generated JSON 618 bytes, SHA-256
+`cb35f53fb079ead4e839200e4147c956a0878ea52ccee2de7435ddd9935a192b`.
+The committed receipt
+`audit/narayanan01/r62_full_t10/open_seed_first_order_expansion.json`
+now records the committed source identity and exact runtime hashes.
+This supersedes §70.15's temporary note that the expansion source was
+not yet committed.
+
+The bounded counts remain: 16 seed keys, 576 formal inverse slots,
+256 qualified inverse incidences, 104 distinct qualified source keys,
+104 sources with one positive operation each, and 72 distinct next-layer
+keys at root 10. The 72 keys were not recursively expanded. These are
+not historical 44,640-column results and not the separate
+5,760/1,440/21,600 oracle totals.
