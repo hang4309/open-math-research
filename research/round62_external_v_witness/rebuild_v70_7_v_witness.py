@@ -115,11 +115,15 @@ def verify(inputs,artifact):
     for q in (qf,qr):
         need(len(set(q))==13 and all(F(q[i],q[(i+1)%13]) for i in range(13)),'Q not F-legal');need(all(F(x,y) for p in mf for x,y in (p,)),'matching edge not F-legal')
     selected_rows=[];pools=[];losses=[];edges=[];ledgers=[]
-    for sid,q in enumerate((qf,qr)):
+    for q in (qf,qr):
         roots,ps=selected(q,mf,SAT,ef);need(len(roots)==1 and roots[0]['support']=='V' and roots[0]['root']==10 and roots[0]['weight']=='1/4','R25 selector is not unique V@10')
         need(len(ps)==4,'R25 pool count');selected_rows.append(roots);pools.append(ps)
+    same_pool_keys(pools[0],pools[1])
+    h_by_pool={k:sum((Q(roots[0]['weight']) for roots,ps in zip(selected_rows,pools) if k in ps),Q(0)) for k in pools[0]}
+    need(set(h_by_pool.values())=={Q(1,2)},'R25 per-pool h not derived as two 1/4 source weights')
+    for sid,q in enumerate((qf,qr)):
         st=stats(q,mf,ef);need((st['D_I'],st['K'],st['W'],st['f_s'])==(130,Q(93,47),Q(195,94),Q(1,130)),'source statistics mismatch')
-        ls=[ledger(k,Q(1,2)) for k in ps];need(all(x==ls[0] for x in ls),'four pool ledgers differ');need(ls[0]['H']==Q(1600058951,3176671680),'inverse H mismatch')
+        ls=[ledger(k,h_by_pool[k]) for k in pools[sid]];need(all(x==ls[0] for x in ls),'four pool ledgers differ');need(ls[0]['H']==Q(1600058951,3176671680),'inverse H mismatch')
         loss=st['f_s']*sum((x['rho'] for x in ls),Q(0));need(loss>0,'nonpositive source loss');losses.append(loss);ledgers.append(ls);edges.extend(dispatch(q,mf,SAT,ef,loss,sid))
     same_pool_keys(pools[0],pools[1]);same_edge_mass(edges,losses)
     mult=Counter(x['key'] for x in edges);need(len(edges)==192 and len(mult)==96 and set(mult.values())=={2},'96 shared complete directed receiver keys')
