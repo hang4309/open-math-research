@@ -8479,3 +8479,210 @@ remain unverified; no global external-flow or capacity bound follows.
 
 No Lean formalization or Lean execution was performed. No main, CRIM,
 Draft PR #5, R63, issue reply/closure, or email action was performed.
+
+
+## 68. Actual R62 allocator entrypoints and same-key non-I inverse filter — 2026-12-11
+
+### 68.1 Production entrypoint inventory: the audited R62 scheduler is I-only
+
+The starting branch HEAD was
+ed3491a5e71c16f3a1bb4e7bc416677f41faebbb; the starting HANDOFF blob
+was db482a26038d55fdd7a05477a9f8e4c250855e2e.
+
+The exact current R62 allocator audit entrypoint is
+.github/workflows/narayanan-r62-actual-allocator-audit.yml
+(blob 8c389e8dde331ef9639c025638b36fdba517e34c). It pins the
+production fixed-point module
+research/round62_one_column/r62_t10_independent_fixed_point.py
+(blob 8414f6f64cd8aa2edad910a9a8df6fc457db40c4), downloads Run
+47847555674 / Artifact 16073620534 and Run 48295763957 / Artifact
+16280166914, then runs:
+
+    python -I research/round62_actual_allocator_audit/audit_r62_actual_allocator_coverage.py \
+      /tmp/r62-fixed/r62-t10-independent-fixed-point.json \
+      /tmp/r62-structure/r62-zero-root-pairing.json \
+      /tmp/r62-actual-allocator-coverage.json
+
+The auditor is blob 5fb53214d746ca6a33793d13a994426be18e2df3.
+Its build(row) has exactly three implemented source branches:
+
+1. short-core: Q length 3, exactly two all-core matching pairs;
+   borrow the canonical minimum pair; two endpoint orders and two
+   directed outputs, giving four actual I outputs. Edge weight is
+   source loss divided by four.
+2. long-ordinary: Q length 13; use each ordinary root whose two
+   cyclic neighbours are ordinary, and every matching pair; each
+   legal root/pair gives two endpoint orders and two directions.
+   Edge weight is source loss divided by the total generated outputs.
+3. zero_ordinary_root: Q length 13 with no eligible ordinary root;
+   no recovery edge is emitted and the positive withdrawal remains
+   open.
+
+The fixed-point module's forward_outputs is the I splice: release
+the first vertex of rooted Q, borrow one existing matching pair,
+join the remaining directed path to that pair in either endpoint
+order, and retain both directed even-cycle orientations. The borrowed
+pair is removed from the matching; all other matching pairs, odd
+cycles, and old even cycles are retained. The module contains no
+S/C/P, modern A/B/P/J, MAIN, or triangle-splitting dispatcher.
+
+A separate finite root-2 repair workflow (workflow blob
+0905a476e5674390628cb4faf30f0c0bd397eddc) and its auditor
+research/round62_root2_ledger_repair/audit_root2_repair_ledger.py
+(blob a5ffca0b7904c7312d470bd0a267d6aa6cd6267f) also call this same
+forward_outputs I primitive at root 2. That finite repair is an
+extension of the I schedule to the 720 zero-exit rows, not a
+non-I production operation.
+
+Thus the three branches above exhaust the source shapes implemented
+by the current R62 actual-allocator reconstruction. This is not a
+claim that every mathematical operation ever discussed in the
+research notes is implemented, nor a closed grammar of all possible
+future operations. The non-i-rule-audit workflow is a structural
+checker, not a production dispatcher.
+
+### 68.2 Documented non-I rules versus unimplemented variants
+
+The repository's relevant documented mathematical relations are:
+
+- Old one-odd S/C/P: NARAYANAN_01_ACTUAL_T2_AMPLIFICATION.md
+  (blob 14acacc4d5f4a1b7d97fb0f47943abc97df08119) and
+  NARAYANAN_01_TWO_ODD_JOINT_HALL.md
+  (blob 05d39e2b384a2c223f54f93a5863ff73e37e2924).
+  S splits one odd cycle into two; C contracts an old even cycle
+  into an odd cycle; P uses two old 2-cycles to create a triangle.
+  These are documented weighted relations, not entries in the
+  current R62 production allocator.
+- Modern A/B/P, J, and MAIN are documented in ROUND21 §5
+  (blob 19260901ddc733f77dd0a740e355150d3c842230) and the earlier
+  operation notes. Their recorded output spectra are respectively
+  at most two odd cycles, a different even/2-cycle signature for J,
+  and all-even for MAIN.
+- ROUND22 triangle-splitting is a documented relation
+  (blob 71a44578169db9b92eea2022f1f28759aad2508a); its target has
+  no long even cycle.
+- ROUND25 zero-domino deletion is documented in
+  NARAYANAN_01_ROUND25.md (blob
+  0f0c3670d2ac65a765c0121f3f8a4dfe87eb545a). Its source has no
+  old matching pairs.
+- The B five-vertex switching note
+  NARAYANAN_01_B_FIVE_VERTEX_SWITCHING.md (blob
+  c91e33f1f73e46271184f32aa228b33143dcf993) is an author proof
+  note for a different local root/four-cycle-or-two-domino target
+  layer, not a production allocator entry for the present four-C5 key.
+- ROUND36's residual relay is a redistribution through already
+  existing legal source/target edges, not an additional forward
+  production operator.
+
+Two natural extensions are not defined as production rules in the
+current R62 code: (a) apply S/C/P while retaining additional odd
+cycles from a multi-odd source; (b) generalize ROUND25 deletion so
+that some old matching pairs survive while new pairs are made from
+the deleted odd cycle. The following target-side conditions test
+these extensions rather than silently treating them as implemented.
+
+### 68.3 Exact full-key structural result, including partial matching retention
+
+The input was the complete structural artifact from Run 48295763957 /
+Artifact 16280166914. Its ZIP is 101,255 bytes, SHA-256
+a5b6bb4a659ef500c0d1177012feb4bbb5fa9421a154f65963393a731aab8d0b.
+The JSON member is 3,038,483 bytes, SHA-256
+9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb.
+
+The structural test used the exact F predicate and four satellite
+cycle definitions from r62_pairing_primitives.py, Git blob
+02ef6b913ac69f7e164c58ea49c86c3eb99bae70. It read every complete
+directed receiver key without reversing any cycle; only cycle
+rotation was normalized for the distinct-key check.
+
+Results over all 1,440 targets:
+
+- All 1,440 full directed physical keys are distinct and have root 2,
+  four actual directed C5s, actual directed C4 and C14, and matching
+  pairs {0,8} and {7,9}.
+- Root 2 has zero F-neighbours among all 20 vertices of the four
+  retained odd cycles, for all 1,440 targets.
+- Root 2 has zero F-neighbours among the four matching endpoints,
+  for all 1,440 targets.
+- No target odd cycle is a triangle.
+
+For old S inverse, including the proposed multi-odd extension that
+retains the other odd cycles, the root must attach in F to an endpoint
+on each of the two odd cycles being joined. There is no such root
+neighbour. For C inverse, the root must attach to both endpoints of
+an edge in the target odd cycle; there is no such edge. P inverse
+requires a target triangle, and none exists. The recorded triangle-
+split inverse requires root adjacency to both endpoints of an output
+matching pair; that also fails.
+
+For the partial-matching ROUND25-style deletion variant, let k be the
+number of new matching pairs formed from the deleted odd cycle
+C_(2k+1). The target has only two matching pairs, so k>=3 is
+impossible by cardinality. For k=1 or k=2, enumerate every subset of
+target matching pairs as the proposed new pairs; all remaining target
+pairs are allowed to be old pairs retained by the source. The inverse
+support is root 2 plus the endpoints of the selected new pairs. Across
+all targets this gives:
+
+- k=1: 2,880 complete subset cases, zero induced odd-cycle hits;
+- k=2: 1,440 complete subset cases, zero induced odd-cycle hits.
+
+Every such support has root degree zero in its induced F graph, whereas
+a chordless odd-cycle inverse requires degree two at the root. Therefore
+the natural partial-matching deletion variant cannot produce any of
+these exact targets. This conclusion is about that explicitly defined
+delete-and-pair operation, not arbitrary operations that merely happen
+to preserve some matching pairs.
+
+### 68.4 Reproduction command and result identity
+
+A local checker was run with Python 3.13.5:
+
+    python -I /mnt/data/audit_r62_root2_non_i_partial_matching.py \
+      /mnt/data/github-actions-artifact-16280166914.zip
+
+Exit code: 0. The checker validates the ZIP and JSON member SHA-256
+before reading targets, verifies all 1,440 complete directed keys,
+and tests all 4,320 partial-matching inverse subsets.
+
+- Checker: 7,976 bytes, SHA-256
+  2839ce355a49c6a8e70084f0b02b4ba516ef4a12ae499fa8a26e41c8b57602e1.
+- JSON report: 1,745 bytes, SHA-256
+  3a61205e9e7e4d8172b273831b4a3516927832b8e67686349fc8b61feeab75db.
+- Captured stdout log: 1,745 bytes, the same SHA-256
+  3a61205e9e7e4d8172b273831b4a3516927832b8e67686349fc8b61feeab75db.
+
+This is a local structural inverse-filter result on the pinned
+1,440-key artifact. It is not execution of the production allocator,
+not a CI run, and not Lean. The existing audit_documented_non_i_exclusions.py
+(blob ceedf0e8fea1b72638f96a7c203a1ff4307ef1c0) is not used as proof:
+issues #63/#64 already identify its hardcoded counter/spectrum and
+missing same-entry negative controls.
+
+### 68.5 Exact scope and remaining open branches
+
+For the currently implemented R62 actual-allocator branches, the
+inventory in §68.1 is exhaustive: all supported short-core,
+long-ordinary, and zero-ordinary-root source cases are explicit, and
+all emit only I edges or no edge. No non-I positive-weight production
+entry exists in that implementation to supply a same-key witness.
+
+For the repository-documented non-I rules listed in §68.2, the
+target-side structural conditions in §68.3 exclude the applicable
+S/C/P, triangle, partial-matching deletion, modern, J, and MAIN
+families at these exact keys. This is not an exhaustive theorem over
+every document or every possible extension. In particular, any
+unrecorded operation with a source containing three or more retained
+odd components, a nonempty residual path, or a different local
+rewriting rule remains unclassified until its actual forward rule,
+positive source weight, and full directed output key are supplied.
+
+Historical 11,520 external source rows, the 44,640 receiver-key
+universe, and global receiver capacity remain OPEN. The §65.4 exact
+production positive example and four same-entry negative controls
+remain unexecuted. No Lean result is claimed.
+
+Issues #48, #63, #64, #65, and #66 were read read-only, including
+comments; all remain open with zero comments. No newer issue was
+found. No issue reply/closure, main/CRIM/Draft PR #5 change, R63,
+email, workflow dispatch, or Lean execution occurred.
