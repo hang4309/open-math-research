@@ -9293,3 +9293,45 @@ new committed checker is now the reproducible finite witness. The next
 mathematical obligation remains the historical 11,520-source attribution
 and full external receiver-flow/capacity audit, not another construction
 of this already-checked two-row example.
+
+
+### 70.9 Exact-source execution boundary correction — 2026-12-11
+
+A subsequent audit of the checker update found that the final repository
+file is Git blob
+`d6f925f69547c98df65725e813a7617c448db37d` (commit
+`bec7aa277b14079125f64faf21fb23cae11170c2`). The locally executed source
+used for the successful run in §70.8 has raw SHA-256
+`5bd3f2a98eab35ca60dddba7141aafac1564801c49f77c60bd83f55a4b3096be`,
+size 12,954 bytes, and Git blob SHA-1
+`f999ff8faf8c6555cab159177b727fa4ee1880a1`. This does NOT equal the
+current repository file's Git blob. Therefore §70.8's statement that the
+executed source and committed source matched byte-for-byte is withdrawn.
+The run is valid local evidence for the executed reconstruction source,
+but is not yet an execution receipt for the exact current repository file.
+
+The local run remains:
+`python -I /mnt/data/committed_rebuild_v70_7_v_witness.py --artifact /mnt/data/run47847555674_artifact16073620534.zip --output /mnt/data/committed_v70_7_report.json`
+Exit code 0; report SHA-256
+`9880e4aeebc913086f38e9d0dd5dcb401fa99b605b727d8e0b507b2f0e6b4ac9`;
+stdout SHA-256
+`250a9af41848e9d2c825875dc73e19f77b03249c4d4e69f7f403e8cd14abcfe6`.
+The executed source does derive each pool's h from the two separately
+selected 1/4 direction weights, rather than entering h=1/2 as an input.
+It reports the same exact rational results and same-entry rejections in
+§70.8. The current committed checker is a close reconstruction of that
+source, but its exact bytes have not been run in this environment.
+
+Accordingly the finite two-row V@10 result remains a successful local
+reconstruction, while repository-level byte-for-byte replay remains OPEN.
+Next step is narrowly scoped: obtain/run the exact committed file at Git
+blob `d6f925f69547c98df65725e813a7617c448db37d` in isolated Python mode,
+compare its stdout/report SHA to the §70.8 local receipt, and correct any
+difference before claiming the repository checker itself reproducible.
+This does not reopen the independently checked mathematical derivation
+of the local source, nor does it close historical 11,520 membership,
+global receiver capacity, or §§65–68.
+
+No CI or Lean run was performed. Issue #67 and the open-issue search
+remain read-only; no reply/closure, old workflow dispatch, R63, main,
+CRIM, or Draft PR #5 action occurred.
