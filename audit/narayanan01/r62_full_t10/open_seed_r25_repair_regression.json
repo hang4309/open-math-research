@@ -1,0 +1,109 @@
+{
+  "status": "PASS_REPAIRED_OPEN_SEED_CLOSURE",
+  "scope": "Only the eight OPEN rows in the sealed 44-row artifact; not the 5,760-source fixed point and not the historical 44,640-column receiver scan.",
+  "branch": "narayanan-01-20261201",
+  "tested_head": "8a0c5d21174004197040de1f5b32edf24112693f",
+  "original_closure_blob": "46fe363dbb82f9f6eeca1fba69e0a64a80b9da00",
+  "production_operation_blob": "8414f6f64cd8aa2edad910a9a8df6fc457db40c4",
+  "independent_report_blob": "b84d18fcdd10283571c392a59045e2c3b16797cf",
+  "input": {
+    "run": 47759848167,
+    "artifact": 16033692170,
+    "zip_bytes": 40604,
+    "zip_sha256": "2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0",
+    "member": "all_pool_source_rows.json",
+    "member_bytes": 1572427,
+    "member_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "executed_source": {
+    "path": "audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py",
+    "bytes": 7892,
+    "sha256": "d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85",
+    "git_blob": "4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "command": "python -I repaired_open_seed_closure.py --artifact r62-open-seeds-16033692170.zip --output repaired_report.json",
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_bytes": 930,
+    "stdout_sha256": "be89174dc603514b5bc0969b7aabea7d126ae4ada369a47665c535b82cad4f70",
+    "output_bytes": 11058,
+    "output_sha256": "c1b6b981d1d7d80f5779193514825898cf78234966a21149fa2e166bbdcafcf3"
+  },
+  "counts": {
+    "source_rows": 44,
+    "open_rows": 8,
+    "positive_signatures": 19,
+    "forward_records": 32,
+    "distinct_complete_directed_keys": 16,
+    "stored_P_s_entries": 8
+  },
+  "per_row_output_key_fingerprints_fnv1a32": [
+    [
+      "e6ffa720",
+      "f8a1d6e8",
+      "85c83650",
+      "1a8eb820"
+    ],
+    [
+      "36a49b2c",
+      "b68bdba4",
+      "b10f48fc",
+      "b2e0368c"
+    ],
+    [
+      "3588c16c",
+      "247463e4",
+      "72305e3c",
+      "c50834cc"
+    ],
+    [
+      "8a068100",
+      "05906048",
+      "0f172830",
+      "a20a7100"
+    ],
+    [
+      "1a8eb820",
+      "85c83650",
+      "f8a1d6e8",
+      "e6ffa720"
+    ],
+    [
+      "b2e0368c",
+      "b10f48fc",
+      "b68bdba4",
+      "36a49b2c"
+    ],
+    [
+      "c50834cc",
+      "72305e3c",
+      "247463e4",
+      "3588c16c"
+    ],
+    [
+      "a20a7100",
+      "0f172830",
+      "05906048",
+      "8a068100"
+    ]
+  ],
+  "negative_controls": [
+    {
+      "name": "mutated_core_matching_7_9_to_7_8",
+      "entrypoint": "verify",
+      "result": "REJECT",
+      "reason": "expected exactly one positive R25 operation"
+    },
+    {
+      "name": "mutated_retained_C4_orientation",
+      "entrypoint": "verify",
+      "result": "REJECT",
+      "reason": "stored P_s is not generated output"
+    }
+  ],
+  "key_rule": "Both selector construction and query use the exact same immutable (root, deletion_matching) tuple shape. Positive roots only; no 30-signature all-support domain.",
+  "historical_preservation": "The original closure helper blob 46fe363... and its 30!=19 assertion were not edited. Historical generator/archive identities were not overwritten or claimed recovered. This is a separate minimal executable repair entrypoint, not a reconstruction of the missing historical generator."
+}
