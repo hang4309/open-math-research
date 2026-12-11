@@ -9423,3 +9423,143 @@ comments. No reply/closure was made. The historical 11,520 external
 source-row attribution, global 44,640-column capacity, historical
 scanner, and old local artifact provenance remain UNKNOWN/OPEN. No
 R63, main, CRIM, or Draft PR #5 action occurred.
+
+
+### 70.11 Historical 11,520 membership predicate and first unrecoverable scan input — 2026-12-12
+
+The branch ref was reread before this update. The HANDOFF blob was
+`9ccaf638db893aab44475ca501fd205433b3129a`; the latest known branch
+commit is `32396f16f937cf27fb71389ecc56194514d4978c`. The following
+fixed Git objects were read directly from this research branch:
+
+- historical aggregate:
+  `audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json`,
+  blob `77d8ee5779d88edc5947e7089df49c5f3d347db5`;
+- normalized replay manifest:
+  `audit/narayanan01/r62_full_t10/normalized_replay_manifest.json`,
+  blob `2dd0697318d1d861460adc9ed765cf9c61f716ea`;
+- withdrawn closure README:
+  `audit/narayanan01/r62_full_t10/README.md`,
+  blob `42274d7c51b09a58a6e0f6a094fec2569621caed`;
+- current closure source:
+  `audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py`,
+  blob `46fe363dbb82f9f6eeca1fba69e0a64a80b9da00`;
+- blocker reproducer:
+  `audit/narayanan01/r62_full_t10/reproduce_r62_t10_blockers.py`,
+  blob `23f7708ba72b614cf68cbba4a3ab3bb2c3f4531d`;
+- narrow constructed-source auditor:
+  `research/round62_external_source_witness/audit_production_valid_external_source.py`,
+  blob `dacd375222499052e7ec0233b95c690496bb53a8`.
+
+The actual historical scan entrypoint is not in the current branch tree.
+The first summary-introducing commit
+`8d62eb52940d0deb55acb74ffcda0a24ed73cc1b` adds only the 35-line
+aggregate JSON; its commit diff contains no scanner code, source manifest,
+or receiver input. The narrative receipt commit
+`3d58420f2b02641711cf5d7fc3c1981f2ad8d494` says the scan ran over the
+normalized finite T10 receiver TSV, but adds only the handoff narrative.
+The normalized manifest records the receiver TSV as
+2,979,360 bytes, SHA-256
+`d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503`;
+it does not contain the TSV bytes or the scanner command/arguments.
+It separately records the original 24,493-byte and normalized 24,527-byte
+closure-generator hashes, but explicitly those are closure generators,
+not the missing external inverse-scan entrypoint.
+
+The current committed closure source cannot regenerate that TSV as a
+reproducible input: its import-time POOL_SPECS assertion enumerates 30
+root/deletion signatures but asserts 19. The README explicitly withdraws
+the old closure outputs as NOT REPRODUCIBLE from the committed source.
+The historical normalized replay archive (5,363,070 bytes) and
+normalized-and-external audit archive (5,367,602 bytes) are not present
+in the available workflow artifact inventories. The artifact inventory
+for Run 47759848167 contains only Artifact 16033692170, a 40,604-byte
+ZIP whose JSON member is the 44-row one-column input (32 long, 12 short,
+8 OPEN), not the 44,640 receiver TSV or 11,520 external-source manifest.
+The inventory for Run 47847555674 contains only Artifact 16073620534,
+the 5,675,657-byte independent fixed-point artifact; its scope is the
+5,760-source / 1,440-pool / 21,600-receiver reachable component, not
+the 44,640-column historical scan domain. Neither artifact substitutes
+for the missing TSV or external scanner.
+
+The best exact membership predicate recoverable from the committed
+operation definitions and scan narrative is:
+
+1. The historical scan's domain is the 44,640 complete directed receiver
+   target keys in the normalized `receiver_targets.tsv`, not the 44,640
+   integer count alone.
+2. For each target with even skeleton C4+C14, enumerate the 36 formal
+   ROUND21 inverse identities: for each adjacent two-vertex block in
+   each even cycle, construct both path directions. The source has
+   Q=(target root, directed remaining path), M=(target matching plus
+   the removed adjacent block), and E=the other retained even cycle.
+3. Apply the actual F endpoint legality, Q/M/E disjointness, and exact
+   ROUND21 K>=1 and W>=1 qualification. Keep complete directed source
+   identities; normalize Q by cyclic rotation only (never reversal),
+   normalize endpoints within each undirected matching pair, and
+   normalize each retained even cycle by rotation only (never reversal).
+   Deduplicate those complete source keys across all target/slot
+   incidences.
+4. For each distinct qualified source key, apply the actual positive
+   R25 root/deletion selector from the six selected core C5 supports
+   and their 19 positive root/deletion signatures. A source is
+   pool-affected only if at least one actual positive selected operation
+   produces a nonempty complete physical P_s set. A source is external
+   only if its full directed key is outside the exact 5,760-row seed
+   T10 component.
+
+This predicate separates three units that the historical summary must
+not conflate: receiver target columns, inverse incidences (target ×
+inverse slot), and distinct qualified source keys. The aggregate claims
+44,640 receiver columns; 1,607,040 formal inverse slots; 809,280
+qualified inverse incidences; 249,660 distinct qualified inverse sources;
+17,280 distinct pool-affected sources; 5,760 seed-component sources;
+and 11,520 external pool-affected source keys. The 25,920 number is
+external pool-affected inverse incidences, not external source rows.
+The average 25,920/11,520=2.25 is therefore incidences per reported
+external source key, not a membership proof. Likewise 129,600 is the
+total pool-affected inverse incidences, and 518,400=T 472,320 + V
+46,080 is selected-support-hit incidence × pool-hit count, not source
+count. These values remain aggregate historical claims because the
+per-row output and scanner are missing.
+
+The two verified V@10 source directions from §70.3 are outside the
+pinned 5,760-row seed source set (and their four P_s keys are outside
+the pinned 1,440-pool set). This is a valid negative comparison against
+the seed component only. It is NOT a negative result for the historical
+external set. To be a historical external member, at least one of the
+source's complete inverse target keys must occur in the historical
+44,640-key receiver TSV and its inverse slot must pass F/K/W; its
+positive R25 selector must then produce nonempty P_s. The V witness's
+four P_s targets are the natural finite keys to test against that TSV,
+but that TSV is not available. Therefore neither V direction can
+honestly be labelled a positive or negative historical-member control
+in this session. The constructed §65 T@10 witness is likewise not
+historically identified by the current evidence.
+
+The narrow auditor blob
+`dacd375222499052e7ec0233b95c690496bb53a8` does not fill this gap:
+its module docstring and report schema explicitly describe one
+constructed positive-flow witness, pin the summary Git blob, and set
+`historical_11520_row_membership=UNCONFIRMED_NO_ROW_LEVEL_MANIFEST`.
+It does not load or enumerate the historical 44,640 target keys.
+The current ROUND21-I candidate census in §64/§66/§69 is also
+target-specific to the 1,440 root-2 repair keys; it does not reconstruct
+the historical 11,520 source identities.
+
+No new source-membership PASS/FAIL has been manufactured. The first
+unrecoverable input is the byte-exact 2,979,360-byte normalized
+`receiver_targets.tsv` (or a separately verified generator plus its
+complete inputs); next are the original external-scan entrypoint and
+its exact invocation, followed by its per-row full directed source-key
+output. Until those are recovered, the two V@10 directions' membership
+in the historical 11,520 remains UNKNOWN. External positive R52 flow
+and global receiver capacity are separate downstream computations:
+even a recovered source-member list would still require complete P_s,
+per-pool H/S0/SK/SW/h/rho, source losses, actual R52 exits, and all
+shared increments over the full 44,640 columns.
+
+Issue #67 was reread read-only with comments; it remains open with zero
+comments. The latest open-issue search still returns #67 as newest.
+No issue reply/closure, old CI rerun/dispatch, Lean run, R63, main,
+CRIM, or Draft PR #5 action occurred.
