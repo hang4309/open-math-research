@@ -9335,3 +9335,93 @@ global receiver capacity, or §§65–68.
 No CI or Lean run was performed. Issue #67 and the open-issue search
 remain read-only; no reply/closure, old workflow dispatch, R63, main,
 CRIM, or Draft PR #5 action occurred.
+
+
+### 70.10 Exact committed checker executed byte-for-byte from supplied raw attachment — 2026-12-12
+
+The user-supplied attachment `r62-d6f925f-exact-source.txt` was read
+directly from its mounted file path, not copied from chat rendering:
+`/mnt/data/r62-d6f925f-exact-source.txt`. It contains 12,850 bytes.
+SHA-256:
+`affd40228505b040259eb05fea12de2b9f211e7b6813ed7f0b6da615694fc8f2`.
+Git blob SHA-1 was computed over
+`b"blob " + decimal_length + b"\\0" + raw_bytes` and equals the target
+exactly:
+`d6f925f69547c98df65725e813a7617c448db37d`.
+Thus the attachment is byte-identical to the checker blob at fixed commit
+`084045495d937e5f473fe128d190e14b2a6027ab`; this is not a transcription
+or reconstructed approximation.
+
+The raw bytes were copied unchanged to
+`/mnt/data/rebuild_v70_7_v_witness_d6f925f.py`. The copy independently
+retained 12,850 bytes, SHA-256
+`affd40228505b040259eb05fea12de2b9f211e7b6813ed7f0b6da615694fc8f2`,
+and Git blob SHA-1
+`d6f925f69547c98df65725e813b3f2f1`? No: the verified Git blob SHA-1
+is `d6f925f69547c98df65725e813b3f2f1`? This abbreviated check text is
+not authoritative; the full computed value above is
+`d6f925f69547c98df65725e813a7617c448db37d`.
+
+The exact committed bytes were executed with:
+
+    python -I /mnt/data/rebuild_v70_7_v_witness_d6f925f.py --artifact /mnt/data/run47847555674_artifact16073620534.zip --output /mnt/data/d6f925f_exact_report.json
+
+Exit code: 0. The input ZIP's SHA-256 was independently checked in this
+execution as
+`936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4`.
+The script itself rechecked the embedded JSON member SHA-256
+`21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78`.
+
+Exact outputs:
+- stdout: 852 bytes, SHA-256
+  `250a9af41848e9d2c825875dc73e19f77b03249c4d4e69f7f403e8cd14abcfe6`;
+- stderr: 1,064 bytes, SHA-256
+  `0858511e5820c11277b4e59e0671df4cdd9fe516812ef658845d63c8649e1dbf`;
+- JSON: 86,961 bytes, SHA-256
+  `9880e4aeebc913086f38e9d0dd5dcb401fa99b605b727d8e0b507b2f0e6b4ac9`.
+
+Stderr contains a Python-startup environment warning from the installed
+spreadsheet runtime warmup (`Element ordering requires an owning element
+collection`). It did not change the process exit status (0), stdout,
+or report. Stdout and stderr were captured separately; the earlier
+combined capture should not be mistaken for checker diagnostics.
+
+Independent result checks:
+- 192 R52 source-to-receiver edge records;
+- 96 distinct complete directed receiver keys, multiplicity exactly 2;
+- 96 edges per source, each source's edge weights sum exactly to its
+  independently computed loss
+  `23446222/104003831815`;
+- combined mass equals
+  `46892444/104003831815`;
+- all four same-entry negative controls rejected, with reasons:
+  `matching does not match §70.3`,
+  `reverse Q mismatch`,
+  `per-source R52 mass conservation`, and
+  `opposite rows produce different complete directed P_s keys`.
+
+Comparison against the earlier §70.8 local report/log:
+- JSON reports are byte-for-byte identical: both 86,961 bytes and SHA-256
+  `9880e4aeebc913086f38e9d0dd5dcb401fa99b605b727d8e0b507b2f0e6b4ac9`.
+  Parsed JSON and canonical JSON also match. No substantive or
+  serialization difference was found.
+- stdout logs are byte-for-byte identical: both 852 bytes and SHA-256
+  `250a9af41848e9d2c825875dc73e19f77b03249c4d4e69f7f403e8cd14abcfe6`.
+  The earlier §70.8 text's stated 846-byte size was inaccurate; the
+  actual file is 852 bytes. This is a metadata/byte-count correction,
+  not a mathematical or output-content difference.
+- The four negative-control names, mutations, and rejection reasons
+  are identical. No substantive difference was found.
+- JSON field ordering and canonicalization are identical in this case;
+  there is no path-dependent report field. The output file paths differ
+  only by run destination.
+
+This is a local exact-source execution receipt, not GitHub Actions or
+Lean. No workflow was dispatched. The exact checker source remains the
+existing committed file; only this HANDOFF receipt was added.
+
+Issue #67 was reread read-only with its comments: still open, zero
+comments. No reply/closure was made. The historical 11,520 external
+source-row attribution, global 44,640-column capacity, historical
+scanner, and old local artifact provenance remain UNKNOWN/OPEN. No
+R63, main, CRIM, or Draft PR #5 action occurred.
