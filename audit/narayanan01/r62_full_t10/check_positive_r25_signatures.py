@@ -49,12 +49,15 @@ for r in positive:
     assert positive_map.get((r["root"],r["matching"])) == r
 for r in zero:
     assert (r["root"],r["matching"]) not in positive_map
+# Exact extra 11, with the missing positive root weights made explicit.
 expected_zero = {
 "T": {0,7,8}, "U": {4,5,6}, "V": {5,6}, "W": {7,9,10},
 "X1": set(), "X2": set()
 }
 actual_zero={name:{r["root"] for r in zero if r["support"]==name} for name in C5}
 assert actual_zero==expected_zero
+# Model the current broken closure construction: iterating every support vertex
+# creates 30 entries, whereas the assertion expects the positive-only count 19.
 all_root_signature_count=len({(r["root"],r["matching"]) for r in rows})
 positive_signature_count=len(positive_map)
 assert all_root_signature_count==30 and positive_signature_count==19
