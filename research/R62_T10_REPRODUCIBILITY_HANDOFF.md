@@ -9750,7 +9750,7 @@ Actual row-level results:
 - all 8/8 have exactly one positive selector: support T, root 10,
   `PER_DIRECTION[T][10]=1/2`;
 - the selected borrowed pair is `(o7,o8)`; deleting it from M leaves
-  exactly `{(0,8),(7,9)}), the unique T@10 deletion matching;
+  exactly `{(0,8),(7,9)}`, the unique T@10 deletion matching;
 - every row generates 4 distinct complete directed forward output keys;
   32 output records across the 8 rows deduplicate to 16 complete directed
   keys. There are 8 distinct directed source identities, comprising
