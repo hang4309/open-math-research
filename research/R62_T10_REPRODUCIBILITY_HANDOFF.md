@@ -9357,10 +9357,8 @@ The raw bytes were copied unchanged to
 retained 12,850 bytes, SHA-256
 `affd40228505b040259eb05fea12de2b9f211e7b6813ed7f0b6da615694fc8f2`,
 and Git blob SHA-1
-`d6f925f69547c98df65725e813b3f2f1`? No: the verified Git blob SHA-1
-is `d6f925f69547c98df65725e813b3f2f1`? This abbreviated check text is
-not authoritative; the full computed value above is
-`d6f925f69547c98df65725e813a7617c448db37d`.
+`d6f925f69547c98df65725e813a7617c448db37d`. Both the uploaded raw
+attachment and the executable `.py` copy were checked independently.
 
 The exact committed bytes were executed with:
 
