@@ -8300,3 +8300,182 @@ Issues #48, #63, #64, and #65 were reread read-only, including
 comments; all remain open with zero comments. No newer issue was
 found. No issue reply or closure, no main/CRIM/Draft PR #5 change,
 no R63, no email, no Lean run, and no workflow dispatch occurred.
+
+
+## 67. Same-edge restoration rule and exact root-2 accounting — 2026-12-11
+
+### 67.1 Exact source-byte identity and the production replay boundary
+
+Starting HEAD: 5348079d4e2ab6bbb590f5f474f9b89fb4357510.
+Starting HANDOFF blob: 6a4115309d37dd26b9e7e53887df1dba829d47e7.
+The three requested GitHub Contents API base64 reads were performed at
+that exact commit. The decoded bytes were checked using the Git blob
+preimage "blob <byte-count><NUL><content>"; each computed SHA-1 equals
+both the API blob and the expected pin:
+
+- auditor, 17,513 bytes:
+  dacd375222499052e7ec0233b95c690496bb53a8;
+- production fixed-point module, 33,913 bytes:
+  8414f6f64cd8aa2edad910a9a8df6fc457db40c4;
+- historical summary JSON, 1,894 bytes:
+  77d8ee5779d88edc5947e7089df49c5f3d347db5.
+
+The fixed input was taken only from Run 47847555674 / Artifact
+16073620534. The downloaded ZIP is 5,675,657 bytes, SHA-256
+936a9582e9a250ae49b6bec540d70a0d2bb3d0eaab085c893d5c7f9b3f6231a4.
+Its sole JSON member is 326,372,621 bytes, SHA-256
+21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78.
+
+The exact GitHub source bytes were available to the connector and their
+Git blob identities were verified, but they were not materialized as
+local source files in the Python execution container. The container
+cannot resolve github.com, and the connector's base64 response is not
+a local filesystem object. Consequently the corrected auditor was NOT
+run with Python -I, and neither exact source was py-compiled locally.
+No positive-witness exit code, log hash, report hash, CI PASS, or Lean
+result is claimed. The prior Run 48536657266 remains the old pre-fix
+failure; it was not rerun. No workflow was dispatched and no push was
+used to trigger the legacy workflow fan-out.
+
+### 67.2 The 1/86 to 1/43 same-edge increase is compatible with R36
+
+Claude issue #63 item 12 asks whether changing one directed source-to-
+target edge from 1/86 to 2/86 violates the source weight f_s=1/86.
+The answer is NO under the explicit R36 residual-capacity model, and
+the exact root-2 repair report supplies the missing row accounting.
+
+R36 §2 defines the normalized current edge weights by
+f_st=b_st/W_s with the COMPLETE source row summing to one. It then
+chooses final edge ceilings u_st >= f_st; for unrestricted redistribution
+over the selected legal relation, u_st=1 is sufficient. The residual
+network has a forward source-to-target arc of capacity u_st-f_st and
+reverse withdrawal capacity f_st. Therefore f_st is the current edge
+weight, not the final per-edge ceiling. An edge may increase above f_st
+provided the increase is funded by withdrawals in the same conserved
+source row and does not exceed u_st-f_st.
+
+For every one of the 720 repaired sources, the exact production report
+records:
+- D_I=86 and each original candidate source-to-target edge has
+  baseline f_st=1/86;
+- four selected R25 pool edges, each of weight 1/86, were withdrawn
+  once with rho=1;
+- source loss is 4/86=2/43;
+- four actual root-2 R52 outputs are restored, each by an increment
+  of 1/86;
+- each same directed edge therefore has final weight
+  1/86+1/86=2/86=1/43;
+- post-withdrawal row mass is 82/86=41/43, and final row mass is
+  82/86+4/86=1.
+
+For each changed edge, u_st-f_st=1-1/86=85/86, so the increment
+1/86 is strictly within the forward residual capacity. The four
+increments from one source sum exactly to its four withdrawn pool
+weights. The report states that the P_s pool keys were already
+rho=1 replaced and were not withdrawn a second time. Thus the
+1/43 final edge weight is not an additional 1/43 withdrawal and
+does not create mass: it is a baseline 1/86 edge plus a funded
+1/86 increment.
+
+This establishes compatibility with the R36 u=1 model for the
+pinned 720-source finite repair. It does not prove a global external
+flow bound or extend the repair beyond the pinned source population.
+
+### 67.3 Independent exact-rational check of the row accounting
+
+The downloaded Artifact 16382760970 report was checked locally by a
+small independent verifier. Command:
+
+    python -I /mnt/data/check_r62_same_edge_row_conservation.py
+
+Exit code: 0. The input report is 11,688,581 bytes, SHA-256
+055e5fd621b350d2fdc255719dd77c9d7d77136f9436e04d731bc57e797c160a.
+The verifier is 4,849 bytes, SHA-256
+48496a2383a47ccaa7e9844028ccfde0dc9cfd9451532f520e623d52b712ae50.
+Its stdout log is SHA-256
+03e07ad2db099faf84497a3fda6613ef6fc581a95045cd3bc34c76a05fed51f3.
+
+It checked all 2,880 edge rows grouped into 720 sources and 1,440
+complete target keys:
+- exactly four repair edges per source;
+- exactly two source edges per complete target key;
+- every baseline edge 1/86, increment 1/86, final edge 1/43;
+- each source's four increments sum to its 2/43 loss;
+- each source's post-withdrawal mass 82/86 plus increments is one;
+- every increment is below u-f=85/86 and every final edge is below u=1.
+
+This is an exact-rational audit of the downloaded production report.
+It is not an execution of the production allocator or the §65.4
+constructed-source auditor, and is not a CI or Lean result.
+
+### 67.4 Narrowed non-I same-key competition domain
+
+The exact candidate key family is not described only by cycle lengths:
+it has root 2, the four actual satellite C5 cycles, matching pairs
+{0,8} and {7,9}, and the two directed even cycles C4 and C14. Reversal
+remains distinct.
+
+The documented non-I operation families that can be tested against
+this key are narrowed as follows:
+
+1. Old one-odd S/C/P and modern A/B/P: ROUND21 §5 gives their output
+   odd-cycle spectra, which do not produce a target with exactly the
+   four retained odd cycles in this key. The recorded J family has a
+   different even/2-cycle signature; MAIN is entirely even.
+2. ROUND22 triangle-splitting: its target has no long even cycle,
+   whereas this key contains an actual C14.
+3. The exact ROUND25 zero-domino family: its source has no old
+   2-cycles, so the root plus all four target matching endpoints must
+   reconstruct the deleted induced chordless C5. The structural
+   artifact records that root 2 has no F-edge to any of the four
+   matching endpoints, so this inverse condition fails.
+4. The root-based S/C/P and triangle-split inverse predicates in the
+   documented rules require the root to attach to target odd-cycle
+   vertices or to both endpoints of a target matching pair. The
+   structural artifact records no F-neighbor from root 2 to the four
+   matching endpoints. The satellite cycles are joined to the core
+   only through the designated bridge at core vertex 0, not root 2.
+   These exact root-2 inverse predicates therefore cannot produce
+   this key.
+
+The preceding are operation-definition arguments, not acceptance of
+the old non-I audit script. That script at the current commit,
+blob ceedf0e8fea1b72638f96a7c203a1ff4307ef1c0, still has the literal
+zero-domino counter increment by zero and lacks same-entry negative
+controls; issue #63 also flags its hardcoded spectrum labels and
+issue #64 flags the missing negative controls. The structural artifact
+itself labels its other-operation spectrum exclusion UNVERIFIED.
+No result from that script is used here.
+
+Still OPEN is any additional or undocumented non-I operation that
+can generate exactly the same complete directed key while respecting
+the original positive-weight rule. In particular, variants that retain
+some pre-existing matching pairs are not silently identified with the
+strict no-old-2-cycle zero-domino family. To enter the remaining
+candidate class, an operation must supply a positive source row,
+produce the same four directed satellite cycles and root-2 matching
+geometry, and output the exact C4+C14 even skeleton with the same
+orientation data. No different-key example, historical aggregate
+count, or finite spectrum label is counted as a collision.
+
+### 67.5 Issue and documentation boundary
+
+Claude issues #48, #63, #64, #65, and new #66 were read read-only,
+including comments. All remain open and have zero comments. No reply
+or closure was made. Issue #66 reports remaining LaTeX corruption in
+older HANDOFF sections (including a missing not-in command, a tab
+inside a text command, and doubled backslashes). This section is
+written without LaTeX commands and does not claim those older
+documentation defects are repaired.
+
+Next step: keep the exact R36 row-accounting proof as the finite
+justification for the 1/43 same-edge final weight, then derive the
+actual inverse conditions for any remaining non-I operation capable
+of preserving the complete root-2 target key. For each such rule,
+either reconstruct a positive-weight same-key source from its actual
+forward operation or prove the inverse condition impossible. The
+historical 11,520 source-row set and 44,640 receiver-key universe
+remain unverified; no global external-flow or capacity bound follows.
+
+No Lean formalization or Lean execution was performed. No main, CRIM,
+Draft PR #5, R63, issue reply/closure, or email action was performed.
