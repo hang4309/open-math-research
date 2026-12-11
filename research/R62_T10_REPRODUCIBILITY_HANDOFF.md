@@ -9956,3 +9956,29 @@ The bounded counts remain: 16 seed keys, 576 formal inverse slots,
 keys at root 10. The 72 keys were not recursively expanded. These are
 not historical 44,640-column results and not the separate
 5,760/1,440/21,600 oracle totals.
+
+### 70.17 First-order incidence ledger correction — 2026-12-12
+
+A final audit of the one-layer counter found that the first committed
+draft reported the source-to-seed incidence total by summing per-target
+qualified counts. Although this equalled 256 here, the code did not
+explicitly sum the incidence lists after complete source-key
+deduplication. The entrypoint was tightened to retain each distinct
+source's actual seed-target incidence list and sum those list lengths.
+
+The corrected source was rerun locally against the same sealed input
+with unchanged results: 3,106 bytes, SHA-256
+`5e3a96256ffdba62f7e3465dcf85aae000406aa31aae5b069f247fe7ea923235`,
+Git blob `060eb62f8c0c73833859479a880bd50f6862c6fe`.
+The committed file was fetched back and matches that Git blob.
+Python 3.13.5, exit code 0, stderr empty; stdout remains 784 bytes
+(SHA-256 `a87fe7f0082d05481e39dd21281c5eb176e6933caf440616f1a4f04163602079`),
+and the 618-byte report remains SHA-256
+`cb35f53fb079ead4e839200e4147c956a0878ea52ccee2de7435ddd9935a192b`.
+The JSON receipt was updated to pin the corrected source identity.
+
+The independently deduplicated source-to-seed incidence list sum is
+256, agreeing with the 256 qualified inverse incidences. All other
+one-layer counts remain unchanged. This corrects the implementation
+of the counter; it does not expand the scope or convert this bounded
+result into a historical/global certificate.
