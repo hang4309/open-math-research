@@ -9787,3 +9787,93 @@ unresolved questions.
 Issue #48 and #67 were read-only with comments; both remain open with
 zero comments. No issue reply/closure, old CI rerun/dispatch, Lean run,
 R63, main, CRIM, or Draft PR #5 action occurred.
+
+### 70.14 Repaired positive R25 selector entrypoint: 8 OPEN seed regression — 2026-12-12
+
+The branch was read at the start of this work as
+`8a0c5d21174004197040de1f5b32edf24112693f`. The exact handoff, legacy
+closure helper, prior independent report, and Claude issues #48/#67 were
+read from that commit. The branch ref matched the supplied SHA. #48 and
+#67 remain open with zero comments; the newest related open-issue search
+still identifies #67. No issue was replied to or closed.
+
+#### Historical source preservation
+
+The original closure helper remains byte-for-byte unchanged:
+`audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py`,
+blob `46fe363dbb82f9f6eeca1fba69e0a64a80b9da00`. Its original
+`POOL_SPECS` construction and its broken root-only lookup were not
+rewritten in place. The unavailable 24,493/24,527-byte historical source,
+normalized archives, and historical receiver TSV were not claimed
+recovered. The Run-49 artifact remains the sealed 44-row input only.
+
+A separate, reviewable minimal executable repair entrypoint was added:
+`audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py`.
+It constructs the positive signature index and queries it using the
+identical complete key shape `(root, deletion_matching)`. The index is
+built only from the 19 positive-weight signatures in the pinned production
+`PER_DIRECTION` domain. This does not change the historical generator
+or pretend to restore its archive identity.
+
+#### Exact input and execution
+
+Input: Run 47759848167 / Artifact 16033692170,
+`all_pool_source_rows.json`, 1,572,427 bytes,
+SHA-256
+`f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3`.
+The downloaded ZIP was 40,604 bytes, SHA-256
+`2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0`.
+
+The locally executed source is byte-identical to the newly committed
+entrypoint: 7,892 bytes, SHA-256
+`d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85`,
+Git blob
+`4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7`.
+Runtime Python 3.13.5. Command:
+```sh
+python -I repaired_open_seed_closure.py --artifact r62-open-seeds-16033692170.zip --output repaired_report.json
+```
+Exit code 0. Stderr is empty (0 bytes; SHA-256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`).
+Stdout is 930 bytes, SHA-256
+`be89174dc603514b5bc0969b7aabea7d126ae4ada369a47665c535b82cad4f70`.
+Generated report is 11,058 bytes, SHA-256
+`c1b6b981d1d7d80f5779193514825898cf78234966a21149fa2e166bbdcafcf3`.
+
+#### Row-level result and negative controls
+
+The entrypoint read all 44 rows and selected exactly 8 OPEN rows.
+All 8 selected exactly one positive T@10 operation of weight 1/2;
+the borrowed pair is (o7,o8), leaving deletion matching {(0,8),(7,9)}.
+Each row generated four distinct complete directed output keys:
+32 forward records in total, deduplicating to 16 full directed keys.
+The per-row four-key fingerprints match the corresponding four-key
+groups in the previously committed independent report
+(blob `b84d18fcdd10283571c392a59045e2c3b16797cf`); the report stores
+the eight row-by-row fingerprint arrays.
+
+Both mutation controls re-enter the same `verify` entrypoint used by
+the positive rows:
+- change core matching edge (7,9) to (7,8): rejected because there is
+  not exactly one positive R25 operation;
+- reverse the retained C4 orientation: rejected because the stored
+  `P_s` key is not among the generated directed outputs.
+
+The machine-readable run receipt is committed at
+`audit/narayanan01/r62_full_t10/open_seed_r25_repair_regression.json`.
+It records the exact input, source, stdout/stderr and output hashes,
+counts, row fingerprints, negative-control reasons, and scope.
+
+#### Scope boundary and next obligation
+
+This is a successful minimal regression for the eight OPEN rows only.
+It is not the 5,760-source / 1,440-pool fixed point and not the historical
+44,640-column receiver scan. In particular, the oracle values 5,760 /
+1,440 / 21,600 must not be relabelled as the historical 44,640 domain.
+No one-step expansion was run in this checkpoint: first preserve and
+independently review this entrypoint and its row-level evidence, then
+perform at most one explicitly bounded first-order expansion with
+separate counts and keys.
+
+No old CI was rerun or dispatched. No Lean run, R63, main, CRIM,
+Draft PR #5, or Claude issue mutation occurred.
