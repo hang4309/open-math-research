@@ -10061,3 +10061,59 @@ The machine-readable blocker receipt is
 `audit/narayanan01/r62_full_t10/open_seed_full_key_comparison_blocker.json`.
 No old CI was rerun; no Lean, R63, main, CRIM, Draft PR #5, or issue
 mutation occurred.
+
+### 70.19 Exact committed-source transfer attempts: hash gate correctly stopped execution — 2026-12-12
+
+Starting branch tip was re-read as
+`5ea81052da261b4f1a9ef5f07fd16cd965302da4`. The HANDOFF and exact
+source files were read through the GitHub connector. Claude #48/#67
+and the newest related issue list were read-only; both issues remain
+open with zero comments. No reply or closure occurred.
+
+#### Connector-side source identities
+
+Both exact source files were available through GitHub Connector:
+- repaired helper: 7,892 bytes, Git blob
+  `4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7`, SHA-256
+  `d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85`;
+- independent checker: 8,247 bytes, Git blob
+  `059b8377c48682dab53f0ca82f2d3828e4ecb654`, SHA-256
+  `0731f4d6aea1c24b62263b6c8f62d1e74550b9b4de68bf2179cb178f9d53bbac`.
+
+#### Byte-transfer attempts and exact failure
+
+No `raw.githubusercontent.com` request was made.
+
+1. Transferring the connector's complete UTF-8 text into the Python
+   execution container produced helper 7,891 bytes (one byte short)
+   and checker 8,246 bytes (one byte short). Their Git blob/SHA-256
+   identities did not match the pins.
+2. The Contents API base64 mode was then used. Decoded byte lengths
+   matched (7,892 and 8,247), but both Git blob SHA-1 and SHA-256
+   differed from the exact pins. The copied base64 payload was therefore
+   not byte-exact.
+
+The expected and actual hashes, byte counts, and methods are recorded
+in the machine-readable receipt
+`audit/narayanan01/r62_full_t10/open_seed_exact_source_transfer_blocker.json`.
+
+#### Execution gate
+
+Because neither transferred file passed BOTH the pinned Git blob SHA-1
+and SHA-256 checks, neither source was imported or executed. The
+same-process comparison, 32-key fieldwise/multiplicity comparison,
+and both positive/negative-control runs are all NOT RUN. No PASS is
+claimed. The 72-key finite-source merge audit is also NOT RUN because
+its prerequisite gate remains unmet.
+
+The verified available read paths are GitHub Connector `fetch_file`
+(UTF-8 or base64) and `fetch_blob` (decoded text). The execution
+container currently has no verified byte-exact bridge from those
+responses. The connected GitHub tool set exposes no workflow-dispatch
+action, so no custom workflow was dispatched. Do not rewrite or
+transcribe either source as a substitute. The next required capability
+is a byte-exact host-side transfer or an isolated checkout runner pinned
+to this exact branch SHA.
+
+No old CI was rerun, no main write occurred, and no R63, CRIM,
+Draft PR #5, or Claude issue mutation occurred.
