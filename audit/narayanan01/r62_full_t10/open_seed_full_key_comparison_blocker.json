@@ -1,0 +1,99 @@
+{
+  "status": "BLOCKED_NOT_SAME_RUN_WITH_COMMITTED_HELPER",
+  "comparison_status": "FULL_KEY_EQUALITY_OBSERVED_ONLY_AGAINST_INDEPENDENT_LITERAL_REIMPLEMENTATION",
+  "branch": "narayanan-01-20261201",
+  "base_head": "2a77976bcea21b85c276025598736716e82a4a82",
+  "input": {
+    "run": 47759848167,
+    "artifact": 16033692170,
+    "zip_bytes": 40604,
+    "zip_sha256": "2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0",
+    "member": "all_pool_source_rows.json",
+    "member_bytes": 1572427,
+    "member_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "required_committed_helper": {
+    "path": "audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py",
+    "bytes": 7892,
+    "sha256": "d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85",
+    "git_blob": "4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7",
+    "github_connector_read": "SUCCESS",
+    "container_execution": "NOT_RUN"
+  },
+  "independent_reimplementation_run": {
+    "python": "3.13.5",
+    "script": "/mnt/data/compare_open_seed_full_keys.py",
+    "script_bytes": 12198,
+    "script_sha256": "e7cd3eb1e6735b95082a09c7e1c257ffb3e0d7aeaf9703bfb7bace89926abaf5",
+    "command": "python -I /mnt/data/compare_open_seed_full_keys.py --artifact /mnt/data/r62-open-seeds-16033692170.zip --output /mnt/data/open_seed_full_key_comparison.json",
+    "exit_code": 0,
+    "stdout_bytes": 7353,
+    "stdout_sha256": "603ce567d1ad7d8107da097d0000bf9b00b3647febe6afa9536cd830d1029783",
+    "stderr_bytes": 1064,
+    "stderr_sha256": "0858511e5820c11277b4e59e0671df4cdd9fe516812ef658845d63c8649e1dbf",
+    "stderr_note": "Known Python spreadsheet-runtime warmup warning; exit code remained 0.",
+    "output_bytes": 10034,
+    "output_sha256": "22dc4aa1a99edc2fb58dd310ecc315d8ca092892f6487e5a19b0048ac1fca8bb"
+  },
+  "reimplementation_results": {
+    "open_rows": 8,
+    "outputs_per_row": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "independent_records": 32,
+    "reimplementation_records": 32,
+    "independent_unique_keys": 16,
+    "reimplementation_unique_keys": 16,
+    "row_ordered_fieldwise_equal": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "row_multiset_equal": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "first_differences": [],
+    "global_multiplicity_distribution": {
+      "2": 16
+    },
+    "negative_controls": [
+      {
+        "name": "mutated_core_matching_7_9_to_7_8",
+        "independent": "REJECT: expected exactly one positive R25 operation",
+        "reimplementation": "REJECT: expected exactly one positive R25 operation"
+      },
+      {
+        "name": "mutated_retained_C4_orientation",
+        "independent": "REJECT: stored P_s absent",
+        "reimplementation": "REJECT: stored P_s absent"
+      }
+    ]
+  },
+  "blocker": {
+    "exact_step": "Import and execute the exact committed helper bytes in the same process as the §70.13 independent checker.",
+    "failure": "The GitHub connector returned the exact helper content, but the execution container could not resolve raw.githubusercontent.com (curl exit 6). The local Python run therefore executed a separately transcribed §70.14-equivalent implementation, not the committed helper file.",
+    "consequence": "The observed full-key equality is diagnostic only and does not satisfy the requested same-run comparison. No PASS claim is made for the actual committed helper.",
+    "next": "Use a repository checkout/isolated GitHub Actions job or another verified byte-transfer path to execute the committed helper blob 4721644... alongside the independent checker; then repeat both negative controls."
+  },
+  "next_layer_audit": "NOT RUN: the gate requiring successful same-run comparison with the actual committed helper was not met.",
+  "scope": "No claim about historical 44,640 columns, the 5,760/1,440/21,600 oracle, global closure, or external capacity."
+}
