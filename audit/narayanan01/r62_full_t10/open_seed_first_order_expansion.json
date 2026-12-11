@@ -6,23 +6,23 @@
     "member": "all_pool_source_rows.json",
     "sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
   },
-  "executed_local_source": {
-    "path": "/tmp/r62-repair/first_order_expansion.py",
-    "bytes": 3760,
-    "sha256": "eabf288aa84a8ef3cb81911daab95403753362362dc6361c64ab6ba756bcbace",
-    "git_blob": "26bfa5d7f805855bb42c3a9855a390f01b39cfc2",
-    "repository_commit": false
+  "executed_source": {
+    "path": "audit/narayanan01/r62_full_t10/expand_open_seed_first_order.py",
+    "bytes": 3049,
+    "sha256": "41935a1393439962d2e199c890d4973cd486642bbc3e9c901dde5ce107f028a8",
+    "git_blob": "4e488bb96e60df0cc34ba469fc23e61a37a35519",
+    "repository_commit": true
   },
   "runtime": {
     "python": "3.13.5",
-    "command": "python -I first_order_expansion.py --artifact /mnt/data/r62-open-seeds-16033692170.zip --output first_order_expansion.json",
+    "command": "python -I expand_open_seed_first_order.py --artifact r62-open-seeds-16033692170.zip --output expansion_compact.json",
     "exit_code": 0,
     "stderr_bytes": 0,
     "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout_bytes": 784,
-    "stdout_sha256": "3808460a33861820a52e75dc151be0c9c3cfeec22310f8209ab294c53062515a",
-    "report_bytes": 732,
-    "report_sha256": "b45c54c54686b8ba719226d9f01a1040510a4b72119d9a387108d6c74b67421a"
+    "stdout_sha256": "a87fe7f0082d05481e39dd21281c5eb176e6933caf440616f1a4f04163602079",
+    "report_bytes": 618,
+    "report_sha256": "cb35f53fb079ead4e839200e4147c956a0878ea52ccee2de7435ddd9935a192b"
   },
   "counts": {
     "seed_pool_keys": 16,
@@ -40,5 +40,5 @@
       "10": 72
     }
   },
-  "limitation": "The exploratory expansion script is not committed in this checkpoint. The result is recorded for continuity but is not yet a repository-reproducible certificate."
+  "limitation": "One bounded expansion only. The 72 next-layer keys are outputs, not a second closure layer."
 }
