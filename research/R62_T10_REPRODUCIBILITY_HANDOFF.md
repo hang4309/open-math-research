@@ -9877,3 +9877,50 @@ separate counts and keys.
 
 No old CI was rerun or dispatched. No Lean run, R63, main, CRIM,
 Draft PR #5, or Claude issue mutation occurred.
+
+### 70.15 Exploratory one-layer expansion from the 16 seed output keys — 2026-12-12
+
+This computation was performed only after §70.14 was committed and
+its script, receipt, and HANDOFF SHA were reread. It starts from the
+16 complete directed outputs of the eight OPEN rows, recomputes those
+16 keys from the sealed 44-row input using the §70.14 selector logic,
+and performs exactly one inverse/source layer. The next-layer keys
+are counted but are not recursively expanded.
+
+Python 3.13.5; command:
+```sh
+python -I first_order_expansion.py --artifact r62-open-seeds-16033692170.zip --output first_order_expansion.json
+```
+Exit code 0; stderr empty (0 bytes, SHA-256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`).
+Stdout: 784 bytes, SHA-256
+`3808460a33861820a52e75dc151be0c9c3cfeec22310f8209ab294c53062515a`.
+Report: 732 bytes, SHA-256
+`b45c54c54686b8ba719226d9f01a1040510a4b72119d9a387108d6c74b67421a`.
+
+One-layer counts:
+- 16 seed complete directed pool keys;
+- 576 formal inverse slots;
+- 256 qualified inverse incidences;
+- 104 distinct complete qualified source keys, with 256
+  source-to-seed incidences;
+- each of the 104 sources has exactly one positive selector operation;
+- all 104 sources have nonempty next-layer pool hits;
+- 72 distinct complete directed next-layer keys, all at root 10.
+
+Important reproducibility qualification: the exploratory script was
+executed locally at `/tmp/r62-repair/first_order_expansion.py`,
+3,760 bytes, SHA-256
+`eabf288aa84a8ef3cb81911daab95403753362362dc6361c64ab6ba756bcbace`,
+but was NOT committed in this checkpoint. The JSON receipt is committed;
+the expansion result is therefore recorded for continuity, not presented
+as a repository-reproducible certificate. Do not cite it as a completed
+auditable artifact until that exact source is added and rerun from the
+committed path.
+
+The 72 next-layer keys were not expanded again. These counts are not
+the 5,760-source / 1,440-pool / 21,600-receiver oracle totals and do
+not recreate or validate the historical 44,640-column scan. Historical
+generator, archives, and receiver TSV remain unrecovered and unchanged.
+No old CI, Lean, R63, main, CRIM, Draft PR #5, or Claude issue mutation
+was performed.
