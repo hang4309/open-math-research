@@ -34,9 +34,10 @@ def main():
  pools=[inv(t) for t in targets];assert all(len(x)==16 for x in pools)
  src={}
  for t,rs in zip(targets,pools):
-  for q,m,e in rs:src.setdefault((c.ck(q),c.mk(m),c.cf(e)),(q,m,e))
+  for q,m,e in rs:
+   key=(c.ck(q),c.mk(m),c.cf(e));src.setdefault(key,[q,m,e,[]])[3].append(t)
  nxt=set();sel=Counter()
- for q,m,e in src.values():
+ for q,m,e,_incidences in src.values():
   hits=set();n=0
   for i,root in enumerate(q):
    qr=q[i:]+q[:i]
@@ -44,6 +45,6 @@ def main():
     sig=ix.get((root,c.mk(z for z in m if c.pk(z)!=c.pk(p))))
     if sig:n+=1;hits.update(c.forward(qr,m,e,p))
   sel[n]+=1;assert hits;nxt.update(hits)
- out={'status':'PASS_ONE_BOUNDED_FIRST_ORDER_EXPANSION','seed_pool_keys':len(targets),'formal_inverse_slots':36*len(targets),'qualified_inverse_incidences':sum(map(len,pools)),'distinct_qualified_source_keys':len(src),'source_to_seed_pool_incidence_count':sum(map(len,pools)),'selected_positive_operation_count_distribution':dict(sel),'sources_with_nonempty_next_pool_hits':len(src),'sources_without_next_pool_hits':0,'distinct_next_pool_keys':len(nxt),'next_pool_key_support_root_distribution':dict(Counter(str(k[0]) for k in nxt)),'scope':'One layer only; next-layer keys not recursively expanded; not historical 44,640 or 5,760/1,440/21,600 oracle.'}
+ out={'status':'PASS_ONE_BOUNDED_FIRST_ORDER_EXPANSION','seed_pool_keys':len(targets),'formal_inverse_slots':36*len(targets),'qualified_inverse_incidences':sum(map(len,pools)),'distinct_qualified_source_keys':len(src),'source_to_seed_pool_incidence_count':sum(len(v[3]) for v in src.values()),'selected_positive_operation_count_distribution':dict(sel),'sources_with_nonempty_next_pool_hits':len(src),'sources_without_next_pool_hits':0,'distinct_next_pool_keys':len(nxt),'next_pool_key_support_root_distribution':dict(Counter(str(k[0]) for k in nxt)),'scope':'One layer only; next-layer keys not recursively expanded; not historical 44,640 or 5,760/1,440/21,600 oracle.'}
  raw=(json.dumps(out,sort_keys=True,indent=2)+'\n').encode();Path(a.output).write_bytes(raw);print(json.dumps(out,sort_keys=True));print('REPORT_BYTES',len(raw),'REPORT_SHA256',hashlib.sha256(raw).hexdigest())
 if __name__=='__main__':main()
