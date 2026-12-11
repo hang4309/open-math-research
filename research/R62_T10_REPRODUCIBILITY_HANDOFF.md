@@ -8686,3 +8686,169 @@ Issues #48, #63, #64, #65, and #66 were read read-only, including
 comments; all remain open with zero comments. No newer issue was
 found. No issue reply/closure, main/CRIM/Draft PR #5 change, R63,
 email, workflow dispatch, or Lean execution occurred.
+
+
+## 69. ROUND21-I same-key inverse flow versus the actual R52 dispatch — 2026-12-11
+
+### 69.1 Terminology: which even cycle is being inverted
+
+For a target with even skeleton {C4,C14}, distinguish the two inverse families:
+
+- **New C4:** the inverse consumes the target C4, so the source has a
+  3-cycle Q and retains C14.
+- **New C14 / retained C4:** the inverse consumes the target C14, so
+  the source has a 13-cycle Q and retains C4.
+
+This naming avoids conflating the consumed cycle with the even cycle
+retained in the source.
+
+No §54/§66 inverse census or old CI was rerun. The starting inputs and
+receipts remain those already sealed:
+
+- fixed-point JSON SHA-256
+  21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78;
+  Run 47847555674 / Artifact 16073620534;
+- structural 1,440-key JSON SHA-256
+  9c942e34cb2c7e93919807c90565e9272686518f460162017e2c63329552c6cb;
+  Run 48295763957 / Artifact 16280166914;
+- ROUND21-I inverse census Run 48468540499 / job 148886654882,
+  exact checkout afc00a0f07e18795e5cc0a0913e71d8133957afe,
+  Artifact 16363214852, successful;
+- actual root-2 production replay Run 48502629623,
+  exact checkout bb14b7ccf53386cf9d3266f766020cce1a1e2daf,
+  Artifact 16382760970, successful.
+
+The inverse auditor is
+research/round62_inverse_i_candidates/audit_round21_i_candidates.py
+(blob 563724e4faf654a923be5701728796f84f017eb3). Its directed
+forward splice is the same operation body as
+research/round62_one_column/r62_t10_independent_fixed_point.py
+(blob 8414f6f64cd8aa2edad910a9a8df6fc457db40c4, forward_outputs).
+The production dispatch rules are separately pinned in
+research/round62_actual_allocator_audit/audit_r62_actual_allocator_coverage.py
+(blob 5fb53214d746ca6a33793d13a994426be18e2df3).
+
+### 69.2 New C4: 2,880 distinct inverse source keys, but zero positive R25 loss
+
+The complete inverse census has eight F-legal C4 inverse identities
+per receiver key: four adjacent blocks and two source directions.
+All eight pass the ROUND21 K/W gate. Across 1,440 targets this is
+11,520 source-to-target incidences, deduplicating to 2,880 complete
+directed source keys; each source key occurs at exactly four candidate
+receiver keys.
+
+For each such source:
+
+- Q has length 3; the source matching consists of the target's two
+  core pairs plus the selected adjacent C4 block;
+- D_I=20, beta=13/188, K=65/47, W=65/47, and normalized f_s=1/20;
+- the exact R25 positive-root selector returns no root and P_s is
+  empty; the reconstructed T10 source loss is exactly zero;
+- none is an existing row in the sealed 5,760-source fixed-point input.
+
+Therefore the positive formal I edge weight f_s=1/20 must not be
+mistaken for positive T10 allocator weight. With P_s empty, the
+R25 withdrawal is zero and this source is not a positive T10 source.
+
+There is a second, independent production-dispatch exclusion. The
+actual short-core branch requires exactly two all-core matching
+pairs, borrows the canonical minimum of those core pairs, and roots
+at Q[0]. A New-C4 inverse instead has to borrow the non-core adjacent
+block of the C4 and has receiver root 2. The production branch's
+selected borrowed pair is therefore not the inverse block required
+to write this complete receiver key.
+
+Thus these 2,880 formal source keys are not 2,880 positive-weight
+same-key production sources. Their 11,520 candidate incidences are
+not the historical 11,520 distinct external source rows in §65.2.
+
+### 69.3 New C14 with retained C4: selected source rows, but root 2 is not dispatched
+
+The C14 inverse has twelve F-legal identities per receiver key.
+Only two per key pass K/W; the other ten fail the source gate.
+The 2,880 qualified occurrences deduplicate to exactly 720 source
+rows, all already present in the sealed fixed-point input and all
+in the zero-ordinary-root-long cohort.
+
+Every one of these 720 rows has:
+
+- D_I=86, beta=3/188, K=51/47, W=129/94, and normalized f_s=1/86;
+- one positive R25 selection, support T at root 10, with per-direction
+  root weight 1/2;
+- the selected borrowed pair equal to the third, ordinary matching
+  pair; the two remaining matching pairs are {(0,8),(7,9)};
+- four active P_s pool keys, each with rho=1, hence source loss 2/43;
+- no eligible production long-ordinary root: the actual dispatcher
+  requires an ordinary vertex whose two cyclic neighbours are also
+  ordinary, and all 720 rows have zero such roots.
+
+The exact production forward_outputs operation, rooted at vertex 2
+and borrowing that selected ordinary pair, nevertheless produces
+four distinct F-legal outputs per source. Across the 720 rows these
+are 2,880 source-to-candidate incidences. Each of the 1,440 receiver
+keys has exactly two such source rows.
+
+For example, source ID 3240 has Q
+(10,o5,o10,1,2,3,4,5,6,o4,11,o6,o7), matching
+{(o8,o9),(0,8),(7,9)}, and retained even C4
+(o0,o1,o2,o3). Its positive R25 selection is T at root 10,
+borrowing (o8,o9). Rooting the same Q at vertex 2 and applying
+forward_outputs with endpoint_order=0 and direction=1 produces
+the complete receiver key whose digest is
+d1931bec18a1251c4d130267feefef894bf903ecb1ba2898f77c1c96da18e9ba:
+root 2; the four sealed directed satellite C5s; even cycles
+(o0,o1,o2,o3) and
+(o10,o5,10,o7,o6,11,o4,6,5,4,3,o9,o8,1);
+matching {(0,8),(7,9)}.
+
+This is an exact positive **R21 relation** replay, with normalized
+candidate edge weight 1/86. It is not an already-booked old R52
+production edge: root 2 is a core vertex, not an eligible
+long-ordinary root. The actual production dispatcher emits no edge
+from any of these 720 rows. The exact-production root-2 repair adds
+these edges as a separate repair, at 1/86 per source-target edge;
+its 2,880 edges are not part of the old 46,080-edge table.
+
+Consequently, per receiver key:
+
+- actual old R52 production I inflow: 0;
+- selected-source R21 root-2 candidate flow if the all-root inverse
+  relation is admitted: 2*(1/86)=1/43;
+- the proposed repair uses that same 1/43, not an additional
+  pre-existing booked flow.
+
+The candidate ledger has SW=3271/20210 and the proposed 1/43
+leaves 2801/20210. Numerically, 1/43=470/20210 is below
+2801/20210 by 2331/20210. This is a finite bound for this selected
+C14 source family only. The full formal ROUND21-I inverse column
+weight remains 35/47 (all 20 F-legal inverse identities), which is
+not by itself small enough to certify the 2801/20210 margin.
+
+### 69.4 Exact boundary: what this does and does not settle
+
+The same-key I census now separates the relevant layers:
+
+1. F-legal inverse identity;
+2. ROUND21 K/W qualification;
+3. positive R25 root selection and nonempty P_s;
+4. membership in the sealed 5,760 source rows;
+5. eligibility under the actual R52 root/borrowed-pair dispatcher;
+6. positive weight actually booked in the 46,080-edge table.
+
+For the New-C4 family, the positive R25 selection and actual-dispatch
+tests both fail. For the New-C14/retained-C4 family, the source rows
+and R25 selection are real, but the root-2 I edge is not dispatched;
+the 1/43 is the separate repair allocation.
+
+The historical 11,520 external source-row aggregate remains
+unreconstructed. The 2,880 New-C4 source keys times four candidate
+incidences are 11,520 incidences, not proof of membership in that
+historical source-row set. No complete historical source IDs,
+full directed keys, or row-level R25 losses have been recovered.
+Other unclassified external families remain outside this target-
+specific I census.
+
+No new workflow, CI, or Lean run was started. Issues #48 and
+#63–#66 remain read-only; #66 is the newest issue and has zero
+comments. No issue reply/closure, main/CRIM/Draft PR #5 change,
+R63, or email action occurred.
