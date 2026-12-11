@@ -95,20 +95,17 @@ def ledger(k,h):
     return {'formal':36,'qualified':36,'H':H,'S0':S0,'SK':SK,'SW':SW,'h':h,'rho':max(Q(0),H+h-1)/H}
 def dispatch(q,m,odd,e,loss,sid):
     roots=[(i,v) for i,v in enumerate(q) if isinstance(v,tuple) and v[0]=='o' and isinstance(q[i-1],tuple) and q[i-1][0]=='o' and isinstance(q[(i+1)%len(q)],tuple) and q[(i+1)%len(q)][0]=='o']
-    need(len(roots)==8,'R52 eligible ordinary roots')
-    edges=[]
+    need(len(roots)==8,'R52 eligible ordinary roots');edges=[]
     for i,root in roots:
         for pair in m:
             outs=forward(q[i:]+q[:i],m,odd,e,pair);need(len(outs)==4 and len({x[0] for x in outs})==4,'R52 forward cardinality')
             for k,ep,di,_ in outs:edges.append({'key':k,'root':root,'endpoint_order':ep,'direction':di,'source_index':sid,'weight':loss/Q(96)})
-    need(len(edges)==96,'R52 96 exits per source')
-    return edges
+    need(len(edges)==96,'R52 96 exits per source');return edges
 def same_pool_keys(a,b):need(a==b,'opposite rows produce different complete directed P_s keys')
 def same_edge_mass(edges,losses):
     need(len(edges)==192,'two-row edge count')
     for sid,loss in enumerate(losses):
-        row=[x for x in edges if x['source_index']==sid];need(len(row)==96,'source edge count')
-        need(sum((x['weight'] for x in row),Q(0))==loss,'per-source R52 mass conservation')
+        row=[x for x in edges if x['source_index']==sid];need(len(row)==96,'source edge count');need(sum((x['weight'] for x in row),Q(0))==loss,'per-source R52 mass conservation')
 def verify(inputs,artifact):
     qf,mf,ef,qr,mr,er=inputs
     need(qf==(10,0)+tuple(('o',i) for i in range(10))+(11,),'forward Q mismatch')
@@ -116,40 +113,32 @@ def verify(inputs,artifact):
     need(mf==mr and len(mf)==3 and {pkpair(p) for p in mf}=={pkpair((5,6)),pkpair((7,9)),pkpair((('o',20),('o',21)))},'matching does not match §70.3')
     need(ef==er and ef==((('o',12),('o',13),('o',14),('o',15)),),'retained C4 mismatch')
     for q in (qf,qr):
-        need(len(set(q))==13 and all(F(q[i],q[(i+1)%13]) for i in range(13)),'Q not F-legal')
-        need(all(F(x,y) for p in mf for x,y in (p,)),'matching edge not F-legal')
+        need(len(set(q))==13 and all(F(q[i],q[(i+1)%13]) for i in range(13)),'Q not F-legal');need(all(F(x,y) for p in mf for x,y in (p,)),'matching edge not F-legal')
     selected_rows=[];pools=[];losses=[];edges=[];ledgers=[]
     for sid,q in enumerate((qf,qr)):
         roots,ps=selected(q,mf,SAT,ef);need(len(roots)==1 and roots[0]['support']=='V' and roots[0]['root']==10 and roots[0]['weight']=='1/4','R25 selector is not unique V@10')
         need(len(ps)==4,'R25 pool count');selected_rows.append(roots);pools.append(ps)
         st=stats(q,mf,ef);need((st['D_I'],st['K'],st['W'],st['f_s'])==(130,Q(93,47),Q(195,94),Q(1,130)),'source statistics mismatch')
         ls=[ledger(k,Q(1,2)) for k in ps];need(all(x==ls[0] for x in ls),'four pool ledgers differ');need(ls[0]['H']==Q(1600058951,3176671680),'inverse H mismatch')
-        loss=st['f_s']*sum((x['rho'] for x in ls),Q(0));need(loss>0,'nonpositive source loss')
-        losses.append(loss);ledgers.append(ls);edges.extend(dispatch(q,mf,SAT,ef,loss,sid))
+        loss=st['f_s']*sum((x['rho'] for x in ls),Q(0));need(loss>0,'nonpositive source loss');losses.append(loss);ledgers.append(ls);edges.extend(dispatch(q,mf,SAT,ef,loss,sid))
     same_pool_keys(pools[0],pools[1]);same_edge_mass(edges,losses)
     mult=Counter(x['key'] for x in edges);need(len(edges)==192 and len(mult)==96 and set(mult.values())=={2},'96 shared complete directed receiver keys')
     fsrc={(tuple(fr(x['source_key']['Q'])),mk(x['source_key']['matching']),fam(x['source_key']['retained_even'])) for x in artifact['source_rows']}
     fpool={(fr(x['pool_key']['root']),fam(x['pool_key']['odd_cycles']),fam(x['pool_key']['even_cycles']),mk(x['pool_key']['matching'])) for x in artifact['pool_keys']}
     frecv={(fr(x['receiver_key']['root']),fam(x['receiver_key']['odd_cycles']),fam(x['receiver_key']['even_cycles']),mk(x['receiver_key']['matching'])) for x in artifact['receiver_columns']}
-    need(not ({(tuple(q),mk(mf),fam(ef)) for q in (qf,qr)} & fsrc),'source overlap with sealed fixed point')
-    need(not (pools[0] & fpool),'pool overlap with sealed fixed point')
-    need(not (set(mult) & frecv),'receiver overlap with sealed fixed point')
+    need(not ({(tuple(q),mk(mf),fam(ef)) for q in (qf,qr)} & fsrc),'source overlap with sealed fixed point');need(not (pools[0] & fpool),'pool overlap with sealed fixed point');need(not (set(mult) & frecv),'receiver overlap with sealed fixed point')
     return {'selected_roots':selected_rows,'pool_keys':[keyjson(k) for k in sorted(pools[0],key=repr)],'pool_ledgers':[[{k:str(v) if isinstance(v,Q) else v for k,v in x.items()} for x in row] for row in ledgers],'source_stats':{k:str(v) if isinstance(v,Q) else v for k,v in stats(qf,mf,ef).items()},'source_losses':[str(x) for x in losses],'r52_edges':[{'receiver_key':keyjson(x['key']),'root':ser(x['root']),'endpoint_order':x['endpoint_order'],'direction':x['direction'],'source_index':x['source_index'],'weight':str(x['weight'])} for x in edges],'distinct_receiver_keys':len(mult),'multiplicity_histogram':dict(Counter(mult.values())),'per_source_mass':[str(sum((x['weight'] for x in edges if x['source_index']==i),Q(0))) for i in range(2)]}
 def main(a):
     z=zipfile.ZipFile(a.artifact)
     with z.open('r62-t10-independent-fixed-point.json') as f:raw=f.read()
-    need(hashlib.sha256(raw).hexdigest()=='21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78','fixed input JSON SHA mismatch')
-    artifact=json.loads(raw)
-    qf=(10,0)+tuple(('o',i) for i in range(10))+(11,);qr=(10,11)+tuple(('o',i) for i in reversed(range(10)))+(0,)
-    m=((5,6),(7,9),(('o',20),('o',21)));e=((('o',12),('o',13),('o',14),('o',15)),)
-    report=verify((qf,m,e,qr,m,e),artifact);controls=[]
-    badm=((5,6),(7,9),(('o',20),('o',22)))
+    need(hashlib.sha256(raw).hexdigest()=='21d03357934f4a736d491b395495101cb4c11470df0af4d06c7aeb65dae16d78','fixed input JSON SHA mismatch');artifact=json.loads(raw)
+    qf=(10,0)+tuple(('o',i) for i in range(10))+(11,);qr=(10,11)+tuple(('o',i) for i in reversed(range(10)))+(0,);m=((5,6),(7,9),(('o',20),('o',21)));e=((('o',12),('o',13),('o',14),('o',15)),)
+    report=verify((qf,m,e,qr,m,e),artifact);controls=[];badm=((5,6),(7,9),(('o',20),('o',22)))
     for label,args,reason in [('mutated_matching',(qf,badm,e,qr,badm,e),'matching does not match §70.3'),('mutated_Q_direction',(qf,m,e,(10,11)+tuple(('o',i) for i in range(10))+(0,),m,e),'reverse Q mismatch')]:
         try:verify(args,artifact)
         except ValueError as ex:need(reason in str(ex),label+' wrong rejection');controls.append({'name':label,'rejected':str(ex)})
         else:raise AssertionError(label+' accepted')
-    edges=[{'source_index':x['source_index'],'weight':Q(x['weight'])} for x in report['r52_edges']]
-    same_edge_mass(edges,[Q(x) for x in report['source_losses']]);bad=[dict(x) for x in edges];bad[0]['weight']+=Q(1,100)
+    edges=[{'source_index':x['source_index'],'weight':Q(x['weight'])} for x in report['r52_edges']];same_edge_mass(edges,[Q(x) for x in report['source_losses']]);bad=[dict(x) for x in edges];bad[0]['weight']+=Q(1,100)
     try:same_edge_mass(bad,[Q(x) for x in report['source_losses']])
     except ValueError as ex:controls.append({'name':'mutated_edge_weight','rejected':str(ex)})
     else:raise AssertionError('edge-weight mutation accepted')
@@ -157,15 +146,7 @@ def main(a):
     try:same_pool_keys(badp,selected(qr,m,SAT,e)[1])
     except ValueError as ex:controls.append({'name':'mutated_pool_orientation','rejected':str(ex)})
     else:raise AssertionError('pool-orientation mutation accepted')
-    report['negative_controls']=controls;report['artifact_member_sha256']=hashlib.sha256(raw).hexdigest()
-    out=json.dumps(report,sort_keys=True,separators=(',',':')).encode()+b'\n';Path(a.output).write_bytes(out)
-    print('V70_7_NEW_RECONSTRUCTION=PASS')
-    print('source_stats='+json.dumps(report['source_stats'],sort_keys=True))
-    print('pools=4; inverse_slots_per_pool=36; qualified_per_pool=36')
-    print('r52_edges=192; distinct_directed_receiver_keys=96; multiplicity={2:96}')
-    print('source_losses='+','.join(report['source_losses']))
-    print('per_source_mass='+','.join(report['per_source_mass']))
-    print('negative_controls='+json.dumps(controls,sort_keys=True))
-    print('report_sha256='+hashlib.sha256(out).hexdigest());print('report_bytes='+str(len(out)))
+    report['negative_controls']=controls;report['artifact_member_sha256']=hashlib.sha256(raw).hexdigest();out=json.dumps(report,sort_keys=True,separators=(',',':')).encode()+b'\n';Path(a.output).write_bytes(out)
+    print('V70_7_NEW_RECONSTRUCTION=PASS');print('source_stats='+json.dumps(report['source_stats'],sort_keys=True));print('pools=4; inverse_slots_per_pool=36; qualified_per_pool=36');print('r52_edges=192; distinct_directed_receiver_keys=96; multiplicity={2:96}');print('source_losses='+','.join(report['source_losses']));print('per_source_mass='+','.join(report['per_source_mass']));print('negative_controls='+json.dumps(controls,sort_keys=True));print('report_sha256='+hashlib.sha256(out).hexdigest());print('report_bytes='+str(len(out)))
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--artifact',required=True);p.add_argument('--output',required=True);main(p.parse_args())
