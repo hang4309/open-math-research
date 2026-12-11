@@ -1,0 +1,88 @@
+{
+  "status": "BLOCKED_EXACT_SOURCE_TRANSFER_HASH_MISMATCH_NO_EXECUTION",
+  "branch": "narayanan-01-20261201",
+  "base_head": "5ea81052da261b4f1a9ef5f07fd16cd965302da4",
+  "sources_read_from_github_connector": [
+    {
+      "path": "audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py",
+      "bytes": 7892,
+      "git_blob": "4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7",
+      "sha256": "d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85",
+      "read": "SUCCESS"
+    },
+    {
+      "path": "audit/narayanan01/r62_full_t10/check_open_seed_r25_selector.py",
+      "bytes": 8247,
+      "git_blob": "059b8377c48682dab53f0ca82f2d3828e4ecb654",
+      "sha256": "0731f4d6aea1c24b62263b6c8f62d1e74550b9b4de68bf2179cb178f9d53bbac",
+      "read": "SUCCESS"
+    }
+  ],
+  "transfer_attempts": [
+    {
+      "method": "UTF-8 source text transfer",
+      "helper": {
+        "actual_bytes": 7891,
+        "actual_git_blob": "90b11697a8a30b402f3480c69fe56410ff860566",
+        "actual_sha256": "aae6e8fa04f77cdcacb37db4f6215fad1f05ef0cc6282fa3345f2fd7914dd818",
+        "expected_bytes": 7892
+      },
+      "checker": {
+        "actual_bytes": 8246,
+        "actual_git_blob": "3bec25892c00ee454c6591a2df4413491434d09d",
+        "actual_sha256": "f49da7c0d52ee5e7d0ee9e3432899bf8b09e10163504659210e7c39a90c1785e",
+        "expected_bytes": 8247
+      },
+      "result": "FAIL_ONE_BYTE_SHORT_EACH; NOT EXECUTED"
+    },
+    {
+      "method": "GitHub Contents API base64 transfer",
+      "helper": {
+        "decoded_bytes": 7892,
+        "actual_git_blob": "3ab9fdd324674f45a05adf81c16e0be1f10a5b15",
+        "actual_sha256": "be6c2175f5251df58b08d907d34528cd7449045a28438afdd8b1661eaa9d105d",
+        "expected_git_blob": "4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7",
+        "expected_sha256": "d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85"
+      },
+      "checker": {
+        "decoded_bytes": 8247,
+        "actual_git_blob": "5a4e623e45220d689dc4a91e4bd04a712918db69",
+        "actual_sha256": "8aab0d20d4e65220f7910b4dc6593440d8e94e1a295e61442886347843d99668",
+        "expected_git_blob": "059b8377c48682dab53f0ca82f2d3828e4ecb654",
+        "expected_sha256": "0731f4d6aea1c24b62263b6c8f62d1e74550b9b4de68bf2179cb178f9d53bbac"
+      },
+      "result": "FAIL_HASH_MISMATCH; NOT EXECUTED"
+    }
+  ],
+  "execution": {
+    "same_process": "NOT RUN",
+    "helper_import": "NOT RUN",
+    "checker_import": "NOT RUN",
+    "positive_rows": "NOT RUN",
+    "negative_controls": "NOT RUN",
+    "exit_code": null,
+    "reason": "Both transfer routes failed exact-byte identity checks. The GitHub connector can read exact UTF-8/base64 source, but the manually transferred container copies do not match the pinned Git blob and SHA-256. Per instruction, no import or execution was attempted."
+  },
+  "artifact": {
+    "run": 47759848167,
+    "artifact": 16033692170,
+    "zip_bytes": 40604,
+    "zip_sha256": "2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0",
+    "member": "all_pool_source_rows.json",
+    "member_bytes": 1572427,
+    "member_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3"
+  },
+  "next_layer_audit": "NOT RUN; gate not met.",
+  "available_verified_paths": [
+    "GitHub Connector fetch_file exact UTF-8 source and blob SHA",
+    "GitHub Contents API fetch_file encoding=base64",
+    "GitHub API fetch_blob returns decoded text"
+  ],
+  "unavailable_or_failed_paths": [
+    "No GitHub workflow_dispatch action is exposed in the connected GitHub tool set",
+    "No raw.githubusercontent.com request attempted in this turn",
+    "Container-side copies from both UTF-8 and base64 tool output failed pinned hashes"
+  ],
+  "recommendation": "Need a byte-exact transfer mechanism from the GitHub connector response into the execution container (for example, a host-side file bridge), or a dedicated isolated execution capability that checks out the exact branch SHA. Do not hand-reconstruct source text.",
+  "constraints": "No source substitute/rewrite; no old CI; no main write; no R63; no CRIM or Draft PR #5; issues #48/#67 read-only."
+}
