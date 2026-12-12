@@ -10486,3 +10486,193 @@ If an exact finite 56-key mass is required beyond the upper bound,
 group the 736 incidences by generated-cycle length and exact (L),
 then sum (f_s) per incidence while preserving source-key sharing.
 Do not infer historical membership from this finite-profile result.
+
+### §70.23 Historical 11,520 attribution boundary and reverse-Q R25 allocation-pair lemma — 2026-12-12
+
+#### 1. Historical source-object provenance: aggregate chain found, row-level input still absent
+
+The first introducing commit for
+`audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json`
+is `8d62eb52940d0deb55acb74ffcda0a24ed73cc1b`. Its diff adds only
+the 35-line aggregate JSON. The narrative receipt commit
+`3d58420f2b02641711cf5d7fc3c1981f2ad8d494` adds only HANDOFF text
+describing the scan. Neither commit adds the scanner, a per-row source
+manifest, or the receiver TSV.
+
+The normalized replay manifest is
+`audit/narayanan01/r62_full_t10/normalized_replay_manifest.json`,
+Git blob `2dd0697318d1d861460adc9ed765cf9c61f716ea`. It pins the
+missing `receiver_targets.tsv` as 2,979,360 bytes with SHA-256
+`d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503`,
+but contains metadata, not the bytes. §70.12 previously recorded that
+Git path history for `receiver_targets.tsv` and
+`audit/narayanan01/r62_full_t10/receiver_targets.tsv` returned no
+commits, and recursive trees at the relevant historical commits and
+branch tips contained no copy.
+
+The current tree has no historical external inverse-scan entrypoint.
+The two 24,493/24,527-byte source hashes in the manifest are closure
+generator identities, not the missing scanner. The committed closure
+source blob `46fe363dbb82f9f6eeca1fba69e0a64a80b9da00` is not a
+substitute: its README marks old closure outputs withdrawn; its import
+path contains the 30-versus-19 positive-signature assertion, and its
+selector lookup has the root-versus-complete-(root,deletion-matching)
+key-shape defect.
+
+The exact available workflow artifact inventories were checked:
+- Run 47759848167 has only Artifact 16033692170
+  (`narayanan-r62-one-column-inverse-audit`, 40,604-byte ZIP), whose
+  member is the 44-row seed input, not the 44,640 receiver TSV.
+- Run 47847555674 has only Artifact 16073620534
+  (5,675,657 bytes), the 5,760-source / 1,440-pool /
+  21,600-receiver reachable component.
+- Run 48295763957 has only Artifact 16280166914
+  (101,255 bytes), the zero-root structural artifact.
+
+None contains the historical receiver TSV or the 11,520 external
+source-row objects. The historical scanner output itself is also
+absent. Thus no known §70.21 source among the 308 finite-profile
+external keys can currently be certified as a member of the historical
+11,520. The exact missing membership join is a complete inverse target
+key in the historical 44,640-row receiver TSV, followed by its
+qualified inverse slot and positive R25 operation. Aggregate counts
+cannot supply that join.
+
+#### 2. Reverse-Q involution for the production inverse and forward rules
+
+The actual production module is
+`research/round62_one_column/r62_t10_independent_fixed_point.py`,
+Git blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`.
+Its `r25_pair_for_pool` at lines 202–262 explicitly requires:
+- a source ((Q,M,E)) whose actual forward operation hits the exact
+  complete target key;
+- the opposite source (Q^{rev}=(Q_0,Q_{n-1},\ldots,Q_1));
+- the same matching edge (p) as borrowed pair;
+- an independently replayed forward hit of the same target from
+  (Q^{rev}).
+
+The following involution explains why a complete inverse-slot
+enumeration supplies that pair.
+
+Let a target even cycle be (C=(v_0,\ldots,v_{n-1})), with a
+deleted directed adjacent block (p=(v_j,v_{j+1})), target root (r),
+retained cycle family (E), and residual matching (D). The two
+inverse sources are the root followed by the remaining directed path
+and the root followed by its reverse:
+[
+Q=(r,P),\qquad Q^{rev}=(r,rev(P)),
+]
+with the same (M=D\cup\{p\}) and the same (E).
+
+Endpoint legality is invariant: reversing P simply exchanges its
+first and last vertices, and F is undirected. The non-F incidence
+count (r_s) is unchanged because it depends on the vertex set of Q,
+not its order. The ordered good-pattern count L is unchanged by the
+bijection that reverses the Q position and swaps the ordered matching
+endpoints ((x,y)\leftrightarrow(y,x)). Hence both sources have
+identical (D_I=2L), (A), (eta), (K), (W), and
+(f_s=\beta/W). They are either both K/W-qualified or both rejected.
+
+For a fixed borrowed pair (p=(x,y)), the forward output sets are
+identical. A cycle (v_0\cdots v_{n-1}xy) emitted from Q is matched
+by the reverse of (v_{n-1}\cdots v_0yx) emitted from (Q^{rev}),
+up to cyclic rotation. The other endpoint order has the same
+correspondence. Since the production forward operation emits both
+directed orientations, the complete directed target-key sets agree.
+The same borrowed pair is used on both sides.
+
+For Q with a unique root and at least two distinct path vertices,
+Q and (Q^{rev}) are different source keys under rotation-only
+canonicalization; reversal is not quotiented out. Therefore every
+qualified inverse slot has a distinct opposite-Q source key, with the
+same selector signature and exactly the same (P_s).
+
+**Consequence.** If the historical source population is exactly the
+complete set of qualified inverse slots from its 44,640 receiver keys,
+and the source map preserves the full directed Q identity, then every
+positive pool hit has an opposite-Q, same-borrowed-edge forward witness.
+Under those hypotheses the production `r25_pair_for_pool` pair
+requirement is automatically satisfied. This is a theorem about the
+inverse/forward rules, not evidence that the missing historical scanner
+actually implemented or retained every required row.
+
+#### 3. Explicit same-edge pair for one of the 308 finite-profile external sources
+
+The §70.21 witness
+`Q=(10,o2,o3)` is one of the 308 distinct sources outside the
+104-source first-layer set for the 56 new targets. Its opposite is
+`Qrev=(10,o3,o2)`. Both use:
+```text
+M = {(0,8), (7,9), (o0,o1)}
+E = (o10,o7,o9,o8,o6,o5,11,o4,6,5,4,3,2,1)
+borrowed pair = (o0,o1)
+residual matching = {(0,8),(7,9)}
+```
+Here each `o_i` is the typed vertex `["o",i]`.
+
+Both inverse sources pass the same endpoint, K and W tests:
+(r_s=2), (L=14), (D_I=28), (eta=13/188),
+(K=W=91/47), and (f_s=1/28). The selector is
+((10,D)\mapsto(T,1/2)).
+
+For both Q directions and the same borrowed edge, the four canonical
+directed C4 outputs are exactly:
+```text
+(o0,o1,o2,o3)
+(o0,o3,o2,o1)
+(o0,o2,o3,o1)
+(o0,o1,o3,o2)
+```
+Thus this known finite-56 external source has the exact opposite-Q,
+same-borrowed-edge partner required by the production allocator. This
+does NOT establish that either direction is in the historical 11,520.
+
+#### 4. Do not generalize h=1 across historical pools
+
+For a pool key with two verified opposite-Q witnesses,
+`r25_pair_for_pool` sums the two per-direction selector weights.
+At root 10:
+- support T: (1/2+1/2=1);
+- support V: (1/4+1/4=1/2).
+
+Therefore the historical aggregate's T/V split matters. Its
+518,400 selected-support hit incidences divide by four outputs into
+118,080 T and 11,520 V positive operation incidences. Under the
+reverse-Q pairing, these correspond to 59,040 T and 5,760 V
+opposite-pair operation incidences. These are operation/pair
+incidence counts, NOT distinct physical pool-key counts or distinct
+source counts. They do not provide the missing per-pool witness table.
+In particular, the V pool demand is (1/2), not 1.
+
+The supplied 56-key finite audit is stronger locally: all 308 external
+sources pair under reversal, giving 154 opposite-Q source pairs
+(124 pairs of source target-degree 2 and 30 pairs of degree 4).
+The 736 external target-source incidences therefore give 368
+opposite-pair target incidences. This finite result must not be
+transferred to the historical 11,520 without the missing historical
+rows.
+
+#### 5. Exact remaining boundary
+
+The minimum missing historical object is the byte-exact
+2,979,360-byte `receiver_targets.tsv` with pinned SHA-256
+`d25c38b2...9503`, or a byte-verified deterministic generator plus
+all exact inputs. The next missing object is the original external
+scanner entrypoint and exact command, followed by its full per-row
+directed source-key output. Until then:
+- membership of the known §70.21 source pair in historical 11,520 is
+  UNKNOWN;
+- historical per-pool opposite-Q witness existence is proved only
+  conditionally on the reconstructed full inverse-slot predicate;
+- historical (h_t) must remain support-specific (T=1, V=1/2 at
+  root 10), not universally 1;
+- no historical global capacity or mass-conservation conclusion is
+  certified.
+
+Machine-readable object hashes, exact artifact inventories, the
+reverse-Q lemma, finite witness and remaining provenance boundary are
+in `audit/narayanan01/r62_full_t10/historical_11520_attribution_and_reverse_q_pairing.json`.
+
+No source scan, §70.21 replay, §70.17 expansion, CI, Lean, or old
+workflow was run. #48 and #67 remain read-only. No issue mutation,
+main/CRIM/Draft PR #5 change, or R63 occurred.
