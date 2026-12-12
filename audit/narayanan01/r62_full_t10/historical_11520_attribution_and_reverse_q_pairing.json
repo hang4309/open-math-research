@@ -289,14 +289,18 @@
       "opposite_Q_pairs": 154,
       "degree2_pairs": 124,
       "degree4_pairs": 30,
-      "external_target_pair_incidences": 368
+      "external_target_pair_incidences": 368,
+      "check": "248 degree-2 source keys / 2 = 124 opposite-Q pairs; 60 degree-4 source keys / 2 = 30 pairs. Each source pair has the same target set by the reverse-Q involution."
     },
     "target_level": {
       "targets_with_14_external_incidences": 48,
       "opposite_Q_pairs_per_such_target": 4,
-      "targets_with_8_external_incidences": 8
+      "targets_with_8_external_incidences": 8,
+      "total_external_target_pair_incidences": 368,
+      "check": "48*7 + 8*4 = 368 = 736/2; each target's external incidence count is even and paired within that same complete target key."
     },
-    "note": "These pair counts follow from the reverse-Q involution and supplied degree counts. They do not identify historical 11,520 membership."
+    "note": "These pair counts follow from the reverse-Q involution and supplied degree counts. They do not identify historical 11,520 membership.",
+    "correction_note": "Corrected prior target_level typo: 14 external incidences imply 7 opposite-Q pairs, not 4. Eight incidences imply 4 pairs. The corrected per-target total is 368 opposite-pair target incidences."
   },
   "historical_allocator_conservation": {
     "actual_rule": "r25_pair_for_pool requires two source rows: Q and (root, reverse(Q[1:])); both independently forward-hit the exact same complete pool key with the same borrowed pair.",
