@@ -290,14 +290,16 @@
       "degree2_pairs": 124,
       "degree4_pairs": 30,
       "external_target_pair_incidences": 368,
-      "check": "248 degree-2 source keys / 2 = 124 opposite-Q pairs; 60 degree-4 source keys / 2 = 30 pairs. Each source pair has the same target set by the reverse-Q involution."
+      "source_pairing_rule": "The involution Q -> (Q[0], reverse(Q[1:])) has no fixed point for these nontrivial paths. It preserves target sets, matching and borrowed edge. The supplied source-degree classes pair as 248/2=124 and 60/2=30.",
+      "arithmetic_check": "124+30=154; 2*154=308; 124*2+30*4=368 target-pair incidences."
     },
     "target_level": {
       "targets_with_14_external_incidences": 48,
       "opposite_Q_pairs_per_such_target": 4,
       "targets_with_8_external_incidences": 8,
       "total_external_target_pair_incidences": 368,
-      "check": "48*7 + 8*4 = 368 = 736/2; each target's external incidence count is even and paired within that same complete target key."
+      "per_target_pairing_rule": "For each target, pair every external incidence with the unique reverse-Q incidence having the same M, E and borrowed block. Hence 14 incidences give 7 pairs and 8 incidences give 4 pairs.",
+      "arithmetic_check": "48*7 + 8*4 = 368; 2*368 = 736 external incidences."
     },
     "note": "These pair counts follow from the reverse-Q involution and supplied degree counts. They do not identify historical 11,520 membership.",
     "correction_note": "Corrected prior target_level typo: 14 external incidences imply 7 opposite-Q pairs, not 4. Eight incidences imply 4 pairs. The corrected per-target total is 368 opposite-pair target incidences."
@@ -335,5 +337,26 @@
     "source_replays": "No §70.17 expansion or §70.21 sealed local audit rerun.",
     "issues": "#48 and #67 read-only; open, zero comments."
   },
-  "next": "Recover the exact 2,979,360-byte receiver_targets.tsv with pinned SHA d25c38b2..., or an independently byte-verified generator and all exact inputs. Then recover the external scanner entrypoint/command and full per-row directed source-key output. Join a §70.21 known source by complete inverse receiver key, not by aggregate count. Recompute per-pool opposite-Q pair witnesses and h_t separately for T and V; do not assume h=1 for V."
+  "next": "Recover the exact 2,979,360-byte receiver_targets.tsv with pinned SHA d25c38b2..., or an independently byte-verified generator and all exact inputs. Then recover the external scanner entrypoint/command and full per-row directed source-key output. Join a §70.21 known source by complete inverse receiver key, not by aggregate count. Recompute per-pool opposite-Q pair witnesses and h_t separately for T and V; do not assume h=1 for V.",
+  "correction_note": "§70.23 target_level typo corrected: the 48 targets with 14 external incidences have 7 opposite-Q pairs each, not 4. The 8 targets with 8 incidences have 4 pairs each. This is per-target pairing, not inferred merely from the global total.",
+  "pair_recovery_constraint": {
+    "production_source": "research/round62_one_column/r62_t10_independent_fixed_point.py",
+    "source_loss_definition": "ell_s = f_s * |P_s|",
+    "recovery_edge_rule": "per_exit_restore = ell_s / N_s, where N_s is the actual number of R52 recovery edges emitted by that source.",
+    "paired_source_identity": "For s=(Q,M,E,p) and sbar=(Qrev,M,E,p), reverse-Q involution gives identical f_s, P_s, recovery-root set and receiver-key multiset. Therefore N_s=N_sbar=N and ell_s=ell_sbar=ell.",
+    "per_receiver_identity": "If m_x is the multiplicity of receiver x in the recovery-edge multiset of one source, the pair contributes Delta_x(pair)=2*m_x*ell/N.",
+    "pair_mass_identity": "If N>0, sum_x Delta_x(pair)=2*ell. Each source's N exits sum to ell; the two-source pair sums to 2ell.",
+    "zero_exit_boundary": "For a length-13 source with no ordinary root (production lines 439-459), N=0 and the source is recorded in zero_long with no recovery edges. Its reverse partner has the same ordinary-root set and is also zero-exit. Then restored mass is 0 and unrecovered pair mass is 2ell. Pairing alone does not prove restoration.",
+    "short_source_case": "For a length-3 source, production requires exactly two core matching pairs and emits four outputs; the reverse partner has the same four receiver keys and N=4.",
+    "long_source_case": "For a length-13 source with k ordinary roots, production loops over the same k roots and all three matching pairs, each emitting four outputs; N=12k for both Q directions.",
+    "pool_withdrawal_caveat": "This is the source-loss/recovery conservation identity in the production R52 allocator, not the per-pool rho_t identity. The checked-in source defines ell_s=f_s*|P_s|. The separate pool capacity ledger uses rho_t in post-withdrawal load (1-rho_t)H_t+h_t; do not multiply ell_s by rho_t without changing the source-loss definition."
+  },
+  "execution_boundary": {
+    "dot_supplied_736_row_ledger": "Not available in the repository tree or current execution context; §70.21 embeds the exact reproduction script and report hash but not the 2,102,667-byte JSON report itself.",
+    "report_sha256": "556f88b168c57abe495c747d723eb6a215f074107465503fb7cf15590cbc5555",
+    "this_turn_replay": "NOT RUN; no 736-row scan or replay was repeated.",
+    "historical_11520_membership": "UNVERIFIED",
+    "historical_per_pool_restore": "UNVERIFIED",
+    "finite_pairing": "Structural consequence of the reverse-Q involution plus Dot-supplied exact degree ledger; not independently row-replayed in this turn."
+  }
 }
