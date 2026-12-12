@@ -295,10 +295,11 @@
     },
     "target_level": {
       "targets_with_14_external_incidences": 48,
-      "opposite_Q_pairs_per_such_target": 4,
+      "opposite_Q_pairs_per_14_incidence_target": 7,
       "targets_with_8_external_incidences": 8,
+      "opposite_Q_pairs_per_8_incidence_target": 4,
       "total_external_target_pair_incidences": 368,
-      "per_target_pairing_rule": "For each target, pair every external incidence with the unique reverse-Q incidence having the same M, E and borrowed block. Hence 14 incidences give 7 pairs and 8 incidences give 4 pairs.",
+      "per_target_pairing_rule": "For each target, pair every external incidence with the unique reverse-Q incidence having the same M, E and borrowed block. Thus 14 incidences give 7 pairs; 8 incidences give 4 pairs.",
       "arithmetic_check": "48*7 + 8*4 = 368; 2*368 = 736 external incidences."
     },
     "note": "These pair counts follow from the reverse-Q involution and supplied degree counts. They do not identify historical 11,520 membership.",
