@@ -1,0 +1,94 @@
+name: Narayanan R62 exact OPEN seed module comparison
+
+on:
+  push:
+    branches:
+      - narayanan-01-20261201
+    paths:
+      - "audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py"
+      - "audit/narayanan01/r62_full_t10/check_open_seed_r25_selector.py"
+      - "audit/narayanan01/r62_full_t10/compare_committed_open_seed_modules.py"
+      - ".github/workflows/narayanan-r62-open-seed-same-process.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  exact-open-seed-module-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Prove this is the intended research-branch checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "\${GITHUB_REF}" = "refs/heads/narayanan-01-20261201"
+          echo "trigger_sha=\${GITHUB_SHA}"
+          echo "checkout_sha=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+
+      - name: Download sealed Run-49 artifact read-only
+        uses: actions/download-artifact@v4
+        with:
+          name: narayanan-r62-one-column-inverse-audit
+          repository: \${{ github.repository }}
+          run-id: 47759848167
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/r62-open-seed
+
+      - name: Verify artifact and exact committed source identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(wc -c < /tmp/r62-open-seed/all_pool_source_rows.json)" -eq 1572427
+          echo "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3  /tmp/r62-open-seed/all_pool_source_rows.json" | sha256sum -c -
+          test "$(wc -c < audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py)" -eq 7892
+          test "$(git hash-object audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py)" = "4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7"
+          echo "d59e66b9b22d923a1978025df5c3b9edc61f95a6fee23f403c3eba13dbd80e85  audit/narayanan01/r62_full_t10/repaired_open_seed_closure.py" | sha256sum -c -
+          test "$(wc -c < audit/narayanan01/r62_full_t10/check_open_seed_r25_selector.py)" -eq 8247
+          test "$(git hash-object audit/narayanan01/r62_full_t10/check_open_seed_r25_selector.py)" = "059b8377c48682dab53f0ca82f2d3828e4ecb654"
+          echo "0731f4d6aea1c24b62263b6c8f62d1e74550b9b4de68bf2179cb178f9d53bbac  audit/narayanan01/r62_full_t10/check_open_seed_r25_selector.py" | sha256sum -c -
+
+      - name: Run the two original modules in one Python process
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -I audit/narayanan01/r62_full_t10/compare_committed_open_seed_modules.py \
+            --artifact /tmp/r62-open-seed/all_pool_source_rows.json \
+            --output /tmp/r62-open-seed/same_process_comparison.json
+
+      - name: Verify comparison receipt and preserve evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -m json.tool /tmp/r62-open-seed/same_process_comparison.json >/dev/null
+          python3 - <<'PY'
+          import json
+          p="/tmp/r62-open-seed/same_process_comparison.json"
+          x=json.load(open(p, encoding="utf-8"))
+          assert x["status"] == "PASS_EXACT_COMMITTED_MODULES_SAME_PROCESS"
+          assert x["counts"]["rows_compared"] == 8
+          assert x["counts"]["helper_records"] == 32
+          assert x["counts"]["checker_records"] == 32
+          assert x["counts"]["distinct_complete_directed_keys"] == 16
+          assert len(x["negative_controls"]) == 2
+          print("same_process_full_key_acceptance=PASS")
+          print("counts=", x["counts"])
+          print("negative_controls=", x["negative_controls"])
+          PY
+          sha256sum /tmp/r62-open-seed/same_process_comparison.json
+          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narayanan-r62-open-seed-same-process-\${{ github.sha }}
+          path: /tmp/r62-open-seed/same_process_comparison.json
+          if-no-files-found: warn
