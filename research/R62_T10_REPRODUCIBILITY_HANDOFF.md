@@ -10966,3 +10966,239 @@ intersection between the 308 finite-56 sources and the historical
 11,520 remains UNKNOWN. No historical full scan, 56-key slot scan,
 736-row audit, old CI, Actions, or Lean was rerun. The archive itself
 was not committed or uploaded.
+
+### §70.26 Reconstructed historical 11,520 source ledger and V@10 zero-withdrawal classification — 2026-12-12
+
+#### 1. Archived inputs and source identity
+
+The user-supplied local ZIP was verified at 5,367,602 bytes,
+SHA-256
+`a9e67f60148e19ee3b3466f32d5fd1d4f79274d7c04f59cff99f4fa2763578bd`.
+The archive itself was not uploaded to GitHub.
+
+Exact archived members:
+- original Python module `original_python_run_source.py`: 24,493 bytes,
+  SHA-256
+  `7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328`;
+- original scanner `external_receiver_competition_scan.py`: 4,475 bytes,
+  SHA-256
+  `9aea350199536407487fab40c579cd7d1b5c55e7c85bd34a453e3866d299c7b3`;
+- seed-1 receiver TSV: 2,979,360 bytes / 44,640 rows,
+  SHA-256
+  `d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503`;
+- seed-777 receiver TSV has the same byte length and SHA-256;
+- seed-1 pool closure gzip: 2,149,292 bytes,
+  SHA-256
+  `7b598b3c2ccad669f648b6d7b94d81eebc61e80ac5b69213416e3bf4f05b32cb`;
+- source-receiver edge gzip: 1,358,823 bytes,
+  SHA-256
+  `b86fe621d9b2a397ed5851e60a5b045741edc3f00ef84592f3b50abf7e88344f`.
+
+The original scanner source was read and its hash verified. Its hard-coded
+import target was populated with the exact original 24,493-byte module,
+not the normalized 24,527-byte module. The replay called that original
+module's `ledger`, `source_key`, `selected_pool_hits`,
+`target_json_key`, and `key_to_json`. The external predicate was
+reproduced exactly:
+```python
+if (sk not in source_set or not hits <= pool_set or len(hits) != 4
+        or (sk in closure_map and hits != closure_map[sk])):
+    external_sources.add(sk)
+    external_incidences += 1
+```
+
+#### 2. Full row-by-row replay and reconstruction output
+
+A checkpointed instrumented replay processed every receiver TSV row,
+1 through 44,640, in 45 contiguous committed chunks (1,000 rows each,
+with a final 640-row chunk). It preserved the original typed complete
+source key, complete selected hit set (P_s), and every qualified
+receiver row/slot link. This is a reconstruction, not recovery of an
+old archived 11,520-row list: the ZIP contained the aggregate summary
+and eight examples, but not the full historical source list.
+
+The locally executed runner:
+- `/mnt/data/replay_historical_external_checkpointed.py`;
+- 12,311 bytes, SHA-256
+  `a59327b7a6589574b8eadbb13e07d386a03e5e280b349309d40a3b6c2aa1a00c).
+
+The repository reproduction harness is committed separately at
+`audit/narayanan01/r62_full_t10/replay_historical_external_checkpointed.py`,
+Git blob `7969cc0245d5408ba031d07659637fffbbc82515`,
+commit `a83ec25cd48d37baae911f2e1c36f0f058c4b7f8`. It is a compacted
+equivalent harness, not byte-identical to the local 12,311-byte runner;
+the repository copy was not separately executed in this turn. The exact
+local runner and verifier remain available in the conversation files.
+
+The background launcher did not capture the replay process exit status.
+All 45 chunks committed, the process reached its final summary without
+a traceback, and the final JSONL was produced. A separate finalizer
+that skipped all 45 already-committed chunks exited 0; the independent
+summary verifier also exited 0.
+
+Finalizer:
+`python /mnt/data/finalize_historical_external_reconstruction.py --db /mnt/data/historical_external_sources.sqlite --start 1 --end 44640 --final-jsonl /mnt/data/historical_external_sources.jsonl.gz`
+Exit code 0; stdout 3,038 bytes, SHA-256
+`5c64f2c2bf3136e539e8575afd4ae20d62c342bf125a0feb97c02a124bc65749`;
+stderr empty.
+
+Independent verifier:
+`python /mnt/data/verify_historical_external_replay.py`
+Exit code 0. Verifier source 5,521 bytes, SHA-256
+`fb1a5a1a420e52496f11ba5fe81147dcfbe708615cbae02aa42bb5ac03732494`.
+Its 1,969-byte report SHA-256 is
+`8c5af545a35994cf22b15efff707d125001da7cb48813dde95dd8a2a6c4e635c`.
+
+The reconstructed full external source ledger is local only:
+`/mnt/data/historical_external_sources.jsonl.gz`, 756,203 bytes,
+SHA-256
+`27df4bef19ef99645f95ae6f83c9276e76d4cf1e080b5a3b05823b7110bba54d`.
+It contains 11,520 JSONL records. Each record has the canonical
+complete directed source key, its full four-key (P_s), original
+external-predicate reasons, first receiver row, and every qualified
+receiver row/slot link with the complete receiver target key and
+inverse-slot source fields. The archive and the reconstructed 11,520
+record list were not uploaded to GitHub.
+
+#### 3. Replayed historical dimensions: exact match to archived summary
+
+The full replay reproduces every archived aggregate dimension:
+- 44,640 receiver columns;
+- 1,607,040 formal inverse slots;
+- 809,280 qualified inverse incidences;
+- 249,660 distinct qualified inverse source keys;
+- 17,280 distinct pool-affected sources;
+- 129,600 pool-affected inverse incidences;
+- 11,520 distinct external pool-affected sources;
+- 25,920 external pool-affected inverse incidences;
+- 5,760 seed-closure sources all present (zero missing);
+- pool-affected source set is a strict superset of the 5,760 closure;
+- all hit roots are 10: 518,400;
+- support hits: T=472,320, V=46,080;
+- per receiver pool-affected inverse degree: 2 (31,680 columns),
+  4 (7,200), 6 (4,320), 8 (1,440).
+
+Further reconstruction details:
+- all 11,520 external source keys are outside the 5,760 closure;
+- all 11,520 have exactly four (P_s) hits;
+- all 11,520 fail the seed-pool subset test;
+- no external source is classified solely by hit-count mismatch or
+  closure-(P_s) mismatch;
+- external source-to-receiver row-link degree is 2 for 10,080 sources
+  and 4 for 1,440 sources, summing to 25,920 links.
+
+All eight examples stored in the original
+`external_competition_audit_summary.json` match exactly against the
+replay's first eight encountered sources: raw inverse Q, raw matching
+order, all four complete hit keys, `in_closure`, and `same_P`.
+The original summary is 62,624 bytes, SHA-256
+`2cc66c7afb357cec327bcb6a9aa2e9489e60b9e8455bec2d1173f2c279ddc002`;
+the original log is 62,846 bytes, SHA-256
+`2b00f96d4be40830af32c4b87f5f6cc0844a871c844778028d5821255ce24ab4`.
+
+This authenticates the reconstructed 11,520 distinct complete source
+keys, their full (P_s), and their 25,920 original qualified
+receiver-row/slot links under the archived scanner predicate. It does
+not mean the ZIP contained the old list; the list was reconstructed
+from the original receiver TSV and original module rules.
+
+#### 4. Historical V@10 witness: (h=1/2), zero withdrawal
+
+A second historical external example was found at receiver TSV row 13:
+```text
+17 12 13 14 15 22 18 0 8 19 10 11 16 6 5 4 3 2 1 20 21 7 9 1 258 2
+```
+Raw row SHA-256:
+`5a64bb12bc9c283b1cc681d9fba720aaf126e6f2bf32a91b649f7d977f8c9df4`.
+
+The two qualified opposite-Q source slots are:
+```text
+Q     = (o5,4,3,2,1,o10,o6,0,8,o7,10,11,o4)
+Qrev  = (o5,o4,11,10,o7,8,0,o6,o10,1,2,3,4)
+M     = {(o8,o9),(7,9),(6,5)}
+E     = {(o0,o1,o2,o3)}
+```
+Forward source key SHA-256:
+`1730995ca9b33661bfc4c7217d6caa0be5ad3949a8cb777874123ffcdb7f8b18`.
+Reverse source key SHA-256:
+`49db74f18702e93f4581a96a89360e1f5faff8e2929726c8a0295a87edb85c7c`.
+
+Their historical qualified receiver links are:
+- forward Q: row 13 slot 24, row 319 slot 19;
+- reverse Q: row 13 slot 25, row 319 slot 18.
+
+Both are outside the 5,760 closure, both satisfy the archived external
+predicate, and their complete (P_s) sets are identical: four V@10
+targets. The selected operation is root 10, support V, borrowed pair
+((o8,o9)), per-direction selector weight (1/4).
+
+For each of the four V target pools, the original ledger gives:
+[
+H=87/280,quad S0=27/94,quad SK=6/47,quad SW=3611/13160.
+]
+The opposite-Q demand is (h=1/2), not 1. Therefore:
+[
+ho=\max(0,H+h-1)/H=0,qquad
+(1-ho)H+h=227/280.
+]
+The pool remains below unit load. This is a zero-withdrawal
+classification.
+
+Each source has (D_I=80), (eta=3/188), (K=51/47),
+(W=60/47), and (f_s=1/80). Its nominal
+(ell_s=f_s|P_s|=1/20), but this is NOT actual withdrawn mass for
+these V pools: every (ho_t=0), so the actual pair withdrawal is
+[
+2f_s\sum_{t\in P_s}\rho_t=0.
+]
+Both Q directions have zero ordinary roots and therefore zero R52
+recovery exits. Actual recovery is also zero. This is not an
+unrecovered positive withdrawal; it is a zero-withdrawal/zero-recovery
+case.
+
+#### 5. Correction to the scope of §70.24's pairwise recovery identity
+
+The §70.24 identity using (ell_s=f_s|P_s|) is an actual withdrawal/
+restoration conservation identity only when every target in (P_s)
+has (ho_t=1), as in the internal T@10 component with (h=1).
+For a general historical source, the amount actually withdrawn under
+the per-pool allocator is
+[
+ell_s^{\rm actual}=f_s\sum_{t\in P_s}\rho_t.
+]
+For an opposite-Q pair:
+[
+L_{\rm pair}^{\rm actual}
+=2f_s\sum_{t\in P_s}\rho_t.
+]
+If this actual amount is distributed uniformly over (N>0) paired
+recovery exits, the corresponding conservation identity is
+[
+\sum_x\Delta_x^{\rm pair}
+=L_{\rm pair}^{\rm actual}.
+]
+Using (2f_s|P_s|) instead is justified only when all those
+(ho_t) equal 1. The V@10 witness above has all (ho_t=0),
+so its nominal pair (ell_s) must not be reported as actual loss.
+The complete historical R52 restoration audit for all 11,520 sources
+remains OPEN.
+
+#### 6. Remaining boundaries
+
+The 11,520 source list is now reconstructed, with exact (P_s) and
+qualified receiver-row links. The separate Dot 308-source ledger is
+not present, so the overall intersection between those 308 finite-56
+sources and the historical 11,520 is not computed. The V@10 witness
+here has only V hits; it is not a source of the separate T@10
+56-target family.
+
+The original archive did not contain a historical 11,520 row-list
+artifact; the new JSONL is a reconstruction. No historical full R52
+restoration/capacity proof is claimed. No 56-key inverse scan, 736-row
+Dot audit, old CI, Actions run, or Lean run was repeated. The archive
+and reconstructed JSONL were not uploaded to GitHub.
+
+Machine receipt:
+`audit/narayanan01/r62_full_t10/historical_external_11520_reconstruction_receipt.json`.
+The local full source ledger remains at
+`/mnt/data/historical_external_sources.jsonl.gz`.
