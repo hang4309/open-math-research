@@ -11254,3 +11254,76 @@ The machine receipt
 `audit/narayanan01/r62_full_t10/historical_external_11520_reconstruction_receipt.json`
 was corrected accordingly. No source scan, 56-target audit, 736-row
 audit, CI, Lean, or historical restoration replay was repeated.
+
+
+### §70.28 Narrow R52 mass reconciliation for the archived row-1 T@10 opposite-Q pair — 2026-12-12
+
+This is the first bounded calculation after §70.26–70.27. The local
+`historical_external_sources.jsonl.gz` was NOT available in this session's
+`/mnt/data`; its recorded identity remains 756,203 bytes,
+SHA-256 `27df4bef19ef99645f95ae6f83c9276e76d4cf1e080b5a3b05823b7110bba54d`.
+No 44,640-row scan or historical source-ledger reconstruction was repeated.
+
+#### 1. Fixed witness and per-pool actual withdrawal
+
+Use the already archived receiver-row-1 witness in §70.25, not the known
+row-13 V@10 zero-withdrawal example. The opposite-Q pair has the same four
+complete directed T@10 selected pool keys, with (f_s=1/86) for each
+direction. The original ledger reports (h_t=1) and hence (ho_t=1)
+for each of the four pools.
+
+Therefore, for each source separately,
+[
+\ell_s^{\rm actual}
+=f_s\sum_{t\in P_s}\rho_t
+=\frac1{86}\cdot4
+=\frac2{43}.
+]
+For the opposite pair, the actual withdrawal is (4/43). By pool, the
+two directions withdraw (2(1/86)(1)=1/43) from each of the four pools.
+This is not the nominal (f_s|P_s|) shortcut: here it agrees only because
+the four independently recorded (ho_t) values are all one.
+
+#### 2. R52 source-level allocation
+
+For each source, the recorded production dispatch has two ordinary roots,
+three matching pairs, and four forward outputs per operation. Thus the
+actual R52 output count is (2\times3\times4=24) per source, 48 for
+the opposite pair. Uniform allocation of that source's actual withdrawal
+gives ( (2/43)/24=1/516 ) per exit. The exact-rational check confirms:
+[
+24\cdot\frac1{516}=\frac2{43},\qquad
+48\cdot\frac1{516}=\frac4{43}.
+]
+Per-pool pair withdrawal is ((1/43,1/43,1/43,1/43)), summing to (4/43).
+
+A minimal executable arithmetic checker was added:
+`audit/narayanan01/r62_full_t10/check_historical_t10_pair_r52_mass.py`.
+It uses `fractions.Fraction`, asserts the four per-pool withdrawals, the
+24/48 output counts, and the exact source/pair conservation equalities.
+The same rational assertions were executed in this session and passed.
+This script is intentionally a narrow check of the already recorded
+row-1 witness; it does not regenerate the original R25/R52 operations.
+
+#### 3. What this does and does not establish
+
+For this one T@10 opposite-Q pair, the 24 R52 exits per source are recorded
+production outputs, and the source-level allocator assigns their total
+(2/43) actual withdrawn mass exactly. Thus they are more than merely
+candidate edges at the source-ledger level.
+
+This does NOT establish that every one of the 24 receiver targets can
+carry its (1/516) increment under the full receiver-column (H,S_0,S_K,S_W)
+load constraints, nor that the two directions' 48 outputs are collision-free
+against other historical sources. §70.25 explicitly distinguishes these
+R52 production targets from the 44,640 receiver columns. The full
+11,520-source weighted R52/receiver-capacity audit therefore remains OPEN.
+
+#### 4. Repository and issue boundary
+
+The checker was committed directly to this research branch at
+`52da46c6e862a1339bbb44756b535a832e8b7e60`. No Actions workflow was
+triggered manually; no old CI or Lean run was started. Claude-generated
+issues #67 and #66 were inspected read-only; both remain open with zero
+comments. No issue was replied to or closed. No private archive, reconstructed
+JSONL, or private conversation link was uploaded or published.
