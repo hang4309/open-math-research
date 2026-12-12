@@ -10246,3 +10246,93 @@ and the incidence lemma are in
 
 No R63, CRIM, Draft PR #5, old-run rerun, issue reply, or issue closure
 was performed.
+
+### §70.21 Exact OPEN replay, first-layer comparison and external R25 sources
+
+**Scope:** pinned research commit `f74f2a18b182a29798d931a6e167e575b304c609`, sealed Run `47759848167` / Artifact `16033692170`. All runs below are local, not Actions or Lean. No historical-source, global capacity, or Narayanan conjecture claim. The target counts ordered Hamiltonian paths, not cycles.
+
+1. The unchanged same-process harness on the two exact committed modules exited 0: 8/8 rows, 32 records, 16 full directed keys of multiplicity 2, both original-entry negative controls rejected by both modules. Report SHA-256 `40db99ae8e2a069d9eb1818130fe7985d4585869893752781d2a4867bb96a432`. The unchanged §70.17 expansion also exited 0 (618 bytes, SHA-256 `cb35f53fb079ead4e839200e4147c956a0878ea52ccee2de7435ddd9935a192b`). A separate full-key cross-check of the exact Python against a seed-projection ledger matched 104 source keys, 256 qualified seed inverse slots, 416 forward slots and the restricted inverse source multisets on all 72 keys (comparison report SHA-256 `ed3028b96a1e6cfbc8cdda3ad3925e84cac8845b34bd10da65eac49793ac5c03`). The 72 keys consist of 16 seed keys and 56 genuinely new keys. This supersedes the previous local NOT RUN statement, not the failed CI checkout.
+2. For a fixed target `(10,O,{C4,C14},D)` with `D=((0,8),(7,9))`, any positive R25 operation producing the exact key must use root 10, choose a borrowed adjacent edge `p`, and have source matching `D ∪ {p}`. Recover the rooted Q by removing `p` from the generated directed even cycle and taking either remaining path direction; retain the other cycle. These are all inverse shapes for this operation. Check both Q endpoint joins to root, the K/W inequalities, and exact forward reproduction. With `n` equal to 3 or 13 and `A=47/39`, the precise `(max non-F incidences, min ordered good two-endpoint patterns)` is `(5,8)` or `(23,32)`, respectively. This is a necessary-and-sufficient characterization for the enumerated fixed R25 operation, not for other production rules or historical membership.
+3. Bounded exact replay on all 56 new keys: 2,016 formal slots, of which 896 fail endpoint legality and 224 more fail K/W. The remaining 896 regenerate the exact directed target by the original forward implementation. Of those, 160 are from the original 104 sources and **736 are from 308 different full source keys outside those 104**. All 56 new keys have outside sources: 48 receive 14 outside incidences each, and 8 receive 8 each. Of the 308 sources, 248 hit two target slots each and 60 hit four. The independent ledger-input and sealed-artifact-input executions agreed on all 736 full witness records, ignoring only the target ordinal. These are counterexamples to coverage by the original 104, not to the conjecture or to a historical capacity bound.
+4. One exact witness: use `Q=(10,o2,o3)`, new pair `(o0,o1)`, `M=D∪{(o0,o1)}` and retained directed `E=((o10,o7,o9,o8,o6,o5,11,o4,6,5,4,3,2,1),)`. Here `oN` is the typed vertex `["o",N]`, not integer `N`. Cutting adjacent `o0→o1` of the directed `C4=(o0,o1,o2,o3)` gives the stated source. The R25 selector is `T@10`, weight `1/2`, non-F count 2, good ordered patterns 14; original forward returns the exact key with that C4, E, D and fixed SAT odd cycles. The source is absent from the 104-source list. Historical 11,520-source attribution remains unverified.
+
+**Reproduction.** Save the following as `verify_r62_external_56.py` next to the exact files `expand_open_seed_first_order.py` (Git blob `060eb62f8c0c73833859479a880bd50f6862c6fe`) and `repaired_open_seed_closure.py` (Git blob `4721644b92b1d5e675c7a0305ce8c4f5eeeb10b7`) from the pinned SHA. Run `python3 -IB verify_r62_external_56.py --artifact sealed.zip --output standalone.json`, exit 0. Script SHA-256 `21443e994775eb3fbdf751e50b9c8570fd467cf8374db261aedcbc803749f1d3`. Report: 2,102,667 bytes, SHA-256 `556f88b168c57abe495c747d723eb6a215f074107465503fb7cf15590cbc5555`. The script verifies the original ZIP/member SHA-256 and uses the canonical typed keys of the exact modules.
+
+```python
+import argparse,hashlib,json,sys
+from collections import Counter
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import expand_open_seed_first_order as a
+c=a.c
+import zipfile
+p=argparse.ArgumentParser()
+p.add_argument("--artifact",required=True)
+p.add_argument("--output",required=True)
+args=p.parse_args()
+raw=Path(args.artifact).read_bytes()
+assert hashlib.sha256(raw).hexdigest()=="2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0"
+with zipfile.ZipFile(args.artifact) as z: member=z.read("all_pool_source_rows.json")
+assert hashlib.sha256(member).hexdigest()==c.INPUT_SHA
+source_rows=json.loads(member)["source_rows"]
+rows=[r for r in source_rows if r.get("status","").startswith("OPEN")]
+assert (len(source_rows),len(rows))==(44,8)
+def source(q,m,e): return c.ck(q),c.mk(m),c.cf(e)
+ix=c.positive_signatures()
+seeds={c.physical(t) for i,r in enumerate(rows) for t in c.verify(r,i,ix)["outputs"]}
+assert len(seeds)==16
+sources=sorted({source(*r) for t in seeds for r in a.inv(t)},key=repr)
+ids={key:i for i,key in enumerate(sources)}
+assert len(ids)==104
+hits={}
+for (q,m,e),sid in ids.items():
+ for i,x in enumerate(q):
+  for b in m:
+   if (x,c.mk(z for z in m if c.pk(z)!=c.pk(b))) in ix:
+    for t in c.forward(q[i:]+q[:i],m,e,b):hits.setdefault(t,[]).append((sid,))
+assert len(hits)==72 and set(seeds)<=set(hits)
+data={"targets":[(*t, True if t in seeds else None,hits[t]) for t in sorted(hits,key=repr)]}
+stats=Counter(); ext=Counter(); by_target=Counter(); old_by_target={}; witnesses=[]
+for k,(root,odd,even,D,seed_ix,old_slots) in enumerate(data["targets"]):
+ if seed_ix is not None: continue
+ assert (root,D)==(10,((0,8),(7,9))) and sorted(map(len,even))==[4,14]
+ t = c.physical(dict(root=root,odd_cycles=odd,even_cycles=even,matching=D))
+ root,O,cycles,D=t
+ assert ix[root,D]==("T",a.Q(1,2))
+ actual=Counter(source(*r) for r in a.inv(t))
+ manual=Counter(); known=Counter()
+ for ri,R in enumerate(cycles):
+  E=tuple(s for i,s in enumerate(cycles) if i!=ri)
+  for j in range(len(R)):
+   b=R[j],R[(j+1)%len(R)]
+   M=D+(b,)
+   tail=tuple(R[(j+2+n)%len(R)] for n in range(len(R)-2))
+   for rev in (0,1):
+    stats["formal"]+=1
+    q=(root,)+(tail[::-1] if rev else tail); n=len(q)
+    if not(c.F(root,q[1]) and c.F(root,q[-1])):
+     stats["endpoint_reject"]+=1;continue
+    rs=sum(not c.F(v,z) for v in q for pp in M for z in pp)
+    L=sum(c.F(q[i-1],x) and c.F(q[(i+1)%n],y) for i in range(n) for u,v in M for x,y in ((u,v),(v,u)))
+    rx,lx={3:(5,8),13:(23,32)}[n]
+    if rs>rx or L<lx:
+     stats["KW_reject"]+=1;continue
+    src=source(q,M,E);manual[src]+=1
+    assert sum(v==t for v in c.forward(q,M,E,b))==1
+    if src in ids:
+     known[ids[src]]+=1;stats["old_positive"]+=1
+    else:
+     ext[src]+=1;stats["external_positive"]+=1;by_target[k]+=1
+     witnesses.append(dict(target_index=k,target=c.as_json(t),cut_component=ri,cut=j,reversed=rev,Q=q,M=M,E=E,non_F=rs,L=L,weight="1/2",signatures=[(i,pair,sig[0],str(sig[1])) for i,x in enumerate(q) for pair in M if (sig:=ix.get((x,c.mk(z for z in M if c.pk(z)!=c.pk(pair))))) is not None]))
+ assert actual==manual
+ assert known==Counter(r[0] for r in old_slots)
+ old_by_target[k]=sum(known.values())
+assert len(old_by_target)==56 and stats["formal"]==2016 and stats["old_positive"]==160
+assert stats["endpoint_reject"]+stats["KW_reject"]+stats["old_positive"]+stats["external_positive"]==2016
+summary=dict(stats,targets=len(old_by_target),external_distinct_sources=len(ext),targets_with_external=len(by_target),external_per_target=dict(Counter(by_target.values())), external_per_source=dict(Counter(ext.values())))
+Path(args.output).write_text(json.dumps(dict(summary=summary,witnesses=witnesses),sort_keys=True,indent=2)+"\n")
+print(json.dumps(summary,sort_keys=True))
+if witnesses: print(json.dumps(witnesses[0],sort_keys=True))
+```
+
+**First open obligation:** distinguish these 308 actual outside T@10 source keys from the historical 11,520 without assuming membership. Quantify their true incoming weight on the 56 affected keys, identifying which allocations are additional rather than shared/reassigned. Do not recursively expand or call the finite count a global capacity result.
