@@ -1,0 +1,70 @@
+{
+  "status": "CHECKOUT_WORKFLOW_FAILED_BEFORE_SOURCE_EXECUTION_AND_R25_COLLISION_LEMMA_DERIVED",
+  "branch": "narayanan-01-20261201",
+  "base_head": "83d7c16ad8296ab39b1f44668deda2b54c6ee9ff",
+  "exact_checkout_attempt": {
+    "workflow_path": ".github/workflows/narayanan-r62-open-seed-same-process.yml",
+    "workflow_blob": "ebad1d9252073ccb9cd7866e0120a1e41ca77015",
+    "run_id": 48908846264,
+    "run_number": 1,
+    "run_url": "https://github.com/hang4309/open-math-research/actions/runs/48908846264",
+    "trigger_sha": "83d7c16ad8296ab39b1f44668deda2b54c6ee9ff",
+    "head_branch": "narayanan-01-20261201",
+    "token_permissions": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "artifact": {
+      "run_id": 47759848167,
+      "artifact_id": 16033692170,
+      "name": "narayanan-r62-one-column-inverse-audit",
+      "expected_sha256": "2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0"
+    },
+    "outcome": "CHECKOUT_FAILED",
+    "exact_log": "actions/checkout received ref '\\\\83d7c16ad8296ab39b1f44668deda2b54c6ee9ff'; git fetch failed with invalid refspec '+refs/heads/\\\\83d7c16ad8296ab39b1f44668deda2b54c6ee9ff*:refs/remotes/origin/\\\\83d7c16ad8296ab39b1f44668deda2b54c6ee9ff*' (exit 128), retried three times.",
+    "completed_steps": [
+      "Set up job"
+    ],
+    "failed_step": "Run actions/checkout@v4",
+    "skipped_steps": [
+      "branch/SHA proof",
+      "artifact download",
+      "source byte hash gates",
+      "same-process import/compare",
+      "both negative controls"
+    ],
+    "source_execution": "NOT RUN",
+    "output_artifact": "NOT CREATED"
+  },
+  "operational_incident": {
+    "cause": "The workflow was authored with String.raw and escaped template interpolation markers, so literal backslashes were committed before GitHub expressions.",
+    "old_workflows_triggered": 18,
+    "reason": "Several existing Narayanan workflows have branch-wide push triggers without path filters; changing a file under audit/r62_full_t10 triggered them.",
+    "active_at_last_check": [
+      "48908846088 Narayanan round 55 two actual short circles",
+      "48908846165 Narayanan round 48 matching conflicts",
+      "48908846187 Narayanan round 56 independent arithmetic and Lean contracts",
+      "48908846130 Narayanan round 58 ordinary C4 plus C22 complete columns"
+    ],
+    "other_triggered_workflows_completed_successfully": 14,
+    "cancellation_tool_available": false,
+    "no_further_pushes": "No further ordinary push will be made. This HANDOFF/receipt commit uses [skip ci] to avoid triggering branch-wide legacy workflows again.",
+    "main_branch_incident": "A prior create_file call omitted the branch argument and created the comparison script on default branch main in commit dcc47b1302bc5d952c4de552c8167887412bb987. The same script was separately created on the research branch. Main was not cleaned up or otherwise modified further, respecting the instruction not to mutate main."
+  },
+  "mathematical_lemma": {
+    "definitions": {
+      "cyc": "Directed cycle modulo rotation only; reversal is distinct.",
+      "Fam": "Multiset of directed cycle classes, preserving multiplicity.",
+      "D": "The normalized matching after deleting the selected borrowed pair p from source matching M.",
+      "sig": "The positive R25 selector is a function of the complete key (root,D), with 19 positive signatures."
+    },
+    "exact_collision_criterion": "Two forward operation incidences have the same complete target key if and only if their roots agree, their odd-cycle families agree, their residual matchings D agree, and their retained-even-family multiset union the one generated directed cycle agree. Since the R25 selector is keyed by (root,D), equal output keys necessarily use the same positive support and weight.",
+    "two_even_cycle_case": "For a target whose even family is the multiset {A,B} of two distinct directed cycles, and where each inverse source retains exactly one cycle and adds the other, two inverse sources can collide at this target only in one of two forms: (i) both retain the same cycle and independently cut the same other directed cycle at qualifying adjacent pairs; or (ii) cross-swap, with source 1 retaining B and generating A while source 2 retains A and generates B. In both cases root and residual matching D are identical and the selected positive R25 signature is identical.",
+    "inverse_slot_conditions": "A qualifying inverse slot cutting directed cycle C at consecutive ordered vertices (u,v) has source matching M=D union {{u,v}}, Q=(root, remaining vertices of C in the directed path order), retained family equal to the other target cycle(s), legal root attachments to both ends of Q's path, and the exact K>=1,W>=1 qualification. Reversing the path or changing the cut changes the source key; cycle reversal is never silently identified.",
+    "same_source_across_targets": "If one deduplicated source key (Q,M,E) is incident to multiple target keys, all such targets must share the same root, odd-cycle family, residual matching D=M minus the unique selected borrowed pair, and the exact retained even-cycle family E. They can differ only in the appended directed cycle among the at-most-four orientations emitted by the same fixed forward operation. Hence the appended cycles have the same typed vertex support and length; a different retained cycle, root, residual matching, or vertex support rules out source-key reuse.",
+    "slot_vs_source_multiplicity": "An inverse slot identity must retain (target full key, retained-cycle identity, edge index, path direction). Deduplicating by source key is a separate quotient and must not erase slot multiplicity. For each of the 16 §70.13 seed targets, the two even cycles are distinct, vertex-disjoint simple C4 and C14 cycles, and root is outside them: different retained-cycle choices change E; different cut edges change the added matching pair; opposite path directions give distinct rooted Q words because root is unique and the remaining path has at least two distinct vertices. Thus the 36 formal slots per target are distinct source keys for these C4/C14 targets; the 16 qualified slots per target are also distinct. Across all 16 targets this gives 256 target-source incidences but only 104 globally distinct source keys, an excess of 152 incidences over one per source. Since each source's retained E is one fixed directed cycle and the 16 targets form the four C4 orientations by four C14 orientations, a source can be incident to at most four of these seed targets. Therefore at least ceil(152/3)=51 of the 104 source keys must occur in at least two seed targets.",
+    "limitations": "This is a necessary-condition lemma derived from the forward/inverse key definitions and the already recorded 16-target/256-incidence/104-source counts. It does not enumerate the 72 next-layer keys, does not compute their source-to-output incidence multiplicities, does not determine their exact overlap with the 16 seeds, and is not a global or historical closure claim."
+  },
+  "next_gate": "Do not claim same-process validation. The exact original helper and checker remain unexecuted in a shared checkout. Do not audit the 72 next-layer keys until an exact-SHA checkout runner can execute the original modules without causing legacy branch-wide workflows.",
+  "constraints": "No helper/checker rewrite, no old-workflow rerun, no workflow rerun, no R63, no CRIM, no Draft PR #5, no issue comments or closures."
+}
