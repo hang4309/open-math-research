@@ -11202,3 +11202,55 @@ Machine receipt:
 `audit/narayanan01/r62_full_t10/historical_external_11520_reconstruction_receipt.json`.
 The local full source ledger remains at
 `/mnt/data/historical_external_sources.jsonl.gz`.
+
+### §70.27 Terminology correction: Dot's 308 are historical-closure members, not historical 11,520 external members — 2026-12-12
+
+The prior §70.26 receipt left the intersection with Dot's 308-source
+set UNKNOWN because the 2,102,667-byte full row report was not attached
+to the historical ZIP. The user now supplies the previously verified
+Dot audit identity and exact aggregate join result:
+- report SHA-256
+  `556f88b168c57abe495c747d723eb6a215f074107465503fb7cf15590cbc5555`;
+- 308/308 complete directed source keys belong to the historical
+  5,760-source closure;
+- their inverse candidate set has 8,404 complete typed receiver keys;
+- typed full-key intersection with the historical 44,640-row receiver
+  TSV is 2,912 rows;
+- original ledger gives 5,824 qualified hits;
+- zero of the 308 passes the original historical external predicate.
+
+This resolves the terminology. Those 308 are "external" only relative
+to the first 104 seed-derived source keys in the finite 56-target
+§70.21 audit. They are NOT external to the historical 5,760-source
+closure. By contrast, every one of the reconstructed historical 11,520
+sources is outside that 5,760 closure, as certified by the archived
+scanner predicate and the full 44,640-row replay in §70.26.
+
+Therefore the two sets are exactly disjoint:
+[
+\text{Dot308}\subseteq\text{Historical5760},\qquad
+\text{Historical11520External}\subseteq
+\overline{\text{Historical5760}},
+\]
+so
+[
+\boxed{|\text{Dot308}\cap\text{Historical11520External}|=0}.
+]
+This conclusion uses the supplied already-verified 308-to-closure
+membership result and the newly reconstructed historical external
+predicate result. The 8,404-key/2,912-row join was NOT repeated in this
+turn.
+
+Consequences:
+- the §70.25 row-1 T@10 witness is a historical 11,520 external
+  member, but is not one of Dot's 308;
+- the §70.26 row-13 V@10 witness is also a historical 11,520 external
+  member, and is not one of Dot's 308;
+- the finite 308 source list must not be described as part of the
+  historical 11,520. It is a different "outside the 104" subset that
+  is fully contained inside the historical 5,760 closure.
+
+The machine receipt
+`audit/narayanan01/r62_full_t10/historical_external_11520_reconstruction_receipt.json`
+was corrected accordingly. No source scan, 56-target audit, 736-row
+audit, CI, Lean, or historical restoration replay was repeated.
