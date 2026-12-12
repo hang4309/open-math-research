@@ -10806,3 +10806,163 @@ The corrected machine-readable receipt is
 No inverse-slot scan, 736-row replay, old CI, Actions write, Lean,
 §70.17 expansion, R63, CRIM, Draft PR #5, or issue mutation was
 performed. #48 and #67 remain read-only.
+
+### §70.25 Historical external-source membership witness from archived receiver row 1 — 2026-12-12
+
+#### 1. Archive and original-module identity
+
+The user-provided archive was read locally; it was not uploaded to GitHub
+or redistributed. ZIP: 5,367,602 bytes, SHA-256
+`a9e67f60148e19ee3b3466f32d5fd1d4f79274d7c04f59cff99f4fa2763578bd`.
+
+Relevant exact members:
+- `original_python_run_source.py`: 24,493 bytes,
+  SHA-256 `7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328`;
+- `external_receiver_competition_scan.py`: 4,475 bytes,
+  SHA-256 `9aea350199536407487fab40c579cd7d1b5c55e7c85bd34a453e3866d299c7b3`;
+- `seed-1/receiver_targets.tsv`: 2,979,360 bytes / 44,640 rows,
+  SHA-256 `d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503`;
+- `seed-1/pool_source_closure.json.gz`: 2,149,292 bytes,
+  SHA-256 `7b598b3c2ccad669f648b6d7b94d81eebc61e80ac5b69213416e3bf4f05b32cb`.
+
+The seed-777 receiver TSV has the same 2,979,360-byte length and the
+same SHA-256. The exact original Python bytes were loaded under the
+scanner's expected module filename
+`audit_r62_full_t10_pool_closure.py`; no source edits or normalized
+replacement were made. The original module's `ledger`,
+`source_key`, `selected_pool_hits`, and `forward_outputs` were used.
+
+The scanner's hard-coded import and file paths were read. Its external
+predicate is:
+```python
+if (sk not in source_set or not hits <= pool_set or len(hits) != 4
+        or (sk in closure_map and hits != closure_map[sk])):
+    external_sources.add(sk)
+    external_incidences += 1
+```
+This section evaluates that predicate for one targeted source/receiver
+witness. The 44,640-column scanner was NOT rerun.
+
+#### 2. Exact historical receiver and inverse source
+
+The first row of the archived `receiver_targets.tsv` is:
+```text
+17 12 13 14 15 22 18 19 20 21 10 11 16 6 5 4 3 2 1 0 8 7 9 1 129 4
+```
+Row bytes SHA-256:
+`cc19d52c5781f60d4e63e311481dff9037b117d1eeae86c99cbd8a80a1ec8c1d`.
+
+Its decoded complete target has root (o_5), the four fixed satellite
+C5s, directed even cycles
+((o_0,o_1,o_2,o_3)) and
+((o_{10},o_6,o_7,o_8,o_9,10,11,o_4,6,5,4,3,2,1)),
+and matching ({(0,8),(7,9)}). Here (o_i) denotes the typed
+vertex `["o",i]`.
+
+The original `ledger(target)` returns 36 formal slots and 16
+qualified slots. Exactly one qualified slot has this complete source:
+```text
+Q = (o5,o7,o8,o9,10,11,o4,6,5,4,3,2,1)
+M = {(0,8),(7,9),(o10,o6)}
+E = {(o0,o1,o2,o3)}
+```
+The inverse cut is the first adjacent edge (o_{10}\to o_6) of the
+C14 (even-cycle component index 1, edge index 0, forward path
+direction 0). Its exact production statistics are:
+[
+D_I=86,\quad \beta=3/188,\quad K=51/47,\quad
+W=129/94,\quad f_s=1/86.
+]
+The source-key canonical JSON SHA-256 is
+`294e39222810d8a3958cf54ca26e2d0cb21ab1083431c895f98558821b2fd4ab`.
+
+The same receiver row contains its distinct reverse-Q inverse slot
+((o_5,1,2,3,4,5,6,o_4,11,10,o_9,o_8,o_7)), also qualified,
+with the same borrowed edge and the same (f_s).
+
+#### 3. Exact selected R25 hits and historical external predicate
+
+Calling the original module's `selected_pool_hits(Q,M,E)` returns
+exactly four complete directed target keys. They equal the four hits
+recorded for the first external example in the archived
+`external_competition_audit_summary.json`. Each is root 10, support
+T, with the same residual matching; all four lie outside the
+1,440-pool seed closure. The hit-set SHA-256 under canonical typed-key
+serialization is
+`5c3b401eb8619827a8b2ea1bcf2663abbb2b95ea239f60827df27b9a7cb6a7ce`.
+
+The exact external predicate evaluates:
+- source key is NOT in the 5,760-source closure: true;
+- selected hits are NOT a subset of the 1,440-pool closure: true
+  (intersection size zero);
+- selected hit count is four: true.
+
+Therefore the archived scanner adds this source key to its
+`external_sources` set. This is a directly authenticated member of
+the historical 11,520 distinct external pool-affected source set,
+not an inference from aggregate totals.
+
+The selected R25 operation is unique in each Q orientation: root 10,
+support T, per-direction selector weight (1/2), borrowed edge
+((o_{10},o_6)), four forward outputs. The reverse-Q partner produces
+the same four complete directed pool keys.
+
+#### 4. Actual R52 recovery allocation for this historical source pair
+
+The two ordinary roots of Q are (o_7,o_8); reversal preserves this
+set. For each source, the production long-source dispatch runs these
+two roots against all three matching pairs, with four forward outputs
+per operation. Thus each source has 24 recovery edges and 24 distinct
+recovery target keys. The reverse-Q source has the identical recovery
+target multiset.
+
+For each source:
+[
+f_s=1/86,\qquad |P_s|=4,\qquad
+\ell_s=f_s|P_s|=2/43.
+]
+The actual per-exit restoration is
+[
+\ell_s/24=1/516.
+]
+For the two-source opposite-Q pair, the source loss is (4/43)
+and the 48 recovery edges restore exactly (4/43). This is a concrete
+historical external pair satisfying the production same-borrowed-edge
+rule and the R52 source-level recovery conservation identity. These
+R52 recovery target keys are the production recovery outputs; no
+claim is made that they are the same objects as the 44,640 input TSV
+receiver columns.
+
+#### 5. Execution receipt and exact remaining boundary
+
+Targeted script:
+`/mnt/data/verify_historical_external_member.py`,
+7,871 bytes, SHA-256
+`32aac27777ed3d7561b83c6d7d2afb8328103f373c048abc42c31aea65e8b9e7`.
+Command:
+```sh
+python /mnt/data/verify_historical_external_member.py
+```
+Python 3.13.5; exit code 0. Stdout 5,548 bytes, SHA-256
+`9dac1c9bbb4713e9bbff88f7faf8680f894de61e9d6beb0f75aaaf36891df9f4`.
+Stderr 1,064 bytes, SHA-256
+`0858511e5820c11277b4e59e0671df4cdd9fe516812ef658845d63c8649e1dbf`;
+it is the Python spreadsheet-runtime warmup warning, not a script
+failure. Machine receipt:
+`audit/narayanan01/r62_full_t10/historical_external_member_witness_row1.json`.
+
+**Important cross-set boundary:** this witness is one of the archived
+historical scanner's eight examples, but it is NOT claimed to be one
+of Dot's separate 308 sources for the 56 new keys. The 2,102,667-byte
+Dot report and complete 308-key ledger are absent from this archive
+and the current accessible files. The earlier (Q=(10,o_2,o_3))
+finite R25 witness was checked separately: it is inside the 5,760-source
+closure and its four hits lie in the 1,440-pool set, so it is NOT a
+historical 11,520 external member. It is not substituted as a 308
+member without the missing ledger.
+
+Thus one historical 11,520 member is now certified, while the exact
+intersection between the 308 finite-56 sources and the historical
+11,520 remains UNKNOWN. No historical full scan, 56-key slot scan,
+736-row audit, old CI, Actions, or Lean was rerun. The archive itself
+was not committed or uploaded.
