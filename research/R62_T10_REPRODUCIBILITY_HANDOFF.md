@@ -10676,3 +10676,133 @@ in `audit/narayanan01/r62_full_t10/historical_11520_attribution_and_reverse_q_pa
 No source scan, §70.21 replay, §70.17 expansion, CI, Lean, or old
 workflow was run. #48 and #67 remain read-only. No issue mutation,
 main/CRIM/Draft PR #5 change, or R63 occurred.
+
+### §70.24 Corrected per-target opposite-Q counts and pairwise R52 recovery conservation — 2026-12-12
+
+#### 1. Correct the §70.23 target-level arithmetic
+
+The prior JSON receipt had an internal typo: it assigned four opposite-Q pairs to the 48 targets with 14 external incidences each. This is wrong. Under the reverse-Q involution, each complete target's incoming external incidences pair within that same target:
+- 14 incidences give exactly 7 opposite-Q pairs;
+- 8 incidences give exactly 4 opposite-Q pairs.
+
+Therefore the target-pair incidence count is
+[
+48\cdot7+8\cdot4=368,
+]
+and twice this is the 736 external incidences. The source-degree classes give the matching source-side pairing:
+- 248 degree-2 source keys give 124 opposite-Q source pairs;
+- 60 degree-4 source keys give 30 opposite-Q source pairs;
+- total 154 source pairs, 308 source keys.
+
+This is not inferred from the grand total alone: the involution fixes M, E, the borrowed adjacent block and the target set, and changes only the directed Q path to its distinct reverse. The §70.21 supplied exact ledger says all 736 records were compared by complete key and the reverse-Q source pairs were present. The actual 2,102,667-byte report itself is not in the current repository tree or execution context, so this turn corrected the arithmetic in the committed receipt but did not rerun or independently inspect those 736 rows.
+
+#### 2. Actual source-loss and R52 recovery definitions
+
+The checked-in production module is
+`research/round62_one_column/r62_t10_independent_fixed_point.py`,
+blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`.
+
+Its actual definitions are:
+- source statistics: lines 89–106;
+- inverse slots: lines 108–125;
+- R25 opposite-direction witness: lines 202–262;
+- pool `H,S0,SK,SW,h,rho): lines 361–382;
+- source loss: lines 321–344, exactly
+  [
+  f_s=\beta/W=1/(2L),\qquad \ell_s=f_s|P_s|;
+  ]
+- R52 recovery dispatch and per-exit restoration: lines 425–472;
+- receiver accumulation and conservation ledger: lines 473–520.
+
+Importantly, the code does NOT define source loss as
+`sum(rho_t*f_s)`. It defines `ell_s=f_s*len(P_s)`. The pool-specific
+`rho_t` appears in the separate post-withdrawal capacity expression
+`(1-rho_t)H_t+h_t`. Do not insert `rho_t` into `ell_s` without
+changing the production rule. Nor does the finite T@10 value (h=1)
+generalize to V: at root 10, T has two direction weights 1/2 and
+(h_T=1), while V has two weights 1/4 and (h_V=1/2).
+
+#### 3. Pairwise restoration identity for the actual reverse-Q pair
+
+Let (s=(Q,M,E,p)) be a qualified source and
+(ar s=(Q^{rev},M,E,p)) its opposite-Q source, using the same
+borrowed matching edge (p). The reverse-Q involution proved in §70.23
+gives the same (f_s) and exactly the same complete directed (P_s).
+The production R52 dispatch is also reversal-equivariant:
+
+- If (|Q|=3), it chooses the same two core matching pairs and emits
+  the same four forward receiver keys. Thus both sources have (N=4)
+  recovery edges.
+- If (|Q|=13), the set of ordinary roots (typed o-vertices with two
+  ordinary neighbours in Q) is unchanged by reversing Q. For each of
+  the same roots and each of the same three matching pairs, the forward
+  operation emits the same four complete receiver keys. If there are
+  (k) such roots, both sources have (N=12k) recovery edges.
+
+The source loss for each is (ell_s=f_s|P_s|), and production divides
+it evenly over that source's actual (N) recovery edges:
+[
+w_{s,e}=\ell_s/N.
+]
+The reverse source has the same (ell_s,N), and the same receiver-key
+edge multiset. If (m_x) is the number of recovery edges from one
+source in the pair to receiver key (x), then
+[
+\Delta_x^{\{s,\bar s\}}
+=2m_x\frac{\ell_s}{N},
+\qquad
+\sum_x\Delta_x^{\{s,\bar s\}}=2\ell_s
+\quad(N>0).
+]
+This is a genuine pairwise mass-conservation subidentity for the
+production recovery allocator: each source's N equal exits sum to
+(ell_s), so the two-source pair sums to (2ell_s). It preserves
+receiver multiplicity; it does not replace the complete-key join used
+to identify shared receiver keys.
+
+#### 4. Explicit failure boundary: paired zero-exit long sources
+
+Pairing alone does not prove successful restoration. In the actual
+length-13 dispatch, lines 439–459, if the source has no ordinary root,
+the code emits no recovery edges, records the row in `zero_long`,
+and assigns zero per-exit restoration. Reversing Q preserves the set
+of ordinary roots, so its partner also has zero recovery edges.
+
+For such a pair (N=0):
+[
+\text{restored mass}=0,\qquad
+\text{unrestored pair mass}=2\ell_s.
+]
+This is a concrete structural failure condition, not a conjectured
+numerical counterexample. It means the reverse-Q pairing lemma is
+necessary for the R25 pool allocator but insufficient for the R52
+restoration-capacity conclusion. The pair must additionally have at
+least one actual recovery exit.
+
+#### 5. Finite 736-row status and historical boundary
+
+The §70.21 reproduction script is embedded in HANDOFF and pins:
+- script SHA-256
+  `21443e994775eb3fbdf751e50b9c8570fd467cf8374db261aedcbc803749f1d3`;
+- report SHA-256
+  `556f88b168c57abe495c747d723eb6a215f074107465503fb7cf15590cbc5555`;
+- 736 full external incidence records, 308 distinct source keys.
+
+The 2,102,667-byte report is not committed in the repository tree and
+is not available in this execution context. Consequently this turn
+did NOT reread or sum the 736 row-level (1/(2L)) values. No exact
+finite-56 external withdrawal total is claimed here. The earlier
+65/2 remains only the valid coarse upper bound from §70.22; it is not
+repeated as a new result.
+
+Historical 11,520 membership and historical per-pool R52 restoration
+remain UNVERIFIED. The 308 finite-profile source keys are not
+substituted for historical rows. No historical (h=1) assumption is
+made across V pools.
+
+The corrected machine-readable receipt is
+`audit/narayanan01/r62_full_t10/historical_11520_attribution_and_reverse_q_pairing.json`.
+
+No inverse-slot scan, 736-row replay, old CI, Actions write, Lean,
+§70.17 expansion, R63, CRIM, Draft PR #5, or issue mutation was
+performed. #48 and #67 remain read-only.
