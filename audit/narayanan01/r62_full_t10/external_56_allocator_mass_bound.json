@@ -1,0 +1,358 @@
+{
+  "status": "PROVED_FORMULA_BASED_UPPER_BOUND_FOR_EXTERNAL_SOURCE_WITHDRAWAL",
+  "branch": "narayanan-01-20261201",
+  "base_head": "014d781a3e3db3699ac38f9dd1f5660f9846d783",
+  "scope": "Only the 56 new complete directed keys in §70.21, under the fixed R25 T@10 operation and supplied exact 736-incidence audit. Not historical 11,520 attribution, not global closure, not arbitrary-n theorem.",
+  "supplied_fixed_input_evidence": {
+    "source_section": "HANDOFF §70.21",
+    "artifact": 16033692170,
+    "run": 47759848167,
+    "zip_sha256": "2a156d3c60b18072340c24d133882504d89e8394a6e36e574bc23c8c916bade0",
+    "member_sha256": "f37cba4e10b7df0dbd0892e38f6919d4378e70200b2c27b1181f5b9088f8dcf3",
+    "dot_report_sha256": "556f88b168c57abe495c747d723eb6a215f074107465503fb7cf15590cbc5555",
+    "counts": {
+      "new_targets": 56,
+      "formal_slots": 2016,
+      "endpoint_rejected": 896,
+      "KW_rejected_after_endpoint": 224,
+      "old_source_incidences": 160,
+      "external_incidences": 736,
+      "external_distinct_source_keys": 308,
+      "external_target_degree": {
+        "8": 8,
+        "14": 48
+      },
+      "external_source_degree": {
+        "2": 248,
+        "4": 60
+      }
+    }
+  },
+  "production_formula_sources": {
+    "path": "research/round62_one_column/r62_t10_independent_fixed_point.py",
+    "source_stats": "D_I=2*L; beta=1/(4*n*A); W=D_I*beta; f_s=beta/W",
+    "source_mass": "ell_s=f_s*len(P_s)",
+    "pool_load": "H_t=sum(beta/W over qualified inverse slots)=sum(f_s)",
+    "selector": "h_t=sum of the two directed R25 weights",
+    "withdrawal": "rho_t=max(0,H_t+h_t-1)/H_t",
+    "post_load": "(1-rho_t)*H_t+h_t",
+    "source_code_blob": "8414f6f64cd8aa2edad910a9a8df6fc457db40c4"
+  },
+  "exact_weight_bounds": {
+    "definition": "L is the number of ordered matching-endpoint patterns for which both required F adjacencies hold. D_I=2L and f_s=beta/W=1/D_I=1/(2L).",
+    "C4_generated_cut": {
+      "Q_length": 3,
+      "retained_cycle_length": 14,
+      "A": "47/39",
+      "beta": "13/188",
+      "K_qualification": "r_s<=5",
+      "W_qualification": "L>=8",
+      "f_s_upper": "1/16"
+    },
+    "C14_generated_cut": {
+      "Q_length": 13,
+      "retained_cycle_length": 4,
+      "A": "47/39",
+      "beta": "39/2444",
+      "K_qualification": "r_s<=23",
+      "W_qualification": "L>=32",
+      "f_s_upper": "1/64"
+    }
+  },
+  "upper_bound_derivation": {
+    "formal_C4_slots": 448,
+    "formal_C14_slots": 1568,
+    "external_incidences": 736,
+    "max_external_C4_incidences": 448,
+    "min_external_C14_incidences": 288,
+    "external_withdrawal_bound": "448*(1/16)+288*(1/64)=65/2",
+    "decimal": 32.5,
+    "tightness": "Sharp from the aggregate slot/degree counts and minimum permitted L values alone; not asserted attained by the actual 308 sources.",
+    "distinction": "The sum is over target-source incidences, not deduplicated source keys. Each repeated source contributes its same f_s once to each distinct target pool it reaches."
+  },
+  "replacement_not_addition": {
+    "each_target_R25_direction_weights": [
+      "1/2",
+      "1/2"
+    ],
+    "h_t": "1",
+    "H_t_positive": "Each of the 56 targets has 16 qualified inverse slots; therefore H_t>0.",
+    "rho_t": "max(0,H_t+1-1)/H_t=1",
+    "actual_external_transfer": "rho_t*f_s=f_s per external incidence",
+    "meaning": "All pre-existing inverse source allocation H_t, including the external 308 contribution, is withdrawn. It is replaced by the R25 demand h_t=1; external source mass is not stacked on top of the new demand.",
+    "aggregate_new_R25_demand": "56",
+    "all_qualified_inverse_slots": 896,
+    "all_inverse_load_upper_bound": "448*(1/16)+448*(1/64)=35",
+    "net_aggregate_pool_load_increase_lower_bound": "56-35=21",
+    "caveat": "This is the net change in the 56 target-pool loads under the stated allocator formula, not a global mass-conservation theorem."
+  },
+  "exact_external_witness": {
+    "source_key": {
+      "Q": [
+        10,
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          3
+        ]
+      ],
+      "matching": [
+        [
+          0,
+          8
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          [
+            "o",
+            0
+          ],
+          [
+            "o",
+            1
+          ]
+        ]
+      ],
+      "retained_even": [
+        [
+          "o",
+          10
+        ],
+        [
+          "o",
+          7
+        ],
+        [
+          "o",
+          9
+        ],
+        [
+          "o",
+          8
+        ],
+        [
+          "o",
+          6
+        ],
+        [
+          "o",
+          5
+        ],
+        11,
+        [
+          "o",
+          4
+        ],
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    "borrowed_pair": [
+      [
+        "o",
+        0
+      ],
+      [
+        "o",
+        1
+      ]
+    ],
+    "selector": {
+      "key": [
+        10,
+        [
+          [
+            0,
+            8
+          ],
+          [
+            7,
+            9
+          ]
+        ]
+      ],
+      "support": "T",
+      "per_direction_weight": "1/2"
+    },
+    "source_statistics": {
+      "non_F_count": 2,
+      "good_ordered_patterns_L": 14,
+      "D_I": 28,
+      "A": "47/39",
+      "beta": "13/188",
+      "K": "91/47",
+      "W": "91/47",
+      "f_s": "1/28"
+    },
+    "target_key": {
+      "root": 10,
+      "odd_cycles": [
+        [
+          1000,
+          1001,
+          1002,
+          1003,
+          1004
+        ],
+        [
+          1005,
+          1006,
+          1007,
+          1008,
+          1009
+        ],
+        [
+          1010,
+          1011,
+          1012,
+          1013,
+          1014
+        ],
+        [
+          1015,
+          1016,
+          1017,
+          1018,
+          1019
+        ]
+      ],
+      "even_cycles": [
+        [
+          "o",
+          0,
+          "o",
+          1,
+          "o",
+          2,
+          "o",
+          3
+        ],
+        [
+          "o",
+          10,
+          "o",
+          7,
+          "o",
+          9,
+          "o",
+          8,
+          "o",
+          6,
+          "o",
+          5,
+          11,
+          "o",
+          4,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      ],
+      "matching": [
+        [
+          0,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    "directed_outputs": [
+      [
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          1
+        ]
+      ],
+      [
+        [
+          "o",
+          1
+        ],
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          2
+        ]
+      ],
+      [
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          1
+        ],
+        [
+          "o",
+          0
+        ]
+      ],
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          1
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          2
+        ]
+      ]
+    ],
+    "incidence_mass": "1/28 per target incidence",
+    "full_four_output_source_loss": "4*(1/28)=1/7",
+    "subset_56_incidence_count": "2 or 4 according to the supplied external-source degree classes; exact class of this witness is not identified in §70.21",
+    "mass_in_56": "1/14 or 1/7; at least one identified target contributes exactly 1/28",
+    "provenance": "Exact witness stated in HANDOFF §70.21; source is outside the original 104 seed-derived source keys. This is an external source to the 56-key target set, not a counterexample to the conjecture."
+  },
+  "historical_boundary": "The historical 11,520 source-row attribution remains unverified. Neither the 308 new finite-profile sources nor the 56-target mass bound is identified with or substituted for the historical 11,520 population.",
+  "execution_status": "This is a symbolic derivation from the checked-in production allocator formulas and the supplied §70.21 sealed local audit. No code was executed, no slot scan repeated, no CI or Lean run performed.",
+  "next_obligation": "Recover and independently authenticate the original historical 11,520 row-level objects/rules; separately, if exact mass is needed, group the 736 external incidences by source length and exact L, then sum f_s without conflating source-key and incidence counts."
+}
