@@ -10336,3 +10336,153 @@ if witnesses: print(json.dumps(witnesses[0],sort_keys=True))
 ```
 
 **First open obligation:** distinguish these 308 actual outside T@10 source keys from the historical 11,520 without assuming membership. Quantify their true incoming weight on the 56 affected keys, identifying which allocations are additional rather than shared/reassigned. Do not recursively expand or call the finite count a global capacity result.
+
+### §70.22 Formula-derived external-source withdrawal bound for the 56 new keys — 2026-12-12
+
+**Scope and provenance.** This is a symbolic derivation for the exact
+56-key finite target family in §70.21, using the Dot-supplied sealed
+local audit there (736 external incidences, 308 distinct source keys).
+It is not a rerun of the 2,016-slot audit, not CI/Lean, and not a
+historical 11,520-source attribution.
+
+#### 1. Distinguish the three weights
+
+The checked-in production allocator is
+`research/round62_one_column/r62_t10_independent_fixed_point.py`
+(Git blob `8414f6f64cd8aa2edad910a9a8df6fc457db40c4`).
+
+For an inverse source slot, let (L) be the count of ordered
+matching-endpoint patterns for which both required F adjacencies hold.
+The production definitions give:
+- (D_I=2L);
+- (W=D_I\beta);
+- (f_s=\beta/W=1/D_I=1/(2L));
+- the source's full positive-pool loss is (\ell_s=f_s|P_s|).
+
+These are not the R25 direction weights. For each of the 56 targets,
+the positive selector is ((10,D)\mapsto(T,1/2)); its two opposite
+R25 directions therefore give (h_t=1/2+1/2=1).
+
+At a target, the actual allocator defines
+`H_t=sum(beta/W)` over qualified inverse slots and
+`rho_t=max(0,H_t+h_t-1)/H_t`. Each target has 16 qualified slots,
+so (H_t>0). Since (h_t=1), it follows exactly that
+(\rho_t=1). Thus each inverse source incidence is actually withdrawn
+with mass (\rho_t f_s=f_s).
+
+This is a replacement operation, not an additive overlay: the complete
+old inverse load (H_t), including external-source contributions, is
+withdrawn; the new R25 demand (h_t=1) is installed. The external
+308 sources do not add another 32.5 on top of the new demand.
+
+#### 2. Bound each qualified slot from the production inequalities
+
+The exact filters already established in §70.21 imply:
+
+| Generated cycle | (n=|Q|) | (A) | (eta) | Qualification | (f_s) upper bound |
+|---|---:|---:|---:|---|---:|
+| C4, retain C14 | 3 | 47/39 | 13/188 | (L\ge8) | 1/16 |
+| C14, retain C4 | 13 | 47/39 | 39/2444 | (L\ge32) | 1/64 |
+
+Indeed (f_s=1/(2L)). The K filters are respectively
+(r_s\le5) and (r_s\le23); they do not increase these upper
+bounds.
+
+#### 3. Aggregate bound for the 736 external incidences
+
+Each of the 56 targets has at most eight formal C4-cut slots
+((4\) adjacent edges times (2\) path directions), hence there are
+at most (56\cdot8=448) external C4 incidences. The sealed audit has
+736 external qualified incidences in total. Therefore at least
+(736-448=288) external incidences must be C14 cuts.
+
+Summing by incidence, not by deduplicated source key:
+[
+H_{\mathrm{external},56}
+=\sum_{(s,t)\ \mathrm{external\ incidence}}\rho_t f_s
+=\sum f_s
+\le \frac{448}{16}+\frac{288}{64}
+=28+\frac92
+=\boxed{\frac{65}{2}}.
+]
+
+So the 308 external distinct source keys contribute at most 32.5
+units of actual inverse-source withdrawal to these 56 targets. This
+bound uses the source degree/incidence multiplicity correctly: the
+same source contributes its (f_s) once for each distinct target it
+feeds. The reported source-degree distribution (248 sources of
+degree 2 and 60 of degree 4) sums to 736, but it is not substituted
+for the per-incidence sum.
+
+The bound is sharp from the aggregate slot counts and threshold minima
+alone: at most 448 short incidences can carry the 1/16 bound, with
+the remaining 288 long incidences carrying 1/64. This does not assert
+that the actual 308 sources attain those minimum L values.
+
+As a second consequence, across all 896 qualified incidences (160 old
+plus 736 external), at most 448 can be C4 cuts and at least 448 must
+be C14 cuts. Hence the complete pre-replacement inverse load satisfies
+[
+H_{\mathrm{all},56}\le\frac{448}{16}+\frac{448}{64}=35.
+]
+The new R25 demand is 56 in total, and every target has (\rho_t=1).
+Thus the aggregate change in these 56 target-pool loads is at least
+(56-35=\boxed{21}). This is a finite-profile pool-load statement,
+not a global conservation or conjecture proof.
+
+#### 4. Exact positive-weight external witness
+
+The following complete source key is recorded in §70.21 and is
+outside the original 104 seed-derived source keys:
+
+```text
+Q = (10, o2, o3)
+M = {(0,8), (7,9), (o0,o1)}
+E = (o10,o7,o9,o8,o6,o5,11,o4,6,5,4,3,2,1)
+borrowed pair = (o0,o1)
+```
+Here (o_i) is the typed vertex `["o", i]`, not integer (i).
+The target key obtained by the forward output
+((o2,o3,o0,o1)), rotated to canonical start (o0), is:
+
+- root: 10;
+- odd cycles: the four fixed satellite C5s on vertices 1000–1019;
+- even cycles: the retained directed C14 above and directed
+  ((o0,o1,o2,o3));
+- matching: ({(0,8),(7,9)}).
+
+For this source, (r_s=2), (L=14), (D_I=28),
+(\beta=13/188), and (K=W=91/47). The selector weight is
+(1/2), but the actual inverse-source allocation is
+(f_s=\beta/W=1/28), not (1/2). Since (\rho_t=1), this
+witness contributes exactly (1/28) to the named target's withdrawal.
+The original forward operation emits four distinct directed C4
+outputs. Its full four-output source loss is (4/28=1/7); the
+§70.21 incidence report says this source hits either two or four of
+the 56 targets, so its portion inside the 56-key set is respectively
+(1/14) or (1/7). The exact degree class of this particular witness
+was not identified in §70.21 and is not guessed here.
+
+The complete typed source/target data and all four directed outputs
+are preserved in
+`audit/narayanan01/r62_full_t10/external_56_allocator_mass_bound.json`.
+
+#### 5. Historical and execution boundaries
+
+The historical 11,520 source-row attribution remains UNVERIFIED.
+The 308 external sources are a newly enumerated finite-profile
+population outside the 104 seed-derived source keys; they are not
+identified with the historical 11,520 and do not substitute for its
+original row-level rules or objects.
+
+No code was executed in this section. No 2,016-slot scan, §70.17
+expansion, CI, Lean, Actions write, or recursive expansion was run.
+The derivation uses the checked-in production formulas and the
+already supplied §70.21 sealed local incidence counts.
+
+**Next obligation:** recover and independently authenticate the
+historical 11,520 original source rows and their allocation rules.
+If an exact finite 56-key mass is required beyond the upper bound,
+group the 736 incidences by generated-cycle length and exact (L),
+then sum (f_s) per incidence while preserving source-key sharing.
+Do not infer historical membership from this finite-profile result.
