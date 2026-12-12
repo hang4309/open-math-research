@@ -1,0 +1,172 @@
+{
+  "status": "PASS_HISTORICAL_EXTERNAL_MEMBER; DOT_308_INTERSECTION_UNKNOWN",
+  "archive": {
+    "bytes": 5367602,
+    "sha256": "a9e67f60148e19ee3b3466f32d5fd1d4f79274d7c04f59cff99f4fa2763578bd"
+  },
+  "original_module": {
+    "bytes": 24493,
+    "sha256": "7bdb3c8a2127ff68f19b8a926f06ac2e2214fac7abdb18f1dd1259777b448328"
+  },
+  "external_scanner": {
+    "bytes": 4475,
+    "sha256": "9aea350199536407487fab40c579cd7d1b5c55e7c85bd34a453e3866d299c7b3"
+  },
+  "receiver_tsv": {
+    "bytes": 2979360,
+    "rows": 44640,
+    "sha256": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503"
+  },
+  "closure_gzip": {
+    "bytes": 2149292,
+    "sha256": "7b598b3c2ccad669f648b6d7b94d81eebc61e80ac5b69213416e3bf4f05b32cb",
+    "sources": 5760,
+    "pools": 1440
+  },
+  "witness": {
+    "receiver_row": 1,
+    "receiver_row_raw": "17 12 13 14 15 22 18 19 20 21 10 11 16 6 5 4 3 2 1 0 8 7 9 1 129 4",
+    "receiver_row_sha256": "cc19d52c5781f60d4e63e311481dff9037b117d1eeae86c99cbd8a80a1ec8c1d",
+    "Q": [
+      [
+        "o",
+        5
+      ],
+      [
+        "o",
+        7
+      ],
+      [
+        "o",
+        8
+      ],
+      [
+        "o",
+        9
+      ],
+      10,
+      11,
+      [
+        "o",
+        4
+      ],
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "M": [
+      [
+        0,
+        8
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        [
+          "o",
+          10
+        ],
+        [
+          "o",
+          6
+        ]
+      ]
+    ],
+    "E": [
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          1
+        ],
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          3
+        ]
+      ]
+    ],
+    "source_key_sha256": "294e39222810d8a3958cf54ca26e2d0cb21ab1083431c895f98558821b2fd4ab",
+    "inverse_slot": {
+      "qualified": true,
+      "D_I": 86,
+      "beta": "3/188",
+      "K": "51/47",
+      "W": "129/94",
+      "f_s": "1/86",
+      "borrowed_edge": [
+        [
+          "o",
+          10
+        ],
+        [
+          "o",
+          6
+        ]
+      ]
+    },
+    "reverse_Q_partner": {
+      "present": true,
+      "qualified": true,
+      "same_borrowed_edge": true,
+      "same_f_s": true
+    }
+  },
+  "historical_scanner_predicate": {
+    "source_not_in_5760_closure": true,
+    "selected_hits": 4,
+    "selected_support": "T",
+    "root": 10,
+    "hits_all_outside_1440_pool_set": true,
+    "predicate": "true",
+    "conclusion": "The archived scanner adds this source key to external_sources; it is a member of the historical 11,520."
+  },
+  "r25_and_r52": {
+    "selected_operations_per_Q_direction": 1,
+    "per_direction_R25_weight": "1/2",
+    "selected_forward_outputs": 4,
+    "ordinary_roots": [
+      [
+        "o",
+        7
+      ],
+      [
+        "o",
+        8
+      ]
+    ],
+    "recovery_edges_per_source": 24,
+    "source_loss": "2/43",
+    "per_exit_restore": "1/516",
+    "paired_recovery_mass": "4/43",
+    "reverse_Q_recovery_multisets_equal": true
+  },
+  "execution": {
+    "python": "3.13.5",
+    "command": "python /mnt/data/verify_historical_external_member.py",
+    "exit_code": 0,
+    "script_bytes": 7871,
+    "script_sha256": "32aac27777ed3d7561b83c6d7d2afb8328103f373c048abc42c31aea65e8b9e7",
+    "stdout_sha256": "9dac1c9bbb4713e9bbff88f7faf8680f894de61e9d6beb0f75aaaf36891df9f4",
+    "stderr_sha256": "0858511e5820c11277b4e59e0671df4cdd9fe516812ef658845d63c8649e1dbf",
+    "stderr_note": "Spreadsheet warmup warning; exit code 0."
+  },
+  "limitation": "This is one historical external source from the archived scanner's eight examples. Its intersection with Dot's separate 308-source set is UNKNOWN because the 2,102,667-byte report and complete 308-key ledger are absent. Do not claim this is one of the 308. The Q=(10,o2,o3) candidate was separately found inside the 5,760-source closure and is not a historical 11,520 external member.",
+  "scope": {
+    "full_historical_scan_rerun": false,
+    "full_56_slot_scan_rerun": false,
+    "archive_uploaded": false,
+    "ci_or_lean": false
+  }
+}
