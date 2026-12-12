@@ -10117,3 +10117,132 @@ to this exact branch SHA.
 
 No old CI was rerun, no main write occurred, and no R63, CRIM,
 Draft PR #5, or Claude issue mutation occurred.
+
+### 70.20 Checkout attempt outcome and R25 directed-key collision lemma — 2026-12-12
+
+#### Exact checkout route: attempted, failed before artifact or source execution
+
+A dedicated push/path-filtered workflow was added on this research branch
+with `contents: read` and `actions: read`, exact Run-49 artifact
+download, pinned helper/checker byte-count + Git-blob + SHA-256 checks,
+and a single Python process importing the two original committed modules.
+The branch tip at trigger was
+`83d7c16ad8296ab39b1f44668deda2b54c6ee9ff`.
+
+Run `48908846264` / workflow run #1 was created on the intended branch.
+It failed at the first checkout step, before the branch/SHA assertion,
+artifact download, source hash gates, imports, positive comparison, or
+negative controls. The exact Actions log shows checkout received
+`ref: \\83d7c16ad8296ab39b1f44668deda2b54c6ee9ff` and git fetch
+failed with invalid refspec (exit 128) on all three attempts. Cause:
+the workflow source used `String.raw` while escaping interpolation
+markers, preserving literal backslashes in the committed YAML. No
+same-process comparison was executed and no result artifact was created.
+The original helper and checker were not modified.
+
+The connected GitHub tool set has no workflow-dispatch or run-cancel
+action. The dedicated workflow was started by the branch push itself;
+it cannot be corrected and safely dispatched through the available
+connector in this turn without another branch push.
+
+#### Legacy workflow side effect and write audit
+
+The same research-branch push also triggered 18 existing branch-wide
+Narayanan workflows because several of their `push` triggers have no
+path filters. Four were still in progress at the last status read:
+round 55, round 48, round 56, and round 58; the other 14 had completed
+successfully. These were newly triggered workflows, not reruns of old
+run IDs. No further ordinary branch push is being made. The receipt and
+this HANDOFF update use commit messages containing `[skip ci]` to
+avoid triggering branch-wide workflows again.
+
+A separate earlier `create_file` call omitted its branch argument and
+created the comparison script on default branch `main` in commit
+`dcc47b1302bc5d952c4de552c8167887412bb987`. The same script was also
+committed to this research branch. This was an unintended main write.
+No cleanup or further main mutation was performed, respecting the
+instruction to leave main read-only. This incident is explicitly
+recorded in the machine-readable receipt.
+
+#### Independent mathematical result: necessary conditions for merged incidences
+
+Write (operatorname{cyc}(C)) for a directed cycle modulo rotation
+only; reversal remains distinct. Write (operatorname{Fam}(E)) for
+the multiset of retained directed cycle classes. For a source matching
+(M) and selected borrowed pair (p), let (D=M\setminus\{p\})
+be the normalized residual matching. The positive R25 selector is a
+function of the complete key ((r,D)), with 19 positive signatures.
+
+For a forward operation, the complete target key has the form
+[
+(r,\ O,\ \operatorname{Fam}(E)\uplus\{\operatorname{cyc}(C)\},\ D),
+]
+where (O) is the odd-cycle family and (C) is the directed cycle
+actually emitted by the operation. Therefore two operation incidences
+can have the same complete target key only if:
+1. roots agree;
+2. odd-cycle families agree;
+3. residual matchings (D) agree;
+4. the multisets of retained directed cycles plus the one generated
+   directed cycle agree exactly, including multiplicity and direction.
+
+Because the positive selector is keyed by ((r,D)), equality of target
+keys also forces the same positive R25 support and weight.
+
+For a target with two distinct directed even cycles (A,B), if each
+inverse source retains one and generates the other, two inverse sources
+can collide at that target only in these cases:
+- both retain the same cycle and independently cut the same other
+  directed cycle at qualifying adjacent pairs; or
+- they cross-swap: one retains (B) and generates (A), the other
+  retains (A) and generates (B).
+
+In either case both sources must have the same root and residual
+matching (D), hence the same positive signature. A qualifying inverse
+slot cutting (C) at consecutive directed vertices ((u,v)) has
+(M=D\cup\{\{u,v\}\}), (Q) equal to the root followed by the
+remaining directed path of (C), and the other target cycle(s)
+retained. The root attachments to both path ends and the actual
+(K\ge1,W\ge1) tests must also hold. Reversing a path or a cycle is
+not silently identified.
+
+There is a second, different merge relation: one identical source key
+can feed multiple target keys. In that case its (Q,M,E), selected
+pair, root, odd family, and residual matching are fixed. All target
+keys it reaches must share the exact retained cycle family (E);
+they can differ only in the appended directed cycle among the at-most
+four orientation outputs of that same forward operation. Consequently
+those appended cycles have the same typed vertex support and length.
+Changing root, residual matching, retained cycle, or appended-cycle
+vertex support rules out reuse of that source key.
+
+Keep inverse-slot multiplicity separate from source-key deduplication.
+A slot identity is ((\text{target full key},\text{retained-cycle id},
+j,\text{path direction})). For the 16 §70.13 seed targets, each has
+two distinct, vertex-disjoint simple cycles of lengths 4 and 14, with
+root outside both. Within one target, different cut edges change the
+added matching pair; opposite path directions change the rooted (Q)
+word; choosing the other retained cycle changes (E). Thus the 36
+formal inverse slots per target are distinct source keys, and so are
+the 16 qualified slots. Across 16 targets this gives 256
+target-source incidences but 104 globally distinct source keys, an
+excess of 152. The 16 targets form the four directed C4 orientations
+by four directed C14 orientations. A source's fixed retained cycle
+therefore allows at most four incidences into this seed family.
+Since every one of the 104 sources has at least one next-pool hit,
+at least (lceil152/3\rceil=51) source keys must be incident to at
+least two seed targets.
+
+This is a necessary-condition lemma from the forward/inverse definitions
+and the recorded bounded counts. It does not enumerate the 72
+next-layer keys, does not compute source-to-output multiplicities, and
+does not determine exact overlap with the 16 seeds. The 72-key audit
+remains NOT RUN. Do not promote 5,760/1,440/21,600 to historical
+44,640 evidence.
+
+Machine-readable details, exact run log diagnosis, commit identities,
+and the incidence lemma are in
+`audit/narayanan01/r62_full_t10/open_seed_checkout_failure_and_collision_lemma.json`.
+
+No R63, CRIM, Draft PR #5, old-run rerun, issue reply, or issue closure
+was performed.
