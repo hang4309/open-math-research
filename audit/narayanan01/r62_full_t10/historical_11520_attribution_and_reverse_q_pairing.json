@@ -1,0 +1,335 @@
+{
+  "status": "HISTORICAL_11520_MEMBERSHIP_UNVERIFIABLE_FROM_AVAILABLE_GIT_OBJECTS; REVERSE_Q_PAIRING_PROVED_CONDITIONALLY",
+  "branch": "narayanan-01-20261201",
+  "base_head": "22ec4a69ce9783adf5ff5e697bc60003298b9027",
+  "historical_provenance": {
+    "summary_path": "audit/narayanan01/r62_full_t10/external_receiver_competition_summary.json",
+    "summary_blob": "77d8ee5779d88edc5947e7089df49c5f3d347db5",
+    "first_summary_commit": "8d62eb52940d0deb55acb74ffcda0a24ed73cc1b",
+    "first_summary_commit_effect": "Adds only the 35-line aggregate JSON; no scanner source, per-source manifest, or receiver TSV.",
+    "narrative_commit": "3d58420f2b02641711cf5d7fc3c1981f2ad8d494",
+    "narrative_commit_effect": "Adds only HANDOFF text describing the external scan; no executable scanner or input objects.",
+    "normalized_manifest_path": "audit/narayanan01/r62_full_t10/normalized_replay_manifest.json",
+    "normalized_manifest_blob": "2dd0697318d1d861460adc9ed765cf9c61f716ea",
+    "missing_historical_input": {
+      "path": "receiver_targets.tsv",
+      "bytes": 2979360,
+      "sha256": "d25c38b2ee7e4205ec5d1fcfffa6b022a32f5793eb79bba0e9449880d94b9503",
+      "bytes_recovered": false,
+      "git_path_history": "No commits for receiver_targets.tsv or audit/narayanan01/r62_full_t10/receiver_targets.tsv, as previously checked and recorded in §70.12."
+    },
+    "missing_scanner": {
+      "path": "historical external inverse-scan entrypoint",
+      "git_tree_presence": false,
+      "command_and_arguments": false,
+      "per_row_source_key_output": false
+    },
+    "artifact_inventories": [
+      {
+        "run": 47759848167,
+        "artifacts": [
+          {
+            "id": 16033692170,
+            "name": "narayanan-r62-one-column-inverse-audit",
+            "zip_bytes": 40604,
+            "scope": "44 source rows (32 long, 12 short, 8 OPEN), not historical receiver targets/source rows"
+          }
+        ]
+      },
+      {
+        "run": 47847555674,
+        "artifacts": [
+          {
+            "id": 16073620534,
+            "name": "narayanan-r62-independent-fixed-point-5c57a7a4251db2e25943a589c315cf29c90691c8",
+            "zip_bytes": 5675657,
+            "scope": "5,760-source / 1,440-pool / 21,600-receiver reachable component only"
+          }
+        ]
+      },
+      {
+        "run": 48295763957,
+        "artifacts": [
+          {
+            "id": 16280166914,
+            "name": "narayanan-r62-zero-root-pairing-28e5e8c6c6b5660e52ee03d42e986bd9fe03a25c",
+            "zip_bytes": 101255,
+            "scope": "zero-root structural artifact, not 11,520 external source rows"
+          }
+        ]
+      }
+    ],
+    "generator_not_substitute": {
+      "path": "audit/narayanan01/r62_full_t10/audit_r62_full_t10_pool_closure.py",
+      "blob": "46fe363dbb82f9f6eeca1fba69e0a64a80b9da00",
+      "reason": "README marks historical outputs withdrawn; module import has 30-versus-19 signature assertion and its selected_pool_hits root-vs-(root,deletion_matching) key-shape defect. Its source hashes are closure-generator hashes, not the missing external scanner."
+    },
+    "attribution_conclusion": "No known one of the 308 §70.21 finite-profile external source keys can be certified as a member of the historical 11,520 from available objects. A membership proof needs at minimum the exact historical receiver_targets.tsv (or a byte-verified deterministic generator plus all inputs), then the original scan rule/source output to join complete inverse target keys and full source keys."
+  },
+  "reverse_q_involution": {
+    "production_module": "research/round62_one_column/r62_t10_independent_fixed_point.py",
+    "production_blob": "8414f6f64cd8aa2edad910a9a8df6fc457db40c4",
+    "r25_pair_for_pool_lines": "202-262",
+    "source_stats_definition": "source_stats at lines 88-106; D_I=2L, beta=1/(4*n*A), W=D_I*beta, f_s=beta/W",
+    "lemma": "For any inverse slot with target root r, directed generated cycle C=(v0,...,v_{n-1}), deleted adjacent block p=(v_j,v_{j+1}), retained family E and residual matching D, the two inverse path sources Q=(r,remaining directed path) and Qrev=(r,reversed remaining directed path), with the same M=D∪{p} and E, have identical endpoint legality, r_s, L, K, W, beta and f_s. The map (i,(x,y)) -> (n-1-i,(y,x)) is a bijection between the ordered two-endpoint patterns, so L is unchanged. Reversing Q swaps the two root attachments; because F is undirected, endpoint legality is unchanged.",
+    "forward_set_identity": "For fixed borrowed pair p=(x,y), forward_outputs(Q,M,O,E,p) and forward_outputs(Qrev,M,O,E,p) have exactly the same set of complete directed target keys. A cycle v0...v_{n-1}xy generated from Q is matched by the reverse of v_{n-1}...v0yx generated from Qrev, up to rotation; the other endpoint order is matched identically. Reversal of the generated directed cycle is emitted explicitly by production forward_outputs.",
+    "distinctness": "Q and Qrev are distinct source keys under rotation-only Q canonicalization whenever the remaining path has at least two distinct vertices and the root is unique; reversal is not quotiented out.",
+    "consequence": "If a qualified inverse slot is included in a complete inverse enumeration, its opposite-Q partner is also qualified and has the same positive selector signature, same borrowed pair and same P_s. Thus every target hit by one member has a same-edge opposite-Q witness, provided the source map retains all qualified inverse slots and deduplicates only by full source key."
+  },
+  "known_308_pair_witness": {
+    "source_provenance": "§70.21 exact external source witness; outside the original 104 seed-derived source keys and among the 308 distinct external sources for the 56 new targets. This is finite-profile membership only.",
+    "forward_Q": [
+      10,
+      [
+        "o",
+        2
+      ],
+      [
+        "o",
+        3
+      ]
+    ],
+    "reverse_Q": [
+      10,
+      [
+        "o",
+        3
+      ],
+      [
+        "o",
+        2
+      ]
+    ],
+    "matching": [
+      [
+        0,
+        8
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          1
+        ]
+      ]
+    ],
+    "retained_even": [
+      [
+        [
+          "o",
+          10
+        ],
+        [
+          "o",
+          7
+        ],
+        [
+          "o",
+          9
+        ],
+        [
+          "o",
+          8
+        ],
+        [
+          "o",
+          6
+        ],
+        [
+          "o",
+          5
+        ],
+        11,
+        [
+          "o",
+          4
+        ],
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    ],
+    "borrowed_pair": [
+      [
+        "o",
+        0
+      ],
+      [
+        "o",
+        1
+      ]
+    ],
+    "residual_matching": [
+      [
+        0,
+        8
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "selector": {
+      "root": 10,
+      "support": "T",
+      "per_direction_weight": "1/2"
+    },
+    "statistics": {
+      "r_s": 2,
+      "L": 14,
+      "D_I": 28,
+      "beta": "13/188",
+      "K": "91/47",
+      "W": "91/47",
+      "f_s": "1/28"
+    },
+    "canonical_generated_C4_keys": [
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          1
+        ],
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          3
+        ]
+      ],
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          1
+        ]
+      ],
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          2
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          1
+        ]
+      ],
+      [
+        [
+          "o",
+          0
+        ],
+        [
+          "o",
+          1
+        ],
+        [
+          "o",
+          3
+        ],
+        [
+          "o",
+          2
+        ]
+      ]
+    ],
+    "equality": "Both Q and Qrev, with the same borrowed edge (o0,o1), generate exactly the four canonical directed C4 keys above; both are valid inverse slots of the same §70.21 target, and both pass the same K/W and endpoint tests by the involution.",
+    "historical_11520_membership": "UNVERIFIED"
+  },
+  "finite_56_pairing": {
+    "supplied_dot_audit": {
+      "new_targets": 56,
+      "external_source_keys": 308,
+      "external_incidences": 736,
+      "target_external_degree": {
+        "8": 8,
+        "14": 48
+      },
+      "source_target_degree": {
+        "2": 248,
+        "4": 60
+      }
+    },
+    "reverse_pairs": {
+      "distinct_source_keys": 308,
+      "opposite_Q_pairs": 154,
+      "degree2_pairs": 124,
+      "degree4_pairs": 30,
+      "external_target_pair_incidences": 368
+    },
+    "target_level": {
+      "targets_with_14_external_incidences": 48,
+      "opposite_Q_pairs_per_such_target": 4,
+      "targets_with_8_external_incidences": 8
+    },
+    "note": "These pair counts follow from the reverse-Q involution and supplied degree counts. They do not identify historical 11,520 membership."
+  },
+  "historical_allocator_conservation": {
+    "actual_rule": "r25_pair_for_pool requires two source rows: Q and (root, reverse(Q[1:])); both independently forward-hit the exact same complete pool key with the same borrowed pair.",
+    "support_weights_at_root10": {
+      "T": "1/2",
+      "V": "1/4"
+    },
+    "implied_pool_demands_if_pair_is_verified": {
+      "T": "1",
+      "V": "1/2"
+    },
+    "historical_aggregate_hit_counts": {
+      "T": 472320,
+      "V": 46080,
+      "total": 518400
+    },
+    "divided_by_four_positive_operation_incidences": {
+      "T": 118080,
+      "V": 11520,
+      "total": 129600
+    },
+    "paired_operation_incidence_counts": {
+      "T": 59040,
+      "V": 5760,
+      "total": 64800
+    },
+    "caveat": "These are aggregate operation/pair incidences under the full inverse-slot predicate, not counts of distinct physical pool keys or distinct source keys. The historical scanner's row-level output is absent, so actual per-pool pair witnesses and historical h_t values are not certified."
+  },
+  "execution": {
+    "type": "Symbolic derivation and read-only GitHub object/artifact inventory; no code execution, no historical scan rerun, no CI, no Lean.",
+    "source_scans_repeated": "No §70.21 inverse-slot enumeration or 56-key scan repeated.",
+    "source_replays": "No §70.17 expansion or §70.21 sealed local audit rerun.",
+    "issues": "#48 and #67 read-only; open, zero comments."
+  },
+  "next": "Recover the exact 2,979,360-byte receiver_targets.tsv with pinned SHA d25c38b2..., or an independently byte-verified generator and all exact inputs. Then recover the external scanner entrypoint/command and full per-row directed source-key output. Join a §70.21 known source by complete inverse receiver key, not by aggregate count. Recompute per-pool opposite-Q pair witnesses and h_t separately for T and V; do not assume h=1 for V."
+}
